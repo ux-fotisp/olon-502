@@ -1,0 +1,324 @@
+---
+/**
+ * Instant Zero-Cost Search Modal (`Cmd/Ctrl + K`)
+ *
+ * Uses static Pagefind WASM full-text search in production (`/pagefind/pagefind.js`)
+ * and gracefully falls back to `/api/search-index.json` during `astro dev`.
+ */
+---
+
+<dialog id="cms502-search-dialog" class="search-dialog" aria-label="Search posts and poems">
+  <div class="search-panel">
+    <div class="search-input-bar">
+      <span class="search-icon" aria-hidden="true">&#8981;</span>
+      <input
+        type="search"
+        id="cms502-search-input"
+        placeholder="Search posts and poems…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="close-btn" id="cms502-search-close" aria-label="Close search">
+        Esc
+      </button>
+    </div>
+
+    <div class="search-results" id="cms502-search-results" role="region" aria-live="polite">
+      <p class="search-hint">Type a word, title, or phrase from any post or poem.</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  type FallbackItem = {
+    title: string;
+    uri: string;
+    entityType: 'post' | 'poem';
+    summary: string | null;
+    epigraph: string | null;
+    categories: string[];
+  };
+
+  let pagefindInstance: any = null;
+  let fallbackIndex: FallbackItem[] | null = null;
+  let loadAttempted = false;
+
+  async function ensureSearchEngine() {
+    if (loadAttempted) return;
+    loadAttempted = true;
+    try {
+      const pfUrl = '/pagefind/pagefind.js';
+      pagefindInstance = await import(/* @vite-ignore */ pfUrl);
+      if (pagefindInstance?.init) {
+        await pagefindInstance.init();
+      }
+    } catch {
+      try {
+        const res = await fetch('/api/search-index.json');
+        if (res.ok) {
+          fallbackIndex = await res.json();
+        }
+      } catch {
+        fallbackIndex = [];
+      }
+    }
+  }
+
+  function escapeHtml(raw: string): string {
+    return raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async function runQuery(query: string, resultsEl: HTMLElement) {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      resultsEl.innerHTML =
+        '<p class="search-hint">Type a word, title, or phrase from any post or poem.</p>';
+      return;
+    }
+
+    await ensureSearchEngine();
+
+    if (pagefindInstance?.search) {
+      const search = await pagefindInstance.search(trimmed);
+      const top = await Promise.all(search.results.slice(0, 8).map((r: any) => r.data()));
+
+      if (top.length === 0) {
+        resultsEl.innerHTML = `<p class="search-hint">No matches found for &ldquo;${escapeHtml(trimmed)}&rdquo;.</p>`;
+        return;
+      }
+
+      resultsEl.innerHTML = top
+        .map((item: any) => {
+          const entity = item.meta?.entity || (item.url?.includes('/poems/') ? 'Poem' : 'Post');
+          const cleanUrl = (item.url || '/').replace(/\/index\.html$/, '') || '/';
+          const title = escapeHtml(item.meta?.title || cleanUrl);
+          return `
+            <a class="search-hit" href="${escapeHtml(cleanUrl)}">
+              <div class="hit-top">
+                <span class="hit-badge">${escapeHtml(entity)}</span>
+                <span class="hit-title">${title}</span>
+              </div>
+              <p class="hit-excerpt">${item.excerpt || ''}</p>
+            </a>
+          `;
+        })
+        .join('');
+      return;
+    }
+
+    const q = trimmed.toLowerCase();
+    const hits = (fallbackIndex || [])
+      .filter((item) => {
+        const hay = [item.title, item.summary, item.epigraph, ...(item.categories || [])]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      })
+      .slice(0, 8);
+
+    if (hits.length === 0) {
+      resultsEl.innerHTML = `<p class="search-hint">No matches found for &ldquo;${escapeHtml(trimmed)}&rdquo;.</p>`;
+      return;
+    }
+
+    resultsEl.innerHTML = hits
+      .map((item) => {
+        const label = item.entityType === 'poem' ? 'Poem' : 'Post';
+        const snippet = escapeHtml(item.epigraph || item.summary || '');
+        return `
+          <a class="search-hit" href="${escapeHtml(item.uri)}">
+            <div class="hit-top">
+              <span class="hit-badge">${label}</span>
+              <span class="hit-title">${escapeHtml(item.title)}</span>
+            </div>
+            ${snippet ? `<p class="hit-excerpt">${snippet}</p>` : ''}
+          </a>
+        `;
+      })
+      .join('');
+  }
+
+  function initSearchModal() {
+    const dialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+    const input = document.getElementById('cms502-search-input') as HTMLInputElement | null;
+    const closeBtn = document.getElementById('cms502-search-close');
+    const resultsEl = document.getElementById('cms502-search-results');
+    const triggers = document.querySelectorAll<HTMLElement>('[data-open-search]');
+
+    if (!dialog || !input || !resultsEl) return;
+
+    const openModal = () => {
+      if (!dialog.open) {
+        dialog.showModal();
+        ensureSearchEngine();
+        requestAnimationFrame(() => input.focus());
+      }
+    };
+
+    triggers.forEach((btn) => {
+      if (btn.dataset.searchBound === 'true') return;
+      btn.dataset.searchBound = 'true';
+      btn.addEventListener('click', openModal);
+    });
+
+    if (dialog.dataset.bound === 'true') return;
+    dialog.dataset.bound = 'true';
+
+    closeBtn?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        runQuery(input.value, resultsEl);
+      }, 120);
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const dialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+      const input = document.getElementById('cms502-search-input') as HTMLInputElement | null;
+      if (!dialog) return;
+      if (dialog.open) {
+        dialog.close();
+      } else {
+        dialog.showModal();
+        ensureSearchEngine();
+        requestAnimationFrame(() => input?.focus());
+      }
+    }
+  });
+
+  initSearchModal();
+  document.addEventListener('astro:page-load', initSearchModal);
+</script>
+
+<style>
+  .search-dialog {
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-card);
+    color: var(--ink-primary);
+    width: min(92vw, 560px);
+    max-height: 78vh;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+  }
+
+  .search-dialog::backdrop {
+    background: rgba(20, 19, 18, 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .search-panel {
+    display: flex;
+    flex-direction: column;
+    max-height: 78vh;
+  }
+
+  .search-input-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1.1rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .search-icon {
+    font-size: 1.15rem;
+    color: var(--ink-muted);
+  }
+
+  .search-input-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    outline: none;
+  }
+
+  .close-btn {
+    appearance: none;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.2rem 0.48rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .search-results {
+    overflow-y: auto;
+    padding: 0.75rem 1.1rem 1.1rem;
+  }
+
+  :global(.search-hint) {
+    margin: 0.5rem 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+  }
+
+  :global(.search-hit) {
+    display: block;
+    padding: 0.75rem 0.6rem;
+    border-bottom: 1px solid var(--border-hairline);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+
+  :global(.search-hit:hover) {
+    background-color: var(--surface-subtle);
+  }
+
+  :global(.hit-top) {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    margin-bottom: 0.25rem;
+  }
+
+  :global(.hit-badge) {
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent-primary);
+  }
+
+  :global(.hit-title) {
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    color: var(--ink-primary);
+  }
+
+  :global(.hit-excerpt) {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  :global(.hit-excerpt mark) {
+    background-color: var(--accent-primary-soft);
+    color: var(--ink-primary);
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+</style>

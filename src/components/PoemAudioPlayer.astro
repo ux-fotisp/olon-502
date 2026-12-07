@@ -1,0 +1,53 @@
+---
+interface Props {
+  audioUrl: string;
+  poemTitle: string;
+}
+
+const { audioUrl, poemTitle } = Astro.props;
+---
+
+<aside class="audio-reading" aria-label={`Spoken-word reading of ${poemTitle}`}>
+  <div class="audio-header">
+    <span class="audio-dot" aria-hidden="true"></span>
+    <span class="audio-label">Spoken-word reading</span>
+  </div>
+  <audio controls preload="metadata" src={audioUrl} class="audio-control">
+    Your browser does not support the audio element.
+  </audio>
+</aside>
+
+<style>
+  .audio-reading {
+    margin-block: var(--space-5);
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .audio-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.55rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .audio-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--accent-primary);
+  }
+
+  .audio-control {
+    width: 100%;
+    height: 36px;
+  }
+</style>

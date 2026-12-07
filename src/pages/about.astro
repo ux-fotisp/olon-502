@@ -1,0 +1,112 @@
+---
+import ReaderSubscribeForm from '../components/ReaderSubscribeForm.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAboutPage } from '../lib/wp/client';
+
+const about = await getAboutPage();
+---
+
+<BaseLayout
+  title={about.title}
+  description={about.leadStatement ?? 'About 502 — Posts & Poems.'}
+  ogImage={about.featuredImageUrl}
+>
+  <article class="site-container about-starter" data-pagefind-meta="entity:About">
+    <header class="about-header reading-column" data-about-slot="header">
+      <p class="eyebrow">About</p>
+      <h1>{about.title}</h1>
+      {about.leadStatement && (
+        <p class="lead-statement">{about.leadStatement}</p>
+      )}
+    </header>
+
+    {about.featuredImageUrl && (
+      <figure class="about-artwork reading-column" data-about-slot="artwork">
+        <img
+          src={about.featuredImageUrl}
+          alt={about.featuredImageAlt ?? about.title}
+          loading="eager"
+        />
+      </figure>
+    )}
+
+    <div
+      class="editorial-prose reading-column about-body"
+      data-about-slot="story"
+      set:html={about.content}
+    />
+
+    {about.colophonNote && (
+      <footer class="about-colophon reading-column" data-about-slot="colophon">
+        <p>{about.colophonNote}</p>
+      </footer>
+    )}
+
+    <div class="reading-column" data-about-slot="contact">
+      <ReaderSubscribeForm
+        heading="Write or Subscribe"
+        caption="Leave an email address for occasional dispatches, or include a brief note below."
+      />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: var(--space-6);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .lead-statement {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .about-artwork {
+    margin-block: 0 var(--space-6);
+  }
+
+  .about-artwork img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .about-body {
+    padding-bottom: var(--space-6);
+  }
+
+  .about-colophon {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--border-hairline);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .about-colophon p {
+    margin: 0;
+  }
+</style>

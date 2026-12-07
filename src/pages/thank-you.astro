@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Thank You"
+  description="Your note has been received."
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div class="site-container">
+    <section class="thanks-box reading-column">
+      <p class="eyebrow">Quiet Dispatch</p>
+      <h1>Thank you for writing in.</h1>
+      <p>
+        Your submission has been recorded. You may return to the prose archive or step back into the poetry room whenever you are ready.
+      </p>
+      <div class="thanks-links">
+        <a href="/">Return Home</a>
+        <a href="/poems">Read Poems</a>
+        <a href="/posts">Read Posts</a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .thanks-box {
+    padding-block: var(--space-6);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  h1 {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-2xl);
+  }
+
+  p {
+    margin: 0 0 1.5rem;
+    color: var(--ink-secondary);
+  }
+
+  .thanks-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+</style>

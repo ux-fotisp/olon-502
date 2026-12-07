@@ -1,0 +1,224 @@
+---
+import EntryCard from '../components/EntryCard.astro';
+import ReaderSubscribeForm from '../components/ReaderSubscribeForm.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getHomePage, getSiteOverview } from '../lib/wp/client';
+
+const [home, site] = await Promise.all([getHomePage(), getSiteOverview()]);
+
+const primaryCtaPath = home.primaryCtaPath || '/poems';
+const primaryCtaLabel = home.primaryCtaLabel || 'Read the Poems';
+const secondaryPath = primaryCtaPath === '/posts' ? '/poems' : '/posts';
+const secondaryLabel = primaryCtaPath === '/posts' ? 'Browse Poems' : 'Read Prose Posts';
+
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.siteTitle,
+  description: home.heroSubheadline ?? site.siteTagline,
+  url: Astro.site?.toString() ?? Astro.url.origin,
+};
+---
+
+<BaseLayout
+  description={home.heroSubheadline ?? site.siteTagline}
+  pagefindIgnore={true}
+  jsonLd={homeJsonLd}
+>
+  <div class="site-container home-starter">
+    <!-- Slot 1: Landing Hero (Wired to WordPress Home Meta) -->
+    <section class="home-hero reading-column" data-home-slot="hero">
+      <p class="eyebrow">Room 502</p>
+      <h1 class="hero-headline">{home.heroHeadline}</h1>
+      {home.heroSubheadline && (
+        <p class="hero-subheadline">{home.heroSubheadline}</p>
+      )}
+
+      <div class="hero-actions">
+        <a href={primaryCtaPath} class="btn-primary">{primaryCtaLabel}</a>
+        <a href={secondaryPath} class="btn-secondary">{secondaryLabel}</a>
+      </div>
+    </section>
+
+    <!-- Slot 2: Origin Narrative ("What This Is" & "How It Started") -->
+    {(home.whatThisIs || home.howItStarted) && (
+      <section class="origin-grid reading-column" data-home-slot="origin-story" aria-label="Origin story">
+        {home.whatThisIs && (
+          <div class="origin-card" data-home-slot="what-this-is">
+            <h2 class="origin-label">What This Is</h2>
+            <div class="editorial-prose origin-prose" set:html={home.whatThisIs} />
+          </div>
+        )}
+
+        {home.howItStarted && (
+          <div class="origin-card" data-home-slot="how-it-started">
+            <h2 class="origin-label">How It Started</h2>
+            <div class="editorial-prose origin-prose" set:html={home.howItStarted} />
+          </div>
+        )}
+      </section>
+    )}
+
+    <!-- Slot 3: Optional Freeform Gutenberg Content from Home Page Editor -->
+    {home.extraContent && home.extraContent.trim() !== '' && (
+      <section class="home-extra reading-column" data-home-slot="extra-blocks">
+        <div class="editorial-prose" set:html={home.extraContent} />
+      </section>
+    )}
+
+    <!-- Slot 4: Curated / Featured Posts & Poems -->
+    {home.curatedEntries.length > 0 && (
+      <section class="home-curated reading-column" data-home-slot="curated-entries" aria-labelledby="curated-heading">
+        <div class="section-bar">
+          <h2 id="curated-heading">Selected Reading</h2>
+          <div class="section-links">
+            <a href="/posts">All Posts &rarr;</a>
+            <a href="/poems">All Poems &rarr;</a>
+          </div>
+        </div>
+
+        <div class="curated-list">
+          {home.curatedEntries.map((entry) => (
+            <EntryCard entry={entry} showEntityBadge={true} />
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Slot 5: Quiet Reader Subscription / Note (Zero-Code Netlify Forms) -->
+    <div class="reading-column" data-home-slot="subscribe">
+      <ReaderSubscribeForm />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-starter {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .home-hero {
+    padding-bottom: var(--space-7);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  .hero-headline {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-subheadline {
+    margin: 0 0 1.75rem;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-block;
+    padding: 0.6rem 1.15rem;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    font-weight: 500;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-primary {
+    background-color: var(--ink-primary);
+    color: var(--surface-paper);
+    border: 1px solid var(--ink-primary);
+  }
+
+  .btn-primary:hover {
+    color: var(--surface-paper);
+    opacity: 0.88;
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--ink-primary);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--ink-primary);
+    color: var(--ink-primary);
+  }
+
+  .origin-grid {
+    display: grid;
+    gap: var(--space-6);
+    padding-bottom: var(--space-7);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .origin-label {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .origin-prose {
+    color: var(--ink-secondary);
+  }
+
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .section-bar h2 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .section-links {
+    display: flex;
+    gap: 1rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-secondary);
+  }
+
+  .section-links a {
+    text-decoration: none;
+  }
+</style>

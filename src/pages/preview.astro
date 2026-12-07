@@ -1,0 +1,388 @@
+---
+import CategoryPill from '../components/CategoryPill.astro';
+import PoemAudioPlayer from '../components/PoemAudioPlayer.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getDraftPreview } from '../lib/wp/client';
+import { formatEditorialDate } from '../lib/wp/format';
+import { SEED_POEMS, SEED_POSTS } from '../lib/wp/seed';
+import type { DraftPreviewData } from '../lib/wp/types';
+
+export const prerender = false;
+
+// Never cache unpublished draft previews on Netlify Edge or browser caches.
+Astro.response.headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const idParam = Astro.url.searchParams.get('id');
+const tokenParam = Astro.url.searchParams.get('token') ?? '';
+const demoKind = Astro.url.searchParams.get('demo');
+
+let preview: DraftPreviewData | null = null;
+let errorMessage: string | null = null;
+
+// Allow `?demo=poem` or `?demo=post` strictly in local dev so UX can be inspected without Docker running.
+if (import.meta.env.DEV && (demoKind === 'poem' || demoKind === 'post')) {
+  if (demoKind === 'poem') {
+    const sample = SEED_POEMS[0];
+    preview = {
+      databaseId: sample.databaseId,
+      entityType: 'poem',
+      status: 'draft',
+      hasAutosaveOverlay: true,
+      slug: sample.slug,
+      title: `${sample.title} (Draft Preview)`,
+      date: sample.date,
+      modified: new Date().toISOString(),
+      excerpt: null,
+      content: sample.content,
+      featuredImageUrl: sample.featuredImageUrl,
+      featuredImageAlt: sample.featuredImageAlt,
+      readingTimeMins: null,
+      epigraph: sample.epigraph,
+      compositionNote: sample.compositionNote,
+      audioUrl: sample.audioUrl,
+      preserveWhitespace: sample.preserveWhitespace,
+      heroHeadline: null,
+      heroSubheadline: null,
+      whatThisIs: null,
+      howItStarted: null,
+      primaryCtaLabel: null,
+      primaryCtaPath: null,
+      leadStatement: null,
+      colophonNote: null,
+      categories: sample.categories,
+    };
+  } else {
+    const sample = SEED_POSTS[0];
+    preview = {
+      databaseId: sample.databaseId,
+      entityType: 'post',
+      status: 'draft',
+      hasAutosaveOverlay: false,
+      slug: sample.slug,
+      title: `${sample.title} (Draft Preview)`,
+      date: sample.date,
+      modified: new Date().toISOString(),
+      excerpt: sample.excerpt,
+      content: sample.content,
+      featuredImageUrl: sample.featuredImageUrl,
+      featuredImageAlt: sample.featuredImageAlt,
+      readingTimeMins: sample.readingTimeMins,
+      epigraph: null,
+      compositionNote: null,
+      audioUrl: null,
+      preserveWhitespace: null,
+      heroHeadline: null,
+      heroSubheadline: null,
+      whatThisIs: null,
+      howItStarted: null,
+      primaryCtaLabel: null,
+      primaryCtaPath: null,
+      leadStatement: null,
+      colophonNote: null,
+      categories: sample.categories,
+    };
+  }
+} else if (!idParam || !tokenParam) {
+  Astro.response.status = 401;
+  errorMessage = 'Missing preview ID or secret token. Open previews using the "Preview" button inside WordPress Admin.';
+} else {
+  const expectedEnvSecret = (process.env.CMS_502_PREVIEW_SECRET ?? import.meta.env.CMS_502_PREVIEW_SECRET ?? '').trim();
+  if (expectedEnvSecret && tokenParam !== expectedEnvSecret) {
+    Astro.response.status = 403;
+    errorMessage = 'Preview secret token does not match CMS_502_PREVIEW_SECRET.';
+  } else {
+    try {
+      preview = await getDraftPreview(Number(idParam), tokenParam);
+      if (!preview) {
+        Astro.response.status = 404;
+        errorMessage = `No WordPress draft or post found with database ID ${idParam}.`;
+      }
+    } catch (err) {
+      Astro.response.status = 502;
+      errorMessage = err instanceof Error ? err.message : 'Unable to reach WordPress WPGraphQL endpoint for preview.';
+    }
+  }
+}
+
+const refreshHref = Astro.url.pathname + Astro.url.search;
+---
+
+<BaseLayout
+  title={preview?.title ? `[Preview] ${preview.title}` : 'Draft Preview'}
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <div class="preview-ribbon" role="region" aria-label="WordPress draft preview status">
+    <div class="site-container ribbon-inner">
+      <div class="ribbon-meta">
+        <span class="ribbon-pill">Draft Preview</span>
+        {preview && (
+          <>
+            <span class="ribbon-detail">
+              Entity: <strong>{preview.entityType.toUpperCase()}</strong>
+            </span>
+            <span class="ribbon-detail">
+              Status: <strong>{preview.status}</strong>
+              {preview.hasAutosaveOverlay ? ' (autosave)' : ''}
+            </span>
+            {preview.modified && (
+              <span class="ribbon-detail">
+                Updated: {formatEditorialDate(preview.modified, 'short')}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      <div class="ribbon-actions">
+        <a href={refreshHref} class="ribbon-btn">Refresh Draft</a>
+        <a href="/" class="ribbon-link">Exit</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="site-container preview-stage">
+    {errorMessage ? (
+      <section class="preview-error reading-column">
+        <h1>Preview Unavailable</h1>
+        <p>{errorMessage}</p>
+        {import.meta.env.DEV && (
+          <p class="dev-tip">
+            Local UX tip: inspect draft layouts offline via{' '}
+            <a href="/preview?demo=poem">/preview?demo=poem</a> or{' '}
+            <a href="/preview?demo=post">/preview?demo=post</a>.
+          </p>
+        )}
+      </section>
+    ) : preview && preview.entityType === 'poem' ? (
+      <article class="verse-column">
+        <header class="preview-header">
+          <h1>{preview.title || 'Untitled Poem'}</h1>
+          {preview.epigraph && <p class="poem-epigraph">{preview.epigraph}</p>}
+        </header>
+
+        {preview.audioUrl && (
+          <PoemAudioPlayer audioUrl={preview.audioUrl} poemTitle={preview.title || 'Poem'} />
+        )}
+
+        <div
+          class="verse-canvas"
+          data-preserve-whitespace={preview.preserveWhitespace !== false ? 'true' : 'false'}
+          set:html={preview.content ?? ''}
+        />
+
+        <footer class="preview-colophon">
+          {preview.compositionNote && <span class="comp-note">&mdash; {preview.compositionNote}</span>}
+          <div class="cat-row">
+            {preview.categories.map((cat) => (
+              <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+            ))}
+          </div>
+        </footer>
+      </article>
+    ) : preview && preview.entityType === 'home' ? (
+      <section class="reading-column">
+        <header class="preview-header">
+          <p class="eyebrow">Home Landing Page Preview</p>
+          <h1>{preview.heroHeadline || preview.title}</h1>
+          {preview.heroSubheadline && <p class="standfirst">{preview.heroSubheadline}</p>}
+        </header>
+
+        {preview.whatThisIs && (
+          <div class="home-block">
+            <h2>What This Is</h2>
+            <div class="editorial-prose" set:html={preview.whatThisIs} />
+          </div>
+        )}
+
+        {preview.howItStarted && (
+          <div class="home-block">
+            <h2>How It Started</h2>
+            <div class="editorial-prose" set:html={preview.howItStarted} />
+          </div>
+        )}
+
+        {preview.content && <div class="editorial-prose" set:html={preview.content} />}
+      </section>
+    ) : preview ? (
+      <article class="reading-column">
+        <header class="preview-header">
+          {preview.readingTimeMins && (
+            <p class="eyebrow">{preview.readingTimeMins} min read</p>
+          )}
+          <h1>{preview.title || 'Untitled Draft'}</h1>
+          {(preview.excerpt || preview.leadStatement) && (
+            <p class="standfirst">{preview.leadStatement ?? preview.excerpt}</p>
+          )}
+          {preview.categories.length > 0 && (
+            <div class="cat-row">
+              {preview.categories.map((cat) => (
+                <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+              ))}
+            </div>
+          )}
+        </header>
+
+        <div class="editorial-prose" set:html={preview.content ?? ''} />
+
+        {preview.colophonNote && (
+          <footer class="preview-colophon">
+            <span class="comp-note">{preview.colophonNote}</span>
+          </footer>
+        )}
+      </article>
+    ) : null}
+  </div>
+</BaseLayout>
+
+<style>
+  .preview-ribbon {
+    margin-top: calc(-1 * clamp(2.25rem, 5vw, 4.25rem));
+    margin-bottom: var(--space-6);
+    background-color: #1c1b19;
+    color: #faf8f5;
+    border-bottom: 2px solid var(--accent-primary);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+  }
+
+  .ribbon-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-block: 0.65rem;
+  }
+
+  .ribbon-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .ribbon-pill {
+    background-color: var(--accent-primary);
+    color: #ffffff;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.16rem 0.55rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .ribbon-detail {
+    color: #d6d1c7;
+  }
+
+  .ribbon-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .ribbon-btn {
+    padding: 0.28rem 0.68rem;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.12);
+    color: #faf8f5;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .ribbon-link {
+    color: #bdb7ad;
+    text-decoration: none;
+  }
+
+  .preview-header {
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: var(--space-5);
+  }
+
+  .preview-header h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    line-height: 1.18;
+  }
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-primary);
+  }
+
+  .standfirst {
+    margin: 0.85rem 0 0;
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+  }
+
+  .poem-epigraph {
+    margin: 0.75rem 0 0;
+    font-style: italic;
+    color: var(--ink-secondary);
+  }
+
+  .cat-row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .preview-colophon {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .comp-note {
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+
+  .home-block {
+    margin-bottom: var(--space-6);
+  }
+
+  .home-block h2 {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--ink-muted);
+  }
+
+  .preview-error {
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border-strong);
+  }
+
+  .preview-error h1 {
+    margin: 0 0 0.5rem;
+    font-weight: 400;
+    font-size: var(--text-xl);
+  }
+
+  .dev-tip {
+    margin-top: 1rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+</style>

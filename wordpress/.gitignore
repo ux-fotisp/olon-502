@@ -1,0 +1,12 @@
+# Local environment secrets
+.env
+
+# Packaged distribution zips (generated via scripts/package-zips.ps1)
+dist-zips/
+
+# Content & database backups (generated via scripts/backup-content.ps1)
+backups/
+
+# OS metadata
+.DS_Store
+Thumbs.db

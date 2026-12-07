@@ -1,0 +1,219 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--surface-paper);
+  color: var(--ink-primary);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-paper);
+  color: var(--ink-primary);
+  font-size: var(--text-base);
+  line-height: 1.75;
+  transition: background-color 0.2s var(--ease-calm), color 0.2s var(--ease-calm);
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.22em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+a:hover {
+  color: var(--accent-primary);
+  text-decoration-color: var(--accent-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.site-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2.25rem);
+}
+
+.reading-column {
+  width: 100%;
+  max-width: var(--measure-prose);
+  margin-inline: auto;
+}
+
+.verse-column {
+  width: 100%;
+  max-width: var(--measure-verse);
+  margin-inline: auto;
+}
+
+/* ==========================================================================
+   Prose Reading Typography (`.editorial-prose` — WordPress Gutenberg Posts)
+   ========================================================================== */
+.editorial-prose {
+  font-family: var(--font-serif);
+  font-size: var(--text-base);
+  line-height: 1.82;
+  color: var(--ink-primary);
+}
+
+.editorial-prose > * + * {
+  margin-top: 1.45em;
+}
+
+.editorial-prose p {
+  margin-bottom: 0;
+}
+
+.editorial-prose h2,
+.editorial-prose h3,
+.editorial-prose h4 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+}
+
+.editorial-prose h2 {
+  font-size: var(--text-xl);
+}
+
+.editorial-prose h3 {
+  font-size: var(--text-lg);
+}
+
+.editorial-prose blockquote {
+  margin-inline: 0;
+  padding: 0.25rem 0 0.25rem 1.35rem;
+  border-left: 2px solid var(--accent-primary);
+  color: var(--ink-secondary);
+  font-style: italic;
+}
+
+.editorial-prose ul,
+.editorial-prose ol {
+  padding-left: 1.4rem;
+}
+
+.editorial-prose li + li {
+  margin-top: 0.45em;
+}
+
+.editorial-prose hr,
+.editorial-prose hr.wp-block-separator {
+  border: none;
+  border-top: 1px solid var(--border-strong);
+  max-width: 5.5rem;
+  margin: 2.75rem auto;
+}
+
+.editorial-prose figure {
+  margin-inline: 0;
+  margin-block: 2rem;
+}
+
+.editorial-prose figure img {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+}
+
+.editorial-prose figcaption {
+  margin-top: 0.6rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.editorial-prose pre:not(.wp-block-verse),
+.editorial-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.editorial-prose pre:not(.wp-block-verse) {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.25rem;
+  overflow-x: auto;
+}
+
+/* ==========================================================================
+   Poetry Canvas Typography (`.verse-canvas` — WordPress Gutenberg Poems)
+   Strictly honors lineation, stanza gaps, and deliberate indentation.
+   ========================================================================== */
+.verse-canvas {
+  font-family: var(--font-serif);
+  font-size: var(--text-verse);
+  line-height: 1.95;
+  color: var(--ink-primary);
+}
+
+.verse-canvas pre.wp-block-verse,
+.verse-canvas pre {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+  tab-size: 4;
+}
+
+.verse-canvas[data-preserve-whitespace="true"] p {
+  white-space: pre-line;
+  margin: 0 0 1.6em;
+}
+
+.verse-canvas hr,
+.verse-canvas hr.wp-block-separator {
+  border: none;
+  border-top: 1px solid var(--border-strong);
+  max-width: 3.5rem;
+  margin: 2.25rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "wp-jamstack-cms-502",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Near-zero-cost Headless WordPress + Astro 5 Jamstack CMS for Posts & Poems on Netlify",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "astro:build": "astro build",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "astro": "astro",
+    "wp:package": "powershell -NoProfile -ExecutionPolicy Bypass -File ./wordpress/scripts/package-zips.ps1",
+    "wp:verify": "powershell -NoProfile -ExecutionPolicy Bypass -File ./wordpress/scripts/verify-graphql.ps1",
+    "wp:backup": "powershell -NoProfile -ExecutionPolicy Bypass -File ./wordpress/scripts/backup-content.ps1"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^6.2.0",
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "astro": "^5.5.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "pagefind": "^1.3.0",
+    "typescript": "^5.8.2"
+  }
+}

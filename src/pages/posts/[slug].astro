@@ -1,0 +1,229 @@
+---
+import CategoryPill from '../../components/CategoryPill.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPosts } from '../../lib/wp/client';
+import { formatEditorialDate } from '../../lib/wp/format';
+import type { PostDetail } from '../../lib/wp/types';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      newerPost: index > 0 ? posts[index - 1] : null,
+      olderPost: index < posts.length - 1 ? posts[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  post: PostDetail;
+  newerPost: PostDetail | null;
+  olderPost: PostDetail | null;
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const publishedDate = formatEditorialDate(post.date, 'long');
+const postJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.excerpt ?? undefined,
+  datePublished: post.date,
+  dateModified: post.modified ?? post.date,
+  author: {
+    '@type': 'Person',
+    name: post.authorName ?? '502 Editorial',
+  },
+};
+---
+
+<BaseLayout
+  title={post.title}
+  description={post.excerpt ?? `An essay from 502.`}
+  ogType="article"
+  ogImage={post.featuredImageUrl}
+  jsonLd={postJsonLd}
+>
+  <article class="site-container" data-pagefind-meta="entity:Post">
+    <header class="post-header reading-column">
+      <div class="back-row">
+        <a href="/posts" class="back-link">&larr; All Posts</a>
+      </div>
+
+      <div class="post-meta">
+        <time datetime={post.date}>{publishedDate}</time>
+        <span aria-hidden="true">&middot;</span>
+        <span>{post.readingTimeMins} min read</span>
+      </div>
+
+      <h1 class="post-title">{post.title}</h1>
+
+      {post.excerpt && <p class="post-standfirst">{post.excerpt}</p>}
+
+      {post.categories.length > 0 && (
+        <div class="post-categories">
+          {post.categories.map((cat) => (
+            <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+          ))}
+        </div>
+      )}
+    </header>
+
+    {post.featuredImageUrl && (
+      <figure class="post-hero-media reading-column">
+        <img
+          src={post.featuredImageUrl}
+          alt={post.featuredImageAlt ?? post.title}
+          loading="eager"
+        />
+        {post.featuredImageCaption && <figcaption>{post.featuredImageCaption}</figcaption>}
+      </figure>
+    )}
+
+    <div class="editorial-prose reading-column post-body" set:html={post.content} />
+
+    {(newerPost || olderPost) && (
+      <nav class="adjacent-nav reading-column" aria-label="Adjacent posts">
+        <div class="adjacent-cell">
+          {olderPost && (
+            <a href={`/posts/${olderPost.slug}`} class="adjacent-link">
+              <span class="adjacent-dir">&larr; Earlier Post</span>
+              <span class="adjacent-title">{olderPost.title}</span>
+            </a>
+          )}
+        </div>
+        <div class="adjacent-cell adjacent-cell--right">
+          {newerPost && (
+            <a href={`/posts/${newerPost.slug}`} class="adjacent-link">
+              <span class="adjacent-dir">Newer Post &rarr;</span>
+              <span class="adjacent-title">{newerPost.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: var(--space-6);
+  }
+
+  .back-row {
+    margin-bottom: var(--space-5);
+  }
+
+  .back-link {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+  }
+
+  .back-link:hover {
+    color: var(--accent-primary);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .post-title {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .post-standfirst {
+    margin: 0 0 1.25rem;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .post-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .post-hero-media {
+    margin-block: 0 var(--space-6);
+  }
+
+  .post-hero-media img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .post-hero-media figcaption {
+    margin-top: 0.6rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .post-body {
+    padding-bottom: var(--space-7);
+  }
+
+  .adjacent-nav {
+    border-top: 1px solid var(--border-hairline);
+    padding-top: var(--space-6);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .adjacent-cell--right {
+    text-align: right;
+  }
+
+  .adjacent-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+
+  .adjacent-dir {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .adjacent-title {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    color: var(--ink-primary);
+  }
+
+  .adjacent-link:hover .adjacent-title {
+    color: var(--accent-primary);
+  }
+
+  @media (max-width: 560px) {
+    .adjacent-nav {
+      grid-template-columns: 1fr;
+    }
+    .adjacent-cell--right {
+      text-align: left;
+    }
+  }
+</style>

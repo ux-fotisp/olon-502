@@ -1,0 +1,171 @@
+/* ==========================================================================
+   502 Design Tokens — Figma Variable-Aligned Editorial System
+   Edit these CSS Custom Properties to tune surfaces, typography, spacing,
+   and semantic Category accents across the entire publication.
+   ========================================================================== */
+
+:root {
+  /* 1. Surfaces & Ink (Light Paper Mode — Default) */
+  --surface-paper: #faf8f5;
+  --surface-card: #ffffff;
+  --surface-subtle: #f2efe9;
+  --surface-hover: #ece7de;
+
+  --ink-primary: #1c1b19;
+  --ink-secondary: #4a4741;
+  --ink-muted: #736e65;
+
+  --border-hairline: #e4dfd6;
+  --border-strong: #cec7ba;
+
+  --accent-primary: #9e5338;
+  --accent-primary-soft: rgba(158, 83, 56, 0.1);
+
+  --shadow-card: 0 2px 14px rgba(28, 27, 25, 0.035);
+
+  /* 2. Typography Families */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  /* 3. Fluid Editorial Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: clamp(1.02rem, 0.99rem + 0.18vw, 1.125rem);
+  --text-verse: clamp(1.08rem, 1.02rem + 0.28vw, 1.24rem);
+  --text-lg: clamp(1.18rem, 1.1rem + 0.35vw, 1.35rem);
+  --text-xl: clamp(1.45rem, 1.3rem + 0.65vw, 1.8rem);
+  --text-2xl: clamp(1.85rem, 1.6rem + 1.1vw, 2.45rem);
+  --text-3xl: clamp(2.2rem, 1.85rem + 1.6vw, 3.1rem);
+
+  /* 4. Reading Measures & Layout Containers */
+  --measure-prose: 64ch;
+  --measure-verse: 54ch;
+  --container-max: 56rem;
+  --container-narrow: 42rem;
+
+  /* 5. Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6.5rem;
+
+  /* 6. Radii & Motion */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Default Category Token (Neutral) */
+  --cat-bg: #efeae1;
+  --cat-ink: #3c3934;
+  --cat-border: #dcd5c8;
+  --cat-dot: #736e65;
+}
+
+/* ==========================================================================
+   Dark Evening Reading Mode
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --surface-paper: #141312;
+  --surface-card: #1b1a18;
+  --surface-subtle: #22201d;
+  --surface-hover: #2a2723;
+
+  --ink-primary: #ede9e1;
+  --ink-secondary: #bdb7ad;
+  --ink-muted: #8e887e;
+
+  --border-hairline: #2b2925;
+  --border-strong: #3d3a34;
+
+  --accent-primary: #d6896c;
+  --accent-primary-soft: rgba(214, 137, 108, 0.14);
+
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+
+  --cat-bg: #252320;
+  --cat-ink: #d8d3c9;
+  --cat-border: #3a3731;
+  --cat-dot: #9e988e;
+}
+
+/* ==========================================================================
+   5 Semantic Category Accent Tokens (Synced with WordPress `cms-502-core`)
+   ========================================================================== */
+
+[data-accent="neutral"] {
+  --cat-bg: #efeae1;
+  --cat-ink: #3c3934;
+  --cat-border: #dcd5c8;
+  --cat-dot: #736e65;
+}
+
+[data-accent="terracotta"] {
+  --cat-bg: #f7ebe6;
+  --cat-ink: #843d24;
+  --cat-border: #e8cbbf;
+  --cat-dot: #a65a3e;
+}
+
+[data-accent="sage"] {
+  --cat-bg: #eaf1ec;
+  --cat-ink: #2f523a;
+  --cat-border: #c7d9cc;
+  --cat-dot: #4f6b58;
+}
+
+[data-accent="slate"] {
+  --cat-bg: #eaeef3;
+  --cat-ink: #324458;
+  --cat-border: #c8d2de;
+  --cat-dot: #4b596b;
+}
+
+[data-accent="ink"] {
+  --cat-bg: #e8e6e1;
+  --cat-ink: #1c1b19;
+  --cat-border: #cbc7be;
+  --cat-dot: #1c1b19;
+}
+
+:root[data-theme="dark"] [data-accent="neutral"] {
+  --cat-bg: #252320;
+  --cat-ink: #d8d3c9;
+  --cat-border: #3a3731;
+  --cat-dot: #9e988e;
+}
+
+:root[data-theme="dark"] [data-accent="terracotta"] {
+  --cat-bg: #2d1f1a;
+  --cat-ink: #edb49e;
+  --cat-border: #523429;
+  --cat-dot: #d6896c;
+}
+
+:root[data-theme="dark"] [data-accent="sage"] {
+  --cat-bg: #1c2820;
+  --cat-ink: #afd2b9;
+  --cat-border: #2f4636;
+  --cat-dot: #7ca388;
+}
+
+:root[data-theme="dark"] [data-accent="slate"] {
+  --cat-bg: #1c232c;
+  --cat-ink: #b5c6da;
+  --cat-border: #313e4f;
+  --cat-dot: #8298b2;
+}
+
+:root[data-theme="dark"] [data-accent="ink"] {
+  --cat-bg: #2a2825;
+  --cat-ink: #f0ece4;
+  --cat-border: #47433d;
+  --cat-dot: #ede9e1;
+}

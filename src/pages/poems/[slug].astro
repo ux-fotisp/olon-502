@@ -1,0 +1,255 @@
+---
+import CategoryPill from '../../components/CategoryPill.astro';
+import PoemAudioPlayer from '../../components/PoemAudioPlayer.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPoems } from '../../lib/wp/client';
+import { formatEditorialDate } from '../../lib/wp/format';
+import type { PoemDetail } from '../../lib/wp/types';
+
+export async function getStaticPaths() {
+  const poems = await getAllPoems();
+  return poems.map((poem, index) => ({
+    params: { slug: poem.slug },
+    props: {
+      poem,
+      newerPoem: index > 0 ? poems[index - 1] : null,
+      olderPoem: index < poems.length - 1 ? poems[index + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  poem: PoemDetail;
+  newerPoem: PoemDetail | null;
+  olderPoem: PoemDetail | null;
+}
+
+const { poem, newerPoem, olderPoem } = Astro.props;
+const publishedDate = formatEditorialDate(poem.date, 'long');
+const poemJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  genre: 'Poetry',
+  headline: poem.title,
+  datePublished: poem.date,
+  dateModified: poem.modified ?? poem.date,
+  author: {
+    '@type': 'Person',
+    name: poem.authorName ?? '502 Editorial',
+  },
+};
+---
+
+<BaseLayout
+  title={poem.title}
+  description={poem.epigraph ?? `A poem from 502.`}
+  ogType="article"
+  ogImage={poem.featuredImageUrl}
+  jsonLd={poemJsonLd}
+>
+  <article class="site-container poem-sheet" data-pagefind-meta="entity:Poem">
+    <header class="poem-header verse-column">
+      <div class="back-row">
+        <a href="/poems" class="back-link">&larr; All Poems</a>
+      </div>
+
+      <h1 class="poem-title">{poem.title}</h1>
+
+      {poem.epigraph && (
+        <p class="poem-epigraph">{poem.epigraph}</p>
+      )}
+    </header>
+
+    {poem.featuredImageUrl && (
+      <figure class="poem-artwork verse-column">
+        <img
+          src={poem.featuredImageUrl}
+          alt={poem.featuredImageAlt ?? poem.title}
+          loading="eager"
+        />
+        {poem.featuredImageCaption && <figcaption>{poem.featuredImageCaption}</figcaption>}
+      </figure>
+    )}
+
+    {poem.audioUrl && (
+      <div class="verse-column">
+        <PoemAudioPlayer audioUrl={poem.audioUrl} poemTitle={poem.title} />
+      </div>
+    )}
+
+    <div
+      class="verse-canvas verse-column poem-stanzas"
+      data-preserve-whitespace={poem.preserveWhitespace ? 'true' : 'false'}
+      set:html={poem.content}
+    />
+
+    <footer class="poem-colophon verse-column">
+      <div class="colophon-line">
+        {poem.compositionNote ? (
+          <span class="composition-note">&mdash; {poem.compositionNote}</span>
+        ) : (
+          <time datetime={poem.date} class="composition-note">{publishedDate}</time>
+        )}
+      </div>
+
+      {poem.categories.length > 0 && (
+        <div class="poem-categories">
+          {poem.categories.map((cat) => (
+            <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+          ))}
+        </div>
+      )}
+    </footer>
+
+    {(newerPoem || olderPoem) && (
+      <nav class="adjacent-nav verse-column" aria-label="Adjacent poems">
+        <div class="adjacent-cell">
+          {olderPoem && (
+            <a href={`/poems/${olderPoem.slug}`} class="adjacent-link">
+              <span class="adjacent-dir">&larr; Earlier Poem</span>
+              <span class="adjacent-title">{olderPoem.title}</span>
+            </a>
+          )}
+        </div>
+        <div class="adjacent-cell adjacent-cell--right">
+          {newerPoem && (
+            <a href={`/poems/${newerPoem.slug}`} class="adjacent-link">
+              <span class="adjacent-dir">Newer Poem &rarr;</span>
+              <span class="adjacent-title">{newerPoem.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .poem-sheet {
+    padding-top: var(--space-3);
+  }
+
+  .poem-header {
+    margin-bottom: var(--space-6);
+  }
+
+  .back-row {
+    margin-bottom: var(--space-6);
+  }
+
+  .back-link {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    text-decoration: none;
+    letter-spacing: 0.03em;
+  }
+
+  .back-link:hover {
+    color: var(--accent-primary);
+  }
+
+  .poem-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-2xl);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .poem-epigraph {
+    margin: 0.85rem 0 0;
+    font-style: italic;
+    color: var(--ink-secondary);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  .poem-artwork {
+    margin-block: 0 var(--space-6);
+  }
+
+  .poem-artwork img {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .poem-artwork figcaption {
+    margin-top: 0.55rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .poem-stanzas {
+    padding-block: var(--space-3) var(--space-6);
+  }
+
+  .poem-colophon {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-7);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .composition-note {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.96rem;
+    color: var(--ink-muted);
+  }
+
+  .poem-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .adjacent-nav {
+    border-top: 1px solid var(--border-hairline);
+    padding-top: var(--space-6);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .adjacent-cell--right {
+    text-align: right;
+  }
+
+  .adjacent-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    text-decoration: none;
+  }
+
+  .adjacent-dir {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .adjacent-title {
+    font-family: var(--font-serif);
+    font-size: 1.02rem;
+    color: var(--ink-primary);
+  }
+
+  .adjacent-link:hover .adjacent-title {
+    color: var(--accent-primary);
+  }
+
+  @media (max-width: 560px) {
+    .adjacent-nav {
+      grid-template-columns: 1fr;
+    }
+    .adjacent-cell--right {
+      text-align: left;
+    }
+  }
+</style>

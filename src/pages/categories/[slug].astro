@@ -1,0 +1,200 @@
+---
+import EntryCard from '../../components/EntryCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
+import type { CategoryDetail } from '../../lib/wp/types';
+
+export async function getStaticPaths() {
+  const categories = await getAllCategories();
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: CategoryDetail;
+}
+
+const { category } = Astro.props;
+const entries = await getUnifiedEntries({ categorySlug: category.slug, limit: 100 });
+const postCount = entries.filter((e) => e.entityType === 'post').length;
+const poemCount = entries.filter((e) => e.entityType === 'poem').length;
+---
+
+<BaseLayout
+  title={category.name}
+  description={category.description ?? `Posts and poems filed under ${category.name}.`}
+  pagefindIgnore={true}
+>
+  <div class="site-container">
+    <header class="cat-header reading-column" data-accent={category.accentToken}>
+      <div class="back-row">
+        <a href="/categories" class="back-link">&larr; All Categories</a>
+      </div>
+
+      <div class="cat-badge-row">
+        <span class="cat-theme-pill">
+          <span class="cat-dot" aria-hidden="true"></span>
+          Category
+        </span>
+      </div>
+
+      <h1>{category.name}</h1>
+      {category.description && <p class="cat-description">{category.description}</p>}
+
+      {entries.length > 0 && (
+        <div class="entity-tabs" role="toolbar" aria-label="Filter category by entity type">
+          <button type="button" class="tab-btn is-selected" data-entity-filter="all">
+            All <span class="tab-count">{entries.length}</span>
+          </button>
+          {postCount > 0 && (
+            <button type="button" class="tab-btn" data-entity-filter="post">
+              Posts <span class="tab-count">{postCount}</span>
+            </button>
+          )}
+          {poemCount > 0 && (
+            <button type="button" class="tab-btn" data-entity-filter="poem">
+              Poems <span class="tab-count">{poemCount}</span>
+            </button>
+          )}
+        </div>
+      )}
+    </header>
+
+    <section class="entries-list reading-column" id="category-entries-list" aria-label={`Entries in ${category.name}`}>
+      {entries.length === 0 ? (
+        <p class="empty-state">No entries have been published in this category yet.</p>
+      ) : (
+        entries.map((entry) => <EntryCard entry={entry} showEntityBadge={true} />)
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initEntityTabs() {
+    const list = document.getElementById('category-entries-list');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-entity-filter]');
+    if (!list || buttons.length === 0) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.entityFilter || 'all';
+        buttons.forEach((b) => b.classList.toggle('is-selected', b === btn));
+
+        const cards = list.querySelectorAll<HTMLElement>('[data-entity-type]');
+        cards.forEach((card) => {
+          const visible = target === 'all' || card.dataset.entityType === target;
+          card.style.display = visible ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  initEntityTabs();
+  document.addEventListener('astro:page-load', initEntityTabs);
+</script>
+
+<style>
+  .cat-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: var(--space-4);
+  }
+
+  .back-row {
+    margin-bottom: var(--space-5);
+  }
+
+  .back-link {
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .cat-badge-row {
+    margin-bottom: 0.65rem;
+  }
+
+  .cat-theme-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--cat-bg);
+    color: var(--cat-ink);
+    border: 1px solid var(--cat-border);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .cat-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: var(--cat-dot);
+  }
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .cat-description {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-lg);
+  }
+
+  .entity-tabs {
+    margin-top: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    padding: 0.32rem 0.78rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .tab-btn.is-selected {
+    background: var(--ink-primary);
+    color: var(--surface-paper);
+    border-color: var(--ink-primary);
+  }
+
+  .tab-count {
+    opacity: 0.72;
+    margin-left: 0.2rem;
+  }
+
+  .empty-state {
+    padding-block: var(--space-7);
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+</style>

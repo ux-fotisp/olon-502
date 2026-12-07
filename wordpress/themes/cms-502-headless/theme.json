@@ -1,0 +1,101 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "appearanceTools": true,
+    "layout": {
+      "contentSize": "640px",
+      "wideSize": "860px"
+    },
+    "color": {
+      "defaultPalette": false,
+      "defaultGradients": false,
+      "customGradient": false,
+      "palette": [
+        { "slug": "paper", "color": "#faf8f5", "name": "Paper" },
+        { "slug": "warm-stone", "color": "#f2efe9", "name": "Warm Stone" },
+        { "slug": "ink", "color": "#1c1b19", "name": "Ink" },
+        { "slug": "muted-ink", "color": "#66625b", "name": "Muted Ink" },
+        { "slug": "terracotta", "color": "#a65a3e", "name": "Terracotta" },
+        { "slug": "sage", "color": "#4f6b58", "name": "Sage" },
+        { "slug": "slate", "color": "#4b596b", "name": "Slate" }
+      ]
+    },
+    "typography": {
+      "dropCap": false,
+      "customFontSize": true,
+      "fontFamilies": [
+        {
+          "name": "Editorial Serif",
+          "slug": "serif",
+          "fontFamily": "Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Times New Roman', serif"
+        },
+        {
+          "name": "Clean Sans",
+          "slug": "sans",
+          "fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif"
+        },
+        {
+          "name": "Monospace",
+          "slug": "mono",
+          "fontFamily": "'JetBrains Mono', Consolas, 'Courier New', monospace"
+        }
+      ],
+      "fontSizes": [
+        { "slug": "small", "size": "0.875rem", "name": "Small" },
+        { "slug": "medium", "size": "1.0625rem", "name": "Body" },
+        { "slug": "large", "size": "1.3125rem", "name": "Lead / Verse Large" },
+        { "slug": "x-large", "size": "1.75rem", "name": "Section Title" },
+        { "slug": "xx-large", "size": "2.375rem", "name": "Display Title" }
+      ]
+    },
+    "spacing": {
+      "units": ["px", "rem", "em"]
+    }
+  },
+  "styles": {
+    "color": {
+      "background": "#faf8f5",
+      "text": "#1c1b19"
+    },
+    "typography": {
+      "fontFamily": "var(--wp--preset--font-family--serif)",
+      "fontSize": "var(--wp--preset--font-size--medium)",
+      "lineHeight": "1.75"
+    },
+    "blocks": {
+      "core/verse": {
+        "typography": {
+          "fontFamily": "var(--wp--preset--font-family--serif)",
+          "fontSize": "1.125rem",
+          "lineHeight": "1.9"
+        },
+        "spacing": {
+          "padding": {
+            "top": "0.5rem",
+            "bottom": "0.5rem",
+            "left": "0.25rem",
+            "right": "0.25rem"
+          }
+        }
+      },
+      "core/quote": {
+        "border": {
+          "left": {
+            "color": "#a65a3e",
+            "style": "solid",
+            "width": "2px"
+          }
+        },
+        "spacing": {
+          "padding": {
+            "left": "1.25rem"
+          }
+        },
+        "typography": {
+          "fontStyle": "italic"
+        }
+      }
+    }
+  }
+}

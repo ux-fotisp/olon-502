@@ -1,0 +1,307 @@
+# ==============================================================================
+# CMS 502 — Ready-to-Use WPGraphQL Queries
+# Test directly inside WP Admin -> GraphQL -> GraphiQL IDE (`http://localhost:8080/wp-admin`)
+# ==============================================================================
+
+# 1. Site Overview & Navigation Menus
+query GetSiteOverviewAndMenus {
+  cms502SiteOverview {
+    siteTitle
+    siteTagline
+    frontendUrl
+    publishedPostsCount
+    publishedPoemsCount
+  }
+  primaryMenu: menuItems(where: { location: PRIMARY }) {
+    nodes {
+      id
+      label
+      path
+    }
+  }
+  footerMenu: menuItems(where: { location: FOOTER }) {
+    nodes {
+      id
+      label
+      path
+    }
+  }
+}
+
+# 2. Home Landing Page ("What This Is" & "How It Started" + Curated Entries)
+query GetHomePage {
+  cms502HomePage {
+    pageId
+    title
+    heroHeadline
+    heroSubheadline
+    whatThisIs
+    howItStarted
+    primaryCtaLabel
+    primaryCtaPath
+    extraContent
+    curatedEntries {
+      databaseId
+      slug
+      title
+      uri
+      entityType
+      date
+      summary
+      epigraph
+      compositionNote
+      audioUrl
+      readingTimeMins
+      isFeatured
+      featuredImageUrl
+      featuredImageAlt
+      categories {
+        name
+        slug
+        accentToken
+      }
+    }
+  }
+}
+
+# 3. About Page (Structured Placeholder Ready for Future Design)
+query GetAboutPage {
+  cms502AboutPage {
+    pageId
+    title
+    leadStatement
+    content
+    colophonNote
+    featuredImageUrl
+    featuredImageAlt
+  }
+}
+
+# 4. Unified Chronological Stream (Interleaved Posts + Poems, Optional Category Filter)
+query GetUnifiedEntries($first: Int = 30, $entityType: String, $categorySlug: String) {
+  cms502Entries(first: $first, entityType: $entityType, categorySlug: $categorySlug) {
+    databaseId
+    slug
+    title
+    uri
+    entityType
+    date
+    summary
+    epigraph
+    compositionNote
+    audioUrl
+    readingTimeMins
+    isFeatured
+    featuredImageUrl
+    featuredImageAlt
+    categories {
+      name
+      slug
+      accentToken
+    }
+  }
+}
+
+# 5. All Prose Posts
+query GetAllPosts($first: Int = 50) {
+  posts(first: $first, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) {
+    nodes {
+      databaseId
+      slug
+      title
+      date
+      excerpt
+      postFields {
+        readingTimeMins
+        isFeatured
+      }
+      featuredImage {
+        node {
+          sourceUrl
+          altText
+          mediaDetails {
+            width
+            height
+          }
+        }
+      }
+      categories {
+        nodes {
+          name
+          slug
+          categoryFields {
+            accentToken
+          }
+        }
+      }
+    }
+  }
+}
+
+# 6. Single Prose Post by Slug
+query GetPostBySlug($slug: ID!) {
+  post(id: $slug, idType: SLUG) {
+    databaseId
+    slug
+    title
+    date
+    modified
+    excerpt
+    content
+    postFields {
+      readingTimeMins
+      isFeatured
+    }
+    author {
+      node {
+        name
+        slug
+        description
+      }
+    }
+    featuredImage {
+      node {
+        sourceUrl
+        altText
+        caption
+      }
+    }
+    categories {
+      nodes {
+        name
+        slug
+        categoryFields {
+          accentToken
+        }
+      }
+    }
+  }
+}
+
+# 7. All Poems
+query GetAllPoems($first: Int = 50) {
+  poems(first: $first, where: { status: PUBLISH, orderby: { field: DATE, order: DESC } }) {
+    nodes {
+      databaseId
+      slug
+      title
+      date
+      content
+      poemFields {
+        epigraph
+        compositionNote
+        audioUrl
+        preserveWhitespace
+        isFeatured
+      }
+      featuredImage {
+        node {
+          sourceUrl
+          altText
+        }
+      }
+      categories {
+        nodes {
+          name
+          slug
+          categoryFields {
+            accentToken
+          }
+        }
+      }
+    }
+  }
+}
+
+# 8. Single Poem by Slug
+query GetPoemBySlug($slug: ID!) {
+  poem(id: $slug, idType: SLUG) {
+    databaseId
+    slug
+    title
+    date
+    modified
+    content
+    poemFields {
+      epigraph
+      compositionNote
+      audioUrl
+      preserveWhitespace
+      isFeatured
+    }
+    author {
+      node {
+        name
+        slug
+      }
+    }
+    featuredImage {
+      node {
+        sourceUrl
+        altText
+        caption
+      }
+    }
+    categories {
+      nodes {
+        name
+        slug
+        categoryFields {
+          accentToken
+        }
+      }
+    }
+  }
+}
+
+# 9. Shared Thematic Categories Across Posts & Poems
+query GetCategories {
+  categories(first: 50, where: { hideEmpty: false }) {
+    nodes {
+      databaseId
+      name
+      slug
+      description
+      categoryFields {
+        accentToken
+        totalEntriesCount
+      }
+    }
+  }
+}
+
+# 10. Passwordless Token-Verified Draft Preview (Used by Netlify `/preview` Function)
+query GetDraftPreview($id: Int!, $token: String!) {
+  cms502DraftPreview(id: $id, token: $token) {
+    databaseId
+    entityType
+    status
+    hasAutosaveOverlay
+    slug
+    title
+    date
+    modified
+    excerpt
+    content
+    featuredImageUrl
+    featuredImageAlt
+    readingTimeMins
+    epigraph
+    compositionNote
+    audioUrl
+    preserveWhitespace
+    heroHeadline
+    heroSubheadline
+    whatThisIs
+    howItStarted
+    primaryCtaLabel
+    primaryCtaPath
+    leadStatement
+    colophonNote
+    categories {
+      name
+      slug
+      accentToken
+    }
+  }
+}

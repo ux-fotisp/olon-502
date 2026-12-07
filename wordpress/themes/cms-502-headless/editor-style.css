@@ -1,0 +1,38 @@
+/* Calm Literary Writing Canvas inside Gutenberg (Posts, Poems & Pages) */
+
+.editor-styles-wrapper {
+  background-color: #faf8f5 !important;
+  color: #1c1b19 !important;
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  line-height: 1.75;
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+.editor-styles-wrapper .wp-block-post-title {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: #1c1b19;
+  margin-bottom: 1.5rem;
+}
+
+/* Verse / Stanza preservation for Poems */
+.editor-styles-wrapper pre.wp-block-verse {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif !important;
+  font-size: 1.125rem;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  background: transparent;
+  border-left: 2px solid rgba(166, 90, 62, 0.25);
+  padding: 0.5rem 0 0.5rem 1.25rem;
+  color: #1c1b19;
+}
+
+.editor-styles-wrapper hr.wp-block-separator {
+  border: none;
+  border-top: 1px solid #d9d3c7;
+  max-width: 6rem;
+  margin: 2.5rem auto;
+}

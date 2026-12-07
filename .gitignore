@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+.netlify/
+
+# Build-time mirrored WordPress media cache
+public/_wp-media/
+
+# Environment secrets (never commit .env!)
+.env
+.env.*
+!.env.example
+
+# WordPress local secrets, backups & packaged zips
+wordpress/.env
+wordpress/dist-zips/
+wordpress/backups/
+
+# OS / Editor files
+.DS_Store
+Thumbs.db

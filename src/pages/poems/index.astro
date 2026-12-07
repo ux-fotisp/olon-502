@@ -1,0 +1,153 @@
+---
+import EntryCard from '../../components/EntryCard.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
+
+const [poems, allCategories] = await Promise.all([
+  getUnifiedEntries({ entityType: 'poem', limit: 100 }),
+  getAllCategories(),
+]);
+
+const activeCategorySlugs = new Set(poems.flatMap((p) => p.categories.map((c) => c.slug)));
+const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slug));
+---
+
+<BaseLayout
+  title="Poems"
+  description="Poetry with preserved stanza spacing, lineation, and optional spoken-word readings."
+  pagefindIgnore={true}
+>
+  <div class="site-container">
+    <header class="archive-header verse-column">
+      <p class="eyebrow">Poetry Room</p>
+      <h1>Poems</h1>
+      <p class="archive-subtitle">Stanzas, late-hour lines, and fragments kept whole.</p>
+
+      {poemCategories.length > 0 && (
+        <div class="filter-bar" role="toolbar" aria-label="Filter poems by category">
+          <button type="button" class="filter-chip is-selected" data-filter-poem-cat="all">
+            All <span class="chip-count">{poems.length}</span>
+          </button>
+          {poemCategories.map((cat) => (
+            <button
+              type="button"
+              class="filter-chip"
+              data-filter-poem-cat={cat.slug}
+              data-accent={cat.accentToken}
+            >
+              {cat.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <section class="entries-list verse-column" id="poems-archive-list" aria-label="Published poems">
+      {poems.length === 0 ? (
+        <p class="empty-state">No poems have been published yet.</p>
+      ) : (
+        poems.map((entry) => <EntryCard entry={entry} showEntityBadge={false} />)
+      )}
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initPoemFilter() {
+    const container = document.getElementById('poems-archive-list');
+    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-poem-cat]');
+    if (!container || buttons.length === 0) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.filterPoemCat || 'all';
+        buttons.forEach((b) => b.classList.toggle('is-selected', b === btn));
+
+        const cards = container.querySelectorAll<HTMLElement>('[data-categories]');
+        cards.forEach((card) => {
+          const cats = (card.dataset.categories || '').split(',').filter(Boolean);
+          const visible = target === 'all' || cats.includes(target);
+          card.style.display = visible ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  initPoemFilter();
+  document.addEventListener('astro:page-load', initPoemFilter);
+</script>
+
+<style>
+  .archive-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: var(--space-4);
+  }
+
+  .eyebrow {
+    margin: 0 0 0.4rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent-primary);
+    font-weight: 600;
+  }
+
+  h1 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: var(--text-3xl);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .archive-subtitle {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-lg);
+  }
+
+  .filter-bar {
+    margin-top: var(--space-5);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .filter-chip {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    padding: 0.32rem 0.78rem;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .filter-chip.is-selected {
+    background: var(--ink-primary);
+    color: var(--surface-paper);
+    border-color: var(--ink-primary);
+  }
+
+  .chip-count {
+    opacity: 0.7;
+    margin-left: 0.2rem;
+  }
+
+  .empty-state {
+    padding-block: var(--space-7);
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+</style>
