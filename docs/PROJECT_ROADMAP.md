@@ -1,0 +1,216 @@
+# Project Roadmap — Olon 502 (`wp-jamstack-cms-502`)
+
+**Document Role:** Authoritative Cross-Functional Delivery Roadmap (BackEnd · FrontEnd · Design · QA)  
+**Target Release:** `v1.0` Public Launch (`ux-fotisp/olon-502` on Netlify Free + Headless WordPress)  
+**Source Baseline:** Completed Chunks 1–6 & Local/Netlify Transfer Chunks A–D; Remaining Scope: Chunk 7 (UX Art-Direction & Production Cutover)
+
+---
+
+## 1. Executive PM Summary & Project Health Snapshot
+
+| Health Dimension | Status | Current Assessment |
+| :--- | :--- | :--- |
+| **Overall MVP Completion** | **~80% Complete (Green)** | Core WordPress schema, `WPGraphQL` API, Astro 5 SSG/SSR build, SHA-256 media mirror, Pagefind search, Netlify Forms skeleton, and local/Netlify verification scripts are built and verified. |
+| **Remaining `v1.0` Scope** | **~20% Remaining (Chunk 7)** | Bespoke visual art-direction for **Home** and **About**, SVGO extraction of brand emblems (`symbols-images-draft/`), self-hosted WOFF2 typography/OG polish, live cloud WordPress + Netlify provisioning, and end-to-end cloud QA. |
+| **Monthly Run-Rate Budget** | **\$0.00–\$2.50/mo (On Target)** | Netlify Free (\$0.00), Pagefind WASM (\$0.00), `WPGraphQL` + `cms-502-core` (\$0.00), and WordPress Host Mode A/B/C (\$0.00 Docker/LocalWP + Tunnel or Free VPS; ~\$2.00–\$2.50/mo shared PHP host). |
+| **Primary Schedule Gate** | **Design → FrontEnd → Integration** | `FE-01`, `FE-02`, and `FE-03` depend directly on `DS-01`..`DS-03`; cloud QA (`QA-01`..`QA-03`) gates on `BE-02`..`BE-04` and `FE-04`. |
+
+### Critical-Path & Cross-Team Dependency Graph
+
+```mermaid
+flowchart LR
+  subgraph M1["M1: Backend Verification and Design Direction"]
+    BE01["BE-01: Live Docker npm run wp:verify"]
+    DS01["DS-01: Home Visual Art-Direction"]
+    DS02["DS-02: About Editorial Layout"]
+    DS03["DS-03: SVG Symbol Curation and SVGO"]
+  end
+
+  subgraph M2["M2: Frontend Craft and Cloud Provisioning"]
+    DS04["DS-04: Typography, Contrast and OG Art"]
+    FE03["FE-03: Astro Symbol Components (< 4 KB)"]
+    FE01["FE-01: Bespoke Home (index.astro)"]
+    FE02["FE-02: Bespoke About (about.astro)"]
+    FE05["FE-05: WOFF2 Fonts and og-default.png"]
+    BE02["BE-02: Cloud WordPress Host and Zips"]
+    FE04["FE-04: Netlify Import, Env and Forms"]
+  end
+
+  subgraph M3["M3: Integration, Content and Webhooks"]
+    BE03["BE-03: Settings -> Jamstack 502 Wiring"]
+    BE04["BE-04: Launch Content and Initial Backup"]
+    QA01["QA-01: WP to Astro Build and Media Mirror"]
+    QA02["QA-02: Live Preview and Publish Loop"]
+    QA03["QA-03: Netlify Forms and Honeypot Audit"]
+  end
+
+  subgraph M4["M4: Final Quality Gate and v1.0 Go-Live"]
+    QA04["QA-04: WCAG 2.2 AA and Mobile Verse Audit"]
+    QA05["QA-05: Lighthouse >= 98 and robots.txt"]
+    LAUNCH["v1.0 Production Launch"]
+  end
+
+  DS01 --> DS02
+  DS01 --> FE01
+  DS02 --> FE02
+  DS03 --> FE03
+  FE03 --> FE01
+  FE03 --> FE02
+  DS01 --> DS04
+  DS02 --> DS04
+  DS04 --> FE05
+
+  BE01 --> BE02
+  BE02 --> FE04
+  BE02 --> BE03
+  FE04 --> BE03
+  BE03 --> BE04
+
+  BE04 --> QA01
+  FE04 --> QA01
+  BE03 --> QA02
+  FE04 --> QA02
+  FE04 --> QA03
+
+  FE01 --> QA04
+  FE02 --> QA04
+  FE03 --> QA04
+  FE05 --> QA04
+  FE01 --> QA05
+  FE02 --> QA05
+  FE05 --> QA05
+  QA01 --> QA05
+
+  QA01 --> LAUNCH
+  QA02 --> LAUNCH
+  QA03 --> LAUNCH
+  QA04 --> LAUNCH
+  QA05 --> LAUNCH
+```
+
+---
+
+## 2. Pillar 1 — BackEnd (`wordpress/` & Headless CMS Hosting)
+
+### 2.1 Completed Baseline (Chunks 1–2)
+
+- [x] **Core Plugin (`wordpress/plugins/cms-502-core/`):**
+  - Registered `poem` Custom Post Type (`class-cpt-poems.php`) alongside prose `post`, sharing thematic `category` terms.
+  - Implemented `Post.postFields` (`readingTimeMins` auto-computed at ~200 wpm, `isFeatured`), `Poem.poemFields` (`epigraph`, `compositionNote`, `audioUrl` media picker, `preserveWhitespace`, `isFeatured`), and `Category.categoryFields` (`accentToken` enum: `neutral`, `terracotta`, `sage`, `slate`, `ink` via `CMS_502_Content_Meta::ACCENT_TOKENS`; `totalEntriesCount`).
+  - Added semantic singleton fields for `RootQuery.cms502HomePage` (`heroHeadline`, `heroSubheadline`, `whatThisIs`, `howItStarted`, `primaryCtaLabel`, `primaryCtaPath`, `curatedEntryIds`/`curatedEntries`, `extraContent`) and `RootQuery.cms502AboutPage` (`title`, `leadStatement`, `content`, `featuredImageUrl`, `featuredImageAlt`, `colophonNote`).
+  - Built `class-studio-ux.php` (calm **502 Writing Studio** dashboard widget, Comments/pingbacks/XML-RPC disabled, WP version headers stripped, nonce + capability sanitization).
+  - Built `class-netlify-sync.php` (`cms_502_settings`, PHP `shutdown`-dispatched non-blocking Netlify Build Hook POST with 15s cooldown transient, Admin Bar **⚡ Publish to Netlify** trigger) and `class-graphql-api.php` (internal Gutenberg permalink normalizer, unified `cms502Entries`, passwordless `cms502DraftPreview(id, token)` using constant-time `hash_equals()` and `wp_get_post_autosave()`).
+- [x] **Headless Theme (`wordpress/themes/cms-502-headless/`):**
+  - Configured `theme.json` + `editor-style.css` literary serif canvas hiding 60+ legacy Gutenberg widget blocks, plus `index.php` 302 `Headless Public Redirect` for logged-out visitors.
+- [x] **Packaging, Verification & Backup Scripts (`wordpress/`):**
+  - Created `wordpress/docker-compose.yml` + `wordpress/scripts/bootstrap-wp.sh`, `wordpress/graphql-queries.graphql`, POSIX-clean `.NET ZipArchive` bundler `package-zips.ps1` (`npm run wp:package` → `wordpress/dist-zips/cms-502-core.zip` & `cms-502-headless.zip`), `verify-graphql.ps1` (`npm run wp:verify`), `backup-content.ps1` (`npm run wp:backup` exporting `database.sql`, `content.wxr.xml`, `uploads.tar.gz`), and `restore-content.ps1`.
+
+### 2.2 Needed for `v1.0` Launch
+
+| ID | Task | Priority | Dependencies | Target Files / Systems | Definition of Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **BE-01** | Live Docker `npm run wp:verify` Sign-Off | **P0** | Docker Desktop running | `wordpress/docker-compose.yml`, `wordpress/scripts/verify-graphql.ps1`, `wordpress/graphql-queries.graphql` | `docker compose up -d` completes `wp-setup` cleanly; `npm run wp:verify` passes all `php -l` syntax checks, all 10 live `/graphql` assertions, and `cms502DraftPreview` token validation against `http://localhost:8080/graphql` with zero errors. |
+| **BE-02** | Provision Production Near-Zero-Cost WordPress Host & Activate Bundles | **P0** | `BE-01` | `wordpress/scripts/package-zips.ps1`, `wordpress/dist-zips/cms-502-core.zip`, `wordpress/dist-zips/cms-502-headless.zip`, Cloud WP Host | Hosting Mode selected (Mode A: LocalWP/Docker + Cloudflare Tunnel at \$0/mo; Mode B: Always-Free VPS at \$0/mo; or Mode C: ~\$2/mo shared PHP host behind `cms.<yourdomain>`). Permalinks set to **Post name** (`/%postname%/`); only **WPGraphQL** installed externally; fresh `npm run wp:package` `.zip` archives uploaded and activated; `Home` & `About` pages assigned under **Settings → Reading**; `/graphql` reachable over HTTPS. |
+| **BE-03** | Configure Production **Settings → Jamstack 502** | **P0** | `BE-02`, `FE-04` | WordPress **Settings → Jamstack 502** (`cms_502_settings`), `wordpress/plugins/cms-502-core/`, `wordpress/themes/cms-502-headless/index.php` | **Jamstack Frontend URL** set to live Netlify origin; **Netlify Build Hook URL** (`WordPress 502 Publish`) saved; **Draft Preview Secret Token** generated (32+ random alphanumeric chars) matching Netlify `CMS_502_PREVIEW_SECRET`; **Headless Public Redirect** enabled so logged-out root requests `302`-redirect to Netlify while `/wp-admin` and `/graphql` remain accessible. |
+| **BE-04** | Author Real `v1.0` Launch Content & Capture Baseline Backup | **P0** | `BE-02`, `BE-03` | WordPress `wp-admin` Writing Studio, `wordpress/scripts/backup-content.ps1`, `wordpress/backups/` | Starter/placeholder items replaced with real launch **Home** fields (`heroHeadline`, `heroSubheadline`, `whatThisIs`, `howItStarted`, `primaryCtaLabel`, `primaryCtaPath`, `curatedEntries`), **About** fields (`leadStatement`, body, `featuredImage`, `colophonNote`), initial **Categories** with intentional `accentToken` assignments, and launch **Posts** & **Poems** (including verified `epigraph`, `compositionNote`, and optional `.mp3`/`.m4a` `audioUrl`). Initial snapshot captured via `npm run wp:backup` (`database.sql`, `content.wxr.xml`, `uploads.tar.gz`). |
+
+### 2.3 Post-`v1.0` Backlog
+
+* **`BE-05` — Declarative Extra Writing Rooms & Scheduled Off-Site Backups:** Register additional literary content types (e.g., *Fragments*, *Short Stories*, *Letters*) declaratively via the `cms_502_extra_entities` filter in `class-cpt-poems.php`, and schedule automated off-site archiving of `npm run wp:backup` snapshots.
+
+---
+
+## 3. Pillar 2 — FrontEnd (`src/`, `public/`, `scripts/`, Netlify Edge)
+
+### 3.1 Completed Baseline (Chunks 3–6 & Transfer Chunks A–D)
+
+- [x] **Astro 5 + Netlify Hybrid Architecture:** Configured `astro.config.mjs` (`astro ^5.5.0`, `@astrojs/netlify ^6.2.0`, `@astrojs/rss`, `@astrojs/sitemap`) and schema-validated `netlify.toml` (`publish = "dist"`, `command = "npm run build"`, `NODE_VERSION = "22"`, `node_bundler = "esbuild"`, `[template] incoming-hooks = ["WordPress"]`, immutable `/_wp-media/*` CDN cache headers).
+- [x] **Typed Data Layer & Media Mirror (`src/lib/wp/`):** Built Zod-validated `WPGraphQL` client (`src/lib/wp/client.ts`) with automatic offline **Seed Studio** fallback (`src/lib/wp/seed.ts`, `WP_FORCE_SEED`) and deterministic build-time SHA-256 mirror (`src/lib/wp/media-mirror.ts`) caching WordPress images and Poem `.mp3`/`.m4a` audio into `public/_wp-media/`.
+- [x] **Core Routes, Search, SEO & Forms:** Delivered `/`, `/about`, `/posts`, `/posts/[slug]`, `/poems`, `/poems/[slug]`, `/categories`, `/categories/[slug]`, `/rss.xml`, `/robots.txt` (`src/pages/robots.txt.ts`), `/api/search-index.json`, `/thank-you`, `/404`, and SSR `/preview` (`src/pages/preview.astro`, `prerender = false`). Integrated **Pagefind** WASM search (`Cmd/Ctrl + K` in `SearchModal.astro` + dev JSON fallback) and SSR-safe **Netlify Forms** (`public/__forms.html` + `ReaderSubscribeForm.astro`).
+- [x] **Developer & Transfer Tooling (`scripts/`):** Built `start-local.ps1` (`npm run local`, auto-provisioning `.env` / `wordpress/.env`), `preview-dist.mjs` (`npm run preview` & `verify:local`), `verify-netlify-ready.mjs` (`npm run verify:netlify`), `npm run verify`, and `deploy-netlify.ps1` (`npm run netlify:transfer`).
+
+### 3.2 Needed for `v1.0` Launch
+
+| ID | Task | Priority | Dependencies | Target Files / Systems | Definition of Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **FE-01** | Implement Bespoke **Home** (`src/pages/index.astro`) per `DS-01` | **P0** | `DS-01`, `FE-03` | `src/pages/index.astro`, `src/components/EntryCard.astro`, `src/components/ReaderSubscribeForm.astro` | Starter slot layout upgraded to `DS-01` visual choreography while preserving all `data-home-slot` contracts (`heroHeadline`, `heroSubheadline`, `whatThisIs`, `howItStarted`, `extraContent`, `curatedEntries`, `ReaderSubscribeForm`), `WebSite` JSON-LD, `pagefindIgnore={true}`, and zero-FOUC Light/Dark theme parity. |
+| **FE-02** | Implement Bespoke **About** (`src/pages/about.astro`) per `DS-02` | **P0** | `DS-02`, `FE-03` | `src/pages/about.astro`, `src/layouts/BaseLayout.astro`, `src/components/ReaderSubscribeForm.astro` | Starter layout upgraded to `DS-02` composition while preserving `data-about-slot` bindings (`title`, `leadStatement`, `featuredImageUrl`/`featuredImageAlt`, `content`, `colophonNote`, `ReaderSubscribeForm`), `data-pagefind-meta="entity:About"`, and graceful degradation when `featuredImageUrl` is omitted. |
+| **FE-03** | Extract `< 4 KB` `currentColor` Astro `<Symbol />` Components | **P0** | `DS-03` | `src/components/symbols/` (e.g., `SymbolMark.astro`), `src/pages/index.astro`, `src/pages/about.astro` | Clean single-motif SVG vectors from `DS-03` packaged as typed Astro components under `src/components/symbols/`, each strictly `< 4 KB`, using `fill="currentColor"` with tight `viewBox` bounds and `aria-hidden="true"` (or accessible `title`), rendering crisply against `--ink-primary` / `--accent-primary` in both Light Paper and Dark Evening modes. |
+| **FE-04** | Import `ux-fotisp/olon-502` on Netlify Free, Set Env Vars & Enable Forms | **P0** | `BE-02` | Netlify UI / `netlify.toml`, `public/__forms.html`, `scripts/deploy-netlify.ps1` | Repository `ux-fotisp/olon-502` (`main`) imported into Netlify Free (\$0/mo); `WP_GRAPHQL_URL` scoped to **Builds + Functions**; `CMS_502_PREVIEW_SECRET` marked as secret and scoped to **Builds + Functions** (excluding *Post processing*); **WordPress 502 Publish** Build Hook generated; **Netlify Forms → Enable form detection** activated followed by a clean redeploy registering `quiet-dispatch` from `dist/__forms.html`. |
+| **FE-05** | Self-Hosted WOFF2 Font Preloading & Default OpenGraph Image | **P1** | `DS-04` | `public/fonts/`, `public/og-default.png`, `src/layouts/BaseLayout.astro`, `src/styles/tokens.css` | Editorial serif/sans WOFF2 font subset files committed in `public/fonts/`, preloaded cleanly in `BaseLayout.astro` with `@font-face` (`font-display: swap`) mapped to `--font-serif` / `--font-sans` in `tokens.css`; `public/og-default.png` wired as fallback `og:image` / `twitter:image` when entries lack a `featuredImageUrl`. |
+
+### 3.3 Post-`v1.0` Backlog
+
+* **`FE-06` — Custom Domain, SSL & Build-Time Per-Entry OG Cards:** Attach the production custom domain and DNS in Netlify with automatic Let’s Encrypt SSL, and add build-time generation of minimalist typographic OpenGraph share cards for individual Poems and Posts.
+
+---
+
+## 4. Pillar 3 — Design (UX Architecture, Visual Art-Direction & Brand Symbols)
+
+### 4.1 Completed Baseline (Chunk 4 & Draft Symbol Prep)
+
+- [x] **Figma-Mapped Token System (`src/styles/tokens.css` & `global.css`):** Implemented Light Paper (`#faf8f5` `--surface-paper`, `#1c1b19` `--ink-primary`, `#9e5338` `--accent-primary`) and Dark Evening (`[data-theme="dark"]`: `#141312`, `#ede9e1`, `#d6896c`) palettes switched before first paint in `BaseLayout.astro`.
+- [x] **Semantic Category Accent Tokens:** Defined 5 synced Category palettes (`neutral`, `terracotta`, `sage`, `slate`, `ink`) via `[data-accent="*"]` across both themes.
+- [x] **Literary Reading Measures:** Differentiated prose (`--measure-prose: 64ch` via `.reading-column`) from verse (`--measure-verse: 54ch` via `.verse-column` and `.verse-canvas` with `white-space: pre-wrap`, `line-height: 1.95`).
+- [x] **Raw Brand Symbol Draft Sheets (`symbols-images-draft/`):** Prepared two vectorized emblem sheets via `visioncortex VTracer 1.0.0` (`2752 x 1536` artboards, `fill="#000000"`): `symbols-batch.svg` (~129 KB) and `Symbols-batch-2.svg` (~337 KB).
+
+### 4.2 Needed for `v1.0` Launch
+
+| ID | Task | Priority | Dependencies | Target Files / Systems | Definition of Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **DS-01** | **Home Landing Page** Visual Art-Direction | **P0** | None | Figma / `src/pages/index.astro` design spec | Approved desktop + mobile visual specification for **Home** (*Hero*, *What This Is*, *How It Started*, optional *Extra Blocks*, *Selected Reading*, and *Quiet Dispatch* subscribe module), defining editorial grid/split-column pacing, typographic scale, hairline dividers, and exact symbol placements. |
+| **DS-02** | **About Page** Editorial Layout & Colophon Composition | **P0** | `DS-01` | Figma / `src/pages/about.astro` design spec | Approved **About** composition covering `title`, `leadStatement`, archival `featuredImage` framing, essay body rhythm, `colophonNote` treatment, and `ReaderSubscribeForm` correspondence block with visual parity to Home. |
+| **DS-03** | **SVG Brand Symbol Curation & SVGO Optimization** | **P0** | None | `symbols-images-draft/symbols-batch.svg`, `symbols-images-draft/Symbols-batch-2.svg` | Selected emblem motifs isolated from the ~129 KB and ~337 KB `2752 x 1536` `VTracer` sheets into individual tight-cropped `viewBox` SVG masters, simplified via SVGO to `< 4 KB` per symbol, and normalized to `fill="currentColor"` (zero hardcoded `#000000` fills). |
+| **DS-04** | **Typography, Contrast & Default OG Card Sign-Off** | **P1** | `DS-01`, `DS-02` | `src/styles/tokens.css`, `src/styles/global.css`, `public/og-default.png` | Final editorial serif/sans WOFF2 font pairing signed off; Light Paper and Dark Evening contrast ratios verified across all tokens; `320px–414px` mobile poetry wrapping/hanging-indent behavior specified so long verse lines wrap cleanly without horizontal scroll; `1200 x 630` `public/og-default.png` artwork delivered. |
+
+### 4.3 Post-`v1.0` Backlog
+
+* **`DS-05` — Netlify Branch Split-Testing UX Experiments:** Design alternative Home hero or reading-list layout variants on a secondary Git branch to evaluate reader engagement using Netlify’s zero-code Split Testing traffic slider.
+
+---
+
+## 5. Pillar 4 — QA (Integration, Accessibility, Performance & Launch Readiness)
+
+### 5.1 Completed Baseline (Chunks 2, 6 & Local/Netlify Chunks A–D)
+
+- [x] **Production Build & Netlify Pre-Flight Gate (`npm run verify`):** Automated pipeline executing `astro build` → `pagefind --site dist` → `verify:netlify` (`scripts/verify-netlify-ready.mjs` 17-point Netlify readiness audit) → `verify:local` (`scripts/preview-dist.mjs --smoke-test` 14-route live HTTP smoke test).
+- [x] **Local Launcher & Fallback Verification (`npm run local`):** PowerShell 5.1 `scripts/start-local.ps1` verified for automatic `.env` / `wordpress/.env` provisioning, Docker detection, and seamless **Seed Studio** startup when Docker is stopped.
+- [x] **Backend GraphQL & Lint Suite (`npm run wp:verify`):** Implemented `wordpress/scripts/verify-graphql.ps1` covering `php -l` syntax checks and 10 live `/graphql` queries plus preview secret rejection tests.
+
+### 5.2 Needed for `v1.0` Launch
+
+| ID | Task | Priority | Dependencies | Target Files / Systems | Definition of Done |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **QA-01** | Live WP ↔ Astro Build & Image/Audio Media-Mirror Verification | **P0** | `BE-04`, `FE-04` | `src/lib/wp/client.ts`, `src/lib/wp/media-mirror.ts`, `public/_wp-media/`, Netlify Build logs | Production Netlify build pulls live WordPress entities (confirming zero Seed Studio fallback leakage); every featured image, inline image, and Poem `.mp3`/`.m4a` file resolves from `/_wp-media/<sha256>-<name>.<ext>` with `200 OK` and `immutable` cache headers and zero references to the WordPress origin hostname in rendered HTML. |
+| **QA-02** | Live WordPress → `/preview` & *Publish* → Netlify CDN Loop Verification | **P0** | `BE-03`, `FE-04` | `src/pages/preview.astro`, `wordpress/plugins/cms-502-core/`, `wordpress/themes/cms-502-headless/index.php` | Valid `/preview?id=<id>&token=<secret>` renders unpublished drafts and `wp_get_post_autosave()` edits with `Cache-Control: private, no-store, no-cache, must-revalidate` and `X-Robots-Tag: noindex, nofollow`; invalid/missing token returns `403`; clicking *Publish* or **⚡ Publish to Netlify** triggers PHP `shutdown` hook (`HTTP 200`) and updates live Netlify CDN in ~30–60s; logged-out visit to WP root redirects cleanly to Netlify. |
+| **QA-03** | Live Netlify Forms `quiet-dispatch`, `/thank-you` & Honeypot Check | **P0** | `FE-04` | `public/__forms.html`, `src/components/ReaderSubscribeForm.astro`, `src/pages/thank-you.astro` | Live AJAX submission from Home/About records an entry under `quiet-dispatch` in Netlify **Forms**; non-JS form submit routes cleanly to `/thank-you`; test submission populating `bot-field` (`netlify-honeypot`) is silently filtered as spam. |
+| **QA-04** | WCAG 2.2 AA Accessibility & Mobile (`320px–414px`) Verse Fidelity Audit | **P0** | `FE-01`, `FE-02`, `FE-03`, `FE-05` | All routes (`/`..`/404`), `src/styles/tokens.css`, `src/components/SearchModal.astro`, `scripts/preview-dist.mjs` | Zero WCAG 2.2 AA contrast failures across Light Paper, Dark Evening, and all 5 `[data-accent="*"]` pills; full keyboard navigation (`Tab`, focus rings, `Cmd/Ctrl + K` SearchModal focus trap/Escape, audio player controls); Poem `.verse-column` (`54ch`) & `.verse-canvas` (`white-space: pre-wrap`) preserve stanza breaks and leading indents without horizontal overflow across `320px–414px`; `npm run verify` passes 100% post-Chunk 7A edits. |
+| **QA-05** | Lighthouse ≥ 98 Core Web Vitals & Staging `robots.txt` Audit | **P1** | `FE-01`, `FE-02`, `FE-05`, `QA-01` | Production & Deploy Preview URLs, `src/pages/robots.txt.ts`, `sitemap-index.xml`, `/rss.xml` | Lighthouse mobile/desktop scores ≥ 98 across Performance, Accessibility, Best Practices, and SEO on `/`, `/about`, `/posts/[slug]`, and `/poems/[slug]`; Netlify Deploy Preview URL serves `Disallow: /` from `/robots.txt`; Production `/robots.txt` advertises `Allow: /` and `Sitemap:` pointing to valid `sitemap-index.xml`; `/rss.xml` validates cleanly. |
+
+### 5.3 Post-`v1.0` Backlog
+
+* **`QA-06` — Backup & Disaster-Recovery Restore Drill:** Execute a timed end-to-end recovery rehearsal using `npm run wp:backup` and `wordpress/scripts/restore-content.ps1 -NewSiteUrl` between local Docker and cloud WordPress, verifying zero content, meta, or media loss.
+
+---
+
+## 6. Milestone Execution Sequence (`M1` → `M4`) & PM Risk Register
+
+### 6.1 Milestone Execution Sequence
+
+| Milestone | Gate Name | Included Work Items | Exit Gate Criteria |
+| :--- | :--- | :--- | :--- |
+| **`M1`** | **Backend Verification & Design Art-Direction** | `BE-01`, `DS-01`, `DS-02`, `DS-03` | `npm run wp:verify` passes on local Docker; Figma layouts for Home & About and SVGO-optimized `< 4 KB` symbol masters are signed off. |
+| **`M2`** | **Frontend Craft, Typography & Cloud Provisioning** | `DS-04`, `FE-03`, `FE-01`, `FE-02`, `FE-05`, `BE-02`, `FE-04` | Bespoke Home/About, `<Symbol />` components, WOFF2 fonts, and `og-default.png` pass local `npm run verify`; cloud WordPress (`WPGraphQL` + `.zip`s) and Netlify Free site (env vars + Forms detection) are live. |
+| **`M3`** | **Integration, Launch Content & Webhook Wiring** | `BE-03`, `BE-04`, `QA-01`, `QA-02`, `QA-03` | WordPress ↔ Netlify webhooks and `CMS_502_PREVIEW_SECRET` are wired; real launch content is authored and backed up; live media mirroring, `/preview`, auto-publish, and `quiet-dispatch` forms pass QA. |
+| **`M4`** | **Final Quality Gate & `v1.0` Public Launch** | `QA-04`, `QA-05` | WCAG 2.2 AA, `320px–414px` mobile verse fidelity, Lighthouse ≥ 98, staging/prod `robots.txt`, and final `npm run verify` pass with zero P0/P1 defects; `v1.0` declared live. |
+
+### 6.2 PM Risk Register
+
+| Risk | Likelihood | Impact | Mitigation & Owner |
+| :--- | :--- | :--- | :--- |
+| **Silent Seed Studio Fallback in Production (`WP_GRAPHQL_URL` unreachable from Netlify build container)** | Medium | High | **BackEnd + QA (`BE-02`, `QA-01`):** Verify WordPress `/graphql` is publicly reachable over HTTPS (never `localhost:8080`) and inspect live build pages/logs during `QA-01` to confirm real WP posts/poems replace Seed Studio fixtures. |
+| **`/preview` Returns `401`/`403` Due to Secret Mismatch or Netlify Secrets Controller Scope** | Medium | High | **FrontEnd + BackEnd (`FE-04`, `BE-03`, `QA-02`):** Ensure `CMS_502_PREVIEW_SECRET` is scoped strictly to **Builds + Functions** (excluding *Post processing* when marked secret) and matches **Settings → Jamstack 502** verbatim. |
+| **Netlify Forms (`quiet-dispatch`) Silently Drops Submissions** | Medium | Medium | **FrontEnd + QA (`FE-04`, `QA-03`):** Enable **Forms → Enable form detection** in Netlify UI *before* triggering a fresh deploy so Netlify parses `dist/__forms.html`, and verify with a live test submission in `QA-03`. |
+| **Linux PHP Host Rejects Windows-Zipped Plugin/Theme Archives** | Low | Medium | **BackEnd (`BE-02`):** Never use Windows `Compress-Archive`; always generate `cms-502-core.zip` and `cms-502-headless.zip` via `npm run wp:package` (`package-zips.ps1` using `.NET ZipArchive` POSIX forward slashes). |
+| **Raw `VTracer` SVGs (`129–337 KB`) Inflate HTML Payload & Break Dark Mode** | High *(if skipped)* | Medium | **Design + FrontEnd (`DS-03`, `FE-03`):** Enforce `< 4 KB` SVGO budget per extracted `<Symbol />` component and replace all hardcoded `fill="#000000"` with `fill="currentColor"`. |
+| **Long Poem Lines Overflow or Clip on `320px–414px` Viewports** | Medium | Medium | **Design + QA (`DS-04`, `QA-04`):** Validate `.verse-column` (`54ch`) and `.verse-canvas` (`white-space: pre-wrap`) line-wrapping across `320px–414px` viewports during `DS-04` and `QA-04`. |

@@ -26,7 +26,7 @@ A minimalist, near-zero-cost **Headless WordPress + Astro 5 Jamstack Content Man
 | **[Content Model & WordPress Backend (`docs/CONTENT_MODEL_AND_BACKEND.md`)](./docs/CONTENT_MODEL_AND_BACKEND.md)** | Entity-relationship diagram, custom fields for Posts/Poems/Home/About/Categories, `WPGraphQL` contract, and Gutenberg writing studio hardening. |
 | **[Design System, Frontend & SVG Assets (`docs/DESIGN_SYSTEM_AND_FRONTEND.md`)](./docs/DESIGN_SYSTEM_AND_FRONTEND.md)** | Figma-aligned CSS tokens (`src/styles/tokens.css`), Light/Dark palettes, route SSG/SSR matrix, Pagefind + Netlify Forms architecture, and `symbols-images-draft/` audit. |
 | **[Operations, Security & Troubleshooting (`docs/OPERATIONS_AND_SECURITY.md`)](./docs/OPERATIONS_AND_SECURITY.md)** | Environment variable scope rules, security threat-mitigation matrix, backup/restore/migration SOPs, secret rotation, and troubleshooting playbook. |
-| **[Project Ledger & Upcoming Roadmap (`docs/ROADMAP_AND_NEXT_STEPS.md`)](./docs/ROADMAP_AND_NEXT_STEPS.md)** | Completed deliverables (**Chunks 1–6**) and detailed spec for **Chunk 7** (custom Home & About UX design pass + live cloud WordPress connection). |
+| **[Project Roadmap (`docs/PROJECT_ROADMAP.md`)](./docs/PROJECT_ROADMAP.md)** | Unified cross-functional PM roadmap across **BackEnd**, **FrontEnd**, **Design**, and **QA** (completed baseline, `v1.0` launch tasks, milestones `M1`–`M4`, and risk register). |
 | **[WordPress Backend Quickstart (`wordpress/README.md`)](./wordpress/README.md)** | Docker Compose, LocalWP GUI, and ~$2 shared PHP host setup instructions. |
 
 ---
