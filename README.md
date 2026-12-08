@@ -27,6 +27,7 @@ A minimalist, near-zero-cost **Headless WordPress + Astro 5 Jamstack Content Man
 | **[Design System, Frontend & SVG Assets (`docs/DESIGN_SYSTEM_AND_FRONTEND.md`)](./docs/DESIGN_SYSTEM_AND_FRONTEND.md)** | Figma-aligned CSS tokens (`src/styles/tokens.css`), Light/Dark palettes, route SSG/SSR matrix, Pagefind + Netlify Forms architecture, and `symbols-images-draft/` audit. |
 | **[Operations, Security & Troubleshooting (`docs/OPERATIONS_AND_SECURITY.md`)](./docs/OPERATIONS_AND_SECURITY.md)** | Environment variable scope rules, security threat-mitigation matrix, backup/restore/migration SOPs, secret rotation, and troubleshooting playbook. |
 | **[Project Roadmap (`docs/PROJECT_ROADMAP.md`)](./docs/PROJECT_ROADMAP.md)** | Unified cross-functional PM roadmap across **BackEnd**, **FrontEnd**, **Design**, and **QA** (completed baseline, `v1.0` launch tasks, milestones `M1`–`M4`, and risk register). |
+| **[BackEnd QA Audit (`docs/BACKEND_QA_AUDIT.md`)](./docs/BACKEND_QA_AUDIT.md)** | Remaining BackEnd tasks (`BE-01`..`BE-05`), installed QA dependencies (`PHP 8.3`, Docker), 5 remediated defects, and full static + live runtime QA pass matrix. |
 | **[WordPress Backend Quickstart (`wordpress/README.md`)](./wordpress/README.md)** | Docker Compose, LocalWP GUI, and ~$2 shared PHP host setup instructions. |
 
 ---

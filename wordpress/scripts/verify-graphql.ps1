@@ -17,13 +17,31 @@
 
 param (
     [string]$Endpoint      = "http://localhost:8080/graphql",
-    [string]$PreviewSecret = "preview-secret-502-change-in-prod"
+    [string]$PreviewSecret = ""
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 $WordPressDir = Split-Path -Parent $PSScriptRoot
 $ComposeFile  = Join-Path $WordPressDir "docker-compose.yml"
+$EnvFile      = Join-Path $WordPressDir ".env"
+
+if ([string]::IsNullOrWhiteSpace($PreviewSecret)) {
+    if (Test-Path $EnvFile) {
+        foreach ($line in Get-Content $EnvFile) {
+            if ($line -match '^\s*CMS_502_PREVIEW_SECRET\s*=\s*(.+?)\s*$') {
+                $PreviewSecret = $Matches[1].Trim('"', "'")
+                break
+            }
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($PreviewSecret) -and -not [string]::IsNullOrWhiteSpace($env:CMS_502_PREVIEW_SECRET)) {
+        $PreviewSecret = $env:CMS_502_PREVIEW_SECRET
+    }
+    if ([string]::IsNullOrWhiteSpace($PreviewSecret)) {
+        $PreviewSecret = "preview-secret-502-change-in-prod"
+    }
+}
 
 function Assert-Condition {
     param (
@@ -55,7 +73,7 @@ $ContainerId = (docker compose -f $ComposeFile ps -q wordpress 2>$null)
 if ($ContainerId) {
     docker compose -f $ComposeFile exec -T wordpress sh -c '
         set -e
-        for f in $(find /var/www/html/wp-content/plugins/cms-502-core /var/www/html/wp-content/themes/cms-502-headless -name "*.php"); do
+        for f in $(find /var/www/html/wp-content/plugins/cms-502-core /var/www/html/wp-content/themes/cms-502-headless -type f -name \*.php); do
             php -l "$f" > /dev/null
         done
     '

@@ -634,19 +634,25 @@ class CMS_502_Netlify_Sync {
 	public static function filter_graphql_cors_headers( array $headers ): array {
 		$opts         = self::get_settings();
 		$frontend_url = ! empty( $opts['frontend_url'] ) ? untrailingslashit( (string) $opts['frontend_url'] ) : '';
+		$wp_origin    = untrailingslashit( home_url() );
 		$origin       = isset( $_SERVER['HTTP_ORIGIN'] ) ? untrailingslashit( esc_url_raw( wp_unslash( $_SERVER['HTTP_ORIGIN'] ) ) ) : '';
 
 		$allowed = array_filter(
 			array(
 				$frontend_url,
+				$wp_origin,
 				'http://localhost:4321',
 				'http://127.0.0.1:4321',
 			)
 		);
 
+		$headers['Vary'] = 'Origin';
+
 		if ( $origin && in_array( $origin, $allowed, true ) ) {
 			$headers['Access-Control-Allow-Origin']      = $origin;
 			$headers['Access-Control-Allow-Credentials'] = 'true';
+		} elseif ( '' !== $origin ) {
+			unset( $headers['Access-Control-Allow-Origin'], $headers['Access-Control-Allow-Credentials'] );
 		}
 
 		return $headers;

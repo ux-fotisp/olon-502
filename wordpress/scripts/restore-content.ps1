@@ -14,7 +14,7 @@ param (
     [string]$NewSiteUrl   = ""
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 
 $WordPressDir = Split-Path -Parent $PSScriptRoot
 $ComposeFile  = Join-Path $WordPressDir "docker-compose.yml"
@@ -40,29 +40,45 @@ if (-not (Test-Path $SqlPath)) {
 
 Write-Host "==> [502 Restore] Restoring from $BackupFolder..." -ForegroundColor Cyan
 
-$ContainerId = (docker compose -f $ComposeFile ps -q wordpress).Trim()
-if ([string]::IsNullOrWhiteSpace($ContainerId)) {
+$ContainerId = (docker compose -f $ComposeFile ps -q wordpress 2>$null | Out-String).Trim()
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($ContainerId)) {
     throw "The 'wordpress' Docker container is not running. Run 'docker compose up -d' first."
 }
 
-docker cp $SqlPath "${ContainerId}:/tmp/cms502-restore.sql"
-docker compose -f $ComposeFile run --rm --no-deps --entrypoint "" wp-setup wp db import /tmp/cms502-restore.sql --path=/var/www/html
-docker compose -f $ComposeFile exec -T wordpress rm -f /tmp/cms502-restore.sql
+cmd /c "type ""$SqlPath"" | docker compose -f ""$ComposeFile"" run -T --rm --no-deps --entrypoint=wp wp-setup db import - --path=/var/www/html"
+if ($LASTEXITCODE -ne 0) {
+    throw "Database import failed from $SqlPath."
+}
 
 if (-not [string]::IsNullOrWhiteSpace($NewSiteUrl)) {
-    $OldUrl = (docker compose -f $ComposeFile run --rm --no-deps --entrypoint "" wp-setup wp option get siteurl --path=/var/www/html).Trim()
+    $OldUrl = (docker compose -f $ComposeFile run --rm --no-deps --entrypoint=wp wp-setup option get siteurl --path=/var/www/html | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to read current siteurl option from WordPress."
+    }
     if ($OldUrl -and ($OldUrl -ne $NewSiteUrl)) {
         Write-Host "==> [502 Restore] Updating site URL ($OldUrl -> $NewSiteUrl)..." -ForegroundColor Cyan
-        docker compose -f $ComposeFile run --rm --no-deps --entrypoint "" wp-setup wp search-replace $OldUrl $NewSiteUrl --all-tables --path=/var/www/html
+        docker compose -f $ComposeFile run --rm --no-deps --entrypoint=wp wp-setup search-replace $OldUrl $NewSiteUrl --all-tables --path=/var/www/html
+        if ($LASTEXITCODE -ne 0) {
+            throw "wp search-replace failed."
+        }
     }
 }
 
 if (Test-Path $UploadsArchive) {
     Write-Host "==> [502 Restore] Extracting media uploads..." -ForegroundColor Cyan
     docker cp $UploadsArchive "${ContainerId}:/tmp/cms502-uploads.tar.gz"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to copy uploads archive into wordpress container."
+    }
     docker compose -f $ComposeFile exec -T wordpress sh -c "tar -xzf /tmp/cms502-uploads.tar.gz -C /var/www/html/wp-content && chown -R www-data:www-data /var/www/html/wp-content/uploads && rm -f /tmp/cms502-uploads.tar.gz"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to extract uploads archive inside wordpress container."
+    }
 }
 
-docker compose -f $ComposeFile run --rm --no-deps --entrypoint "" wp-setup wp rewrite flush --hard --path=/var/www/html
+docker compose -f $ComposeFile run --rm --no-deps --entrypoint=wp wp-setup rewrite flush --hard --path=/var/www/html
+if ($LASTEXITCODE -ne 0) {
+    throw "Failed to flush rewrite rules."
+}
 
 Write-Host "`nRestore complete!" -ForegroundColor Green

@@ -19,11 +19,13 @@ class CMS_502_Studio_UX {
 	 */
 	public static function init(): void {
 		// 1. Disable Comments, Trackbacks, XML-RPC, and WP version leaks.
+		add_action( 'init', array( __CLASS__, 'block_xmlrpc_requests' ), 1 );
 		add_action( 'init', array( __CLASS__, 'disable_comments_and_bloat' ), 20 );
 		add_filter( 'comments_open', '__return_false', 20, 2 );
 		add_filter( 'pings_open', '__return_false', 20, 2 );
 		add_filter( 'comments_array', '__return_empty_array', 10, 2 );
 		add_filter( 'xmlrpc_enabled', '__return_false' );
+		add_filter( 'xmlrpc_methods', '__return_empty_array' );
 		add_filter( 'the_generator', '__return_empty_string' );
 
 		// 2. Clean up Admin Menus, Admin Bar, and Dashboard Widgets.
@@ -39,6 +41,18 @@ class CMS_502_Studio_UX {
 		add_action( 'manage_poem_posts_custom_column', array( __CLASS__, 'render_poem_columns' ), 10, 2 );
 		add_filter( 'manage_edit-category_columns', array( __CLASS__, 'add_category_columns' ) );
 		add_filter( 'manage_category_custom_column', array( __CLASS__, 'render_category_columns' ), 10, 3 );
+	}
+
+	/**
+	 * Block direct XML-RPC requests cleanly with HTTP 403.
+	 */
+	public static function block_xmlrpc_requests(): void {
+		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+			status_header( 403 );
+			header( 'Content-Type: text/plain; charset=utf-8' );
+			echo 'XML-RPC services are disabled on this site.';
+			exit;
+		}
 	}
 
 	/**

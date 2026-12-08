@@ -55,14 +55,24 @@ wp plugin activate cms-502-core
 # 5. Seed Jamstack 502 Bridge Settings
 wp eval '
   $existing = get_option("cms_502_settings", array());
-  if (empty($existing["frontend_url"])) {
-    $existing["frontend_url"] = getenv("JAMSTACK_FRONTEND_URL") ?: "http://localhost:4321";
+  $env_frontend = getenv("JAMSTACK_FRONTEND_URL");
+  $env_hook     = getenv("NETLIFY_BUILD_HOOK_URL");
+  $env_secret   = getenv("CMS_502_PREVIEW_SECRET");
+
+  if (!empty($env_frontend)) {
+    $existing["frontend_url"] = $env_frontend;
+  } elseif (empty($existing["frontend_url"])) {
+    $existing["frontend_url"] = "http://localhost:4321";
   }
-  if (empty($existing["netlify_build_hook"]) && getenv("NETLIFY_BUILD_HOOK_URL")) {
-    $existing["netlify_build_hook"] = getenv("NETLIFY_BUILD_HOOK_URL");
+
+  if (!empty($env_hook)) {
+    $existing["netlify_build_hook"] = $env_hook;
   }
-  if (empty($existing["preview_secret"])) {
-    $existing["preview_secret"] = getenv("CMS_502_PREVIEW_SECRET") ?: wp_generate_password(32, false);
+
+  if (!empty($env_secret)) {
+    $existing["preview_secret"] = $env_secret;
+  } elseif (empty($existing["preview_secret"])) {
+    $existing["preview_secret"] = wp_generate_password(32, false);
   }
   if (!isset($existing["auto_deploy_on_publish"])) {
     $existing["auto_deploy_on_publish"] = 1;
