@@ -14,7 +14,7 @@ param (
     [switch]$Production
 )
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
 
@@ -30,6 +30,9 @@ if (-not (Test-Path $StateFile)) {
     Write-Host "No .netlify/state.json site link found yet." -ForegroundColor Yellow
     Write-Host "Running 'npx netlify-cli init' to connect this repo to your Netlify account..." -ForegroundColor Cyan
     npx --yes netlify-cli init
+    if ($LASTEXITCODE -ne 0) {
+        throw "Netlify CLI init failed with exit code $LASTEXITCODE."
+    }
 }
 
 Write-Host "`n==> [3/3] Deploying to Netlify..." -ForegroundColor Cyan
@@ -38,4 +41,7 @@ if ($Production) {
 } else {
     npx --yes netlify-cli deploy --build
     Write-Host "`nTip: Pass -Production (or push to GitHub main once linked) to publish to your primary domain." -ForegroundColor DarkGray
+}
+if ($LASTEXITCODE -ne 0) {
+    throw "Netlify deploy failed with exit code $LASTEXITCODE."
 }

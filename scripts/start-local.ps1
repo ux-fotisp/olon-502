@@ -38,17 +38,25 @@ if (-not (Test-Path $WpEnv) -and (Test-Path $WpEnvEx)) {
     Write-Host "==> Created local wordpress/.env from wordpress/.env.example" -ForegroundColor Green
 }
 
+# Switch to Continue before invoking native CLIs (npm, docker, docker compose) so
+# Windows PowerShell 5.1 does not treat normal stderr output as a terminating NativeCommandError.
+$ErrorActionPreference = "Continue"
+
 # 2. Ensure npm packages are installed
 if (-not (Test-Path (Join-Path $RepoRoot "node_modules"))) {
     Write-Host "==> Installing npm dependencies..." -ForegroundColor Cyan
     npm install
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error "npm install failed with exit code $LASTEXITCODE."
+        exit $LASTEXITCODE
+    }
 }
 
 # 3. Optional Docker Headless WordPress boot
 if (-not $FrontendOnly) {
     $DockerReady = $false
     if (Get-Command docker -ErrorAction SilentlyContinue) {
-        docker info *> $null
+        & cmd /c "docker info >nul 2>&1"
         if ($LASTEXITCODE -eq 0) {
             $DockerReady = $true
         }
@@ -58,19 +66,22 @@ if (-not $FrontendOnly) {
         Write-Host "==> Docker Desktop detected — starting Headless WordPress Studio..." -ForegroundColor Cyan
         $ComposeFile = Join-Path $RepoRoot "wordpress\docker-compose.yml"
         docker compose -f $ComposeFile up -d
-
-        Write-Host "==> Waiting for WPGraphQL at http://localhost:8080/graphql..." -ForegroundColor Cyan
-        $MaxAttempts = 25
-        for ($i = 1; $i -le $MaxAttempts; $i++) {
-            try {
-                $Probe = Invoke-RestMethod -Uri "http://localhost:8080/graphql" -Method Post -ContentType "application/json" -Body '{"query":"{ __typename }"}' -TimeoutSec 2
-                if ($Probe.data.__typename) {
-                    Write-Host "  [READY] WordPress Studio: http://localhost:8080/wp-admin" -ForegroundColor Green
-                    Write-Host "  [READY] WPGraphQL API:    http://localhost:8080/graphql" -ForegroundColor Green
-                    break
+        if ($LASTEXITCODE -ne 0) {
+            Write-Host "  [WARN] Could not start Docker Compose stack; continuing in Seed Studio mode." -ForegroundColor Yellow
+        } else {
+            Write-Host "==> Waiting for WPGraphQL at http://localhost:8080/graphql..." -ForegroundColor Cyan
+            $MaxAttempts = 25
+            for ($i = 1; $i -le $MaxAttempts; $i++) {
+                try {
+                    $Probe = Invoke-RestMethod -Uri "http://localhost:8080/graphql" -Method Post -ContentType "application/json" -Body '{"query":"{ __typename }"}' -TimeoutSec 2 -ErrorAction Stop
+                    if ($Probe.data.__typename) {
+                        Write-Host "  [READY] WordPress Studio: http://localhost:8080/wp-admin" -ForegroundColor Green
+                        Write-Host "  [READY] WPGraphQL API:    http://localhost:8080/graphql" -ForegroundColor Green
+                        break
+                    }
+                } catch {
+                    Start-Sleep -Seconds 2
                 }
-            } catch {
-                Start-Sleep -Seconds 2
             }
         }
     } else {
@@ -82,3 +93,4 @@ if (-not $FrontendOnly) {
 # 4. Launch Astro Dev Server
 Write-Host "`n==> Starting Olon 502 Jamstack Dev Server at http://localhost:4321..." -ForegroundColor Cyan
 npm run dev
+exit $LASTEXITCODE
