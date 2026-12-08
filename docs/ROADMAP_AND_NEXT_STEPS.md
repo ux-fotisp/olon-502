@@ -30,6 +30,10 @@ This document tracks **everything completed so far (Chunks 1–6)** and **everyt
 - [x] **Chunk 6 — Serverless Draft Preview, Static Search, RSS/SEO & Netlify Forms**
   - Built `/preview` (`prerender = false` Netlify Function) rendering live unpublished WordPress drafts & Gutenberg autosaves.
   - Integrated **Pagefind** static WASM full-text search (`Cmd/Ctrl + K` modal + dev JSON fallback), `/rss.xml`, `sitemap-index.xml`, JSON-LD structured data, and SSR-safe **Netlify Forms** (`public/__forms.html` + `ReaderSubscribeForm.astro` + `/thank-you`).
+- [x] **Local Execution & Netlify Transferability Automation (Chunks A–D)**
+  - Pre-provisioned gitignored `.env` and `wordpress/.env` + smart 1-command launcher `scripts/start-local.ps1` (`npm run local`).
+  - Added offline production preview & 14-route HTTP smoke verifier `scripts/preview-dist.mjs` (`npm run preview` & `npm run verify:local`).
+  - Added Netlify context-aware URLs, staging-safe `src/pages/robots.txt.ts`, 1-click `[template]` WordPress webhook provisioning in `netlify.toml`, pre-flight validator `scripts/verify-netlify-ready.mjs` (`npm run verify:netlify`), and guided CLI transfer script `scripts/deploy-netlify.ps1` (`npm run netlify:transfer`).
 
 ---
 

@@ -8,7 +8,22 @@
 [functions]
   node_bundler = "esbuild"
 
-# Immutable edge caching for Astro bundles and mirrored WordPress media (images & poem audio)
+# Local Netlify CLI (`npx netlify dev`) emulation settings
+[dev]
+  command = "npm run dev"
+  targetPort = 4321
+  port = 8888
+  framework = "#custom"
+
+# 1-Click "Deploy to Netlify" template configuration (auto-provisions a WordPress Build Hook)
+[template]
+  incoming-hooks = ["WordPress"]
+
+[template.environment]
+  WP_GRAPHQL_URL = "Optional on first deploy: Your Headless WordPress /graphql URL (falls back to Seed Studio if blank)"
+  CMS_502_PREVIEW_SECRET = "Shared secret token from WordPress -> Settings -> Jamstack 502"
+
+# Immutable edge caching for content-hashed Astro bundles and SHA-256 mirrored WordPress media
 [[headers]]
   for = "/_astro/*"
   [headers.values]

@@ -1,0 +1,190 @@
+#!/usr/bin/env node
+/**
+ * Local Production Static Preview & HTTP Smoke Verifier (`dist/`)
+ *
+ * Replaces `astro preview` (which @astrojs/netlify does not implement) so
+ * you can preview the exact built `dist/` folder—including Pagefind WASM search,
+ * RSS, Sitemap, robots.txt, and Netlify-style Pretty URLs—100% offline.
+ *
+ * Usage:
+ *   node scripts/preview-dist.mjs              # Serves dist/ on http://localhost:4321
+ *   node scripts/preview-dist.mjs --port 5000  # Custom port
+ *   node scripts/preview-dist.mjs --smoke-test # Starts server, probes all core routes, exits
+ */
+
+import { existsSync, statSync, createReadStream } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import http from 'node:http';
+import path from 'node:path';
+
+const distDir = path.resolve(process.cwd(), 'dist');
+
+if (!existsSync(distDir)) {
+  console.error('[502 preview] Missing dist/ directory. Run `npm run build` first.');
+  process.exit(1);
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.gif': 'image/gif',
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.wasm': 'application/wasm',
+  '.pagefind': 'application/octet-stream',
+  '.pf_meta': 'application/octet-stream',
+  '.pf_index': 'application/octet-stream',
+  '.pf_fragment': 'application/octet-stream',
+};
+
+function resolveStaticFile(urlPathname) {
+  const decoded = decodeURIComponent(urlPathname.split('?')[0] || '/');
+  const normalized = path.posix.normalize(decoded);
+  const candidate = path.resolve(distDir, `.${normalized}`);
+
+  // Prevent directory traversal outside dist/
+  if (!candidate.startsWith(distDir)) {
+    return null;
+  }
+
+  if (existsSync(candidate)) {
+    const stat = statSync(candidate);
+    if (stat.isFile()) {
+      return candidate;
+    }
+    if (stat.isDirectory()) {
+      const indexHtml = path.join(candidate, 'index.html');
+      if (existsSync(indexHtml)) {
+        return indexHtml;
+      }
+    }
+  }
+
+  // Netlify Pretty URL fallback (`/about` -> `dist/about/index.html` or `dist/about.html`)
+  const dirIndex = path.join(candidate, 'index.html');
+  if (existsSync(dirIndex)) {
+    return dirIndex;
+  }
+  const htmlExt = `${candidate}.html`;
+  if (existsSync(htmlExt)) {
+    return htmlExt;
+  }
+
+  return null;
+}
+
+const server = http.createServer(async (req, res) => {
+  const reqUrl = req.url || '/';
+  const resolved = resolveStaticFile(reqUrl);
+
+  if (resolved) {
+    const ext = path.extname(resolved).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'X-Content-Type-Options': 'nosniff',
+    });
+    createReadStream(resolved).pipe(res);
+    return;
+  }
+
+  // Netlify 404.html fallback
+  const notFoundPage = path.join(distDir, '404.html');
+  if (existsSync(notFoundPage)) {
+    const html = await readFile(notFoundPage);
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('404 Not Found');
+});
+
+const args = process.argv.slice(2);
+const isSmokeTest = args.includes('--smoke-test');
+const portFlagIndex = args.indexOf('--port');
+const requestedPort =
+  portFlagIndex !== -1 && args[portFlagIndex + 1]
+    ? Number(args[portFlagIndex + 1])
+    : Number(process.env.PORT || 4321);
+
+if (isSmokeTest) {
+  server.listen(0, '127.0.0.1', async () => {
+    const address = server.address();
+    const port = typeof address === 'object' && address ? address.port : 4321;
+    const base = `http://127.0.0.1:${port}`;
+
+    const checks = [
+      { path: '/', expectStatus: 200, expectMatch: '502' },
+      { path: '/posts', expectStatus: 200, expectMatch: 'Posts' },
+      { path: '/posts/on-keeping-a-small-notebook', expectStatus: 200, expectMatch: 'On Keeping a Small Notebook' },
+      { path: '/poems', expectStatus: 200, expectMatch: 'Poems' },
+      { path: '/poems/room-502-after-rain', expectStatus: 200, expectMatch: 'Room 502, After Rain' },
+      { path: '/categories', expectStatus: 200, expectMatch: 'Categories' },
+      { path: '/categories/night-notes', expectStatus: 200, expectMatch: 'Night Notes' },
+      { path: '/about', expectStatus: 200, expectMatch: 'About' },
+      { path: '/rss.xml', expectStatus: 200, expectMatch: '<rss' },
+      { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
+      { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },
+      { path: '/__forms.html', expectStatus: 200, expectMatch: 'quiet-dispatch' },
+      { path: '/pagefind/pagefind.js', expectStatus: 200, expectMatch: '' },
+      { path: '/non-existent-route-502', expectStatus: 404, expectMatch: '404' },
+    ];
+
+    console.log(`==> [502 Local Smoke Test] Probing built site at ${base}...`);
+    let failures = 0;
+
+    for (const check of checks) {
+      try {
+        const res = await fetch(`${base}${check.path}`);
+        const text = await res.text();
+        const statusOk = res.status === check.expectStatus;
+        const bodyOk = !check.expectMatch || text.includes(check.expectMatch);
+
+        if (statusOk && bodyOk) {
+          console.log(`  [PASS] HTTP ${res.status} ${check.path}`);
+        } else {
+          failures++;
+          console.error(
+            `  [FAIL] ${check.path} — expected HTTP ${check.expectStatus} containing "${check.expectMatch}", got HTTP ${res.status}`,
+          );
+        }
+      } catch (err) {
+        failures++;
+        console.error(`  [FAIL] ${check.path} — ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
+
+    server.closeAllConnections?.();
+    server.close(() => {
+      if (failures > 0) {
+        console.error(`\nSmoke test failed (${failures} check(s) failed).`);
+        process.exitCode = 1;
+        return;
+      }
+      console.log('\nALL 14 LOCAL PRODUCTION ROUTES VERIFIED!');
+      process.exitCode = 0;
+    });
+  });
+} else {
+  server.listen(requestedPort, () => {
+    console.log(`\n  502 Local Production Preview running at:`);
+    console.log(`  -> http://localhost:${requestedPort}\n`);
+    console.log(`  (Serving static dist/ + Pagefind search. Press Ctrl+C to stop.)`);
+  });
+}

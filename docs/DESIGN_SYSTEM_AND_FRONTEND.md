@@ -1,60 +1,88 @@
-# Design System & Jamstack Frontend — Olon 502
+# Design System, Frontend Engineering & Visual Assets — Olon 502
 
-The Jamstack frontend is built with **Astro 5** and `@astrojs/netlify` at the repository root, using semantic HTML, Astro View Transitions (`<ClientRouter />`), and a **Figma-aligned CSS Custom Property token layer**—keeping templates clean, readable, and approachable for a UX designer without utility-class clutter.
-
----
-
-## 1. Design Token Architecture (`src/styles/tokens.css`)
-
-All visual decisions are centralized in [`src/styles/tokens.css`](../src/styles/tokens.css) so colors, typography, reading widths, and spacing map 1:1 to Figma Variables:
-
-* **Surface & Ink Tokens (Light Paper & Dark Evening Modes):**
-  * `--surface-paper`, `--surface-card`, `--surface-subtle`, `--surface-hover`
-  * `--ink-primary`, `--ink-secondary`, `--ink-muted`
-  * `--border-hairline`, `--border-strong`, `--accent-primary`
-  * Theme state is stored in `localStorage` (`cms502-theme`) and applied before first paint in `BaseLayout.astro` to prevent flash of unstyled theme across page transitions.
-* **Editorial Typography & Distinct Measures:**
-  * `--font-serif` (literary reading & verse stack), `--font-sans` (UI metadata & navigation), `--font-mono` (technical badges & shortcuts).
-  * `--measure-prose: 64ch` — Comfortable long-form essay line width.
-  * `--measure-verse: 54ch` — Intimate poetic framing where line breaks and stanza spacing (`white-space: pre-wrap`) carry structural weight.
-* **5 Semantic Category Accent Tokens (`[data-accent="..."]`):**
-  * `neutral` · `terracotta` · `sage` · `slate` · `ink`
-  * Automatically theme `<CategoryPill />` badges, category cards, and category headers in both light and dark modes.
+Technical and UX-engineering specification for the **Astro 5** frontend (`src/`, `public/`), Figma-aligned CSS token architecture, dual-engine search, Netlify Forms skeleton, and draft brand symbol assets.
 
 ---
 
-## 2. Frontend Routes & Components Inventory
+## 1. Design Token Specification (`src/styles/tokens.css`)
 
-### Pages (`src/pages/`)
-| Route | File | Rendering Mode | Purpose |
+All visual tokens live in [`src/styles/tokens.css`](../src/styles/tokens.css) and switch instantaneously via `<html data-theme="light|dark">` before first paint (`BaseLayout.astro`).
+
+### Surface & Ink Palette
+| CSS Custom Property | Light Paper Mode (Default) | Dark Evening Mode (`[data-theme="dark"]`) | Semantic Role |
 | :--- | :--- | :--- | :--- |
-| `/` | `src/pages/index.astro` | Static (SSG) | **Home Landing Page** wired to `cms502HomePage` (*Hero*, *What This Is*, *How It Started*, *Curated Reading*, *Newsletter*). Modular semantic starter ready for Chunk 7 visual design. |
-| `/about` | `src/pages/about.astro` | Static (SSG) | **About Page** wired to `cms502AboutPage` (*Lead Statement*, *Story*, *Artwork*, *Colophon*, *Contact/Subscribe*). Modular semantic starter ready for Chunk 7 visual design. |
-| `/posts` | `src/pages/posts/index.astro` | Static (SSG) | Prose archive with instant client-side Category filter chips. |
-| `/posts/[slug]` | `src/pages/posts/[slug].astro` | Static (SSG) | Distraction-free prose reader (`64ch`), reading time, category pills, `BlogPosting` JSON-LD, and adjacent post links. |
-| `/poems` | `src/pages/poems/index.astro` | Static (SSG) | Poetry Room archive with Category filter chips and spoken-word audio indicators. |
-| `/poems/[slug]` | `src/pages/poems/[slug].astro` | Static (SSG) | Dedicated Poetry Canvas (`54ch`), italic epigraph, `<PoemAudioPlayer />`, whitespace-locked `.verse-canvas`, composition note colophon, and adjacent poem links. |
-| `/categories` | `src/pages/categories/index.astro` | Static (SSG) | Directory of shared thematic Categories accented by each category’s semantic token. |
-| `/categories/[slug]` | `src/pages/categories/[slug].astro` | Static (SSG) | Unified chronological stream of **both Posts and Poems** in that category with `All` / `Posts` / `Poems` filter tabs. |
-| `/preview` | `src/pages/preview.astro` | **Serverless SSR (`prerender = false`)** | Passwordless live WordPress draft & autosave preview via `cms502DraftPreview(id, token)` with `no-store` headers. Supports `/preview?demo=poem` & `/preview?demo=post` in local dev. |
-| `/rss.xml` | `src/pages/rss.xml.ts` | Static (SSG) | Combined chronological RSS 2.0 feed of published Posts and Poems. |
-| `/thank-you` | `src/pages/thank-you.astro` | Static (SSG) | Confirmation page for non-AJAX Netlify Form submissions. |
-| `/404` | `src/pages/404.astro` | Static (SSG) | Calm recovery screen served automatically by Netlify on missing URLs. |
+| `--surface-paper` | `#faf8f5` | `#141312` | Primary reading canvas |
+| `--surface-card` | `#ffffff` | `#1b1a18` | Elevated cards & dialogs |
+| `--surface-subtle` | `#f2efe9` | `#22201d` | Audio player, subscribe box, pills |
+| `--ink-primary` | `#1c1b19` | `#ede9e1` | Body prose, verse stanzas, headings |
+| `--ink-secondary` | `#4a4741` | `#bdb7ad` | Excerpts, epigraphs, secondary copy |
+| `--ink-muted` | `#736e65` | `#8e887e` | Dates, reading time, colophons |
+| `--border-hairline` | `#e4dfd6` | `#2b2925` | Section dividers & card hairlines |
+| `--accent-primary` | `#9e5338` | `#d6896c` | Interactive hover, focus ring, poetry cues |
 
-### Shared Components (`src/components/`)
-* `Header.astro` — Minimalist masthead (`502`), primary navigation, `⌘K` search trigger, dev-only data-source badge (`Live WP` vs. `Seed Studio`), and Light/Dark reading toggle.
-* `Footer.astro` — Quiet colophon with live published Post & Poem counts and RSS link.
-* `EntryCard.astro` — Context-aware summary card adapting its layout for a **Post** vs. a **Poem**.
-* `CategoryPill.astro` — Token-styled thematic pill (`data-accent`).
-* `PoemAudioPlayer.astro` — Accessible spoken-word audio player for Poems with `audioUrl`.
-* `SearchModal.astro` — `Cmd/Ctrl + K` `<dialog>` powered by **Pagefind** WASM full-text search in production and `/api/search-index.json` in `astro dev`.
-* `ReaderSubscribeForm.astro` + `public/__forms.html` — SSR-safe zero-code **Netlify Forms** (`quiet-dispatch`) integration with Akismet & honeypot spam protection.
+### Typography & Reading Measures
+* **Families:**
+  * `--font-serif`: `"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif`
+  * `--font-sans`: `"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
+  * `--font-mono`: `"JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace`
+* **Measures:**
+  * `--measure-prose: 64ch` — Applied via `.reading-column` to Essays/Posts, Home, and About.
+  * `--measure-verse: 54ch` — Applied via `.verse-column` to Poems, paired with `.verse-canvas` (`white-space: pre-wrap`, `line-height: 1.95`) so every line break, stanza space, and leading indent authored in WordPress is preserved verbatim.
+
+### Semantic Category Accent Tokens (`[data-accent="*"]`)
+Synchronized 1:1 with `CMS_502_Content_Meta::ACCENT_TOKENS` in WordPress:
+* `neutral` (Warm Paper/Stone)
+* `terracotta` (Warm Clay `#a65a3e` / `#d6896c`)
+* `sage` (Quiet Botanical `#4f6b58` / `#7ca388`)
+* `slate` (Evening Harbor `#4b596b` / `#8298b2`)
+* `ink` (Monochrome Editorial `#1c1b19` / `#ede9e1`)
 
 ---
 
-## 3. Offline "Seed Studio" UX Design Workflow
+## 2. Route, Rendering & Search Indexing Matrix
 
-You do **not** need WordPress or Docker running to design or iterate on the frontend UI:
-* When `npm run dev` or `npm run build` runs, [`src/lib/wp/client.ts`](../src/lib/wp/client.ts) probes `WP_GRAPHQL_URL` (`http://localhost:8080/graphql` by default).
-* If WordPress is offline—or if `WP_FORCE_SEED=true` is set in `.env`—the client automatically serves the rich literary dataset in [`src/lib/wp/seed.ts`](../src/lib/wp/seed.ts) (3 Posts, 4 Poems, 4 Categories, Home origin story, and About page).
-* As soon as WordPress is online, the exact same templates render live `WPGraphQL` content and mirror uploaded media automatically.
+| Route | Source File | Output Mode | Data Loader | Pagefind Indexed? | SEO / Special Headers |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `/` | `src/pages/index.astro` | Static SSG | `getHomePage()` | Excluded *(hub)* | `WebSite` JSON-LD |
+| `/about` | `src/pages/about.astro` | Static SSG | `getAboutPage()` | **Yes** (`entity:About`) | Canonical + OG tags |
+| `/posts` | `src/pages/posts/index.astro` | Static SSG | `getUnifiedEntries({ entityType: 'post' })` | Excluded *(listing)* | Client category filter |
+| `/posts/[slug]` | `src/pages/posts/[slug].astro` | Static SSG | `getAllPosts()` | **Yes** (`entity:Post`) | `BlogPosting` JSON-LD |
+| `/poems` | `src/pages/poems/index.astro` | Static SSG | `getUnifiedEntries({ entityType: 'poem' })` | Excluded *(listing)* | Client category filter |
+| `/poems/[slug]` | `src/pages/poems/[slug].astro` | Static SSG | `getAllPoems()` | **Yes** (`entity:Poem`) | `CreativeWork` (`Poetry`) JSON-LD |
+| `/categories` | `src/pages/categories/index.astro` | Static SSG | `getAllCategories()` | Excluded *(listing)* | Token-accented cards |
+| `/categories/[slug]` | `src/pages/categories/[slug].astro` | Static SSG | `getUnifiedEntries({ categorySlug })` | Excluded *(listing)* | `All` / `Posts` / `Poems` tabs |
+| `/preview` | `src/pages/preview.astro` | **Serverless SSR (`prerender = false`)** | `getDraftPreview(id, token)` | Excluded | `Cache-Control: private, no-store`, `noindex` |
+| `/rss.xml` | `src/pages/rss.xml.ts` | Static XML | `getUnifiedEntries()` | N/A | RSS 2.0 auto-discovered in `<head>` |
+| `/robots.txt` | `src/pages/robots.txt.ts` | Static TXT | Netlify `CONTEXT` env | N/A | `Disallow: /` on non-prod previews; `Sitemap:` on prod |
+| `/api/search-index.json` | `src/pages/api/search-index.json.ts` | Static JSON | `getUnifiedEntries()` | N/A | Dev-mode search fallback |
+| `/thank-you` | `src/pages/thank-you.astro` | Static SSG | None | Excluded | `noindex` form fallback |
+| `/404` | `src/pages/404.astro` | Static (`dist/404.html`) | None | Excluded | Automatic Netlify CDN 404 page |
+
+---
+
+## 3. Dual-Engine Search & SSR-Safe Netlify Forms
+
+1. **Instant Search (`src/components/SearchModal.astro`):**
+   * Triggered via the header search button or `Cmd/Ctrl + K`.
+   * Dynamically imports `/pagefind/pagefind.js` (`/* @vite-ignore */`) at runtime in production builds (`npm run build`) for full-text WASM search with highlighted `<mark>` excerpts.
+   * Falls back automatically to `/api/search-index.json` during `npm run dev` so search works without running a static build first.
+2. **Netlify Forms with Hybrid SSR (`public/__forms.html` + `ReaderSubscribeForm.astro`):**
+   * Because `@astrojs/netlify` attaches an SSR function for `/preview`, AJAX POSTs to `/` would be intercepted by SSR rather than Netlify’s form handler.
+   * `public/__forms.html` registers the static `quiet-dispatch` schema at deploy time, and `ReaderSubscribeForm.astro` submits URL-encoded (`application/x-www-form-urlencoded`) payloads directly to `/__forms.html`.
+
+---
+
+## 4. Brand Symbol Drafts Audit (`symbols-images-draft/`)
+
+An engineering audit of [`symbols-images-draft/`](../symbols-images-draft/) identified two raw vectorized emblem sheets prepared for our upcoming **Chunk 7A (Home & About Custom UX Design Pass)**:
+
+| File | Dimensions / `viewBox` | Generator | Size | Engineering Notes for Chunk 7A |
+| :--- | :--- | :--- | :--- | :--- |
+| `symbols-batch.svg` | `2752 x 1536` | `visioncortex VTracer 1.0.0` | ~129 KB | High-density traced `<path>` sheet (`fill="#000000"`) containing circular/emblem motifs. |
+| `Symbols-batch-2.svg` | `2752 x 1536` | `visioncortex VTracer 1.0.0` | ~337 KB | Secondary multi-motif traced sheet on a `2752x1536` artboard. |
+
+### Recommended Extraction Pattern for Chunk 7A
+Rather than embedding the raw 129–337 KB full-artboard traces directly into HTML:
+1. Isolate the chosen emblem `<path>` elements into dedicated tight `viewBox` SVGs under `src/components/symbols/` (e.g., `SymbolMark.astro`).
+2. Simplify path anchor density with `svgo` (targeting **< 4 KB** per symbol).
+3. Replace hardcoded `fill="#000000"` with `fill="currentColor"` so every symbol adapts automatically to `--ink-primary` / `--accent-primary` across Light Paper and Dark Evening themes.
