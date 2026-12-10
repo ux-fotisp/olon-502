@@ -78,9 +78,12 @@ wp eval '
     $existing["auto_deploy_on_publish"] = 1;
   }
   if (!isset($existing["deploy_debounce_seconds"])) {
-    $existing["deploy_debounce_seconds"] = 60;
+    $existing["deploy_debounce_seconds"] = 15;
   }
-  if (!isset($existing["redirect_public_frontend"])) {
+  $env_redirect = getenv("REDIRECT_PUBLIC_FRONTEND");
+  if ($env_redirect !== false && $env_redirect !== "") {
+    $existing["redirect_public_frontend"] = ((string) $env_redirect === "1" || strtolower((string) $env_redirect) === "true") ? 1 : 0;
+  } elseif (!isset($existing["redirect_public_frontend"])) {
     $existing["redirect_public_frontend"] = 0;
   }
   update_option("cms_502_settings", $existing);

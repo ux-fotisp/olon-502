@@ -25,6 +25,8 @@ services:
         condition: service_healthy
     ports:
       - "${WP_PORT:-8080}:80"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_NAME: ${MYSQL_DATABASE:-wp_502_cms}
@@ -46,6 +48,8 @@ services:
       wordpress:
         condition: service_started
     user: "33:33"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       WORDPRESS_DB_HOST: db:3306
       WORDPRESS_DB_NAME: ${MYSQL_DATABASE:-wp_502_cms}

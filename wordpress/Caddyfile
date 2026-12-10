@@ -1,0 +1,26 @@
+# ==============================================================================
+# Caddy 2 Reverse Proxy — Olon 502 Mode B (Always-Free Cloud VPS)
+# Automatically issues & renews Let's Encrypt TLS certs for {$CMS_DOMAIN}.
+# ==============================================================================
+
+{$CMS_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Block XML-RPC at the reverse-proxy edge before PHP even executes.
+	@xmlrpc path /xmlrpc.php
+	respond @xmlrpc "XML-RPC services are disabled on this site." 403
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy wordpress:80 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+}

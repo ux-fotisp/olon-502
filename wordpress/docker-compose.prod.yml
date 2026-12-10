@@ -1,0 +1,43 @@
+# ==============================================================================
+# Olon 502 — Mode B Production Overlay (Always-Free Cloud VPS + Caddy HTTPS)
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.prod up -d
+# ==============================================================================
+
+services:
+  wordpress:
+    # Remove raw port 8080 exposure on VPS; all public & admin traffic enters via Caddy TLS (80/443).
+    ports: !override []
+    environment:
+      WORDPRESS_CONFIG_EXTRA: |
+        if (isset($$_SERVER['HTTP_X_FORWARDED_PROTO']) && strpos(strtolower($$_SERVER['HTTP_X_FORWARDED_PROTO']), 'https') !== false) {
+          $$_SERVER['HTTPS'] = 'on';
+        }
+        define('WP_ENVIRONMENT_TYPE', 'production');
+        define('FORCE_SSL_ADMIN', true);
+        define('DISALLOW_FILE_EDIT', true);
+
+  wp-setup:
+    environment:
+      REDIRECT_PUBLIC_FRONTEND: ${REDIRECT_PUBLIC_FRONTEND:-1}
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      wordpress:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      CMS_DOMAIN: ${CMS_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

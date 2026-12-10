@@ -18,9 +18,12 @@ A calm, zero-bloat Headless WordPress writing studio and `WPGraphQL` API built s
   * Redirects logged-out public visitors to the Netlify site when `Headless Public Redirect` is enabled.
 * **`graphql-queries.graphql`** — Ready-to-run GraphQL queries for every page, entity, unified feed (`cms502Entries`), and draft preview (`cms502DraftPreview`).
 * **`scripts/`** — Operational automation:
-  * `bootstrap-wp.sh` — Idempotent local container & content bootstrap.
+  * `bootstrap-wp.sh` — Idempotent local/VPS container & content bootstrap.
+  * `vps-provision.sh` — Ubuntu 22.04/24.04 Mode B Always-Free VPS Docker + UFW + swap + Caddy HTTPS deployer.
+  * `configure-jamstack.ps1` — Programmatic `BE-03` CLI configurator for **Settings → Jamstack 502** (`npm run wp:configure`).
   * `package-zips.ps1` — Builds POSIX-clean `.zip` archives for any WordPress host.
   * `verify-graphql.ps1` — Automated PHP syntax lint + live `/graphql` end-to-end smoke test.
+  * `verify-be03.ps1` — End-to-end Mode B (`Caddyfile`, Compose overlay) + `BE-03` webhook/cooldown/Astro `/preview`/`302` verification (`npm run wp:verify:be03`).
   * `backup-content.ps1` & `restore-content.ps1` — 1-command database (`.sql`), portable WordPress XML (`.wxr.xml`), and media (`uploads.tar.gz`) snapshots.
 
 ---
@@ -69,3 +72,23 @@ A calm, zero-bloat Headless WordPress writing studio and `WPGraphQL` API built s
    * **Netlify Build Hook URL:** Paste your Netlify build hook URL.
    * **Draft Preview Secret Token:** Copy this token and add it in Netlify under **Environment variables** as `CMS_502_PREVIEW_SECRET` (alongside `WP_GRAPHQL_URL=https://your-wp-domain.com/graphql`).
    * Check **Headless Public Redirect** once your WordPress backend is hosted on a cloud subdomain (e.g., `cms.yourdomain.com`).
+
+---
+
+## Quick Start Option 3: Mode B — Always-Free Cloud VPS + Caddy HTTPS (\$0/mo)
+
+1. Provision an Ubuntu 22.04/24.04 Always-Free VPS (Oracle Cloud Always-Free ARM/AMD or similar) and point an `A`/`AAAA` DNS record (`cms.yourdomain.com`) to its public IP.
+2. Clone the repo on the VPS and prepare `wordpress/.env.prod`:
+   ```bash
+   cd wordpress
+   cp .env.prod.example .env.prod
+   # Edit CMS_DOMAIN, WP_SITE_URL, DB/Admin passwords, JAMSTACK_FRONTEND_URL,
+   # NETLIFY_BUILD_HOOK_URL, and CMS_502_PREVIEW_SECRET
+   sudo bash ./scripts/vps-provision.sh
+   ```
+   `vps-provision.sh` installs Docker Engine & Compose, configures UFW (`22/80/443`), adds swap on 1–2 GB micro VMs, boots `docker-compose.yml` + `docker-compose.prod.yml`, and terminates automatic Let's Encrypt TLS via `wordpress/Caddyfile` (blocking `/xmlrpc.php` at the edge and enforcing `noindex, nofollow`).
+3. To update or audit **Settings → Jamstack 502** locally via CLI (`BE-03`):
+   ```powershell
+   npm run wp:configure -- -FrontendUrl "https://your-site.netlify.app" -BuildHookUrl "https://api.netlify.com/build_hooks/..." -RedirectPublicFrontend 1
+   npm run wp:verify:be03
+   ```

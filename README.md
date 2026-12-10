@@ -52,7 +52,9 @@ npm run local
 | `npm run netlify:dev` | Runs `npx netlify-cli dev` (`http://localhost:8888`) to emulate Netlify Functions & headers locally. |
 | `npm run netlify:transfer` | Runs `npm run verify` and launches guided Netlify CLI site linking & deployment. |
 | `npm run wp:package` | Packages POSIX-clean `cms-502-core.zip` and `cms-502-headless.zip` into `wordpress/dist-zips/`. |
+| `npm run wp:configure` | Configures WordPress **Settings → Jamstack 502** (`frontend_url`, Build Hook, preview secret, `302` redirect) via WP-CLI. |
 | `npm run wp:verify` | Runs `php -l` syntax checks and live `WPGraphQL` assertions against `http://localhost:8080/graphql`. |
+| `npm run wp:verify:be03` | Validates Mode B (`Caddyfile`, `docker-compose.prod.yml`) + live webhook dispatch, cooldown, Astro SSR `/preview`, and `302` redirect. |
 | `npm run wp:backup` | Exports `database.sql`, portable `content.wxr.xml`, and `uploads.tar.gz` into `wordpress/backups/`. |
 
 ---
