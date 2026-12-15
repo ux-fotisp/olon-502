@@ -7,10 +7,12 @@
 }
 
 html {
-  background-color: var(--surface-paper);
-  color: var(--ink-primary);
-  font-family: var(--font-serif);
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
   font-size: 16px;
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(68px + env(safe-area-inset-top, 0px));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -21,18 +23,18 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--surface-paper);
-  color: var(--ink-primary);
-  font-size: var(--text-base);
-  line-height: 1.75;
-  transition: background-color 0.2s var(--ease-calm), color 0.2s var(--ease-calm);
+  background-color: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 var(--font-sans);
+  overflow-x: hidden;
+  transition: background-color 0.45s var(--e), color 0.45s var(--e);
 }
 
 a {
   color: inherit;
   text-decoration-color: var(--border-strong);
   text-underline-offset: 0.22em;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition: color 0.25s var(--e), text-decoration-color 0.25s var(--e);
 }
 
 a:hover {
@@ -40,8 +42,15 @@ a:hover {
   text-decoration-color: var(--accent-primary);
 }
 
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -52,6 +61,82 @@ video {
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+/* ==========================================================================
+   Scoped View-Transition Rule for Circular Clip-Path Theme Inversion
+   (Scoped strictly so Astro <ClientRouter /> route swaps remain intact)
+   ========================================================================== */
+html.is-theme-transitioning::view-transition {
+  pointer-events: none;
+}
+
+html.is-theme-transitioning::view-transition-old(root),
+html.is-theme-transitioning::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  pointer-events: none;
+}
+
+html.is-theme-transitioning *,
+html.is-theme-transitioning *::before,
+html.is-theme-transitioning *::after {
+  transition: none !important;
+}
+
+/* ==========================================================================
+   ΩΛΟΝ Orbital Layout & Utility Primitives
+   ========================================================================== */
+.wrap {
+  width: 100%;
+  max-width: var(--container-wide);
+  margin-inline: auto;
+  padding-left: max(clamp(16px, 4.4vw, 64px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 4.4vw, 64px), env(safe-area-inset-right, 0px));
+}
+
+.mono {
+  font: 400 11px/1.4 var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--fg);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  text-decoration: none;
+  cursor: pointer;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  transition:
+    background-color 0.35s var(--e),
+    color 0.35s var(--e),
+    border-color 0.35s var(--e),
+    transform 0.25s var(--e);
+}
+
+.btn:hover,
+.btn.solid {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.btn.solid:hover {
+  background: transparent;
+  color: var(--fg);
+}
+
+.btn:active {
+  transform: scale(0.98);
 }
 
 .site-container {

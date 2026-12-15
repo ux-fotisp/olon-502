@@ -1,4 +1,6 @@
 ---
+import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import { symbolIndexFromSlug } from '../../data/orbital-symbols';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories } from '../../lib/wp/client';
 
@@ -12,7 +14,7 @@ const categories = await getAllCategories();
 >
   <div class="site-container">
     <header class="archive-header reading-column">
-      <p class="eyebrow">Shared Themes</p>
+      <p class="mono eyebrow">01 / Shared Themes</p>
       <h1>Categories</h1>
       <p class="archive-subtitle">
         Themes and moods connecting both prose posts and poems.
@@ -27,10 +29,13 @@ const categories = await getAllCategories();
           data-accent={cat.accentToken}
         >
           <div class="card-top">
-            <span class="accent-swatch" aria-hidden="true"></span>
-            <span class="entry-count">
-              {cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}
+            <span class="card-badge">
+              <span class="accent-swatch" aria-hidden="true"></span>
+              <span class="mono entry-count">
+                {cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}
+              </span>
             </span>
+            <OrbitalGlyph index={symbolIndexFromSlug(cat.slug)} class="cat-glyph" />
           </div>
           <h2>{cat.name}</h2>
           {cat.description && <p>{cat.description}</p>}
@@ -43,32 +48,27 @@ const categories = await getAllCategories();
 <style>
   .archive-header {
     padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--line);
     margin-bottom: var(--space-6);
   }
 
   .eyebrow {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    margin: 0 0 10px;
     color: var(--ink-muted);
-    font-weight: 600;
   }
 
   h1 {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-3xl);
-    line-height: 1.15;
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(44px, 7vw, 76px);
+    line-height: 0.98;
     letter-spacing: -0.02em;
   }
 
   .archive-subtitle {
     margin: 0;
-    color: var(--ink-secondary);
+    color: var(--mute);
     font-size: var(--text-lg);
   }
 
@@ -81,26 +81,32 @@ const categories = await getAllCategories();
   .category-card {
     display: flex;
     flex-direction: column;
-    padding: 1.4rem 1.5rem;
-    border-radius: var(--radius-lg);
+    padding: 1.45rem 1.55rem;
+    border-radius: 20px;
     background-color: var(--surface-card);
-    border: 1px solid var(--border-hairline);
+    border: 1px solid var(--line);
     box-shadow: var(--shadow-card);
     text-decoration: none;
-    transition: transform 0.18s var(--ease-calm), border-color 0.18s ease;
+    transition: transform 0.3s var(--e), border-color 0.3s var(--e), background-color 0.3s var(--e);
   }
 
   .category-card:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
     border-color: var(--cat-dot);
-    color: var(--ink-primary);
+    color: var(--fg);
   }
 
   .card-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .accent-swatch {
@@ -112,9 +118,20 @@ const categories = await getAllCategories();
   }
 
   .entry-count {
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
     color: var(--ink-muted);
+  }
+
+  .category-card :global(.cat-glyph) {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+    opacity: 0.72;
+    transition: rotate 0.5s var(--e), opacity 0.3s var(--e);
+  }
+
+  .category-card:hover :global(.cat-glyph) {
+    rotate: 90deg;
+    opacity: 1;
   }
 
   .category-card h2 {
@@ -129,6 +146,6 @@ const categories = await getAllCategories();
     margin: 0;
     font-size: 0.95rem;
     line-height: 1.6;
-    color: var(--ink-secondary);
+    color: var(--mute);
   }
 </style>

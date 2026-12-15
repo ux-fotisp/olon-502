@@ -1,7 +1,9 @@
 ---
+import { symbolIndexFromSlug } from '../data/orbital-symbols';
 import { formatEditorialDate } from '../lib/wp/format';
 import type { EntrySummary } from '../lib/wp/types';
 import CategoryPill from './CategoryPill.astro';
+import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
 
 interface Props {
   entry: EntrySummary;
@@ -11,6 +13,7 @@ interface Props {
 const { entry, showEntityBadge = true } = Astro.props;
 const isPoem = entry.entityType === 'poem';
 const formattedDate = formatEditorialDate(entry.date, 'short');
+const glyphIndex = symbolIndexFromSlug(entry.slug);
 ---
 
 <article
@@ -18,57 +21,119 @@ const formattedDate = formatEditorialDate(entry.date, 'short');
   data-entity-type={entry.entityType}
   data-categories={entry.categories.map((c) => c.slug).join(',')}
 >
-  <div class="entry-meta-top">
-    {showEntityBadge && (
-      <span class:list={['entity-tag', { 'entity-tag--poem': isPoem }]}>
-        {isPoem ? 'Poem' : 'Post'}
-      </span>
-    )}
-    <time datetime={entry.date}>{formattedDate}</time>
-    {!isPoem && entry.readingTimeMins && (
-      <span class="meta-sep" aria-hidden="true">&middot;</span>
-      <span>{entry.readingTimeMins} min read</span>
-    )}
-    {isPoem && entry.audioUrl && (
-      <span class="meta-sep" aria-hidden="true">&middot;</span>
-      <span class="audio-indicator" title="Includes spoken-word audio reading">Audio reading</span>
-    )}
-  </div>
+  <div class="entry-layout">
+    <a href={entry.uri} class="entry-glyph-link" aria-hidden="true" tabindex="-1">
+      <OrbitalGlyph index={glyphIndex} class="entry-glyph" />
+    </a>
 
-  <h2 class="entry-title">
-    <a href={entry.uri}>{entry.title}</a>
-  </h2>
+    <div class="entry-content">
+      <div class="entry-meta-top">
+        {showEntityBadge && (
+          <span class:list={['entity-tag mono', { 'entity-tag--poem': isPoem }]}>
+            {isPoem ? 'Poem' : 'Post'}
+          </span>
+        )}
+        <time class="mono" datetime={entry.date}>{formattedDate}</time>
+        {!isPoem && entry.readingTimeMins && (
+          <>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span class="mono">{entry.readingTimeMins} min read</span>
+          </>
+        )}
+        {isPoem && entry.audioUrl && (
+          <>
+            <span class="meta-sep" aria-hidden="true">&middot;</span>
+            <span class="audio-indicator mono" title="Includes spoken-word audio reading">
+              Audio reading
+            </span>
+          </>
+        )}
+      </div>
 
-  {isPoem && entry.epigraph && (
-    <p class="entry-epigraph">&ldquo;{entry.epigraph}&rdquo;</p>
-  )}
+      <h2 class="entry-title">
+        <a href={entry.uri}>
+          <span>{entry.title}</span>
+          <span class="entry-arrow" aria-hidden="true">↗</span>
+        </a>
+      </h2>
 
-  {entry.summary && (
-    <p class:list={['entry-summary', { 'entry-summary--verse': isPoem }]}>
-      {entry.summary}
-    </p>
-  )}
+      {isPoem && entry.epigraph && (
+        <p class="entry-epigraph">&ldquo;{entry.epigraph}&rdquo;</p>
+      )}
 
-  <div class="entry-footer">
-    <div class="entry-cats">
-      {entry.categories.map((cat) => (
-        <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
-      ))}
+      {entry.summary && (
+        <p class:list={['entry-summary', { 'entry-summary--verse': isPoem }]}>
+          {entry.summary}
+        </p>
+      )}
+
+      <div class="entry-footer">
+        <div class="entry-cats">
+          {entry.categories.map((cat) => (
+            <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+          ))}
+        </div>
+        {isPoem && entry.compositionNote && (
+          <span class="entry-note">{entry.compositionNote}</span>
+        )}
+      </div>
     </div>
-    {isPoem && entry.compositionNote && (
-      <span class="entry-note">{entry.compositionNote}</span>
-    )}
   </div>
 </article>
 
 <style>
   .entry-card {
     padding-block: var(--space-6);
-    border-bottom: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--line);
+    transition: border-color 0.35s var(--e);
   }
 
   .entry-card:first-child {
     padding-top: var(--space-4);
+  }
+
+  .entry-layout {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .entry-glyph-link {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    background: var(--surface-subtle);
+    color: var(--fg);
+    text-decoration: none;
+    transition:
+      background-color 0.35s var(--e),
+      color 0.35s var(--e),
+      border-color 0.35s var(--e);
+  }
+
+  .entry-glyph-link :global(.entry-glyph) {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    transition: rotate 0.5s var(--e);
+  }
+
+  .entry-card:hover .entry-glyph-link {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .entry-card:hover .entry-glyph-link :global(.entry-glyph) {
+    rotate: 90deg;
+  }
+
+  .entry-content {
+    min-width: 0;
   }
 
   .entry-meta-top {
@@ -76,17 +141,13 @@ const formattedDate = formatEditorialDate(entry.date, 'short');
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
     color: var(--ink-muted);
-    margin-bottom: 0.55rem;
+    margin-bottom: 0.45rem;
   }
 
   .entity-tag {
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 600;
     color: var(--ink-secondary);
+    font-weight: 500;
   }
 
   .entity-tag--poem {
@@ -95,11 +156,10 @@ const formattedDate = formatEditorialDate(entry.date, 'short');
 
   .audio-indicator {
     color: var(--accent-primary);
-    font-weight: 500;
   }
 
   .entry-title {
-    margin: 0 0 0.55rem;
+    margin: 0 0 0.5rem;
     font-family: var(--font-serif);
     font-weight: 400;
     font-size: var(--text-xl);
@@ -108,7 +168,23 @@ const formattedDate = formatEditorialDate(entry.date, 'short');
   }
 
   .entry-title a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
     text-decoration: none;
+  }
+
+  .entry-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.72em;
+    opacity: 0;
+    transform: translate(-4px, 2px);
+    transition: opacity 0.3s var(--e), transform 0.3s var(--e);
+  }
+
+  .entry-card:hover .entry-arrow {
+    opacity: 0.75;
+    transform: translate(0, 0);
   }
 
   .entry-title a:hover {
@@ -124,7 +200,7 @@ const formattedDate = formatEditorialDate(entry.date, 'short');
 
   .entry-summary {
     margin: 0 0 1rem;
-    color: var(--ink-secondary);
+    color: var(--mute);
     max-width: var(--measure-prose);
     line-height: 1.7;
   }
@@ -150,9 +226,21 @@ const formattedDate = formatEditorialDate(entry.date, 'short');
   }
 
   .entry-note {
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+    font-size: 11px;
     color: var(--ink-muted);
-    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+
+  @media (max-width: 520px) {
+    .entry-layout {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .entry-glyph-link {
+      width: 36px;
+      height: 36px;
+    }
   }
 </style>

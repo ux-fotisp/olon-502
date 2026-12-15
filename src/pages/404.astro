@@ -1,5 +1,8 @@
 ---
+import { LOGO_PATH, ORBITAL_CENTER, ORBITAL_SYMBOLS } from '../data/orbital-symbols';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const C = ORBITAL_CENTER;
 ---
 
 <BaseLayout
@@ -10,15 +13,51 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 >
   <div class="site-container">
     <section class="not-found reading-column">
-      <p class="eyebrow">404</p>
-      <h1>This page is not in the archive.</h1>
-      <p>
+      <div class="void-ring" aria-hidden="true">
+        <svg viewBox="0 0 2687 2687">
+          <g transform="translate(733 688)" fill="var(--fg)" style="opacity:0.12">
+            <path fill-rule="evenodd" d={LOGO_PATH} />
+          </g>
+          <circle
+            class="dots"
+            cx={C}
+            cy={C}
+            r="1093"
+            stroke-width="7"
+            stroke-dasharray=".1 27.4"
+          />
+          <g>
+            {
+              ORBITAL_SYMBOLS.map(([d, x, y], i) => {
+                const dx = `${(Math.sin(i * 7.3) * 220).toFixed(1)}px`;
+                const dy = `${(Math.cos(i * 4.1) * 220).toFixed(1)}px`;
+                const dr = `${(Math.sin(i * 2.7) * 120).toFixed(1)}deg`;
+                return (
+                  <g transform={`translate(${x} ${y})`}>
+                    <path
+                      class="sym"
+                      data-i={i}
+                      fill-rule="evenodd"
+                      d={d}
+                      style={`--dx:${dx};--dy:${dy};--dr:${dr};`}
+                    />
+                  </g>
+                );
+              })
+            }
+          </g>
+        </svg>
+      </div>
+
+      <p class="mono eyebrow">404 / Void</p>
+      <h1>404 — This page is not in the archive.</h1>
+      <p class="void-copy">
         The link may have moved, or the draft has not been published yet.
       </p>
       <div class="recovery-links">
-        <a href="/">Return Home</a>
-        <a href="/posts">Browse Posts</a>
-        <a href="/poems">Enter Poetry Room</a>
+        <a class="btn solid" href="/">Return Home ↑</a>
+        <a class="btn" href="/posts">Browse Posts</a>
+        <a class="btn" href="/poems">Enter Poetry Room</a>
       </div>
     </section>
   </div>
@@ -26,33 +65,59 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <style>
   .not-found {
-    padding-block: var(--space-6);
+    padding-block: var(--space-4);
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+  }
+
+  .void-ring {
+    width: min(72vw, 320px);
+    aspect-ratio: 1;
+  }
+
+  .void-ring svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .void-ring :global(.sym) {
+    animation: drift404 6s var(--e) infinite alternate;
+  }
+
+  @keyframes drift404 {
+    to {
+      translate: var(--dx) var(--dy);
+      rotate: var(--dr);
+      opacity: 0.16;
+    }
   }
 
   .eyebrow {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    margin: 0;
     color: var(--accent-primary);
   }
 
   h1 {
-    margin: 0 0 0.75rem;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-2xl);
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(32px, 5vw, 54px);
+    line-height: 1.05;
   }
 
-  p {
-    margin: 0 0 1.5rem;
-    color: var(--ink-secondary);
+  .void-copy {
+    margin: 0 0 8px;
+    color: var(--mute);
+    max-width: 40ch;
   }
 
   .recovery-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
+    justify-content: center;
+    gap: 10px;
   }
 </style>

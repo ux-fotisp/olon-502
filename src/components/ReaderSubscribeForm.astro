@@ -1,20 +1,37 @@
 ---
+import { ORBITAL_SYMBOLS } from '../data/orbital-symbols';
+
 interface Props {
   heading?: string;
   caption?: string;
+  eyebrow?: string;
+  idPrefix?: string;
 }
 
 const {
-  heading = 'Occasional Letters',
-  caption = 'Leave an email address to receive new posts and poems quietly—no tracking pixels, no weekly noise.',
+  heading,
+  caption,
+  eyebrow,
+  idPrefix = 'dispatch',
 } = Astro.props;
+
+const formId = `${idPrefix}-quiet-dispatch-form`;
+const feedbackId = `${idPrefix}-dispatch-feedback`;
+const meterId = `${idPrefix}-meter`;
+const countId = `${idPrefix}-meter-count`;
+const nameId = `${idPrefix}-name`;
+const emailId = `${idPrefix}-email`;
+const noteId = `${idPrefix}-note`;
 ---
 
-<aside class="subscribe-card" aria-labelledby="subscribe-heading">
-  <div class="subscribe-copy">
-    <h2 id="subscribe-heading">{heading}</h2>
-    <p>{caption}</p>
-  </div>
+<div class="dispatch-block" data-dispatch-root>
+  {(eyebrow || heading || caption) && (
+    <div class="dispatch-head">
+      {eyebrow && <div class="mono">{eyebrow}</div>}
+      {heading && <h2 class="dispatch-heading">{heading}</h2>}
+      {caption && <p class="dispatch-caption">{caption}</p>}
+    </div>
+  )}
 
   <form
     name="quiet-dispatch"
@@ -22,8 +39,9 @@ const {
     method="POST"
     data-netlify="true"
     netlify-honeypot="bot-field"
-    class="dispatch-form"
-    id="quiet-dispatch-form"
+    class="form"
+    id={formId}
+    data-dispatch-form
   >
     <input type="hidden" name="form-name" value="quiet-dispatch" />
     <p class="honeypot-field" aria-hidden="true">
@@ -33,107 +51,162 @@ const {
       </label>
     </p>
 
-    <div class="input-row">
-      <label for="dispatch-email" class="sr-only">Email address</label>
+    <label for={nameId}>
+      <span class="mono">01 / Name</span>
+      <input
+        type="text"
+        id={nameId}
+        name="name"
+        placeholder="Your name"
+        autocomplete="name"
+        data-meter-input="short"
+      />
+    </label>
+
+    <label for={emailId}>
+      <span class="mono">02 / Email</span>
       <input
         type="email"
-        id="dispatch-email"
+        id={emailId}
         name="email"
         required
         placeholder="you@example.com"
         autocomplete="email"
+        data-meter-input="short"
       />
-      <button type="submit" class="submit-btn">Subscribe</button>
-    </div>
+    </label>
 
-    <div class="note-row">
-      <label for="dispatch-note" class="sr-only">Optional short note</label>
+    <label for={noteId}>
+      <span class="mono">03 / Note or Inquiry</span>
       <input
         type="text"
-        id="dispatch-note"
+        id={noteId}
         name="note"
-        placeholder="Optional: leave a short note for 502…"
+        placeholder="What are you working on or reading?"
+        data-meter-input="long"
       />
-    </div>
+    </label>
 
-    <p class="form-feedback" id="dispatch-feedback" role="status" aria-live="polite" hidden></p>
+    <div class="send">
+      <div class="meter" id={meterId} data-meter-ring aria-hidden="true">
+        <svg viewBox="270 270 2147 2147" width="150" height="150">
+          {
+            ORBITAL_SYMBOLS.map(([d, x, y], i) => (
+              <g transform={`translate(${x} ${y})`}>
+                <path class="sym" data-i={i} fill-rule="evenodd" d={d} />
+              </g>
+            ))
+          }
+        </svg>
+      </div>
+
+      <div class="send-meta">
+        <button type="submit" class="btn solid">Send dispatch ↗</button>
+        <p class="mono meter-status" id={countId} data-meter-status>[00/40 symbols lit]</p>
+        <p class="mono form-feedback" id={feedbackId} data-dispatch-feedback role="status" aria-live="polite">
+          [Netlify Forms · quiet-dispatch]
+        </p>
+      </div>
+    </div>
   </form>
-</aside>
+</div>
 
 <script>
-  function initNetlifyForm() {
-    const form = document.getElementById('quiet-dispatch-form') as HTMLFormElement | null;
-    const feedback = document.getElementById('dispatch-feedback');
-    if (!form || !feedback || form.dataset.bound === 'true') return;
-    form.dataset.bound = 'true';
+  function initDispatchForms() {
+    document.querySelectorAll<HTMLElement>('[data-dispatch-root]').forEach((root) => {
+      const form = root.querySelector<HTMLFormElement>('[data-dispatch-form]');
+      const feedback = root.querySelector<HTMLElement>('[data-dispatch-feedback]');
+      const statusEl = root.querySelector<HTMLElement>('[data-meter-status]');
+      const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-meter-input]'));
+      const syms = Array.from(root.querySelectorAll<SVGPathElement>('[data-meter-ring] .sym'));
 
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const formData = new FormData(form);
-      const encoded = new URLSearchParams();
-      formData.forEach((value, key) => {
-        encoded.append(key, String(value));
-      });
+      if (!form || !feedback || form.dataset.bound === 'true') return;
+      form.dataset.bound = 'true';
 
-      const isLocal =
-        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+      const updateMeter = () => {
+        if (inputs.length === 0 || syms.length === 0) return;
+        const progress =
+          inputs.reduce((sum, el) => {
+            const targetLen = el.dataset.meterInput === 'long' ? 18 : 8;
+            return sum + Math.min(el.value.trim().length / targetLen, 1);
+          }, 0) / inputs.length;
+        const litCount = Math.round(progress * syms.length);
+        syms.forEach((sym, i) => sym.classList.toggle('lit', i < litCount));
+        if (statusEl) {
+          statusEl.textContent =
+            litCount >= syms.length
+              ? '[40/40 ring closed]'
+              : `[${String(litCount).padStart(2, '0')}/40 symbols lit]`;
+        }
+      };
 
-      try {
-        const res = await fetch('/__forms.html', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: encoded.toString(),
+      inputs.forEach((input) => input.addEventListener('input', updateMeter));
+      updateMeter();
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const encoded = new URLSearchParams();
+        formData.forEach((value, key) => {
+          encoded.append(key, String(value));
         });
 
-        feedback.hidden = false;
-        if (res.ok) {
-          feedback.textContent = 'Thank you — your address has been noted quietly.';
-          form.reset();
-        } else if (isLocal) {
-          feedback.textContent =
-            'Local preview: On Netlify, this submission is captured automatically by Netlify Forms (quiet-dispatch).';
-          form.reset();
-        } else {
-          feedback.textContent = 'Could not submit right now. Please try again shortly.';
+        const isLocal =
+          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+        try {
+          const res = await fetch('/__forms.html', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: encoded.toString(),
+          });
+
+          if (res.ok) {
+            feedback.textContent = '[Received quietly. Thank you.]';
+            form.reset();
+            updateMeter();
+          } else if (isLocal) {
+            feedback.textContent = '[Local preview: captured automatically on Netlify Forms.]';
+            form.reset();
+            updateMeter();
+          } else {
+            feedback.textContent = '[Could not submit right now. Please try again.]';
+          }
+        } catch {
+          feedback.textContent = isLocal
+            ? '[Local preview: posts directly to Netlify Forms.]'
+            : '[Network error — please try again.]';
         }
-      } catch {
-        feedback.hidden = false;
-        feedback.textContent = isLocal
-          ? 'Local preview: On Netlify, this form posts directly to Netlify Forms.'
-          : 'Network error — please try again.';
-      }
+      });
     });
   }
 
-  initNetlifyForm();
-  document.addEventListener('astro:page-load', initNetlifyForm);
+  initDispatchForms();
+  document.addEventListener('astro:page-load', initDispatchForms);
 </script>
 
 <style>
-  .subscribe-card {
-    margin-top: var(--space-7);
-    padding: clamp(1.35rem, 3vw, 2rem);
-    border-radius: var(--radius-lg);
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-hairline);
+  .dispatch-block {
+    min-width: 0;
   }
 
-  .subscribe-copy h2 {
-    margin: 0 0 0.35rem;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-xl);
+  .dispatch-head {
+    margin-bottom: 24px;
   }
 
-  .subscribe-copy p {
-    margin: 0 0 1.2rem;
-    color: var(--ink-secondary);
-    font-size: 0.96rem;
-    line-height: 1.6;
+  .dispatch-heading {
+    margin: 10px 0 6px;
+    font: 600 clamp(26px, 3vw, 36px) / 1.1 var(--font-sans);
+    letter-spacing: -0.025em;
   }
 
-  .honeypot-field,
-  .sr-only {
+  .dispatch-caption {
+    margin: 0;
+    color: var(--mute);
+    max-width: 44ch;
+  }
+
+  .honeypot-field {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -145,56 +218,79 @@ const {
     border: 0;
   }
 
-  .dispatch-form {
+  .form {
     display: grid;
-    gap: 0.65rem;
+    gap: 22px;
+    min-width: 0;
   }
 
-  .input-row {
+  .form label {
+    display: grid;
+    gap: 4px;
+  }
+
+  .form input[type="text"],
+  .form input[type="email"] {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--fg);
+    padding: 12px 0;
+    font-size: 18px;
+    outline: none;
+    min-width: 0;
+    border-radius: 0;
+    transition: box-shadow 0.35s var(--e);
+  }
+
+  .form input:focus {
+    box-shadow: 0 2px 0 var(--fg);
+  }
+
+  .form input::placeholder {
+    color: var(--mute);
+    opacity: 0.72;
+  }
+
+  .send {
     display: flex;
+    align-items: center;
+    gap: 24px;
     flex-wrap: wrap;
-    gap: 0.6rem;
+    margin-top: 6px;
   }
 
-  .input-row input[type="email"] {
-    flex: 1 1 220px;
+  .meter {
+    width: 150px;
+    height: 150px;
+    flex: none;
   }
 
-  .dispatch-form input[type="email"],
-  .dispatch-form input[type="text"] {
-    width: 100%;
-    padding: 0.62rem 0.85rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-strong);
-    background-color: var(--surface-card);
-    color: var(--ink-primary);
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
+  .meter :global(.sym) {
+    fill: var(--fg);
+    opacity: 0.14;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 0.35s var(--e), scale 0.35s var(--e);
   }
 
-  .submit-btn {
-    appearance: none;
-    padding: 0.62rem 1.15rem;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--ink-primary);
-    background-color: var(--ink-primary);
-    color: var(--surface-paper);
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    font-weight: 500;
-    cursor: pointer;
-    transition: opacity 0.15s ease;
+  .meter :global(.sym.lit) {
+    opacity: 1;
+    scale: 1.08;
   }
 
-  .submit-btn:hover {
-    opacity: 0.88;
+  .send-meta {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  .meter-status {
+    margin: 0;
+    color: var(--ink-secondary);
   }
 
   .form-feedback {
-    margin: 0.35rem 0 0;
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    color: var(--accent-primary);
-    font-weight: 500;
+    margin: 0;
+    color: var(--mute);
   }
 </style>

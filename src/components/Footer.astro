@@ -1,5 +1,6 @@
 ---
 import type { SiteOverview } from '../lib/wp/types';
+import PhiLogo from './symbols/PhiLogo.astro';
 
 interface Props {
   site: SiteOverview;
@@ -9,69 +10,118 @@ const { site } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <div class="site-container footer-inner">
-    <div class="footer-colophon">
-      <p class="footer-brand">
-        <strong>{site.siteTitle}</strong> &mdash; {site.siteTagline}
-      </p>
-      <p class="footer-counts">
-        Archive currently holds {site.publishedPostsCount} {site.publishedPostsCount === 1 ? 'post' : 'posts'}
-        and {site.publishedPoemsCount} {site.publishedPoemsCount === 1 ? 'poem' : 'poems'}.
-      </p>
+<footer class="orbital-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-col">
+      <PhiLogo class="footer-phi" />
+      <b>ΩΛΟΝ · {site.siteTitle}</b>
+      <span class="footer-desc">
+        {site.siteTagline}. {site.publishedPostsCount} {site.publishedPostsCount === 1 ? 'post' : 'posts'} &amp; {site.publishedPoemsCount} {site.publishedPoemsCount === 1 ? 'poem' : 'poems'}.
+      </span>
+      <span class="mono footer-copy">&copy; {year} {site.siteTitle}</span>
     </div>
 
-    <nav class="footer-nav" aria-label="Footer">
-      <a href="/">Home</a>
-      <a href="/posts">Posts</a>
+    <div class="footer-col">
+      <span class="mono">01 / Index</span>
       <a href="/poems">Poems</a>
+      <a href="/posts">Posts</a>
       <a href="/categories">Categories</a>
       <a href="/about">About</a>
-      <a href="/rss.xml">RSS Feed</a>
-    </nav>
+    </div>
 
-    <p class="footer-copy">&copy; {year} {site.siteTitle}. Pre-rendered quietly on Jamstack.</p>
+    <div class="footer-col">
+      <span class="mono">02 / Dispatch</span>
+      <a href="/#contact">Quiet dispatch</a>
+      <a href="/rss.xml">RSS feed</a>
+      <button type="button" class="footer-link-btn" data-open-search>Search archive</button>
+    </div>
+
+    <div class="footer-col">
+      <span class="mono">03 / System</span>
+      <a class="btn" href="#main-content">Go to top / loop ↑</a>
+      <button type="button" class="btn" data-open-void>502 / Void</button>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
+  .orbital-footer {
+    position: relative;
+    z-index: 1;
     margin-top: auto;
-    border-top: 1px solid var(--border-hairline);
-    padding-block: var(--space-7);
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
+    background: #2e2e2b;
+    color: #e4e4df;
+    border-top: 1px solid rgba(228, 228, 223, 0.2);
   }
 
-  .footer-inner {
+  .footer-grid {
     display: grid;
-    gap: 1.25rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px;
+    padding-block: 48px;
+    font-size: 14px;
   }
 
-  .footer-brand {
-    margin: 0 0 0.25rem;
-    color: var(--ink-secondary);
-    font-size: var(--text-sm);
+  .footer-col {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    justify-items: start;
   }
 
-  .footer-counts,
+  .footer-col :global(.footer-phi) {
+    width: 60px;
+    height: 64px;
+    fill: currentColor;
+  }
+
+  .footer-desc {
+    opacity: 0.82;
+    max-width: 28ch;
+  }
+
   .footer-copy {
-    margin: 0;
+    opacity: 0.6;
+    margin-top: 4px;
   }
 
-  .footer-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.15rem;
-  }
-
-  .footer-nav a {
+  .footer-col a:not(.btn),
+  .footer-link-btn {
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    cursor: pointer;
     text-decoration: none;
-    color: var(--ink-secondary);
+    color: inherit;
+    opacity: 0.85;
+    transition: opacity 0.25s var(--e);
   }
 
-  .footer-nav a:hover {
-    color: var(--accent-primary);
+  .footer-col a:not(.btn):hover,
+  .footer-link-btn:hover {
+    opacity: 1;
+    color: #e4e4df;
+  }
+
+  .orbital-footer .btn {
+    border-color: #e4e4df;
+    color: #e4e4df;
+  }
+
+  .orbital-footer .btn:hover {
+    background: #e4e4df;
+    color: #2e2e2b;
+  }
+
+  @media (max-width: 1000px) {
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

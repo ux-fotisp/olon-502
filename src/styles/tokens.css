@@ -1,32 +1,44 @@
 /* ==========================================================================
-   502 Design Tokens — Figma Variable-Aligned Editorial System
-   Edit these CSS Custom Properties to tune surfaces, typography, spacing,
-   and semantic Category accents across the entire publication.
+   ΩΛΟΝ 502 Design Tokens — Two-Color Orbital System + Editorial Tokens
    ========================================================================== */
 
 :root {
-  /* 1. Surfaces & Ink (Light Paper Mode — Default) */
-  --surface-paper: #faf8f5;
-  --surface-card: #ffffff;
-  --surface-subtle: #f2efe9;
-  --surface-hover: #ece7de;
+  /* 0. ΩΛΟΝ Core Orbital Palette (Light Alabaster Mode — Default) */
+  --bg: #e4e4df;
+  --fg: #2e2e2b;
+  --line: color-mix(in srgb, var(--fg) 18%, transparent);
+  --mute: color-mix(in srgb, var(--fg) 76%, var(--bg));
+  --e: cubic-bezier(0.4, 0, 0.2, 1);
+  color-scheme: light;
 
-  --ink-primary: #1c1b19;
-  --ink-secondary: #4a4741;
-  --ink-muted: #736e65;
+  /* 1. Surfaces & Ink Mapped onto ΩΛΟΝ Tokens */
+  --surface-paper: var(--bg);
+  --surface-card: color-mix(in srgb, var(--bg) 92%, #ffffff);
+  --surface-subtle: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  --surface-hover: color-mix(in srgb, var(--fg) 11%, var(--bg));
 
-  --border-hairline: #e4dfd6;
-  --border-strong: #cec7ba;
+  --ink-primary: var(--fg);
+  --ink-secondary: color-mix(in srgb, var(--fg) 82%, var(--bg));
+  --ink-muted: color-mix(in srgb, var(--fg) 66%, var(--bg));
 
-  --accent-primary: #9e5338;
-  --accent-primary-soft: rgba(158, 83, 56, 0.1);
+  --border-hairline: var(--line);
+  --border-strong: color-mix(in srgb, var(--fg) 34%, transparent);
 
-  --shadow-card: 0 2px 14px rgba(28, 27, 25, 0.035);
+  --accent-primary: #8c462d;
+  --accent-primary-soft: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+
+  --shadow-card: 0 2px 14px rgba(46, 46, 43, 0.04);
 
   /* 2. Typography Families */
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-display: "Alegreya Sans", "Inter", system-ui, sans-serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+
+  /* Prototype aliases */
+  --display: var(--font-display);
+  --body: var(--font-sans);
+  --mono: var(--font-mono);
 
   /* 3. Fluid Editorial Type Scale */
   --text-xs: 0.75rem;
@@ -43,6 +55,7 @@
   --measure-verse: 54ch;
   --container-max: 56rem;
   --container-narrow: 42rem;
+  --container-wide: 1440px;
 
   /* 5. Spacing Scale */
   --space-1: 0.25rem;
@@ -63,37 +76,43 @@
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Default Category Token (Neutral) */
-  --cat-bg: #efeae1;
-  --cat-ink: #3c3934;
-  --cat-border: #dcd5c8;
-  --cat-dot: #736e65;
+  --cat-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  --cat-ink: var(--fg);
+  --cat-border: color-mix(in srgb, var(--fg) 24%, transparent);
+  --cat-dot: color-mix(in srgb, var(--fg) 68%, var(--bg));
 }
 
 /* ==========================================================================
-   Dark Evening Reading Mode
+   Dark Mineral Mode (Inverted ΩΛΟΝ Palette)
    ========================================================================== */
 :root[data-theme="dark"] {
-  --surface-paper: #141312;
-  --surface-card: #1b1a18;
-  --surface-subtle: #22201d;
-  --surface-hover: #2a2723;
+  --bg: #2e2e2b;
+  --fg: #e4e4df;
+  --line: color-mix(in srgb, var(--fg) 18%, transparent);
+  --mute: color-mix(in srgb, var(--fg) 80%, var(--bg));
+  color-scheme: dark;
 
-  --ink-primary: #ede9e1;
-  --ink-secondary: #bdb7ad;
-  --ink-muted: #8e887e;
+  --surface-paper: var(--bg);
+  --surface-card: color-mix(in srgb, var(--bg) 92%, #1a1a18);
+  --surface-subtle: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  --surface-hover: color-mix(in srgb, var(--fg) 13%, var(--bg));
 
-  --border-hairline: #2b2925;
-  --border-strong: #3d3a34;
+  --ink-primary: var(--fg);
+  --ink-secondary: color-mix(in srgb, var(--fg) 84%, var(--bg));
+  --ink-muted: color-mix(in srgb, var(--fg) 68%, var(--bg));
 
-  --accent-primary: #d6896c;
-  --accent-primary-soft: rgba(214, 137, 108, 0.14);
+  --border-hairline: var(--line);
+  --border-strong: color-mix(in srgb, var(--fg) 34%, transparent);
+
+  --accent-primary: #d89276;
+  --accent-primary-soft: color-mix(in srgb, var(--accent-primary) 16%, transparent);
 
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
 
-  --cat-bg: #252320;
-  --cat-ink: #d8d3c9;
-  --cat-border: #3a3731;
-  --cat-dot: #9e988e;
+  --cat-bg: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  --cat-ink: var(--fg);
+  --cat-border: color-mix(in srgb, var(--fg) 26%, transparent);
+  --cat-dot: color-mix(in srgb, var(--fg) 72%, var(--bg));
 }
 
 /* ==========================================================================
@@ -101,71 +120,71 @@
    ========================================================================== */
 
 [data-accent="neutral"] {
-  --cat-bg: #efeae1;
-  --cat-ink: #3c3934;
-  --cat-border: #dcd5c8;
-  --cat-dot: #736e65;
+  --cat-bg: color-mix(in srgb, var(--fg) 7%, var(--bg));
+  --cat-ink: var(--fg);
+  --cat-border: color-mix(in srgb, var(--fg) 24%, transparent);
+  --cat-dot: color-mix(in srgb, var(--fg) 68%, var(--bg));
 }
 
 [data-accent="terracotta"] {
-  --cat-bg: #f7ebe6;
-  --cat-ink: #843d24;
-  --cat-border: #e8cbbf;
-  --cat-dot: #a65a3e;
+  --cat-bg: #f1e3dc;
+  --cat-ink: #7a341d;
+  --cat-border: #d9b6a7;
+  --cat-dot: #9e4c30;
 }
 
 [data-accent="sage"] {
-  --cat-bg: #eaf1ec;
-  --cat-ink: #2f523a;
-  --cat-border: #c7d9cc;
-  --cat-dot: #4f6b58;
+  --cat-bg: #e1eae3;
+  --cat-ink: #274a32;
+  --cat-border: #b8ceb0;
+  --cat-dot: #42634c;
 }
 
 [data-accent="slate"] {
-  --cat-bg: #eaeef3;
-  --cat-ink: #324458;
-  --cat-border: #c8d2de;
-  --cat-dot: #4b596b;
+  --cat-bg: #dfe6ee;
+  --cat-ink: #293c52;
+  --cat-border: #b8c5d5;
+  --cat-dot: #45566b;
 }
 
 [data-accent="ink"] {
-  --cat-bg: #e8e6e1;
-  --cat-ink: #1c1b19;
-  --cat-border: #cbc7be;
-  --cat-dot: #1c1b19;
+  --cat-bg: #d9d9d2;
+  --cat-ink: #2e2e2b;
+  --cat-border: #b8b8af;
+  --cat-dot: #2e2e2b;
 }
 
 :root[data-theme="dark"] [data-accent="neutral"] {
-  --cat-bg: #252320;
-  --cat-ink: #d8d3c9;
-  --cat-border: #3a3731;
-  --cat-dot: #9e988e;
+  --cat-bg: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  --cat-ink: var(--fg);
+  --cat-border: color-mix(in srgb, var(--fg) 26%, transparent);
+  --cat-dot: color-mix(in srgb, var(--fg) 72%, var(--bg));
 }
 
 :root[data-theme="dark"] [data-accent="terracotta"] {
-  --cat-bg: #2d1f1a;
-  --cat-ink: #edb49e;
-  --cat-border: #523429;
-  --cat-dot: #d6896c;
+  --cat-bg: #3b2a24;
+  --cat-ink: #efc0ae;
+  --cat-border: #614135;
+  --cat-dot: #d89276;
 }
 
 :root[data-theme="dark"] [data-accent="sage"] {
-  --cat-bg: #1c2820;
-  --cat-ink: #afd2b9;
-  --cat-border: #2f4636;
-  --cat-dot: #7ca388;
+  --cat-bg: #26342a;
+  --cat-ink: #b9dbc2;
+  --cat-border: #3d5645;
+  --cat-dot: #86b092;
 }
 
 :root[data-theme="dark"] [data-accent="slate"] {
-  --cat-bg: #1c232c;
-  --cat-ink: #b5c6da;
-  --cat-border: #313e4f;
-  --cat-dot: #8298b2;
+  --cat-bg: #272f39;
+  --cat-ink: #c0d0e3;
+  --cat-border: #3d4b5e;
+  --cat-dot: #8ba3c0;
 }
 
 :root[data-theme="dark"] [data-accent="ink"] {
-  --cat-bg: #2a2825;
-  --cat-ink: #f0ece4;
-  --cat-border: #47433d;
-  --cat-dot: #ede9e1;
+  --cat-bg: #3b3b37;
+  --cat-ink: #e4e4df;
+  --cat-border: #595953;
+  --cat-dot: #e4e4df;
 }

@@ -1,0 +1,447 @@
+---
+import { LOGO_PATH, ORBITAL_CENTER, ORBITAL_SYMBOLS } from '../data/orbital-symbols';
+
+const C = ORBITAL_CENTER;
+const cardinalAngles = [0, 90, 180, 270];
+---
+
+<div id="orbits" aria-hidden="true" transition:persist="olon-orbits">
+  <div class="ring" id="rA">
+    <svg viewBox="0 0 2687 2687">
+      <g class="phi" transform="translate(733 688)" fill="var(--fg)">
+        <path fill-rule="evenodd" d={LOGO_PATH} />
+      </g>
+      <g class="rd">
+        <circle
+          class="dots"
+          cx={C}
+          cy={C}
+          r="1093"
+          stroke-width="7"
+          stroke-dasharray=".1 27.4"
+        />
+        <circle
+          class="dots"
+          cx={C}
+          cy={C}
+          r="732"
+          stroke-width="7"
+          stroke-dasharray=".1 20.3"
+        />
+      </g>
+      <g class="ra">
+        {
+          cardinalAngles.map((angle) => (
+            <g transform={`rotate(${angle} ${C} ${C})`}>
+              <path
+                class="dots"
+                stroke-width="5"
+                stroke-dasharray=".1 17"
+                d={`M${C - 163} ${C - 1307}Q${C} ${C - 1334} ${C + 163} ${C - 1307}`}
+              />
+              <circle
+                cx={C}
+                cy={C - 1320}
+                r="7"
+                fill="none"
+                stroke="var(--fg)"
+                stroke-width="2.5"
+              />
+            </g>
+          ))
+        }
+      </g>
+      <g class="rs">
+        {
+          ORBITAL_SYMBOLS.map(([d, x, y], i) => (
+            <g transform={`translate(${x} ${y})`}>
+              <path class="sym" data-i={i} fill-rule="evenodd" d={d} />
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+  </div>
+
+  <div class="ring" id="rB">
+    <svg viewBox="0 0 2687 2687">
+      <g class="rd">
+        <circle
+          class="dots"
+          cx={C}
+          cy={C}
+          r="1093"
+          stroke-width="7"
+          stroke-dasharray=".1 27.4"
+        />
+        <circle
+          class="dots"
+          cx={C}
+          cy={C}
+          r="732"
+          stroke-width="7"
+          stroke-dasharray=".1 20.3"
+        />
+      </g>
+      <g class="ra">
+        {
+          cardinalAngles.map((angle) => (
+            <g transform={`rotate(${angle} ${C} ${C})`}>
+              <path
+                class="dots"
+                stroke-width="5"
+                stroke-dasharray=".1 17"
+                d={`M${C - 163} ${C - 1307}Q${C} ${C - 1334} ${C + 163} ${C - 1307}`}
+              />
+              <circle
+                cx={C}
+                cy={C - 1320}
+                r="7"
+                fill="none"
+                stroke="var(--fg)"
+                stroke-width="2.5"
+              />
+            </g>
+          ))
+        }
+      </g>
+      <g class="rs">
+        {
+          ORBITAL_SYMBOLS.map(([d, x, y], i) => (
+            <g transform={`translate(${x} ${y})`}>
+              <path class="sym" data-i={i} fill-rule="evenodd" d={d} />
+            </g>
+          ))
+        }
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  import { ORBITAL_CENTER, ORBITAL_SYMBOLS, SYMBOL_NAMES } from '../data/orbital-symbols';
+
+  declare global {
+    interface Window {
+      __olonOrbitsInitialized?: boolean;
+    }
+  }
+
+  function initOrbitalEngine() {
+    const rA = document.getElementById('rA');
+    const rB = document.getElementById('rB');
+    if (!rA || !rB) return;
+
+    const C = ORBITAL_CENTER;
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let paused = rm.matches;
+    let t = 0;
+    let last = performance.now();
+    let drag = 0;
+    let vel = 0;
+    let down: { a: number; t: number } | null = null;
+    let R = 900;
+    let vw = document.documentElement.clientWidth;
+    let vh = window.innerHeight;
+    let stops: Array<[number, number, number, number, number]> = [];
+    let focus = 0;
+    let fEase = 0;
+    let isHome = false;
+    let hot = -1;
+    let glideUntil = 0;
+
+    let curX = 0.5;
+    let curY = 0.5;
+    let curS = 1;
+    let curOpA = 1;
+    let curOpB = 0;
+    let hasInitPos = false;
+
+    const sel = Array.from(rA.querySelectorAll<SVGPathElement>('.sym'));
+
+    function setHot(i: number) {
+      if (i === hot) return;
+      if (hot >= 0) {
+        sel[hot]?.classList.remove('hot');
+        sel[(hot + 20) % 40]?.classList.remove('twin');
+      }
+      hot = i;
+      rA?.classList.toggle('has', i >= 0);
+      const read = document.getElementById('read');
+      if (i >= 0) {
+        sel[i]?.classList.add('hot');
+        sel[(i + 20) % 40]?.classList.add('twin');
+        if (read) {
+          read.textContent = `${String(i + 1).padStart(2, '0')} / ${SYMBOL_NAMES[i % 20]}`;
+        }
+      } else if (read) {
+        read.textContent = 'Drag to turn / hover a symbol';
+      }
+    }
+
+    function computeLayout() {
+      vw = document.documentElement.clientWidth;
+      vh = window.innerHeight;
+      R = vw < 700 ? vw * 1.55 : Math.min(vw * 0.82, (vh - 68) * 1.2, 1080);
+      document.documentElement.style.setProperty('--R', `${R}px`);
+      [rA, rB].forEach((r) => {
+        if (!r) return;
+        r.style.width = `${R}px`;
+        r.style.height = `${R}px`;
+      });
+
+      const heroEl = document.getElementById('hero');
+      const k = vw < 700 ? 0.55 : 1;
+
+      if (heroEl) {
+        isHome = true;
+        const at = (id: string, fallback: number) => document.getElementById(id)?.offsetTop ?? fallback;
+        stops = [
+          [0, 0.5, (68 + (vh - 68) / 2) / vh, 1, 1],
+          [at('work', vh), -0.06 * k, 0.55, 0.92, 0.24 * k],
+          [at('systems', vh * 2), -0.14, 0.3, 1.2, 0.16 * k],
+          [at('journal', vh * 3), -0.04 * k, 0.68, 0.78, 0.24 * k],
+          [Math.max(at('journal', vh * 3) + 120, at('contact', vh * 4) - vh * 0.2), 0.04, 1.02, 1.05, 0.2 * k],
+        ];
+      } else {
+        isHome = false;
+        stops = [[0, -0.11 * k, 0.52, 0.95, 0.15 * k]];
+      }
+    }
+
+    function bindPageControls() {
+      computeLayout();
+      setHot(-1);
+      focus = 0;
+      glideUntil = performance.now() + 450;
+
+      const loopBtn = document.getElementById('loop');
+      const syncLoopLabel = () => {
+        if (!loopBtn) return;
+        loopBtn.textContent = paused ? '[loop_paused ▶]' : '[loop_active ❚❚]';
+        loopBtn.setAttribute('aria-pressed', String(paused));
+      };
+      syncLoopLabel();
+
+      if (loopBtn && loopBtn.dataset.bound !== 'true') {
+        loopBtn.dataset.bound = 'true';
+        loopBtn.addEventListener('click', () => {
+          paused = !paused;
+          syncLoopLabel();
+        });
+      }
+
+      const hero = document.getElementById('hero');
+      if (hero && hero.dataset.orbitalBound !== 'true') {
+        hero.dataset.orbitalBound = 'true';
+
+        const polar = (e: PointerEvent): [number, number] => {
+          const b = rA.getBoundingClientRect();
+          const dx = e.clientX - b.left - b.width / 2;
+          const dy = e.clientY - b.top - b.height / 2;
+          return [Math.atan2(dx, -dy) * (180 / Math.PI), Math.hypot(dx, dy) / (b.width / 2687)];
+        };
+
+        hero.addEventListener('pointerdown', (e) => {
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('a, button')) return;
+          down = { a: polar(e)[0], t: performance.now() };
+          vel = 0;
+          hero.classList.add('drag');
+          hero.setPointerCapture(e.pointerId);
+        });
+
+        hero.addEventListener('pointermove', (e) => {
+          const [ang, r] = polar(e);
+          if (down) {
+            let d = ang - down.a;
+            d = ((d + 540) % 360) - 180;
+            const now = performance.now();
+            drag += d;
+            vel = rm.matches ? 0 : (d / Math.max(now - down.t, 8)) * 1000;
+            down = { a: ang, t: now };
+            return;
+          }
+          const target = e.target as HTMLElement | null;
+          if (r < 760 || r > 1070 || target?.closest('a, button')) {
+            setHot(-1);
+            return;
+          }
+          const loc = ang - (t * 1.5 + (rm.matches ? 0 : window.scrollY * 0.04) + fEase + drag);
+          let best = -1;
+          let bd = 5;
+          ORBITAL_SYMBOLS.forEach((s, i) => {
+            const d = Math.abs((((loc - s[5]) % 360) + 540) % 360 - 180);
+            if (d < bd) {
+              bd = d;
+              best = i;
+            }
+          });
+          setHot(best);
+        });
+
+        const endDrag = () => {
+          down = null;
+          hero.classList.remove('drag');
+        };
+        hero.addEventListener('pointerup', endDrag);
+        hero.addEventListener('pointercancel', endDrag);
+        hero.addEventListener('pointerleave', () => setHot(-1));
+      }
+    }
+
+    const sm = (x: number) => x * x * (3 - 2 * x);
+
+    function frame(now: number) {
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+
+      if (!paused) t += dt;
+      if (!down) {
+        drag += vel * dt;
+        vel *= Math.exp(-dt * 2.2);
+      }
+
+      const y = window.scrollY;
+      let a = stops[0];
+      let b = a;
+      for (let i = 0; i < stops.length; i++) {
+        if (y >= stops[i][0]) {
+          a = stops[i];
+          b = stops[i + 1] || a;
+        }
+      }
+
+      const f = a === b || b[0] === a[0] ? 0 : sm(Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))));
+      const v = a.map((q, i) => q + (b[i] - q) * f);
+      const targetOpB = isHome ? v[4] * Math.min(1, y / (vh * 0.35)) : v[4];
+
+      if (!hasInitPos || rm.matches) {
+        curX = v[1];
+        curY = v[2];
+        curS = v[3];
+        curOpA = v[4];
+        curOpB = targetOpB;
+        hasInitPos = true;
+      } else if (now < glideUntil) {
+        const k = 1 - Math.exp(-dt * 10);
+        curX += (v[1] - curX) * k;
+        curY += (v[2] - curY) * k;
+        curS += (v[3] - curS) * k;
+        curOpA += (v[4] - curOpA) * k;
+        curOpB += (targetOpB - curOpB) * k;
+      } else {
+        curX = v[1];
+        curY = v[2];
+        curS = v[3];
+        curOpA = v[4];
+        curOpB = targetOpB;
+      }
+
+      const scrub = rm.matches ? 0 : y * 0.04;
+      fEase += (focus - fEase) * (1 - Math.exp(-dt * 6));
+
+      const pairs: Array<[HTMLElement, number, number, number]> = [
+        [rA as HTMLElement, curX, 1, curOpA],
+        [rB as HTMLElement, 1 - curX, -1, curOpB],
+      ];
+
+      for (const [el, x, s, op] of pairs) {
+        el.style.transform = `translate(${x * vw - R / 2}px, ${curY * vh - R / 2}px) scale(${curS})`;
+        el.style.opacity = String(op);
+        const rot = s * (t * 1.5 + scrub + fEase) + drag;
+        el.querySelector('.rs')?.setAttribute('transform', `rotate(${rot} ${C} ${C})`);
+        el.querySelector('.rd')?.setAttribute('transform', `rotate(${-rot * 0.5} ${C} ${C})`);
+        el.querySelector('.ra')?.setAttribute('transform', `rotate(${s * (scrub * 0.25)} ${C} ${C})`);
+      }
+
+      const phiGroup = rA?.querySelector<SVGGElement>('.phi');
+      if (phiGroup) {
+        const phiOpacity = isHome
+          ? (0.1 + 0.06 * (1 + Math.sin((t * Math.PI) / 6))) * Math.max(0, 1 - y / (vh * 0.5))
+          : 0;
+        phiGroup.style.opacity = String(phiOpacity);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    if (!window.__olonOrbitsInitialized) {
+      window.__olonOrbitsInitialized = true;
+
+      window.addEventListener('resize', computeLayout);
+      window.addEventListener('load', computeLayout);
+
+      document.addEventListener('pointerover', (e) => {
+        const target = e.target as HTMLElement | null;
+        const h = target?.closest('.row, .j, .work, .entry-card, .category-card');
+        if (h && h.parentElement) {
+          const idx = Array.prototype.indexOf.call(h.parentElement.children, h);
+          focus = (idx + 1) * 4;
+        } else {
+          focus = 0;
+        }
+      });
+
+      document.addEventListener('astro:page-load', bindPageControls);
+      bindPageControls();
+      requestAnimationFrame(frame);
+    } else {
+      bindPageControls();
+    }
+  }
+
+  initOrbitalEngine();
+</script>
+
+<style is:global>
+  #orbits {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #orbits .ring {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform, opacity;
+  }
+
+  #orbits .ring svg,
+  .void .ring svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .dots {
+    fill: none;
+    stroke: var(--fg);
+    stroke-linecap: round;
+  }
+
+  .sym {
+    fill: var(--fg);
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: scale 0.35s var(--e), opacity 0.35s var(--e);
+  }
+
+  #orbits .sym.hot {
+    scale: 1.55;
+  }
+
+  #orbits .ring.has .sym:not(.hot) {
+    opacity: 0.28;
+  }
+
+  #orbits .sym.twin {
+    scale: 1.25;
+    opacity: 1 !important;
+  }
+</style>

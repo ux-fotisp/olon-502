@@ -1,0 +1,18 @@
+---
+import { getSymbolTuple } from '../../data/orbital-symbols';
+
+interface Props {
+  index: number;
+  class?: string;
+}
+
+const { index, class: className } = Astro.props;
+const [d, x, y, cx, cy, angle] = getSymbolTuple(index);
+const viewBox = `${cx - 72} ${cy - 72} 144 144`;
+---
+
+<svg class={className} viewBox={viewBox} aria-hidden="true">
+  <g transform={`rotate(${-angle} ${cx} ${cy})`}>
+    <path fill="currentColor" fill-rule="evenodd" transform={`translate(${x} ${y})`} d={d} />
+  </g>
+</svg>

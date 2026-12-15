@@ -2,7 +2,10 @@
 import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import OrbitalBackdrop from '../components/OrbitalBackdrop.astro';
+import RadialMenuDialog from '../components/RadialMenuDialog.astro';
 import SearchModal from '../components/SearchModal.astro';
+import Void502Dialog from '../components/Void502Dialog.astro';
 import { getSiteOverview } from '../lib/wp/client';
 import '../styles/global.css';
 
@@ -13,6 +16,7 @@ interface Props {
   ogImage?: string | null;
   noindex?: boolean;
   pagefindIgnore?: boolean;
+  flushMain?: boolean;
   jsonLd?: Record<string, unknown> | null;
 }
 
@@ -24,6 +28,7 @@ const {
   ogImage = null,
   noindex = false,
   pagefindIgnore = false,
+  flushMain = false,
   jsonLd = null,
 } = Astro.props;
 
@@ -35,7 +40,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
     <link
@@ -43,6 +48,13 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
       type="application/rss+xml"
       title={`${site.siteTitle} — ${site.siteTagline}`}
       href="/rss.xml"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     />
 
     <title>{fullTitle}</title>
@@ -79,22 +91,31 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     <ClientRouter />
   </head>
   <body>
+    <OrbitalBackdrop />
     <Header site={site} currentPath={Astro.url.pathname} />
     <main
       id="main-content"
-      class="page-main"
+      class:list={['page-main', { 'page-main--flush': flushMain }]}
       data-pagefind-body={pagefindIgnore ? undefined : ''}
     >
       <slot />
     </main>
     <Footer site={site} />
+    <RadialMenuDialog />
+    <Void502Dialog />
     <SearchModal />
   </body>
 </html>
 
 <style>
   .page-main {
+    position: relative;
+    z-index: 1;
     flex: 1;
     padding-block: clamp(2.25rem, 5vw, 4.25rem);
+  }
+
+  .page-main--flush {
+    padding-block: 0;
   }
 </style>

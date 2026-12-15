@@ -1,6 +1,6 @@
 ---
 /**
- * Instant Zero-Cost Search Modal (`Cmd/Ctrl + K`)
+ * Instant Zero-Cost Search Modal (`/`)
  *
  * Uses static Pagefind WASM full-text search in production (`/pagefind/pagefind.js`)
  * and gracefully falls back to `/api/search-index.json` during `astro dev`.
@@ -18,6 +18,9 @@
         autocomplete="off"
         spellcheck="false"
       />
+      <button type="button" class="close-btn" id="cms502-search-radial" title="Open Radial Navigation (⌘K)">
+        ⌘K
+      </button>
       <button type="button" class="close-btn" id="cms502-search-close" aria-label="Close search">
         Esc
       </button>
@@ -38,6 +41,12 @@
     epigraph: string | null;
     categories: string[];
   };
+
+  declare global {
+    interface Window {
+      __olonSearchKeyBound?: boolean;
+    }
+  }
 
   let pagefindInstance: any = null;
   let fallbackIndex: FallbackItem[] | null = null;
@@ -147,12 +156,15 @@
     const dialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
     const input = document.getElementById('cms502-search-input') as HTMLInputElement | null;
     const closeBtn = document.getElementById('cms502-search-close');
+    const radialBtn = document.getElementById('cms502-search-radial');
     const resultsEl = document.getElementById('cms502-search-results');
     const triggers = document.querySelectorAll<HTMLElement>('[data-open-search]');
 
     if (!dialog || !input || !resultsEl) return;
 
     const openModal = () => {
+      const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
+      if (menuDialog?.open) menuDialog.close();
       if (!dialog.open) {
         dialog.showModal();
         ensureSearchEngine();
@@ -166,38 +178,54 @@
       btn.addEventListener('click', openModal);
     });
 
-    if (dialog.dataset.bound === 'true') return;
-    dialog.dataset.bound = 'true';
+    if (dialog.dataset.bound !== 'true') {
+      dialog.dataset.bound = 'true';
 
-    closeBtn?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
-
-    let timer: number | undefined;
-    input.addEventListener('input', () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        runQuery(input.value, resultsEl);
-      }, 120);
-    });
-  }
-
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      const dialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
-      const input = document.getElementById('cms502-search-input') as HTMLInputElement | null;
-      if (!dialog) return;
-      if (dialog.open) {
+      closeBtn?.addEventListener('click', () => dialog.close());
+      radialBtn?.addEventListener('click', () => {
         dialog.close();
-      } else {
-        dialog.showModal();
-        ensureSearchEngine();
-        requestAnimationFrame(() => input?.focus());
-      }
+        const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
+        if (menuDialog && !menuDialog.open) menuDialog.showModal();
+      });
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      let timer: number | undefined;
+      input.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          runQuery(input.value, resultsEl);
+        }, 120);
+      });
     }
-  });
+
+    if (!window.__olonSearchKeyBound) {
+      window.__olonSearchKeyBound = true;
+      document.addEventListener('keydown', (e) => {
+        const target = e.target as HTMLElement | null;
+        const isTyping =
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable);
+
+        if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
+          e.preventDefault();
+          const searchDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+          const searchInput = document.getElementById('cms502-search-input') as HTMLInputElement | null;
+          const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
+          if (menuDialog?.open) menuDialog.close();
+          if (searchDialog && !searchDialog.open) {
+            searchDialog.showModal();
+            ensureSearchEngine();
+            requestAnimationFrame(() => searchInput?.focus());
+          }
+        }
+      });
+    }
+  }
 
   initSearchModal();
   document.addEventListener('astro:page-load', initSearchModal);
@@ -206,18 +234,18 @@
 <style>
   .search-dialog {
     padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-lg);
-    background-color: var(--surface-card);
-    color: var(--ink-primary);
-    width: min(92vw, 560px);
+    border: 1px solid var(--fg);
+    border-radius: 24px;
+    background-color: var(--bg);
+    color: var(--fg);
+    width: min(92vw, 580px);
     max-height: 78vh;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
   }
 
   .search-dialog::backdrop {
-    background: rgba(20, 19, 18, 0.45);
-    backdrop-filter: blur(2px);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(6px);
   }
 
   .search-panel {
@@ -230,8 +258,8 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    padding: 0.9rem 1.1rem;
-    border-bottom: 1px solid var(--border-hairline);
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--line);
   }
 
   .search-icon {
@@ -243,27 +271,36 @@
     flex: 1;
     border: none;
     background: transparent;
-    color: var(--ink-primary);
+    color: var(--fg);
     font-family: var(--font-sans);
-    font-size: 0.98rem;
+    font-size: 1rem;
     outline: none;
   }
 
   .close-btn {
     appearance: none;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border-hairline);
+    background: transparent;
+    border: 1px solid var(--line);
     color: var(--ink-muted);
     font-family: var(--font-mono);
-    font-size: 0.7rem;
-    padding: 0.2rem 0.48rem;
-    border-radius: var(--radius-sm);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
     cursor: pointer;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
+  }
+
+  .close-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
   }
 
   .search-results {
     overflow-y: auto;
-    padding: 0.75rem 1.1rem 1.1rem;
+    padding: 0.75rem 1.25rem 1.25rem;
   }
 
   :global(.search-hint) {
@@ -275,50 +312,57 @@
 
   :global(.search-hit) {
     display: block;
-    padding: 0.75rem 0.6rem;
-    border-bottom: 1px solid var(--border-hairline);
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid var(--line);
     text-decoration: none;
-    border-radius: var(--radius-sm);
+    border-radius: 14px;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e);
   }
 
   :global(.search-hit:hover) {
-    background-color: var(--surface-subtle);
+    background-color: var(--fg);
+    color: var(--bg);
   }
 
   :global(.hit-top) {
     display: flex;
     align-items: baseline;
-    gap: 0.55rem;
+    gap: 0.65rem;
     margin-bottom: 0.25rem;
   }
 
   :global(.hit-badge) {
-    font-family: var(--font-sans);
-    font-size: 0.68rem;
-    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
     text-transform: uppercase;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.08em;
     color: var(--accent-primary);
   }
 
+  :global(.search-hit:hover .hit-badge) {
+    color: inherit;
+    opacity: 0.8;
+  }
+
   :global(.hit-title) {
-    font-family: var(--font-serif);
-    font-size: 1.08rem;
-    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1.05rem;
   }
 
   :global(.hit-excerpt) {
     margin: 0;
     font-family: var(--font-sans);
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     line-height: 1.5;
-    color: var(--ink-secondary);
+    opacity: 0.78;
   }
 
   :global(.hit-excerpt mark) {
     background-color: var(--accent-primary-soft);
-    color: var(--ink-primary);
-    padding: 0 2px;
-    border-radius: 2px;
+    color: inherit;
+    padding: 0 3px;
+    border-radius: 3px;
   }
 </style>

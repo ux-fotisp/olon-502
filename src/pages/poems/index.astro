@@ -19,7 +19,7 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 >
   <div class="site-container">
     <header class="archive-header verse-column">
-      <p class="eyebrow">Poetry Room</p>
+      <p class="mono eyebrow">01 / Poetry Room</p>
       <h1>Poems</h1>
       <p class="archive-subtitle">Stanzas, late-hour lines, and fragments kept whole.</p>
 
@@ -59,6 +59,8 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
     if (!container || buttons.length === 0) return;
 
     buttons.forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
       btn.addEventListener('click', () => {
         const target = btn.dataset.filterPoemCat || 'all';
         buttons.forEach((b) => b.classList.toggle('is-selected', b === btn));
@@ -80,32 +82,27 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 <style>
   .archive-header {
     padding-bottom: var(--space-6);
-    border-bottom: 1px solid var(--border-hairline);
+    border-bottom: 1px solid var(--line);
     margin-bottom: var(--space-4);
   }
 
   .eyebrow {
-    margin: 0 0 0.4rem;
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    margin: 0 0 10px;
     color: var(--accent-primary);
-    font-weight: 600;
   }
 
   h1 {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-3xl);
-    line-height: 1.15;
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(44px, 7vw, 76px);
+    line-height: 0.98;
     letter-spacing: -0.02em;
   }
 
   .archive-subtitle {
     margin: 0;
-    color: var(--ink-secondary);
+    color: var(--mute);
     font-size: var(--text-lg);
   }
 
@@ -113,36 +110,38 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
     margin-top: var(--space-5);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 8px;
   }
 
   .filter-chip {
     appearance: none;
-    background: transparent;
-    border: 1px solid var(--border-hairline);
-    color: var(--ink-secondary);
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    padding: 0.32rem 0.78rem;
-    border-radius: var(--radius-pill);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color 0.35s var(--e), color 0.35s var(--e), border-color 0.35s var(--e);
   }
 
   .filter-chip:hover {
-    border-color: var(--border-strong);
-    color: var(--ink-primary);
+    border-color: var(--fg);
   }
 
   .filter-chip.is-selected {
-    background: var(--ink-primary);
-    color: var(--surface-paper);
-    border-color: var(--ink-primary);
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
   }
 
   .chip-count {
     opacity: 0.7;
-    margin-left: 0.2rem;
+    margin-left: 4px;
   }
 
   .empty-state {

@@ -1,0 +1,162 @@
+---
+import { LOGO_PATH, ORBITAL_CENTER, ORBITAL_SYMBOLS } from '../data/orbital-symbols';
+
+const C = ORBITAL_CENTER;
+const cardinalAngles = [0, 90, 180, 270];
+---
+
+<dialog id="void" class="void-dialog" aria-label="502 Void system preview">
+  <div class="void">
+    <div class="ring" id="rV" aria-hidden="true">
+      <svg viewBox="0 0 2687 2687">
+        <g class="phi" transform="translate(733 688)" fill="var(--fg)" style="opacity:0.12">
+          <path fill-rule="evenodd" d={LOGO_PATH} />
+        </g>
+        <g class="rd">
+          <circle
+            class="dots"
+            cx={C}
+            cy={C}
+            r="1093"
+            stroke-width="7"
+            stroke-dasharray=".1 27.4"
+          />
+          <circle
+            class="dots"
+            cx={C}
+            cy={C}
+            r="732"
+            stroke-width="7"
+            stroke-dasharray=".1 20.3"
+          />
+        </g>
+        <g class="ra">
+          {
+            cardinalAngles.map((angle) => (
+              <g transform={`rotate(${angle} ${C} ${C})`}>
+                <path
+                  class="dots"
+                  stroke-width="5"
+                  stroke-dasharray=".1 17"
+                  d={`M${C - 163} ${C - 1307}Q${C} ${C - 1334} ${C + 163} ${C - 1307}`}
+                />
+                <circle
+                  cx={C}
+                  cy={C - 1320}
+                  r="7"
+                  fill="none"
+                  stroke="var(--fg)"
+                  stroke-width="2.5"
+                />
+              </g>
+            ))
+          }
+        </g>
+        <g class="rs">
+          {
+            ORBITAL_SYMBOLS.map(([d, x, y], i) => {
+              const dx = `${(Math.sin(i * 7.3) * 260).toFixed(1)}px`;
+              const dy = `${(Math.cos(i * 4.1) * 260).toFixed(1)}px`;
+              const dr = `${(Math.sin(i * 2.7) * 140).toFixed(1)}deg`;
+              return (
+                <g transform={`translate(${x} ${y})`}>
+                  <path
+                    class="sym"
+                    data-i={i}
+                    fill-rule="evenodd"
+                    d={d}
+                    style={`--dx:${dx};--dy:${dy};--dr:${dr};`}
+                  />
+                </g>
+              );
+            })
+          }
+        </g>
+      </svg>
+    </div>
+
+    <div class="mono">502 / Void</div>
+    <strong>The loop is broken. Nothing is answering.</strong>
+    <button type="button" class="btn solid" data-close-void>Restore system</button>
+  </div>
+</dialog>
+
+<script>
+  function initVoidDialog() {
+    const dialog = document.getElementById('void') as HTMLDialogElement | null;
+    if (!dialog) return;
+
+    document.querySelectorAll<HTMLElement>('[data-open-void]').forEach((btn) => {
+      if (btn.dataset.voidBound === 'true') return;
+      btn.dataset.voidBound = 'true';
+      btn.addEventListener('click', () => {
+        if (!dialog.open) dialog.showModal();
+      });
+    });
+
+    if (dialog.dataset.bound !== 'true') {
+      dialog.dataset.bound = 'true';
+      dialog.querySelector('[data-close-void]')?.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    }
+  }
+
+  initVoidDialog();
+  document.addEventListener('astro:page-load', initVoidDialog);
+</script>
+
+<style>
+  .void-dialog {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--fg);
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+  }
+
+  .void-dialog[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .void-dialog::backdrop {
+    background: color-mix(in srgb, var(--bg) 95%, transparent);
+    backdrop-filter: blur(6px);
+  }
+
+  .void {
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    padding: 24px;
+  }
+
+  .void .ring {
+    position: relative;
+    width: min(76vw, 480px);
+    aspect-ratio: 1;
+  }
+
+  .void :global(.sym) {
+    animation: voidDrift 6s var(--e) infinite alternate;
+  }
+
+  .void strong {
+    font-size: clamp(18px, 2vw, 24px);
+    letter-spacing: -0.015em;
+  }
+
+  @keyframes voidDrift {
+    to {
+      translate: var(--dx) var(--dy);
+      rotate: var(--dr);
+      opacity: 0.15;
+    }
+  }
+</style>

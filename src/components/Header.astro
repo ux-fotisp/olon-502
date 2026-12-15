@@ -1,5 +1,6 @@
 ---
 import type { SiteOverview } from '../lib/wp/types';
+import PhiLogo from './symbols/PhiLogo.astro';
 
 interface Props {
   site: SiteOverview;
@@ -9,26 +10,30 @@ interface Props {
 const { site, currentPath } = Astro.props;
 
 const navItems = [
-  { label: 'Posts', href: '/posts' },
-  { label: 'Poems', href: '/poems' },
-  { label: 'Categories', href: '/categories' },
-  { label: 'About', href: '/about' },
+  { label: 'Index', href: '/', sectionId: 'hero' },
+  { label: 'Work', href: '/#work', sectionId: 'work' },
+  { label: 'Poems', href: '/poems', sectionId: null },
+  { label: 'Posts', href: '/posts', sectionId: null },
+  { label: 'Themes', href: '/categories', sectionId: null },
+  { label: 'About', href: '/about', sectionId: null },
 ];
 
-function isActive(href: string, path: string): boolean {
+function isRouteActive(href: string, path: string): boolean {
   if (href === '/') return path === '/';
+  if (href.startsWith('/#')) return false;
   return path === href || path.startsWith(`${href}/`);
 }
 
 const isDev = import.meta.env.DEV;
 ---
 
-<header class="masthead">
-  <div class="site-container masthead-inner">
+<header class="orbital-nav">
+  <div class="wrap nav-inner">
     <div class="brand-group">
-      <a href="/" class="brand-mark" aria-label={`${site.siteTitle} — Home`}>
-        <span class="brand-number">502</span>
-        <span class="brand-tagline">{site.siteTagline}</span>
+      <a href="/" class="brand" aria-label={`ΩΛΟΝ · ${site.siteTitle} — Home`}>
+        <PhiLogo class="brand-phi" />
+        <span>ΩΛΟΝ</span>
+        <span class="brand-code mono">{site.siteTitle}</span>
       </a>
       {isDev && (
         <span
@@ -40,207 +45,248 @@ const isDev = import.meta.env.DEV;
       )}
     </div>
 
-    <nav class="primary-nav" aria-label="Primary">
-      <ul class="nav-list">
-        {navItems.map((item) => (
-          <li>
-            <a
-              href={item.href}
-              class:list={['nav-link', { 'is-active': isActive(item.href, currentPath) }]}
-              aria-current={isActive(item.href, currentPath) ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      <div class="utility-controls">
-        <button
-          type="button"
-          class="search-trigger"
-          data-open-search
-          aria-label="Search posts and poems (Ctrl+K or Cmd+K)"
-          title="Search (Ctrl+K / Cmd+K)"
-        >
-          <span aria-hidden="true">&#8981;</span>
-          <span class="search-kbd">⌘K</span>
-        </button>
-
-        <button
-          type="button"
-          class="theme-toggle"
-          id="theme-toggle-btn"
-          aria-label="Toggle dark or light reading mode"
-          title="Toggle reading theme"
-        >
-          <span class="icon-sun" aria-hidden="true">&#9788;</span>
-          <span class="icon-moon" aria-hidden="true">&#9790;</span>
-        </button>
-      </div>
+    <nav class="links" aria-label="Primary">
+      {navItems.map((item) => {
+        const active = isRouteActive(item.href, currentPath);
+        return (
+          <a
+            href={item.href}
+            class:list={[{ on: active }]}
+            data-section-id={item.sectionId ?? undefined}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        );
+      })}
     </nav>
+
+    <div class="ctas">
+      <button
+        type="button"
+        class="btn icon-btn"
+        data-open-search
+        aria-label="Search posts and poems (/)"
+        title="Search archive (/)"
+      >
+        <span aria-hidden="true">&#8981;</span>
+        <span class="kbd-hint">/</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn icon-btn theme-toggle"
+        id="theme-toggle-btn"
+        data-theme-toggle
+        aria-label="Invert light or dark palette"
+        aria-pressed="false"
+        title="Invert palette"
+      >
+        <span class="icon-sun" aria-hidden="true">&#9788;</span>
+        <span class="icon-moon" aria-hidden="true">&#9790;</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn"
+        id="kbtn"
+        data-open-radial
+        aria-label="Open radial navigation menu (Cmd+K or Ctrl+K)"
+        title="Radial navigation (⌘K)"
+      >
+        ⌘K
+      </button>
+
+      <a class="btn solid nav-cta" href="/#contact">Quiet dispatch ↗</a>
+    </div>
   </div>
 </header>
 
 <script>
-  function bindThemeToggle() {
-    const btn = document.getElementById('theme-toggle-btn');
-    if (!btn || btn.dataset.bound === 'true') return;
-    btn.dataset.bound = 'true';
+  import { syncThemeButtons, toggleOlonTheme } from '../lib/theme-transition';
 
-    btn.addEventListener('click', () => {
-      const root = document.documentElement;
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try {
-        localStorage.setItem('cms502-theme', next);
-      } catch {
-        // Ignore storage restrictions
-      }
+  let activeObserver: IntersectionObserver | null = null;
+
+  function initHeaderInteractions() {
+    syncThemeButtons();
+
+    const themeButtons = document.querySelectorAll<HTMLElement>('[data-theme-toggle]');
+    themeButtons.forEach((btn) => {
+      if (btn.dataset.themeBound === 'true') return;
+      btn.dataset.themeBound = 'true';
+      btn.addEventListener('click', (e) => toggleOlonTheme(e as MouseEvent));
     });
+
+    if (activeObserver) {
+      activeObserver.disconnect();
+      activeObserver = null;
+    }
+
+    const heroEl = document.getElementById('hero');
+    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.orbital-nav .links a'));
+    if (!heroEl || navLinks.length === 0) return;
+
+    const sectionTargets = ['hero', 'work', 'systems', 'journal', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+
+    if (sectionTargets.length === 0) return;
+
+    activeObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = entry.target.id;
+          navLinks.forEach((link) => {
+            const targetId = link.dataset.sectionId;
+            if (!targetId) {
+              link.classList.remove('on');
+              return;
+            }
+            const isHeroMatch = targetId === 'hero' && id === 'hero';
+            const isWorkMatch = targetId === 'work' && (id === 'work' || id === 'systems' || id === 'journal' || id === 'contact');
+            link.classList.toggle('on', isHeroMatch || isWorkMatch);
+          });
+        });
+      },
+      { rootMargin: '-45% 0px -50%' },
+    );
+
+    sectionTargets.forEach((sec) => activeObserver?.observe(sec));
   }
 
-  bindThemeToggle();
-  document.addEventListener('astro:page-load', bindThemeToggle);
+  initHeaderInteractions();
+  document.addEventListener('astro:page-load', initHeaderInteractions);
 </script>
 
 <style>
-  .masthead {
-    border-bottom: 1px solid var(--border-hairline);
-    background-color: var(--surface-paper);
+  .orbital-nav {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.45s var(--e), border-color 0.45s var(--e);
   }
 
-  .masthead-inner {
+  .nav-inner {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.35rem;
+    height: 68px;
+    gap: 12px;
   }
 
   .brand-group {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 10px;
+    min-width: 0;
   }
 
-  .brand-mark {
+  .brand {
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.65rem;
+    align-items: center;
+    gap: 10px;
+    font: 600 16px var(--font-sans);
+    letter-spacing: 0.06em;
     text-decoration: none;
+    color: var(--fg);
   }
 
-  .brand-number {
-    font-family: var(--font-serif);
-    font-size: 1.45rem;
-    font-weight: 400;
-    letter-spacing: -0.02em;
-    color: var(--ink-primary);
+  .brand:hover {
+    color: var(--fg);
   }
 
-  .brand-tagline {
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
-    letter-spacing: 0.04em;
+  .brand :global(svg) {
+    width: 30px;
+    height: 32px;
+    fill: currentColor;
+    transition: transform 0.9s var(--e);
+  }
+
+  .brand:hover :global(svg) {
+    transform: rotateY(360deg);
+  }
+
+  .brand-code {
+    opacity: 0.65;
+    padding-left: 8px;
+    border-left: 1px solid var(--line);
   }
 
   .source-pill {
     font-family: var(--font-mono);
-    font-size: 0.68rem;
-    padding: 0.14rem 0.48rem;
-    border-radius: var(--radius-sm);
-    background-color: var(--surface-subtle);
-    border: 1px solid var(--border-hairline);
-    color: var(--ink-muted);
-  }
-
-  .primary-nav {
-    display: flex;
-    align-items: center;
-    gap: 1.15rem;
-  }
-
-  .nav-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.15rem;
-  }
-
-  .nav-link {
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    color: var(--ink-secondary);
-    text-decoration: none;
-    padding-bottom: 0.2rem;
-    border-bottom: 1.5px solid transparent;
-  }
-
-  .nav-link:hover,
-  .nav-link.is-active {
-    color: var(--ink-primary);
-    border-bottom-color: var(--accent-primary);
-  }
-
-  .utility-controls {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .search-trigger {
-    appearance: none;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 8px;
+    border-radius: 999px;
     background: var(--surface-subtle);
-    border: 1px solid var(--border-hairline);
-    color: var(--ink-secondary);
-    height: 2rem;
-    padding-inline: 0.6rem;
-    border-radius: var(--radius-pill);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    cursor: pointer;
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-
-  .search-trigger:hover {
-    color: var(--ink-primary);
-    border-color: var(--border-strong);
-  }
-
-  .search-kbd {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
+    border: 1px solid var(--line);
     color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+  }
+
+  .links a {
+    padding: 8px 0;
+    position: relative;
+    text-decoration: none;
+    color: var(--fg);
+  }
+
+  .links a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: scale(0);
+    transition: transform 0.35s var(--e);
+  }
+
+  .links a:hover::after,
+  .links a.on::after {
+    transform: scale(1);
+  }
+
+  .ctas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    padding: 0 13px;
+    min-height: 38px;
+    gap: 6px;
+  }
+
+  .kbd-hint {
+    opacity: 0.65;
   }
 
   .theme-toggle {
-    appearance: none;
-    background: var(--surface-subtle);
-    border: 1px solid var(--border-hairline);
-    color: var(--ink-secondary);
-    width: 2rem;
-    height: 2rem;
-    border-radius: var(--radius-pill);
-    display: inline-grid;
-    place-items: center;
-    cursor: pointer;
-    font-size: 0.95rem;
-    line-height: 1;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    width: 38px;
+    padding: 0;
+    font-size: 15px;
   }
 
-  .theme-toggle:hover {
-    color: var(--ink-primary);
-    border-color: var(--border-strong);
+  .orbital-nav .btn:not(.icon-btn) {
+    min-height: 38px;
+    padding: 0 16px;
   }
 
   :global(:root[data-theme="dark"]) .icon-moon {
@@ -251,13 +297,21 @@ const isDev = import.meta.env.DEV;
     display: none;
   }
 
-  @media (max-width: 600px) {
-    .brand-tagline,
-    .search-kbd {
+  @media (max-width: 1080px) {
+    .links {
       display: none;
     }
-    .nav-list {
-      gap: 0.85rem;
+  }
+
+  @media (max-width: 640px) {
+    .nav-cta,
+    .source-pill,
+    .kbd-hint {
+      display: none;
+    }
+
+    .brand-code {
+      display: none;
     }
   }
 </style>
