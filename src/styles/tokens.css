@@ -1,25 +1,25 @@
 /* ==========================================================================
-   ΩΛΟΝ 502 Design Tokens — Two-Color Orbital System + Editorial Tokens
+   ΩΛΟΝ 502 Design Tokens — Two-Color Orbital System + Monochrome Glassmorphism
    ========================================================================== */
 
 :root {
-  /* 0. ΩΛΟΝ Core Orbital Palette (Light Alabaster Mode — Default) */
-  --bg: #e4e4df;
-  --fg: #2e2e2b;
+  /* 0. ΩΛΟΝ Core Orbital Palette (#E8E7E2 Alabaster / #141414 Ink Obsidian) */
+  --bg: #e8e7e2;
+  --fg: #141414;
   --line: color-mix(in srgb, var(--fg) 18%, transparent);
-  --mute: color-mix(in srgb, var(--fg) 80%, var(--bg));
+  --mute: color-mix(in srgb, var(--fg) 78%, var(--bg));
   --e: cubic-bezier(0.4, 0, 0.2, 1);
   color-scheme: light;
 
   /* 1. Surfaces & Ink Mapped onto ΩΛΟΝ Tokens */
   --surface-paper: var(--bg);
-  --surface-card: color-mix(in srgb, var(--bg) 92%, #ffffff);
+  --surface-card: color-mix(in srgb, var(--bg) 90%, #ffffff);
   --surface-subtle: color-mix(in srgb, var(--fg) 6%, var(--bg));
   --surface-hover: color-mix(in srgb, var(--fg) 11%, var(--bg));
 
   --ink-primary: var(--fg);
-  --ink-secondary: color-mix(in srgb, var(--fg) 86%, var(--bg));
-  --ink-muted: color-mix(in srgb, var(--fg) 75%, var(--bg));
+  --ink-secondary: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  --ink-muted: color-mix(in srgb, var(--fg) 74%, var(--bg));
 
   --border-hairline: var(--line);
   --border-strong: color-mix(in srgb, var(--fg) 34%, transparent);
@@ -27,13 +27,18 @@
   --accent-primary: #8c462d;
   --accent-primary-soft: color-mix(in srgb, var(--accent-primary) 14%, transparent);
 
-  --shadow-card: 0 2px 14px rgba(46, 46, 43, 0.04);
+  --shadow-card: 0 4px 20px rgba(20, 20, 20, 0.05);
 
   /* Monochrome Glassmorphism Surfaces */
   --glass-bg: color-mix(in srgb, var(--bg) 78%, transparent);
   --glass-bg-strong: color-mix(in srgb, var(--bg) 90%, transparent);
   --glass-border: color-mix(in srgb, var(--fg) 18%, transparent);
-  --glass-blur: blur(14px);
+  --glass-blur: blur(16px);
+
+  /* Stage 6 Frosted Glass Reading Surface */
+  --frosted-card-bg: rgba(255, 255, 255, 0.42);
+  --frosted-card-border: rgba(255, 255, 255, 0.65);
+  --frosted-blur: blur(20px);
 
   /* 2. Typography Families — Self-hosted GFS Neohellenic (Greek + Latin) */
   --font-primary: 'GFS Neohellenic', sans-serif;
@@ -47,38 +52,38 @@
   --body: var(--font-primary);
   --mono: var(--font-primary);
 
-  /* 3. Fluid Editorial Type Scale */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: clamp(1.02rem, 0.99rem + 0.18vw, 1.125rem);
-  --text-verse: clamp(1.08rem, 1.02rem + 0.28vw, 1.24rem);
-  --text-lg: clamp(1.18rem, 1.1rem + 0.35vw, 1.35rem);
-  --text-xl: clamp(1.45rem, 1.3rem + 0.65vw, 1.8rem);
-  --text-2xl: clamp(1.85rem, 1.6rem + 1.1vw, 2.45rem);
-  --text-3xl: clamp(2.2rem, 1.85rem + 1.6vw, 3.1rem);
+  /* 3. Fluid Proportional Type Scale (anchored to 19px root rem) */
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
+  --text-base: clamp(1rem, 0.96rem + 0.16vw, 1.08rem);
+  --text-verse: clamp(1.06rem, 1rem + 0.24vw, 1.18rem);
+  --text-lg: clamp(1.14rem, 1.06rem + 0.3vw, 1.28rem);
+  --text-xl: clamp(1.38rem, 1.24rem + 0.55vw, 1.68rem);
+  --text-2xl: clamp(1.75rem, 1.5rem + 0.95vw, 2.3rem);
+  --text-3xl: clamp(2.1rem, 1.75rem + 1.45vw, 2.9rem);
 
   /* 4. Reading Measures & Layout Containers */
   --measure-prose: 64ch;
   --measure-verse: 54ch;
-  --container-max: 56rem;
-  --container-narrow: 42rem;
+  --container-max: 58rem;
+  --container-narrow: 44rem;
   --container-wide: 1440px;
 
-  /* 5. Spacing Scale */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4.5rem;
-  --space-9: 6.5rem;
+  /* 5. Generously Expanded Global Spacing Scale */
+  --space-1: 0.35rem;
+  --space-2: 0.65rem;
+  --space-3: 1rem;
+  --space-4: 1.4rem;
+  --space-5: 2.1rem;
+  --space-6: 3rem;
+  --space-7: 4.25rem;
+  --space-8: 6rem;
+  --space-9: 8.25rem;
 
   /* 6. Radii & Motion */
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -90,17 +95,17 @@
 }
 
 /* ==========================================================================
-   Dark Mineral Mode (Inverted ΩΛΟΝ Palette)
+   Dark Ink Mode (Inverted ΩΛΟΝ Palette — #141414 / #E8E7E2)
    ========================================================================== */
 :root[data-theme="dark"] {
-  --bg: #2e2e2b;
-  --fg: #e4e4df;
+  --bg: #141414;
+  --fg: #e8e7e2;
   --line: color-mix(in srgb, var(--fg) 18%, transparent);
   --mute: color-mix(in srgb, var(--fg) 80%, var(--bg));
   color-scheme: dark;
 
   --surface-paper: var(--bg);
-  --surface-card: color-mix(in srgb, var(--bg) 92%, #1a1a18);
+  --surface-card: color-mix(in srgb, var(--bg) 90%, #242422);
   --surface-subtle: color-mix(in srgb, var(--fg) 7%, var(--bg));
   --surface-hover: color-mix(in srgb, var(--fg) 13%, var(--bg));
 
@@ -114,11 +119,14 @@
   --accent-primary: #d89276;
   --accent-primary-soft: color-mix(in srgb, var(--accent-primary) 16%, transparent);
 
-  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.35);
 
   --glass-bg: color-mix(in srgb, var(--bg) 76%, transparent);
   --glass-bg-strong: color-mix(in srgb, var(--bg) 88%, transparent);
   --glass-border: color-mix(in srgb, var(--fg) 20%, transparent);
+
+  --frosted-card-bg: rgba(28, 28, 26, 0.58);
+  --frosted-card-border: rgba(232, 231, 226, 0.22);
 
   --cat-bg: color-mix(in srgb, var(--fg) 9%, var(--bg));
   --cat-ink: var(--fg);
@@ -160,9 +168,9 @@
 
 [data-accent="ink"] {
   --cat-bg: #d9d9d2;
-  --cat-ink: #2e2e2b;
+  --cat-ink: #141414;
   --cat-border: #b8b8af;
-  --cat-dot: #2e2e2b;
+  --cat-dot: #141414;
 }
 
 :root[data-theme="dark"] [data-accent="neutral"] {
@@ -194,8 +202,8 @@
 }
 
 :root[data-theme="dark"] [data-accent="ink"] {
-  --cat-bg: #3b3b37;
-  --cat-ink: #e4e4df;
+  --cat-bg: #353532;
+  --cat-ink: #e8e7e2;
   --cat-border: #595953;
-  --cat-dot: #e4e4df;
+  --cat-dot: #e8e7e2;
 }

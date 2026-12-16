@@ -1,5 +1,5 @@
 ---
-import ReaderSubscribeForm from '../components/ReaderSubscribeForm.astro';
+import HardenedContactForm from '../components/HardenedContactForm.astro';
 import OrbitalGlyph from '../components/symbols/OrbitalGlyph.astro';
 import PhiLogo from '../components/symbols/PhiLogo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -28,15 +28,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </header>
 
     <div class="reading-column">
-      <ReaderSubscribeForm
-        idPrefix="contact-page"
-        eyebrow="01 / Direct Dispatch"
-        eyebrowEl="01 / Άμεση Αλληλογραφία"
-        heading="Write to Φ"
-        headingEl="Γράψτε στον Φ"
-        caption="Every character lights up the 40-symbol orbital ring."
-        captionEl="Κάθε γράμμα φωτίζει τα 40 σύμβολα της τροχιάς."
-      />
+      <HardenedContactForm idPrefix="contact-page" />
     </div>
   </article>
 </BaseLayout>

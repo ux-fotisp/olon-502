@@ -16,10 +16,10 @@ const year = new Date().getFullYear();
       <PhiLogo class="footer-phi" />
       <b>ΩΛΟΝ · {site.siteTitle}</b>
       <span class="footer-desc" data-lang-en>
-        Poems, Publications &amp; Arts &amp; Crafts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
+        Poems, Publications &amp; Other Arts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
       </span>
       <span class="footer-desc" data-lang-el>
-        Ποιήματα, Δημοσιεύσεις &amp; Arts &amp; Crafts. {site.publishedPostsCount} δημοσιεύσεις &amp; {site.publishedPoemsCount} ποιήματα.
+        Ποιήματα, Δημοσιεύσεις &amp; Άλλες Τέχνες. {site.publishedPostsCount} δημοσιεύσεις &amp; {site.publishedPoemsCount} ποιήματα.
       </span>
       <span class="mono footer-copy" data-i18n="footer.rights">
         &copy; {year} ΩΛΟΝ {site.siteTitle}. Δίγλωσσο στατικό αρχείο.
@@ -29,17 +29,16 @@ const year = new Date().getFullYear();
     <div class="footer-col">
       <span class="mono" data-i18n="footer.indexTitle">01 / Ευρετήριο</span>
       <a href="/" data-i18n="nav.home">Αρχική</a>
-      <a href="/about" data-i18n="nav.about">Σχετικά με Φ</a>
       <a href="/poems" data-i18n="nav.poems">Ποιήματα</a>
       <a href="/publications" data-i18n="nav.publications">Δημοσιεύσεις</a>
-      <a href="/other-arts" data-i18n="nav.otherArts">Arts &amp; Crafts</a>
-      <a href="/contact" data-i18n="nav.contact">Επικοινωνήστε</a>
-      <a href="/search" data-i18n="nav.search">Αναζητήστε</a>
+      <a href="/other-arts" data-i18n="nav.otherArts">Άλλες Τέχνες</a>
+      <a href="/about" data-i18n="nav.about">Σχετικά με εμένα</a>
+      <a href="/search" data-i18n="nav.search">Αναζήτηση</a>
     </div>
 
     <div class="footer-col">
       <span class="mono" data-i18n="footer.dispatchTitle">02 / Αλληλογραφία</span>
-      <a href="/contact" data-i18n="nav.contact">Επικοινωνήστε</a>
+      <a href="/about#contact" data-i18n="home.contactEyebrow">Επικοινωνία</a>
       <a href="/rss.xml">RSS</a>
       <a href="/categories" data-lang-en>Archive Years</a>
       <a href="/categories" data-lang-el>Χρονολογίες</a>
@@ -48,55 +47,72 @@ const year = new Date().getFullYear();
     <div class="footer-col">
       <span class="mono" data-i18n="footer.systemTitle">03 / Σύστημα</span>
       <a class="btn" href="#main-content" data-i18n="footer.topBtn">Επιστροφή στην κορυφή ↑</a>
-      <button type="button" class="btn" data-open-radial>◎ ⌘K</button>
+      <button type="button" class="btn" data-open-radial data-i18n="nav.menuTrigger">Μενού</button>
+      <button type="button" class="btn" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">Αντιστροφή παλέτας</button>
       <button type="button" class="btn" data-open-void data-i18n="footer.voidBtn">502 / Κενό</button>
     </div>
   </div>
 </footer>
+
+<script>
+  import { syncThemeButtons, toggleOlonTheme } from '../lib/theme-transition';
+
+  function bindFooterThemeToggles() {
+    syncThemeButtons();
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.themeBound === 'true') return;
+      btn.dataset.themeBound = 'true';
+      btn.addEventListener('click', (e) => toggleOlonTheme(e as MouseEvent));
+    });
+  }
+
+  bindFooterThemeToggles();
+  document.addEventListener('astro:page-load', bindFooterThemeToggles);
+</script>
 
 <style>
   .orbital-footer {
     position: relative;
     z-index: 1;
     margin-top: auto;
-    background: #2e2e2b;
-    color: #e4e4df;
-    border-top: 1px solid rgba(228, 228, 223, 0.2);
+    background: #141414;
+    color: #e8e7e2;
+    border-top: 1px solid rgba(232, 231, 226, 0.22);
   }
 
   .footer-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 28px;
-    padding-block: 48px;
-    font-size: 15px;
+    gap: var(--space-6);
+    padding-block: var(--space-7);
+    font-size: 0.9rem;
   }
 
   .footer-col {
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
     align-content: start;
     justify-items: start;
   }
 
   .footer-col :global(.footer-phi) {
-    width: 60px;
-    height: 64px;
+    width: 3.4rem;
+    height: 3.6rem;
     fill: currentColor;
   }
 
   .footer-desc {
-    opacity: 0.85;
+    opacity: 0.86;
     max-width: 28ch;
   }
 
   .footer-copy {
-    opacity: 0.72;
-    margin-top: 4px;
+    opacity: 0.74;
+    margin-top: var(--space-1);
   }
 
   .footer-col a:not(.btn) {
-    padding: 2px 0;
+    padding: 0.2rem 0;
     text-decoration: none;
     color: inherit;
     opacity: 0.88;
@@ -109,14 +125,14 @@ const year = new Date().getFullYear();
   }
 
   .footer-col .btn {
-    border-color: rgba(228, 228, 223, 0.55);
-    color: #e4e4df;
+    border-color: rgba(232, 231, 226, 0.55);
+    color: #e8e7e2;
   }
 
   .footer-col .btn:hover {
-    background: #e4e4df;
-    color: #2e2e2b;
-    border-color: #e4e4df;
+    background: #e8e7e2;
+    color: #141414;
+    border-color: #e8e7e2;
   }
 
   @media (max-width: 960px) {

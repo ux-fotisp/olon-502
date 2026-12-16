@@ -9,13 +9,12 @@ interface Props {
 const { currentPath = '/' } = Astro.props;
 
 const nodes = [
-  { label: 'Αρχική', i18nKey: 'nav.home', href: '/', glyph: 0, isSearch: false },
-  { label: 'Σχετικά με Φ', i18nKey: 'nav.about', href: '/about', glyph: 12, isSearch: false },
-  { label: 'Ποιήματα', i18nKey: 'nav.poems', href: '/poems', glyph: 11, isSearch: false },
-  { label: 'Δημοσιεύσεις', i18nKey: 'nav.publications', href: '/publications', glyph: 8, isSearch: false },
-  { label: 'Arts & Crafts', i18nKey: 'nav.otherArts', href: '/other-arts', glyph: 10, isSearch: false },
-  { label: 'Επικοινωνήστε', i18nKey: 'nav.contact', href: '/contact', glyph: 15, isSearch: false },
-  { label: 'Αναζητήστε', i18nKey: 'nav.search', href: '/search', glyph: 4, isSearch: true },
+  { label: 'Αρχική', i18nKey: 'nav.home', href: '/', glyph: 0 },
+  { label: 'Ποιήματα', i18nKey: 'nav.poems', href: '/poems', glyph: 11 },
+  { label: 'Δημοσιεύσεις', i18nKey: 'nav.publications', href: '/publications', glyph: 8 },
+  { label: 'Άλλες Τέχνες', i18nKey: 'nav.otherArts', href: '/other-arts', glyph: 10 },
+  { label: 'Σχετικά με εμένα', i18nKey: 'nav.about', href: '/about', glyph: 12 },
+  { label: 'Αναζήτηση', i18nKey: 'nav.search', href: '/search', glyph: 4 },
 ];
 
 function isNodeActive(href: string, path: string): boolean {
@@ -25,114 +24,194 @@ function isNodeActive(href: string, path: string): boolean {
 }
 ---
 
-<dialog id="menu" class="orbital-dialog" aria-label="Κυκλική Πλοήγηση ΩΛΟΝ">
-  <div class="radial" id="radial">
-    <svg class="radial-outer-ring" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="100" r="97" />
-      <circle class="inner-guide" cx="100" cy="100" r="72" />
-    </svg>
+<dialog
+  id="orbital-menu-overlay"
+  class="orbital-dialog"
+  aria-label="Orbital Navigation Overlay"
+  aria-modal="true"
+>
+  <div class="overlay-stage">
+    <nav class="radial" id="radial" aria-label="Primary">
+      <svg class="radial-outer-ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle cx="100" cy="100" r="97" />
+        <circle class="inner-guide" cx="100" cy="100" r="72" />
+      </svg>
 
-    {
-      nodes.map((node, i) => {
-        const angle = (i * (360 / nodes.length) * Math.PI) / 180;
-        const radiusPct = 40.5;
-        const left = `${(50 + radiusPct * Math.sin(angle)).toFixed(2)}%`;
-        const top = `${(50 - radiusPct * Math.cos(angle)).toFixed(2)}%`;
-        const style = `left:${left};top:${top};--i:${i};`;
-        const active = isNodeActive(node.href, currentPath);
-        const indexLabel = `0${i + 1}`;
+      {
+        nodes.map((node, i) => {
+          const angle = (i * (360 / nodes.length) * Math.PI) / 180;
+          const radiusPct = 41.5;
+          const left = `${(50 + radiusPct * Math.sin(angle)).toFixed(2)}%`;
+          const top = `${(50 - radiusPct * Math.cos(angle)).toFixed(2)}%`;
+          const style = `left:${left};top:${top};--i:${i};`;
+          const active = isNodeActive(node.href, currentPath);
+          const indexLabel = `0${i + 1}`;
 
-        return node.isSearch ? (
-          <button
-            type="button"
-            class:list={['radial-node', 'radial-node--search', { 'is-current': active }]}
-            data-radial-search
-            data-radial-index={indexLabel}
-            style={style}
-          >
-            <OrbitalGlyph index={node.glyph} />
-            <span class="node-label" data-i18n={node.i18nKey}>{node.label}</span>
-          </button>
-        ) : (
-          <a
-            href={node.href}
-            class:list={['radial-node', { 'is-current': active }]}
-            data-radial-link
-            data-radial-index={indexLabel}
-            aria-current={active ? 'page' : undefined}
-            style={style}
-          >
-            <OrbitalGlyph index={node.glyph} />
-            <span class="node-label" data-i18n={node.i18nKey}>{node.label}</span>
-          </a>
-        );
-      })
-    }
+          return (
+            <a
+              href={node.href}
+              class:list={['radial-node', { 'is-current': active }]}
+              data-radial-link
+              data-radial-index={indexLabel}
+              aria-current={active ? 'page' : undefined}
+              style={style}
+            >
+              <OrbitalGlyph index={node.glyph} />
+              <span class="node-label" data-i18n={node.i18nKey}>{node.label}</span>
+            </a>
+          );
+        })
+      }
 
-    <button type="button" class="x" id="radial-close" aria-label="Close circular navigation menu">
-      <PhiLogo />
-      <span class="mono radial-readout" id="radial-readout" data-lang-el>Κλείσιμο</span>
-      <span class="mono radial-readout" id="radial-readout-en" data-lang-en>Close</span>
-    </button>
+      <button type="button" class="x" id="radial-close" aria-label="Close orbital menu">
+        <PhiLogo />
+        <span class="mono radial-readout" id="radial-readout" data-i18n="nav.menuClose">Κλείσιμο</span>
+      </button>
+    </nav>
+
+    <div class="overlay-utility">
+      <div class="lang-switch glass-surface" role="group" aria-label="Language switcher">
+        <button
+          type="button"
+          class="lang-btn is-active"
+          data-set-lang="el"
+          aria-pressed="true"
+          aria-label="Ελληνικά"
+        >
+          EL
+        </button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button
+          type="button"
+          class="lang-btn"
+          data-set-lang="en"
+          aria-pressed="false"
+          aria-label="English"
+        >
+          EN
+        </button>
+      </div>
+    </div>
   </div>
 </dialog>
 
 <script>
+  import { applyLocale, getActiveLocale } from '../i18n';
+
   declare global {
     interface Window {
       __olonRadialShortcutBound?: boolean;
     }
   }
 
-  function initRadialMenu() {
-    const dialog = document.getElementById('menu') as HTMLDialogElement | null;
+  function initOrbitalOverlay() {
+    const dialog = document.getElementById('orbital-menu-overlay') as HTMLDialogElement | null;
     if (!dialog) return;
+
+    const getTrigger = () => document.getElementById('orbital-menu-trigger') as HTMLButtonElement | null;
+    const syncExpanded = (open: boolean) => {
+      document.querySelectorAll<HTMLElement>('[data-open-radial]').forEach((btn) => {
+        btn.setAttribute('aria-expanded', String(open));
+      });
+    };
+
+    const openOverlay = () => {
+      if (dialog.open) return;
+      dialog.showModal();
+      syncExpanded(true);
+      const firstLink = dialog.querySelector<HTMLElement>('.radial-node');
+      requestAnimationFrame(() => firstLink?.focus());
+    };
+
+    const closeOverlay = () => {
+      if (!dialog.open) return;
+      dialog.close();
+      syncExpanded(false);
+      getTrigger()?.focus();
+    };
 
     document.querySelectorAll<HTMLElement>('[data-open-radial]').forEach((btn) => {
       if (btn.dataset.radialBound === 'true') return;
       btn.dataset.radialBound = 'true';
       btn.addEventListener('click', () => {
-        const searchDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
-        if (searchDialog?.open) searchDialog.close();
-        if (!dialog.open) dialog.showModal();
+        if (dialog.open) {
+          closeOverlay();
+        } else {
+          openOverlay();
+        }
       });
     });
 
     if (dialog.dataset.bound !== 'true') {
       dialog.dataset.bound = 'true';
 
-      dialog.querySelector('#radial-close')?.addEventListener('click', () => dialog.close());
+      dialog.querySelector('#radial-close')?.addEventListener('click', closeOverlay);
       dialog.addEventListener('click', (e) => {
-        if (e.target === dialog) dialog.close();
+        if (e.target === dialog || (e.target as HTMLElement)?.classList.contains('overlay-stage')) {
+          closeOverlay();
+        }
       });
 
-      const readoutEl = dialog.querySelector<HTMLElement>('#radial-readout');
-      const readoutEn = dialog.querySelector<HTMLElement>('#radial-readout-en');
-      const setReadout = (txtEl: string, txtEn: string) => {
-        if (readoutEl) readoutEl.textContent = txtEl;
-        if (readoutEn) readoutEn.textContent = txtEn;
+      dialog.addEventListener('close', () => {
+        syncExpanded(false);
+      });
+
+      dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeOverlay();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const focusables = Array.from(
+            dialog.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      const readout = dialog.querySelector<HTMLElement>('#radial-readout');
+      const resetReadout = () => {
+        if (!readout) return;
+        readout.textContent = getActiveLocale() === 'en' ? 'Close' : 'Κλείσιμο';
       };
 
       dialog.querySelectorAll<HTMLElement>('.radial-node').forEach((node) => {
         const idx = node.dataset.radialIndex || '00';
-        node.addEventListener('pointerenter', () => {
+        const showNodeReadout = () => {
+          if (!readout) return;
           const label = node.querySelector('.node-label')?.textContent?.trim() || '';
-          setReadout(`${idx} / ${label}`, `${idx} / ${label}`);
-        });
-        node.addEventListener('focus', () => {
-          const label = node.querySelector('.node-label')?.textContent?.trim() || '';
-          setReadout(`${idx} / ${label}`, `${idx} / ${label}`);
-        });
-        node.addEventListener('pointerleave', () => setReadout('Κλείσιμο', 'Close'));
+          readout.textContent = `${idx} / ${label}`;
+        };
+        node.addEventListener('pointerenter', showNodeReadout);
+        node.addEventListener('focus', showNodeReadout);
+        node.addEventListener('pointerleave', resetReadout);
+        node.addEventListener('blur', resetReadout);
       });
 
       dialog.querySelectorAll('[data-radial-link]').forEach((link) => {
-        link.addEventListener('click', () => dialog.close());
+        link.addEventListener('click', () => {
+          dialog.close();
+          syncExpanded(false);
+        });
       });
 
-      dialog.querySelector('[data-radial-search]')?.addEventListener('click', () => {
-        dialog.close();
-        window.dispatchEvent(new CustomEvent('olon:open-search'));
+      dialog.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.setLang === 'en' ? 'en' : 'el';
+          applyLocale(target, true);
+        });
       });
     }
 
@@ -141,22 +220,24 @@ function isNodeActive(href: string, path: string): boolean {
       document.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault();
-          const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
-          const searchDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
-          if (searchDialog?.open) searchDialog.close();
-          if (!menuDialog) return;
-          if (menuDialog.open) {
-            menuDialog.close();
+          const d = document.getElementById('orbital-menu-overlay') as HTMLDialogElement | null;
+          if (!d) return;
+          if (d.open) {
+            d.close();
+            syncExpanded(false);
+            getTrigger()?.focus();
           } else {
-            menuDialog.showModal();
+            d.showModal();
+            syncExpanded(true);
+            requestAnimationFrame(() => d.querySelector<HTMLElement>('.radial-node')?.focus());
           }
         }
       });
     }
   }
 
-  initRadialMenu();
-  document.addEventListener('astro:page-load', initRadialMenu);
+  initOrbitalOverlay();
+  document.addEventListener('astro:page-load', initOrbitalOverlay);
 </script>
 
 <style>
@@ -169,6 +250,7 @@ function isNodeActive(href: string, path: string): boolean {
     height: 100%;
     max-width: none;
     max-height: none;
+    overflow: auto;
   }
 
   .orbital-dialog[open] {
@@ -177,30 +259,41 @@ function isNodeActive(href: string, path: string): boolean {
   }
 
   .orbital-dialog::backdrop {
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .overlay-stage {
+    width: 100%;
+    min-height: 100%;
+    padding: var(--space-6) var(--space-4);
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--space-6);
+    overflow-x: clip;
   }
 
   .radial {
     position: relative;
-    width: min(90vw, 590px);
+    width: min(90vw, 620px);
     aspect-ratio: 1;
     border-radius: 50%;
     border: 2px dotted var(--fg);
     background: radial-gradient(
       circle at center,
-      color-mix(in srgb, var(--bg) 88%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 45%, transparent) 68%,
+      color-mix(in srgb, var(--bg) 90%, transparent) 0%,
+      color-mix(in srgb, var(--bg) 42%, transparent) 68%,
       transparent 100%
     );
   }
 
   .radial-outer-ring {
     position: absolute;
-    inset: -18px;
-    width: calc(100% + 36px);
-    height: calc(100% + 36px);
+    inset: -1.15rem;
+    width: calc(100% + 2.3rem);
+    height: calc(100% + 2.3rem);
     fill: none;
     stroke: var(--fg);
     pointer-events: none;
@@ -227,26 +320,25 @@ function isNodeActive(href: string, path: string): boolean {
 
   .radial-node {
     position: absolute;
-    width: 98px;
-    height: 98px;
-    margin: -49px;
-    padding: 6px;
+    width: 6.1rem;
+    height: 6.1rem;
+    margin: -3.05rem;
+    padding: 0.5rem;
     border-radius: 50%;
-    background: var(--glass-bg-strong);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
     border: 1px solid var(--fg);
     color: var(--fg);
     text-decoration: none;
     display: grid;
     place-items: center;
     align-content: center;
-    gap: 4px;
+    gap: 0.3rem;
     cursor: pointer;
-    font: 700 9.5px var(--font-primary);
+    font: 700 0.62rem/1.18 var(--font-primary);
     letter-spacing: 0.04em;
     text-align: center;
-    line-height: 1.15;
     transition:
       background-color 0.32s var(--e),
       color 0.32s var(--e),
@@ -256,7 +348,7 @@ function isNodeActive(href: string, path: string): boolean {
 
   .orbital-dialog[open] .radial-node {
     animation: radialBloom 0.42s var(--e) backwards;
-    animation-delay: calc(var(--i, 0) * 32ms);
+    animation-delay: calc(var(--i, 0) * 35ms);
   }
 
   @keyframes radialBloom {
@@ -271,8 +363,8 @@ function isNodeActive(href: string, path: string): boolean {
   }
 
   .radial-node :global(svg) {
-    width: 34px;
-    height: 34px;
+    width: 1.95rem;
+    height: 1.95rem;
     fill: currentColor;
     transition: rotate 0.45s var(--e);
   }
@@ -283,16 +375,11 @@ function isNodeActive(href: string, path: string): boolean {
     background: var(--fg);
     color: var(--bg);
     transform: scale(1.08);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.14);
   }
 
   .radial-node:hover :global(svg) {
     rotate: 90deg;
-  }
-
-  .radial-node--search {
-    border-style: dashed;
-    border-width: 1.5px;
   }
 
   .radial .x {
@@ -306,7 +393,7 @@ function isNodeActive(href: string, path: string): boolean {
     display: grid;
     place-items: center;
     align-content: center;
-    gap: 8px;
+    gap: 0.5rem;
     transition: transform 0.45s var(--e);
   }
 
@@ -315,37 +402,93 @@ function isNodeActive(href: string, path: string): boolean {
   }
 
   .radial .x :global(svg) {
-    width: 52%;
+    width: 50%;
     fill: currentColor;
   }
 
   .radial-readout {
-    max-width: 140px;
+    max-width: 8.5rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
+  .overlay-utility {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-2);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0.25rem 0.45rem;
+    border-radius: 999px;
+    gap: 0.25rem;
+    background: var(--frosted-card-bg);
+    border: 1px solid var(--frosted-card-border);
+  }
+
+  .lang-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--fg);
+    font-family: var(--font-primary);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    min-width: 2.3rem;
+    height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e);
+  }
+
+  .lang-btn:hover {
+    background: var(--surface-hover);
+  }
+
+  .lang-btn.is-active,
+  .lang-btn[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .lang-sep {
+    opacity: 0.4;
+    font-size: 0.8rem;
+    user-select: none;
+  }
+
   @media (max-width: 560px) {
     .radial {
-      width: min(92vw, 370px);
+      width: min(82vw, 315px);
+    }
+
+    .radial-outer-ring {
+      inset: -0.7rem;
+      width: calc(100% + 1.4rem);
+      height: calc(100% + 1.4rem);
     }
 
     .radial-node {
-      width: 74px;
-      height: 74px;
-      margin: -37px;
-      padding: 4px;
-      font-size: 8px;
+      width: 4.55rem;
+      height: 4.55rem;
+      margin: -2.275rem;
+      padding: 0.3rem;
+      font-size: 0.52rem;
     }
 
     .radial-node :global(svg) {
-      width: 24px;
-      height: 24px;
+      width: 1.35rem;
+      height: 1.35rem;
     }
 
     .radial .x {
-      inset: 32%;
+      inset: 31%;
     }
   }
 

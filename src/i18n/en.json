@@ -1,19 +1,20 @@
 {
   "nav": {
+    "menuTrigger": "Menu",
+    "menuClose": "Close",
     "home": "Home",
-    "about": "About Φ",
     "poems": "Poems",
     "publications": "Publications",
-    "otherArts": "Arts & Crafts",
-    "contact": "Contact",
+    "otherArts": "Other Arts",
+    "about": "About Me",
     "search": "Search"
   },
   "titles": {
-    "home": "ΩΛΟΝ 502 — Poems, Publications & Arts & Crafts",
+    "home": "ΩΛΟΝ 502 — Poems, Publications & Other Arts",
     "poems": "Poems — ΩΛΟΝ 502",
     "publications": "Publications — ΩΛΟΝ 502",
-    "otherArts": "Arts & Crafts — ΩΛΟΝ 502",
-    "about": "About Φ — ΩΛΟΝ 502",
+    "otherArts": "Other Arts — ΩΛΟΝ 502",
+    "about": "About Me — ΩΛΟΝ 502",
     "contact": "Contact — ΩΛΟΝ 502",
     "search": "Search — ΩΛΟΝ 502",
     "notFound": "404 — ΩΛΟΝ 502"
@@ -30,14 +31,14 @@
     "publication": "Publications",
     "music": "Music",
     "photography": "Photography",
-    "arts": "Arts & Crafts",
-    "about": "About & Contact"
+    "arts": "Other Arts",
+    "about": "About Me"
   },
   "search": {
-    "eyebrow": "07 / Orbital Archive Search",
+    "eyebrow": "06 / Orbital Archive Search",
     "title": "Search",
-    "lead": "Filter across poems, publications, Arts & Crafts, and pages by Φ—with Greek diacritic-insensitive matching and live orbital preview.",
-    "placeholder": "Search titles, stanzas, publications, or Greek without accents…",
+    "lead": "Filter across poems, publications, music, photography, and all four About Me phases—with Greek diacritic-insensitive matching and live orbital preview.",
+    "placeholder": "Search English phrases, titles, verses, or unaccented Greek…",
     "clear": "Clear",
     "empty": "No matching entries found in the archive. Try removing filters or searching another term.",
     "openWork": "Open work ↗",
@@ -48,7 +49,7 @@
   },
   "home": {
     "indexLabel": "01 / Orbital index · Room 502",
-    "heroSub": "A modular archive for poetry, publications, Arts & Crafts, and everything in between.",
+    "heroSub": "A modular archive for poetry, publications, music, photography, and everything in between.",
     "ctaExplore": "Explore archive ↘",
     "ctaPoems": "Enter the Poetry Room ↗",
     "scrollHint": "↓ Scroll to split the ring",
@@ -58,11 +59,11 @@
     "workDesc": "Poems, publications, sound works, and plates arranged as orbital dials.",
     "systemsEyebrow": "03 / Origin & Rooms matrix",
     "systemsTitle": "Two rooms, one roof.",
-    "systemsDesc": "The literary archive of Φ (Fotis Tade): raw poems, unabridged publications, and Arts & Crafts.",
-    "rowWhat": "About Φ",
+    "systemsDesc": "The archive of Fotis Pastrakis: bilingual poems, unabridged publications, and sound/visual studies.",
+    "rowWhat": "About Me",
     "rowStarted": "How It Started",
     "rowPoetry": "The Poetry Room (54ch)",
-    "rowProse": "Publications & Arts & Crafts",
+    "rowProse": "Publications & Other Arts",
     "journalEyebrow": "04 / Archive ledger",
     "journalTitle": "Recent & verse.",
     "journalDesc": "Poems, publications, and chamber studies preserved in the archive.",
@@ -74,12 +75,12 @@
     "voidBtn": "Preview 502 / Void ↗",
     "contactEyebrow": "06 / Contact",
     "contactTitle": "Let’s talk.",
-    "contactDesc": "Write a message to Φ or leave your email address for occasional dispatches."
+    "contactDesc": "Send a message directly through the hardened dispatch form."
   },
   "poems": {
     "eyebrow": "01 / Poetry Room",
     "title": "Poems",
-    "subtitle": "Stanzas, lines, and fragments (2017–2018) with preserved lineation and Greek diacritics.",
+    "subtitle": "Stanzas, lines, and fragments in Greek and English with preserved lineation.",
     "backAll": "← All Poems",
     "readPoem": "Read poem ↗",
     "connectedWorks": "Connected Works"
@@ -100,8 +101,8 @@
     "connectedWorks": "Connected Works"
   },
   "otherArts": {
-    "eyebrow": "01 / Arts & Crafts · Unabridged Catalog",
-    "title": "Arts & Crafts",
+    "eyebrow": "01 / Other Arts · Unabridged Catalog",
+    "title": "Other Arts",
     "subtitle": "Sound compositions and monochrome photographic plates paired directly with the poems and publications of 502.",
     "musicEyebrow": "01 / Sound & Chamber Works",
     "musicTitle": "Music",
@@ -115,21 +116,39 @@
     "photoDesc": "Complete series of monochrome plates exposed alongside our written rooms.",
     "inspectPlate": "Inspect plate ↗",
     "crossRefs": "Cross-references:",
-    "backMusic": "← Back to Arts & Crafts · Music",
-    "backPhoto": "← Back to Arts & Crafts · Photography"
+    "backMusic": "← Back to Other Arts · Music",
+    "backPhoto": "← Back to Other Arts · Photography"
   },
   "about": {
-    "eyebrow": "01 / About Φ · Room 502",
-    "title": "About Φ",
+    "eyebrow": "01 / About Me · Double Diamond",
+    "title": "About Me",
     "colophon": "Colophon",
     "correspondenceEyebrow": "02 / Contact",
-    "correspondenceTitle": "Write to Φ",
-    "correspondenceCaption": "Leave an email address for occasional dispatches, or include a brief note below."
+    "correspondenceTitle": "Write a Message",
+    "correspondenceCaption": "Protected delivery via CSRF cookie, Cloudflare Turnstile, and server-side rate limiting.",
+    "prevPhase": "Previous phase",
+    "nextPhase": "Next phase"
   },
   "contact": {
-    "eyebrow": "06 / Contact · Room 502",
+    "eyebrow": "02 / Hardened Dispatch",
     "title": "Contact",
-    "subtitle": "Send a note directly to the ΩΛΟΝ 502 archive or subscribe for new publications and poems. Fill the fields to close the 40-symbol ring."
+    "subtitle": "Every submission passes stateless CSRF verification, Cloudflare Turnstile siteverify, and per-IP rate limiting.",
+    "nameLabel": "01 / Name",
+    "namePlaceholder": "Your name (2–100 chars)",
+    "emailLabel": "02 / Email",
+    "emailPlaceholder": "you@example.com",
+    "subjectLabel": "03 / Subject",
+    "subjectGeneral": "General Inquiry",
+    "subjectExhibition": "Exhibition",
+    "subjectLicensing": "Licensing",
+    "subjectCollaboration": "Collaboration",
+    "messageLabel": "04 / Message",
+    "messagePlaceholder": "Write your message (10–2500 characters)…",
+    "submit": "Send dispatch ↗",
+    "sending": "Sending…",
+    "turnstileWait": "Complete human verification above to enable message submission.",
+    "sentSuccess": "Your message has been delivered securely. Thank you.",
+    "errorGeneric": "Unable to send your message. Please check the fields and try again."
   },
   "form": {
     "nameLabel": "01 / Name",
@@ -139,7 +158,7 @@
     "noteLabel": "03 / Message or Note",
     "notePlaceholder": "What are you reading or writing?",
     "submit": "Send dispatch ↗",
-    "metaTag": "[Netlify Forms · quiet-dispatch]"
+    "metaTag": "[Hardened Dispatch · ΩΛΟΝ]"
   },
   "footer": {
     "indexTitle": "01 / Index",

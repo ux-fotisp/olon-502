@@ -1,99 +1,58 @@
 ---
-import ReaderSubscribeForm from '../components/ReaderSubscribeForm.astro';
+import DoubleDiamondAbout from '../components/DoubleDiamondAbout.astro';
+import HardenedContactForm from '../components/HardenedContactForm.astro';
 import OrbitalGlyph from '../components/symbols/OrbitalGlyph.astro';
 import PhiLogo from '../components/symbols/PhiLogo.astro';
+import { ABOUT_PAGE_META, DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getAboutPage } from '../lib/wp/client';
-
-const about = await getAboutPage();
 ---
 
 <BaseLayout
-  title="About Φ"
-  titleEl="Σχετικά με Φ"
-  description={about.leadStatement ?? 'About Φ — ΩΛΟΝ 502.'}
-  ogImage={about.featuredImageUrl}
+  title={ABOUT_PAGE_META.titleEn}
+  titleEl={ABOUT_PAGE_META.titleEl}
+  description={DOUBLE_DIAMOND_PHASES[0].bodyEn}
 >
   <article class="site-container about-orbital" data-pagefind-meta="entity:About">
-    <header class="about-header reading-column" data-about-slot="header">
+    <header class="about-header">
       <div class="about-eyebrow-row">
-        <p class="mono eyebrow" data-i18n="about.eyebrow">01 / Σχετικά με Φ · Δωμάτιο 502</p>
+        <p class="mono eyebrow" data-i18n="about.eyebrow">01 / Σχετικά με εμένα · Διπλό Διαμάντι</p>
         <div class="about-emblem" aria-hidden="true">
           <OrbitalGlyph index={12} class="emblem-glyph" />
           <PhiLogo class="emblem-phi" />
         </div>
       </div>
 
-      <h1 data-i18n="about.title">Σχετικά με Φ</h1>
-      <p class="lead-statement" data-lang-en>
-        The archive of Φ (Fotis Tade)—dedicated to raw verse, unabridged publications, and Arts &amp; Crafts.
-      </p>
-      <p class="lead-statement" data-lang-el>
-        Ο χώρος του Φ (Φώτης Τάδε) αφιερωμένος στην ποίηση (2017–2018), τις αυτούσιες δημοσιεύσεις και τα Arts &amp; Crafts.
-      </p>
+      <h1 data-i18n="about.title">{ABOUT_PAGE_META.titleEl}</h1>
+      <p class="lead-statement" data-lang-en>{ABOUT_PAGE_META.subtitleEn}</p>
+      <p class="lead-statement" data-lang-el>{ABOUT_PAGE_META.subtitleEl}</p>
     </header>
 
-    {about.featuredImageUrl && (
-      <figure class="about-artwork reading-column" data-about-slot="artwork">
-        <img
-          src={about.featuredImageUrl}
-          alt={about.featuredImageAlt ?? about.title}
-          loading="eager"
-        />
-      </figure>
-    )}
+    <DoubleDiamondAbout />
 
-    <div
-      class="editorial-prose reading-column about-body"
-      data-about-slot="story"
-      data-lang-en
-      set:html={about.content}
-    />
-
-    <div class="editorial-prose reading-column about-body" data-lang-el>
-      <p>
-        Το ΩΛΟΝ 502 συγκεντρώνει το ποιητικό και πεζό αρχείο του Φ (Φώτης Τάδε) από το 2017–2018—από την «Κηροζίνη», το «Νέο κοστούμι» και τους «Σκυλοπνίχτες» έως το «Προϊ-ον» (Pause Art Mag)—μαζί με ηχητικές σπουδές και μονοχρωματικές φωτογραφίες.
-      </p>
-      <p>
-        Κάθε έργο συνδέεται οριζόντια μέσα από την τροχιά των 40 συμβόλων και διαβάζεται αυτούσιο χωρίς θόρυβο ή εφήμερες ροές.
-      </p>
-    </div>
-
-    {about.colophonNote && (
-      <footer class="about-colophon reading-column" data-about-slot="colophon">
-        <span class="mono colophon-tag" data-i18n="about.colophon">Colophon</span>
-        <p data-lang-en>{about.colophonNote}</p>
-        <p data-lang-el>Στοιχειοθετημένο σε GFS Neohellenic (ΕΛ &amp; EN). Στατική έκδοση στο Netlify.</p>
-      </footer>
-    )}
-
-    <div class="reading-column about-contact" data-about-slot="contact">
-      <ReaderSubscribeForm
-        idPrefix="about"
-        eyebrow="02 / Correspondence"
-        eyebrowEl="02 / Αλληλογραφία"
-        heading="Write or Subscribe"
-        headingEl="Γράψτε ή Εγγραφείτε"
-        caption="Leave an email address for occasional dispatches, or include a brief note below."
-        captionEl="Αφήστε το email σας για ήσυχες ενημερώσεις ή γράψτε ένα σύντομο σημείωμα."
-      />
-    </div>
+    <section class="about-contact" id="contact" aria-label="Contact section">
+      <HardenedContactForm idPrefix="about-contact" />
+    </section>
   </article>
 </BaseLayout>
 
 <style>
+  .about-orbital {
+    max-width: 62rem;
+    display: grid;
+    gap: var(--space-7);
+  }
+
   .about-header {
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
     border-bottom: 1px solid var(--line);
-    margin-bottom: var(--space-6);
   }
 
   .about-eyebrow-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 14px;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
   }
 
   .eyebrow {
@@ -104,16 +63,16 @@ const about = await getAboutPage();
   .about-emblem {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 12px;
+    gap: 0.6rem;
+    padding: 0.35rem 0.8rem;
     border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--surface-subtle);
   }
 
   .about-emblem :global(.emblem-glyph) {
-    width: 24px;
-    height: 24px;
+    width: 1.35rem;
+    height: 1.35rem;
     fill: currentColor;
     transition: rotate 0.6s var(--e);
   }
@@ -123,17 +82,17 @@ const about = await getAboutPage();
   }
 
   .about-emblem :global(.emblem-phi) {
-    width: 18px;
-    height: 20px;
+    width: 1.05rem;
+    height: 1.15rem;
     fill: currentColor;
-    opacity: 0.75;
+    opacity: 0.78;
   }
 
   h1 {
-    margin: 0 0 14px;
+    margin: 0 0 var(--space-2);
     font-weight: 400;
-    font-size: clamp(44px, 7vw, 76px);
-    line-height: 1.02;
+    font-size: clamp(2.4rem, 6.5vw, 4rem);
+    line-height: 1.04;
   }
 
   .lead-statement {
@@ -143,41 +102,9 @@ const about = await getAboutPage();
     color: var(--mute);
   }
 
-  .about-artwork {
-    margin-block: 0 var(--space-6);
-  }
-
-  .about-artwork img {
-    width: 100%;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-  }
-
-  .about-body {
-    padding-bottom: var(--space-6);
-  }
-
-  .about-colophon {
-    padding-top: var(--space-5);
-    padding-bottom: var(--space-6);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    margin-bottom: var(--space-6);
-    display: grid;
-    gap: 8px;
-  }
-
-  .colophon-tag {
-    color: var(--ink-muted);
-  }
-
-  .about-colophon p {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--mute);
-  }
-
   .about-contact {
-    padding-top: var(--space-2);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 6rem;
   }
 </style>

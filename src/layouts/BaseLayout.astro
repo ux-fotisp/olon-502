@@ -8,7 +8,6 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import OrbitalBackdrop from '../components/OrbitalBackdrop.astro';
 import RadialMenuDialog from '../components/RadialMenuDialog.astro';
-import SearchModal from '../components/SearchModal.astro';
 import Void502Dialog from '../components/Void502Dialog.astro';
 import { getSiteOverview } from '../lib/wp/client';
 import '../styles/global.css';
@@ -120,7 +119,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     </main>
     <Footer site={site} />
     <RadialMenuDialog currentPath={Astro.url.pathname} />
-    <SearchModal />
     <Void502Dialog />
 
     <script>
@@ -141,7 +139,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     position: relative;
     z-index: 1;
     flex: 1;
-    padding-block: clamp(2.25rem, 5vw, 4.25rem);
+    padding-block: clamp(3rem, 6vw, 5.5rem);
   }
 
   .page-main--flush {

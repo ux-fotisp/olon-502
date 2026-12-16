@@ -1,0 +1,551 @@
+---
+interface Props {
+  idPrefix?: string;
+}
+
+const { idPrefix = 'olon-contact' } = Astro.props;
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+const formId = `${idPrefix}-form`;
+const nameId = `${idPrefix}-name`;
+const emailId = `${idPrefix}-email`;
+const subjectId = `${idPrefix}-subject`;
+const messageId = `${idPrefix}-message`;
+const honeypotId = `${idPrefix}-website-url`;
+const turnstileContainerId = `${idPrefix}-turnstile`;
+const statusId = `${idPrefix}-status`;
+---
+
+<div
+  class="hardened-contact-card"
+  data-hardened-contact-root
+  data-turnstile-sitekey={turnstileSiteKey}
+>
+  <header class="contact-card-head">
+    <p class="mono contact-eyebrow" data-i18n="contact.eyebrow">02 / Προστατευμένη Αλληλογραφία</p>
+    <h2 class="contact-heading" data-i18n="about.correspondenceTitle">Στείλτε Μήνυμα</h2>
+    <p class="contact-subtitle" data-i18n="contact.subtitle">
+      Κάθε μήνυμα περνά από έλεγχο CSRF, επαλήθευση Turnstile και διακομιστή αποστολής χωρίς έκθεση κλειδιών.
+    </p>
+  </header>
+
+  <form id={formId} class="contact-form-grid" novalidate data-contact-form>
+    <input type="hidden" name="rendered_at" value="" data-rendered-at />
+
+    <!-- Honeypot trap for automated bots -->
+    <div class="hp-field" aria-hidden="true">
+      <label for={honeypotId}>Website</label>
+      <input
+        id={honeypotId}
+        name="website_url"
+        type="text"
+        tabindex="-1"
+        autocomplete="off"
+        value=""
+      />
+    </div>
+
+    <div class="field-row field-row--two">
+      <div class="field-group">
+        <label class="mono field-label" for={nameId} data-i18n="contact.nameLabel">
+          01 / Ονοματεπώνυμο
+        </label>
+        <input
+          id={nameId}
+          name="name"
+          type="text"
+          required
+          minlength="2"
+          maxlength="100"
+          autocomplete="name"
+          data-i18n-placeholder="contact.namePlaceholder"
+          placeholder="Το όνομά σας (2–100 χαρακτήρες)"
+          class="glass-input"
+        />
+      </div>
+
+      <div class="field-group">
+        <label class="mono field-label" for={emailId} data-i18n="contact.emailLabel">
+          02 / Email
+        </label>
+        <input
+          id={emailId}
+          name="email"
+          type="email"
+          required
+          maxlength="254"
+          autocomplete="email"
+          data-i18n-placeholder="contact.emailPlaceholder"
+          placeholder="you@example.com"
+          class="glass-input"
+        />
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="mono field-label" for={subjectId} data-i18n="contact.subjectLabel">
+        03 / Θέμα
+      </label>
+      <select id={subjectId} name="subject" required class="glass-input glass-select">
+        <option value="General" data-i18n="contact.subjectGeneral">Γενικό Μήνυμα</option>
+        <option value="Exhibition" data-i18n="contact.subjectExhibition">Έκθεση / Παρουσίαση</option>
+        <option value="Licensing" data-i18n="contact.subjectLicensing">Αδειοδότηση / Άδεια Χρήσης</option>
+        <option value="Collaboration" data-i18n="contact.subjectCollaboration">Συνεργασία</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <div class="label-split">
+        <label class="mono field-label" for={messageId} data-i18n="contact.messageLabel">
+          04 / Μήνυμα
+        </label>
+        <span class="mono char-counter" data-char-counter>0 / 2500</span>
+      </div>
+      <textarea
+        id={messageId}
+        name="message"
+        rows="5"
+        required
+        minlength="10"
+        maxlength="2500"
+        data-i18n-placeholder="contact.messagePlaceholder"
+        placeholder="Γράψτε το μήνυμά σας (10–2500 χαρακτήρες)…"
+        class="glass-input glass-textarea"
+      ></textarea>
+    </div>
+
+    <div class="turnstile-zone">
+      <div
+        id={turnstileContainerId}
+        class="cf-turnstile"
+        data-sitekey={turnstileSiteKey || '1x00000000000000000000AA'}
+        data-theme="light"
+        data-turnstile-mount
+      ></div>
+      <p class="mono turnstile-hint" data-turnstile-hint data-i18n="contact.turnstileWait">
+        Ολοκληρώστε την επαλήθευση ανθρώπου παραπάνω για να ενεργοποιηθεί η αποστολή.
+      </p>
+    </div>
+
+    <div class="submit-row">
+      <button
+        type="submit"
+        class="glass-submit-btn mono"
+        disabled
+        data-submit-btn
+      >
+        <span data-submit-label data-i18n="contact.submit">Αποστολή μηνύματος ↗</span>
+      </button>
+
+      <div
+        id={statusId}
+        class="contact-status"
+        role="status"
+        aria-live="polite"
+        data-contact-status
+      ></div>
+    </div>
+  </form>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      turnstile?: {
+        render: (
+          el: HTMLElement,
+          opts: {
+            sitekey: string;
+            theme?: 'light' | 'dark' | 'auto';
+            callback?: (token: string) => void;
+            'expired-callback'?: () => void;
+            'error-callback'?: () => void;
+          },
+        ) => string;
+        reset: (widgetId?: string) => void;
+      };
+    }
+  }
+
+  function loadTurnstileApi(): Promise<void> {
+    if (window.turnstile) return Promise.resolve();
+    const existing = document.querySelector<HTMLScriptElement>('script[data-cf-turnstile-script]');
+    if (existing) {
+      return new Promise((resolve) => {
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', () => resolve(), { once: true });
+      });
+    }
+
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.dataset.cfTurnstileScript = 'true';
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+  }
+
+  function getActiveLang(): 'el' | 'en' {
+    return document.documentElement.lang === 'en' ? 'en' : 'el';
+  }
+
+  function initHardenedContactForms() {
+    const roots = document.querySelectorAll<HTMLElement>('[data-hardened-contact-root]');
+    roots.forEach(async (root) => {
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const form = root.querySelector<HTMLFormElement>('[data-contact-form]');
+      const renderedInput = root.querySelector<HTMLInputElement>('[data-rendered-at]');
+      const messageInput = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+      const counter = root.querySelector<HTMLElement>('[data-char-counter]');
+      const turnstileEl = root.querySelector<HTMLElement>('[data-turnstile-mount]');
+      const hintEl = root.querySelector<HTMLElement>('[data-turnstile-hint]');
+      const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit-btn]');
+      const submitLabel = root.querySelector<HTMLElement>('[data-submit-label]');
+      const statusEl = root.querySelector<HTMLElement>('[data-contact-status]');
+      const configuredSiteKey = root.dataset.turnstileSitekey || '';
+
+      if (!form || !renderedInput || !submitBtn || !statusEl) return;
+
+      renderedInput.value = String(Date.now());
+      let csrfToken = '';
+      let turnstileToken = '';
+      let widgetId = '';
+
+      if (messageInput && counter) {
+        const updateCounter = () => {
+          counter.textContent = `${messageInput.value.length} / 2500`;
+        };
+        messageInput.addEventListener('input', updateCounter);
+        updateCounter();
+      }
+
+      const fetchCsrf = async () => {
+        try {
+          const res = await fetch('/.netlify/functions/csrf', {
+            method: 'GET',
+            credentials: 'same-origin',
+          });
+          if (!res.ok) return;
+          const data = (await res.json()) as { csrfToken?: string };
+          if (typeof data.csrfToken === 'string') {
+            csrfToken = data.csrfToken;
+          }
+        } catch {
+          // Handled cleanly on submit retry if transient network issue
+        }
+      };
+
+      void fetchCsrf();
+
+      if (configuredSiteKey && turnstileEl) {
+        await loadTurnstileApi();
+        if (window.turnstile && !widgetId) {
+          widgetId = window.turnstile.render(turnstileEl, {
+            sitekey: configuredSiteKey,
+            theme: 'light',
+            callback: (token: string) => {
+              turnstileToken = token;
+              submitBtn.disabled = false;
+              if (hintEl) hintEl.hidden = true;
+            },
+            'expired-callback': () => {
+              turnstileToken = '';
+              submitBtn.disabled = true;
+              if (hintEl) hintEl.hidden = false;
+            },
+            'error-callback': () => {
+              turnstileToken = '';
+              submitBtn.disabled = true;
+              if (hintEl) hintEl.hidden = false;
+            },
+          });
+        }
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        statusEl.textContent = '';
+        statusEl.removeAttribute('data-state');
+
+        if (!csrfToken) {
+          await fetchCsrf();
+        }
+
+        const lang = getActiveLang();
+        const formData = new FormData(form);
+
+        if (!form.checkValidity() || !turnstileToken) {
+          statusEl.dataset.state = 'error';
+          statusEl.textContent =
+            lang === 'en'
+              ? 'Please complete all required fields (minimum 10 characters in message) and human verification.'
+              : 'Συμπληρώστε όλα τα απαιτούμενα πεδία (τουλάχιστον 10 χαρακτήρες στο μήνυμα) και την επαλήθευση.';
+          form.reportValidity();
+          return;
+        }
+
+        submitBtn.disabled = true;
+        const origText = submitLabel?.textContent ?? '';
+        if (submitLabel) {
+          submitLabel.textContent = lang === 'en' ? 'Sending…' : 'Αποστολή…';
+        }
+
+        try {
+          const res = await fetch('/.netlify/functions/contact', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken,
+            },
+            body: JSON.stringify({
+              name: String(formData.get('name') ?? ''),
+              email: String(formData.get('email') ?? ''),
+              subject: String(formData.get('subject') ?? 'General'),
+              message: String(formData.get('message') ?? ''),
+              website_url: String(formData.get('website_url') ?? ''),
+              rendered_at: Number(formData.get('rendered_at') ?? renderedInput.value),
+              'cf-turnstile-response': turnstileToken,
+            }),
+          });
+
+          const body = (await res.json()) as {
+            ok?: boolean;
+            message?: { en?: string; el?: string };
+          };
+
+          if (res.ok && body.ok) {
+            statusEl.dataset.state = 'success';
+            statusEl.textContent =
+              body.message?.[lang] ||
+              (lang === 'en'
+                ? 'Your message has been delivered securely. Thank you.'
+                : 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.');
+            form.reset();
+            renderedInput.value = String(Date.now());
+            if (counter) counter.textContent = '0 / 2500';
+            turnstileToken = '';
+            if (window.turnstile && widgetId) {
+              window.turnstile.reset(widgetId);
+            }
+            if (hintEl) hintEl.hidden = false;
+            void fetchCsrf();
+          } else {
+            statusEl.dataset.state = 'error';
+            statusEl.textContent =
+              body.message?.[lang] ||
+              (lang === 'en'
+                ? 'Unable to send your message. Please check the fields and try again.'
+                : 'Δεν κατέστη δυνατή η αποστολή του μηνύματος. Ελέγξτε τα πεδία και δοκιμάστε ξανά.');
+            submitBtn.disabled = false;
+          }
+        } catch {
+          statusEl.dataset.state = 'error';
+          statusEl.textContent =
+            lang === 'en'
+              ? 'Network error while sending your message. Please try again.'
+              : 'Σφάλμα δικτύου κατά την αποστολή. Παρακαλούμε δοκιμάστε ξανά.';
+          submitBtn.disabled = false;
+        } finally {
+          if (submitLabel && origText) {
+            submitLabel.textContent = origText;
+          }
+        }
+      });
+    });
+  }
+
+  initHardenedContactForms();
+  document.addEventListener('astro:page-load', initHardenedContactForms);
+</script>
+
+<style>
+  .hardened-contact-card {
+    position: relative;
+    padding: clamp(var(--space-5), 4vw, var(--space-7));
+    border-radius: var(--radius-lg, 1.25rem);
+    background: var(--frosted-card-bg);
+    border: 1px solid var(--frosted-card-border);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    box-shadow: 0 18px 42px rgba(20, 20, 20, 0.06);
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  :global([data-theme='dark']) .hardened-contact-card {
+    background: rgba(24, 24, 24, 0.74);
+    border-color: rgba(232, 231, 226, 0.22);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+  }
+
+  .contact-card-head {
+    display: grid;
+    gap: var(--space-2);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-5);
+  }
+
+  .contact-eyebrow {
+    margin: 0;
+    color: var(--mute);
+  }
+
+  .contact-heading {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .contact-subtitle {
+    margin: 0;
+    color: var(--mute);
+    font-size: 0.98rem;
+    line-height: 1.65;
+    max-width: 58ch;
+  }
+
+  .contact-form-grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .field-row--two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-5);
+  }
+
+  .field-group {
+    display: grid;
+    gap: 0.55rem;
+    align-content: start;
+  }
+
+  .label-split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .field-label {
+    color: var(--ink);
+    font-size: 0.74rem;
+  }
+
+  .char-counter {
+    color: var(--mute);
+    font-size: 0.72rem;
+  }
+
+  .glass-input {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line-2);
+    background: rgba(255, 255, 255, 0.58);
+    color: var(--ink);
+    font-family: var(--font-primary);
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color 0.25s var(--e), background-color 0.25s var(--e), box-shadow 0.25s var(--e);
+  }
+
+  :global([data-theme='dark']) .glass-input {
+    background: rgba(18, 18, 18, 0.72);
+    color: #e8e7e2;
+  }
+
+  .glass-input:focus {
+    outline: none;
+    border-color: var(--ink);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 3px rgba(20, 20, 20, 0.12);
+  }
+
+  :global([data-theme='dark']) .glass-input:focus {
+    background: rgba(28, 28, 28, 0.92);
+    box-shadow: 0 0 0 3px rgba(232, 231, 226, 0.18);
+  }
+
+  .glass-textarea {
+    resize: vertical;
+    min-height: 8.5rem;
+  }
+
+  .turnstile-zone {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  .turnstile-hint {
+    margin: 0;
+    color: var(--mute);
+    font-size: 0.74rem;
+    line-height: 1.5;
+  }
+
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: var(--space-2);
+  }
+
+  .glass-submit-btn {
+    padding: 0.85rem 1.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: opacity 0.25s var(--e), transform 0.25s var(--e);
+  }
+
+  .glass-submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    opacity: 0.9;
+  }
+
+  .glass-submit-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .contact-status {
+    min-height: 1.4rem;
+    font-size: 0.92rem;
+    color: var(--ink);
+  }
+
+  .contact-status[data-state='error'] {
+    font-weight: 700;
+  }
+
+  @media (max-width: 720px) {
+    .field-row--two {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

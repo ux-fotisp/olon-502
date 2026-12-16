@@ -1,0 +1,588 @@
+---
+import { DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
+import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
+
+const glyphIndices = [10, 11, 4, 12];
+
+const desktopSegments = [
+  { top: 'M 80 180 L 280 56', bottom: 'M 80 180 L 280 304', cx: 180, cy: 180 },
+  { top: 'M 280 56 L 480 180', bottom: 'M 280 304 L 480 180', cx: 380, cy: 180 },
+  { top: 'M 480 180 L 680 56', bottom: 'M 480 180 L 680 304', cx: 580, cy: 180 },
+  { top: 'M 680 56 L 880 180', bottom: 'M 680 304 L 880 180', cx: 780, cy: 180 },
+];
+
+const mobileSegments = [
+  { left: 'M 180 44 L 56 164', right: 'M 180 44 L 304 164', cx: 180, cy: 104 },
+  { left: 'M 56 164 L 180 284', right: 'M 304 164 L 180 284', cx: 180, cy: 224 },
+  { left: 'M 180 284 L 56 404', right: 'M 180 284 L 304 404', cx: 180, cy: 344 },
+  { left: 'M 56 404 L 180 524', right: 'M 304 404 L 180 524', cx: 180, cy: 464 },
+];
+---
+
+<section class="dd-root" data-double-diamond aria-label="Double Diamond Narrative">
+  <!-- Interactive Landscape Double Diamond SVG (Desktop & Tablet >= 768px) -->
+  <div class="dd-diagram-wrap">
+    <svg
+      class="dd-svg dd-svg--desktop"
+      viewBox="0 0 960 360"
+      role="img"
+      aria-label="Landscape Double Diamond across four phases"
+    >
+      <!-- Concentric dotted orbital halos centered on both diamond cores -->
+      <g class="dd-halos" aria-hidden="true">
+        <circle cx="280" cy="180" r="78" />
+        <circle cx="280" cy="180" r="134" />
+        <circle cx="280" cy="180" r="192" />
+        <circle cx="680" cy="180" r="78" />
+        <circle cx="680" cy="180" r="134" />
+        <circle cx="680" cy="180" r="192" />
+        <line x1="80" y1="180" x2="880" y2="180" class="dd-axis" />
+      </g>
+
+      <!-- Unvisited 16% dotted hairline guides -->
+      <g class="dd-guides" aria-hidden="true">
+        {desktopSegments.map((seg) => (
+          <>
+            <path d={seg.top} />
+            <path d={seg.bottom} />
+          </>
+        ))}
+      </g>
+
+      <!-- Foreground animated 4 segments (left-to-right stroke-dashoffset) -->
+      <g class="dd-strokes">
+        {desktopSegments.map((seg, i) => (
+          <g
+            class:list={['dd-seg', { 'is-active': i === 0 }]}
+            data-dd-seg={i}
+          >
+            <path class="dd-line" pathLength="1" d={seg.top} />
+            <path class="dd-line" pathLength="1" d={seg.bottom} />
+            <circle
+              class="dd-hit-node"
+              cx={seg.cx}
+              cy={seg.cy}
+              r="18"
+              data-dd-select={i}
+              tabindex="-1"
+              aria-hidden="true"
+            />
+            <circle class="dd-core-dot" cx={seg.cx} cy={seg.cy} r="5" />
+          </g>
+        ))}
+      </g>
+
+      <!-- Vertex pins -->
+      <g class="dd-vertices" aria-hidden="true">
+        <circle cx="80" cy="180" r="4" />
+        <circle cx="280" cy="56" r="4" />
+        <circle cx="280" cy="304" r="4" />
+        <circle cx="480" cy="180" r="4.5" />
+        <circle cx="680" cy="56" r="4" />
+        <circle cx="680" cy="304" r="4" />
+        <circle cx="880" cy="180" r="4" />
+      </g>
+    </svg>
+
+    <!-- Mobile Vertically-Stacked Double Diamond SVG (< 768px) -->
+    <svg
+      class="dd-svg dd-svg--mobile"
+      viewBox="0 0 360 568"
+      role="img"
+      aria-label="Double Diamond across four phases"
+    >
+      <g class="dd-halos" aria-hidden="true">
+        <circle cx="180" cy="164" r="68" />
+        <circle cx="180" cy="164" r="122" />
+        <circle cx="180" cy="404" r="68" />
+        <circle cx="180" cy="404" r="122" />
+        <line x1="180" y1="44" x2="180" y2="524" class="dd-axis" />
+      </g>
+
+      <g class="dd-guides" aria-hidden="true">
+        {mobileSegments.map((seg) => (
+          <>
+            <path d={seg.left} />
+            <path d={seg.right} />
+          </>
+        ))}
+      </g>
+
+      <g class="dd-strokes">
+        {mobileSegments.map((seg, i) => (
+          <g class:list={['dd-seg', { 'is-active': i === 0 }]} data-dd-seg={i}>
+            <path class="dd-line" pathLength="1" d={seg.left} />
+            <path class="dd-line" pathLength="1" d={seg.right} />
+            <circle
+              class="dd-hit-node"
+              cx={seg.cx}
+              cy={seg.cy}
+              r="18"
+              data-dd-select={i}
+              aria-hidden="true"
+            />
+            <circle class="dd-core-dot" cx={seg.cx} cy={seg.cy} r="5" />
+          </g>
+        ))}
+      </g>
+
+      <g class="dd-vertices" aria-hidden="true">
+        <circle cx="180" cy="44" r="4" />
+        <circle cx="56" cy="164" r="4" />
+        <circle cx="304" cy="164" r="4" />
+        <circle cx="180" cy="284" r="4.5" />
+        <circle cx="56" cy="404" r="4" />
+        <circle cx="304" cy="404" r="4" />
+        <circle cx="180" cy="524" r="4" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Phase Selector Pills (`role="tablist"`) -->
+  <div class="dd-controls-row">
+    <div class="dd-tablist" role="tablist" aria-label="Double Diamond Phases">
+      {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`dd-tab-${i}`}
+          aria-controls={`dd-panel-${i}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? '0' : '-1'}
+          class="dd-tab"
+          data-dd-tab={i}
+        >
+          <span class="dd-tab-glyph" aria-hidden="true">
+            <OrbitalGlyph index={glyphIndices[i]} />
+          </span>
+          <span class="dd-tab-label">
+            <span data-lang-en>{phase.labelEn}</span>
+            <span data-lang-el>{phase.labelEl}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <div class="dd-arrows">
+      <button
+        type="button"
+        class="dd-arrow-btn"
+        data-dd-prev
+        data-i18n-aria="about.prevPhase"
+        aria-label="Previous phase"
+      >
+        <span aria-hidden="true">&larr;</span>
+      </button>
+      <span class="mono dd-counter" data-dd-counter>01 / 04</span>
+      <button
+        type="button"
+        class="dd-arrow-btn"
+        data-dd-next
+        data-i18n-aria="about.nextPhase"
+        aria-label="Next phase"
+      >
+        <span aria-hidden="true">&rarr;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Synchronized Frosted Monochrome Glass Card Viewport -->
+  <div class="dd-viewport" style="--active-phase: 0;" data-dd-viewport>
+    <div class="dd-track">
+      {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
+        <article
+          id={`dd-panel-${i}`}
+          role="tabpanel"
+          aria-labelledby={`dd-tab-${i}`}
+          class:list={['dd-card', { 'is-active': i === 0 }]}
+          data-dd-panel={i}
+        >
+          <div class="dd-card-top">
+            <span class="mono dd-mode-badge">
+              <span data-lang-en>{phase.romanEn} &middot; {phase.modeEn}</span>
+              <span data-lang-el>{phase.romanEl} &middot; {phase.modeEl}</span>
+            </span>
+            <OrbitalGlyph index={glyphIndices[i]} class="dd-panel-glyph" />
+          </div>
+
+          <h2 class="dd-card-heading">
+            <span data-lang-en>{phase.headingEn}</span>
+            <span data-lang-el>{phase.headingEl}</span>
+          </h2>
+
+          <p class="dd-card-body" data-lang-en>{phase.bodyEn}</p>
+          <p class="dd-card-body" data-lang-el>{phase.bodyEl}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  function initDoubleDiamond() {
+    document.querySelectorAll<HTMLElement>('[data-double-diamond]').forEach((root) => {
+      if (root.dataset.ddBound === 'true') return;
+      root.dataset.ddBound = 'true';
+
+      const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dd-tab]'));
+      const segs = Array.from(root.querySelectorAll<SVGGElement>('[data-dd-seg]'));
+      const hitNodes = Array.from(root.querySelectorAll<SVGCircleElement>('[data-dd-select]'));
+      const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-dd-panel]'));
+      const viewport = root.querySelector<HTMLElement>('[data-dd-viewport]');
+      const counterEl = root.querySelector<HTMLElement>('[data-dd-counter]');
+      const prevBtn = root.querySelector<HTMLButtonElement>('[data-dd-prev]');
+      const nextBtn = root.querySelector<HTMLButtonElement>('[data-dd-next]');
+
+      let active = 0;
+
+      const setPhase = (nextIndex: number, focusTab = false) => {
+        const clamped = ((nextIndex % 4) + 4) % 4;
+        active = clamped;
+
+        viewport?.style.setProperty('--active-phase', String(clamped));
+        if (counterEl) {
+          counterEl.textContent = `0${clamped + 1} / 04`;
+        }
+
+        tabs.forEach((tab, idx) => {
+          const isSel = idx === clamped;
+          tab.setAttribute('aria-selected', String(isSel));
+          tab.setAttribute('tabindex', isSel ? '0' : '-1');
+          if (isSel && focusTab) tab.focus();
+        });
+
+        segs.forEach((seg) => {
+          const idx = Number(seg.dataset.ddSeg ?? -1);
+          seg.classList.toggle('is-active', idx === clamped);
+          seg.classList.toggle('is-completed', idx < clamped);
+          seg.classList.toggle('is-unvisited', idx > clamped);
+        });
+
+        panels.forEach((panel, idx) => {
+          panel.classList.toggle('is-active', idx === clamped);
+        });
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          setPhase(Number(tab.dataset.ddTab ?? 0), false);
+        });
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            setPhase(active + 1, true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            setPhase(active - 1, true);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            setPhase(0, true);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            setPhase(3, true);
+          }
+        });
+      });
+
+      hitNodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          setPhase(Number(node.dataset.ddSelect ?? 0), false);
+        });
+      });
+
+      prevBtn?.addEventListener('click', () => setPhase(active - 1, false));
+      nextBtn?.addEventListener('click', () => setPhase(active + 1, false));
+
+      setPhase(0, false);
+    });
+  }
+
+  initDoubleDiamond();
+  document.addEventListener('astro:page-load', initDoubleDiamond);
+</script>
+
+<style>
+  .dd-root {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .dd-diagram-wrap {
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    padding-top: var(--space-2);
+  }
+
+  .dd-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    display: block;
+  }
+
+  .dd-svg--mobile {
+    display: none;
+  }
+
+  .dd-halos circle,
+  .dd-halos .dd-axis {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    opacity: 0.14;
+  }
+
+  .dd-guides path {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.16;
+  }
+
+  .dd-line {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      stroke-dashoffset 650ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dd-seg.is-active .dd-line {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  .dd-seg.is-completed .dd-line {
+    stroke-dashoffset: 0;
+    opacity: 0.4;
+  }
+
+  .dd-seg.is-unvisited .dd-line {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+
+  .dd-hit-node {
+    fill: transparent;
+    cursor: pointer;
+  }
+
+  .dd-core-dot {
+    fill: var(--bg);
+    stroke: var(--fg);
+    stroke-width: 1.5;
+    pointer-events: none;
+    transition: fill 0.3s var(--e), r 0.3s var(--e);
+  }
+
+  .dd-seg.is-active .dd-core-dot {
+    fill: var(--fg);
+  }
+
+  .dd-seg.is-completed .dd-core-dot {
+    fill: var(--fg);
+    opacity: 0.45;
+  }
+
+  .dd-vertices circle {
+    fill: var(--fg);
+    opacity: 0.55;
+  }
+
+  .dd-controls-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .dd-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .dd-tab {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.55rem;
+    padding: 0.4rem 1.05rem;
+    border-radius: 999px;
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    color: var(--fg);
+    font-family: var(--font-primary);
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.3s var(--e),
+      color 0.3s var(--e),
+      border-color 0.3s var(--e);
+  }
+
+  .dd-tab:hover {
+    border-color: var(--fg);
+  }
+
+  .dd-tab[aria-selected="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .dd-tab-glyph :global(svg) {
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: currentColor;
+  }
+
+  .dd-arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .dd-arrow-btn {
+    appearance: none;
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: 50%;
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    color: var(--fg);
+    font-size: 1rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
+  }
+
+  .dd-arrow-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .dd-counter {
+    color: var(--ink-muted);
+    min-width: 4.5rem;
+    text-align: center;
+  }
+
+  .dd-viewport {
+    position: relative;
+    z-index: 1;
+    margin-top: -1.4rem;
+    width: 100%;
+    overflow: hidden;
+    min-height: 20rem;
+    border-radius: 24px;
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .dd-track {
+    display: flex;
+    width: 400%;
+    transform: translate3d(calc(var(--active-phase, 0) * -25%), 0, 0);
+    transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .dd-card {
+    width: 25%;
+    flex: 0 0 25%;
+    padding: clamp(1.5rem, 3.8vw, 2.75rem);
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+  }
+
+  .dd-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .dd-mode-badge {
+    color: var(--ink-muted);
+  }
+
+  .dd-card-top :global(.dd-panel-glyph) {
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: currentColor;
+    opacity: 0.72;
+  }
+
+  .dd-card-heading {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .dd-card-body {
+    margin: 0;
+    max-width: 68ch;
+    font-size: var(--text-base);
+    line-height: 1.78;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 767px) {
+    .dd-svg--desktop {
+      display: none;
+    }
+
+    .dd-svg--mobile {
+      display: block;
+      max-width: 340px;
+      margin-inline: auto;
+    }
+
+    .dd-viewport {
+      margin-top: 0;
+      min-height: 28rem;
+    }
+
+    .dd-controls-row {
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dd-line {
+      transition: none;
+      stroke-dashoffset: 0 !important;
+      opacity: 1 !important;
+    }
+
+    .dd-track {
+      transition: none;
+    }
+  }
+</style>

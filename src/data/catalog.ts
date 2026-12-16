@@ -1,4 +1,5 @@
 import { symbolIndexFromSlug } from './orbital-symbols';
+import { ABOUT_PAGE_META, DOUBLE_DIAMOND_PHASES } from './about-double-diamond';
 
 export type Locale = 'el' | 'en';
 
@@ -12,6 +13,7 @@ export interface PoemCatalogItem {
   uri: string;
   year: string;
   symbolIndex: number;
+  hasEnglishTranslation?: boolean;
   title: BilingualText;
   epigraph: BilingualText | null;
   compositionNote: BilingualText;
@@ -127,13 +129,102 @@ export interface UnifiedSearchEntry {
 
 export const POEM_CATALOG: PoemCatalogItem[] = [
   {
+    slug: 'eterofotoi-ilioi',
+    uri: '/poems/eterofotoi-ilioi',
+    year: '2026',
+    symbolIndex: symbolIndexFromSlug('eterofotoi-ilioi'),
+    hasEnglishTranslation: true,
+    title: {
+      el: 'Ετερόφωτοι ήλιοι',
+      en: 'Suns of Borrowed Light',
+    },
+    epigraph: {
+      el: 'Poetry Expo 27 · Πρωτότυπο soundtrack: Foggy Morning',
+      en: 'Poetry Expo 27 · Original soundtrack: Foggy Morning',
+    },
+    compositionNote: {
+      el: '2026 · Φώτης Τάδε',
+      en: '2026 · Fotis Tade',
+    },
+    category: {
+      el: '2026',
+      en: '2026',
+    },
+    categorySlug: 'y2026',
+    externalUrl: 'https://soundcloud.com/meizonlogos/foggy-morning',
+    externalLabel: {
+      el: 'Πρωτότυπο ορχηστρικό soundtrack: Foggy Morning (SoundCloud) ↗',
+      en: 'Original instrumental soundtrack: Foggy Morning (SoundCloud) ↗',
+    },
+    verse: {
+      el: `Μηχανή μηχανεύεται ήλιους σε ανθρώπινες μπόρες,
+ταξινομεί λεπτά εκχωρώντας ώρες
+
+Μηχανευόμαστε φίλους να αγαλλιάσουμε τα 21 μας γραμμάρια
+Προσγείωση τυφλά στο ζόφος με κόστη και γραμμάτια
+
+Ενα πυρ, ομόγλωσσο, εξώτερο και ομοιόμορφο
+Ήλιος επιτηδευμένος μακριά απ' το αυτόφωτο
+
+Λάμπει με λύσεις, μα μπερδεύει, θωρεί, θεριεύει
+Εμφανίζεται με νοημοσύνη, ανόητα μας κοροϊδεύει
+
+Ενας ήλιος βγαλμένος από το πλευρό μας
+Ένας φίλος που μοχλευεται κάποιο καλό δικό μας
+
+Ποια αξία φωτίζεται όταν αξία δεν κατέχει
+Ως είδωλο εξυμνείται μα είδωλο δεν έχει
+
+Συλλέγει μνήμες, απορίες, πληροφορίες
+Τα μυστικά μας σε άλλους; Αρρυθμίες
+
+Ποιοι ανθρωποι φταινε για τους ήλιους που πιστέψαμε;
+Ποιες μηχανές ειπαν αλήθεια, ποιες μας διαψεύσανε;
+
+Ποιοι φωτίσαν τις σκιές που αναλώσαμε;
+Ανθρώποι που αγάπησαν μηχανες
+μας κατανάλωσαν ή τις καταναλώσαμε;`,
+      en: `An engine engineers suns in human storms,
+sorts out the minutes while ceding the hours.
+
+We engineer friends to gladden our twenty-one grams,
+landing blind in the gloom, with costs and promissory notes.
+
+A fire - one-tongued -, external, all the same;
+a studied sun, far from a self-lit flame.
+
+It shines with solutions—yet tangles, stares, swells wild;
+presents as a mind, yet mindlessly fools us.
+
+A sun drawn from a rib of ours,
+a friend who leverages some good of ours.
+
+What value is lit when it owns no value?
+Exalted as an idol, yet it has no reflection.
+
+It collects memories, queries, information.
+Our secrets in others' hands? Arrhythmias.
+
+Which humans are to blame for the suns we believed in?
+Which machines spoke truth, and which proved false to us?
+
+Who lit the shadows we spent?
+Humans who loved machines—
+did they consume us, or did we consume them?`,
+    },
+    relatedMusicSlugs: ['nocturne-for-wet-limestone'],
+    relatedPublicationSlugs: ['fota-kamera-pame'],
+    relatedPhotoSlugs: ['athens-sodium-rain'],
+  },
+  {
     slug: 'kirozini',
     uri: '/poems/kirozini',
     year: '2018',
     symbolIndex: symbolIndexFromSlug('kirozini'),
+    hasEnglishTranslation: true,
     title: {
-      el: 'Κηροζίνη',
-      en: 'Kerosene',
+      el: 'Kηροζίνη | 2018',
+      en: 'Kerosene | 2018',
     },
     epigraph: {
       el: '2018 · Αρχείο Φ',
@@ -168,25 +259,25 @@ export const POEM_CATALOG: PoemCatalogItem[] = [
 χορεύουνε σε μπλε αποχρώσεις με τη κηροζίνη
 ψίθυροι απόκοσμοι προσφέρουν επιλύσεις
 καίγοντας ο,τι λογικό έχει απομείνει`,
-      en: `The mind catches fire,
-leaping over the tempest of wrath,
-pulsing linearly along the edges of mood,
-undoing itself slowly through self-destruction.
+      en: `The mind is ablaze
+leaps onto the tempest of rage
+pulses linearly along the edges of mood
+kills itself by degrees through self-destruction
 
-You might even call it intuition—
-I feel it in its superlative degree,
-yet with that feeling of "I cannot" because I drowned it,
-a feeling of something that is never quite right.
+call it intuition
+I feel it to the superlative degree
+with that "I feel" of "I can't, because I drowned it"
+of "I feel something, yet none of it is right"
 
-Sets with subsets of choices:
-if a situation does not suit you, you leave;
-if you are well, then you stay and fight through it—
-you the sufferer and one shared recipient.
+sets with subsets of choices
+if a situation won't do, you leave
+if you're well, then you stay and fight it out
+you, the afflicted, and a common recipient
 
 Sharp scents and memories
-dance in shades of blue with the kerosene;
-unearthly whispers offer resolutions,
-burning whatever reason still remains.`,
+dance in shades of blue with the kerosene
+otherworldly whispers offer resolutions
+burning whatever reason still remains`,
     },
     relatedMusicSlugs: ['nocturne-for-wet-limestone'],
     relatedPublicationSlugs: ['fota-kamera-pame'],
@@ -197,6 +288,7 @@ burning whatever reason still remains.`,
     uri: '/poems/neo-kostoumi',
     year: '2017',
     symbolIndex: symbolIndexFromSlug('neo-kostoumi'),
+    hasEnglishTranslation: true,
     title: {
       el: 'Νέο κοστούμι',
       en: 'New Suit',
@@ -254,45 +346,45 @@ burning whatever reason still remains.`,
 για να την χάσεις
 ως -πλέον- νεκρός
 να ζήσεις ευτυχισμένα το νέο σου έτος`,
-      en: `Home-to-work and work brought home,
-glasses fill out of sync, cigarettes burn out;
-outside the crowd rushes,
-pressing together
-to watch the new year arrive—
-and it too will last like a firework,
-barely leaving time to hear its crack.
+      en: `Home-to-work and work at home
+glasses fill out of sync, cigarettes die out
+outside the crowd rushes
+packs in tight
+to watch the new year
+and it too will last like a firework
+and we'll barely even hear its crack
 
-I will turn my head away from the screen,
-recalling all the "I ran out of time" for myself,
+I'll turn my head from the screen
+I'll look back on the "I didn't make time" for myself
 the thank-yous of others
-for the "I managed everything"—
-I rehearsed my own death last year too.
+for the "I got it all done in time"
+I tried on my death last year too
 
-Strip bare this year,
-run for yourself and make it in time;
-do not listen for a single thank-you,
-do not go looking for your justice,
-kill off hypocritical gratitude—
-run for yourself because they kept you running,
-make them run a little too.
-Look at the ants you want to socialize with;
-dance before power as it beats the tambourine,
-or strike them back once yourself.
-Hide, earn, spend, consume—
-morality goes Black Friday:
-shop, wear things out, and buy again;
-the ants never sleep.
-Serve the ecosystem:
-adapt or perish.
+strip naked this year
+run for yourself and make it in time
+don't hear a single thank-you
+don't go looking for what's fair
+kill the hypocritical gratitude
+run for yourself, they've run you ragged enough
+now run them ragged a bit yourself
+look at the ants you want to socialize with
+dance before authority while it beats the tambourine
+or beat them back for once yourself
+hide, earn, spend, consume
+morality goes Black Friday
+shop, wreck it, and buy again
+the ants don't sleep
+serve the ecosystem
+adapt or drop dead
 
-Pull yourself together, it is delirium;
-people are still the ones you hoped for
-—once—
-you must give them value again
-—once—
-only to lose it,
-so that—now dead—
-you may live your new year happily.`,
+snap out of it, it's delirium,
+people are who you hoped they were
+-once-
+you have to give them worth again
+-someday-
+only to lose it
+as the -now- dead man
+to live out your happy new year`,
     },
     relatedMusicSlugs: ['three-variations-on-erasure'],
     relatedPublicationSlugs: ['gama-to-amvourgo-kai-erotepsou'],
@@ -303,9 +395,10 @@ you may live your new year happily.`,
     uri: '/poems/ta-prepei-mou-ta-den-sou',
     year: '2017',
     symbolIndex: symbolIndexFromSlug('ta-prepei-mou-ta-den-sou'),
+    hasEnglishTranslation: true,
     title: {
-      el: 'Τα "πρέπει" μου - τα "δεν" σου',
-      en: 'My "Musts" — Your "Don’ts"',
+      el: 'Tα "πρέπει" μου - τα "δεν" σου',
+      en: 'My "Musts" - Your "Don\'ts"',
     },
     epigraph: {
       el: '2017 · Αρχείο Φ',
@@ -347,32 +440,32 @@ you may live your new year happily.`,
 
 τα θέλω σου λούστηκα, λάθος μου
 τα λάθη μου με έλουσαν, φως μου`,
-      en: `I do not have much time and I know it;
-I die often, though only once will I leave young.
+      en: `I don't have much time and I know it
+I die often, yet only once will I leave young
 
-Jobs paying wages of cheap survival,
-bonuses of emotional austerity.
+jobs with wages of cheap survival
+bonuses of emotional austerity
 
-Needs that turned into addictions,
-words that gave birth to nerves.
+needs that turned into addictions
+words that bred nerves
 
-The outburst and the silence;
-I attack myself while shielding third parties.
+the outburst and the silence
+I attack myself while shielding others
 
-A right to self-deception
-that breeds unacceptable excuses.
+a right to self-delusion
+that breeds unacceptable excuses
 
-I stand worthily in the dark;
-I killed the light right after my own name.
+I stand worthy in the dark
+I killed the light right after my own name
 
-Being dark presses on me like another "must";
-what you easily dress up as pressure presses on you.
+being dark presses on me like another "must"
+what presses on you is whatever you easily dress up as pressure
 
-You load yourself with "don’ts" and I pull away;
-your refusal chews away at the superego.
+you load up on "don'ts" and I drift away
+your refusal chews through the superego
 
-I bathed in your wants—my mistake;
-my mistakes bathed me, my light.`,
+I soaked up your wants, my mistake
+my mistakes soaked me through, my light`,
     },
     relatedMusicSlugs: ['three-variations-on-erasure'],
     relatedPublicationSlugs: ['fota-kamera-pame'],
@@ -383,9 +476,10 @@ my mistakes bathed me, my light.`,
     uri: '/poems/skylopnichtes',
     year: '2017',
     symbolIndex: symbolIndexFromSlug('skylopnichtes'),
+    hasEnglishTranslation: true,
     title: {
       el: 'Σκυλοπνίχτες',
-      en: 'Skylopnichtes (Old Ferries)',
+      en: 'Dog-Drowners',
     },
     epigraph: {
       el: '2017 · Αρχείο Φ',
@@ -420,25 +514,25 @@ my mistakes bathed me, my light.`,
 Βουκαμβίλιες στρώνουν με φύλλα τα σοκάκια
 Κυκλαδίτικα κτίσματα και φιλόξενος κόσμος.
 Φτάσαμε.`,
-      en: `Packed old ferries carrying choked youth.
+      en: `Overloaded dog-drowner ferries packed with pent-up youth
 
-Three destinations, each with its own purpose;
-the end sanctified our days.
-The means lead only to the destination—
-uncomfortable seats that sweeten the obstacles,
-storms and crosswinds all around,
-passengers who escaped the worst just for the crossing;
-there are no sails, yet we swelled with salt spray.
+3 destinations, each with its own end
+The end justified our days
+The means lead only to the destination
+Uncomfortable seats that sweeten the obstacles
+Heavy swells and crosswinds all around
+Passengers who escaped the worst for the voyage
+There are no sails, yet we billowed with brine.
 
-The struggle at the helm of the sailboat—
+The struggle of working a sailboat's helm.
 I miss it often.
-Ships without sails tear through the waters,
-and the mainland for so many years tore apart our ease.
-I grew sick of it.
+Ships without sails tear through the waters
+and dry land, for so many years, tore our carefreeness apart.
+I'm sick of it.
 
-Bougainvilleas carpet the narrow alleys with leaves,
-Cycladic houses and welcoming people.
-We have arrived.`,
+Bougainvilleas carpet the alleys with leaves
+Cycladic stonework and welcoming people.
+We've arrived.`,
     },
     relatedMusicSlugs: ['harbor-drone-in-d-minor'],
     relatedPublicationSlugs: ['gama-to-amvourgo-kai-erotepsou'],
@@ -449,6 +543,7 @@ We have arrived.`,
     uri: '/poems/thilia-agapis',
     year: '2017',
     symbolIndex: symbolIndexFromSlug('thilia-agapis'),
+    hasEnglishTranslation: true,
     title: {
       el: 'Θηλιά αγάπης',
       en: 'Noose of Love',
@@ -486,25 +581,25 @@ We have arrived.`,
 γυναίκες, άνδρες και πουλιά
 όλα τα συγνώμη σας, δεν λύνουν τη θηλιά
 πνίγω σφιχτά, όπως αγαπώ, μοναδικά`,
-      en: `Limbs against walls,
-wondrous metaphors that carved out scars;
-I take the pulse of every touch,
-counting the south winds that warmed these lines.
+      en: `Limbs against walls
+exquisite metaphors that carved out scars
+I take the pulse of touches
+I tally the south winds that warmed up verses
 
-They kick slyly at the crypt door;
-the ice holds firm—silence;
-heavy speech, a sharp streetwise wind,
-scatters across the rooftop, insisting on being spoken.
+They kick slyly at the hideout's door
+the ice holds back, silence
+heavy speech, a swaggering wind
+scatters across the rooftop, insists on being spoken
 
-Bitter shadow, a nightmare taking shape,
-chokes slowly while giving inspiration;
-mixed taste, curved in its texture,
-strangling tight—love in emphasis.
+bitter shadow, a nightmare taking form
+chokes slowly while breathing inspiration
+mixed taste, curved in texture
+chokes tight, love in emphasis
 
-Pushing toward hatred with kisses—
-women, men, and birds;
-all your apologies cannot untie the noose:
-I strangle tight, just as I love—uniquely.`,
+drives toward hatred with kisses
+women, men, and birds
+all your apologies won't untie the noose
+I choke tight, just as I love—uniquely`,
     },
     relatedMusicSlugs: ['nocturne-for-wet-limestone'],
     relatedPublicationSlugs: ['fota-kamera-pame'],
@@ -515,9 +610,10 @@ I strangle tight, just as I love—uniquely.`,
     uri: '/poems/proi-on',
     year: '2017',
     symbolIndex: symbolIndexFromSlug('proi-on'),
+    hasEnglishTranslation: true,
     title: {
       el: 'Προϊ-ον',
-      en: 'Prod-uct / Being',
+      en: 'Product / Being',
     },
     epigraph: {
       el: 'Πρώτη δημοσίευση στο Pause Art Mag · 2017',
@@ -558,24 +654,24 @@ I strangle tight, just as I love—uniquely.`,
 αέναο προϊόν που σαν αϋλος άνθρωπος
 θα σου διηγηθεί μία ιστορία`,
       en: `Art is a product
-with technical specs that accordingly tame our souls—
-refined strings with exquisite acoustics,
-or plastic keys that are touched yet never touch.
+With technical specs that tame our souls accordingly
+Fine-crafted strings with exquisite acoustics
+or plastic keys that are touched, yet never touch
 
-It carries a steep price,
-inspired by our fractured pieces
-that, when replayed from commercial scores,
-lose their emotional worth.
+It carries a steep price
+Inspired by our fractured pieces
+which, when replayed from commercial sheet music,
+loses its emotional worth
 
-Art is a being:
-it suffers and smiles alongside you,
-pats your back while you retch out pain,
-follows you and haunts you at once.
+Art is a being
+it suffers and smiles alongside you
+pats your back while you throw up pain,
+follows you and haunts you all the while
 
-Kill yourself a thousand times—
-your art will stay inside some drawer with no expiration date,
-a perpetual product that like an immaterial human
-will tell you a story.`,
+Kill yourself a thousand times,
+your art will remain in some drawer with no expiration date
+a perpetual product that, like an incorporeal human,
+will tell you a story`,
     },
     relatedMusicSlugs: ['three-variations-on-erasure'],
     relatedPublicationSlugs: ['fota-kamera-pame', 'gama-to-amvourgo-kai-erotepsou'],
@@ -925,37 +1021,37 @@ export const ABOUT_SEARCH_RECORD: UnifiedSearchEntry = {
   year: '2026',
   symbolIndex: 12,
   el: {
-    title: 'Σχετικά με Φ — ΩΛΟΝ 502',
-    subtitle: 'Ο χώρος του Φ (Φώτης Τάδε) για ποίηση, δημοσιεύσεις και Arts & Crafts.',
-    body: 'Το ΩΛΟΝ 502 συγκεντρώνει ποιήματα (Κηροζίνη, Νέο κοστούμι, Τα πρέπει μου, Σκυλοπνίχτες, Θηλιά αγάπης, Προϊ-ον), δημοσιεύσεις του Φώτη Τάδε, ήχο και φωτογραφία σε ενιαίο τροχιακό αρχείο.',
-    tags: ['σχετικά', 'Φ', 'Φώτης Τάδε', 'ωλον', '502'],
+    title: `${ABOUT_PAGE_META.titleEl} — ΩΛΟΝ 502`,
+    subtitle: ABOUT_PAGE_META.subtitleEl,
+    body: DOUBLE_DIAMOND_PHASES.map((p) => `${p.headingEl} ${p.bodyEl}`).join(' '),
+    tags: ['σχετικά', 'Φ', 'διπλό διαμάντι', 'αφετηρίες', 'μέθοδος', 'τριβή', 'σύνθεση', 'θεσσαλονίκη', 'καστοριά', 'ωλον', '502'],
   },
   en: {
-    title: 'About Φ — ΩΛΟΝ 502',
-    subtitle: 'The archive of Φ (Fotis Tade) for poetry, publications, and Arts & Crafts.',
-    body: 'Olon 502 brings together poems (Kerosene, New Suit, Skylopnichtes, Noose of Love, Prod-uct), dispatches by Fotis Tade, music, and photography inside one orbital archive.',
-    tags: ['about', 'phi', 'fotis tade', 'archive', '502'],
+    title: `${ABOUT_PAGE_META.titleEn} — ΩΛΟΝ 502`,
+    subtitle: ABOUT_PAGE_META.subtitleEn,
+    body: DOUBLE_DIAMOND_PHASES.map((p) => `${p.headingEn} ${p.bodyEn}`).join(' '),
+    tags: ['about', 'double diamond', 'origins', 'method', 'friction', 'synthesis', 'thessaloniki', 'kastoria', '502'],
   },
 };
 
 export const CONTACT_SEARCH_RECORD: UnifiedSearchEntry = {
   id: 'contact:502',
-  slug: 'contact',
-  uri: '/contact',
+  slug: 'about#contact',
+  uri: '/about#contact',
   objectType: 'ABOUT',
   year: '2026',
   symbolIndex: 15,
   el: {
     title: 'Επικοινωνήστε — Ήσυχη Αλληλογραφία',
-    subtitle: 'Αποστολή μηνύματος ή εγγραφή για νέες δημοσιεύσεις και ποιήματα του Φ.',
-    body: 'Επικοινωνία με το ΩΛΟΝ 502 και τον Φώτη Τάδε. Συμπληρώστε τη φόρμα 40 συμβόλων για να κλείσει ο δακτύλιος.',
-    tags: ['επικοινωνία', 'μήνυμα', 'φόρμα', 'αλληλογραφία'],
+    subtitle: 'Αποστολή μηνύματος στον Φώτη Τάδε μέσα από τη σελίδα Σχετικά με εμένα.',
+    body: 'Ασφαλής φόρμα επικοινωνίας ΩΛΟΝ 502 για γενικά ερωτήματα, εκθέσεις, αδειοδότηση και συνεργασίες.',
+    tags: ['επικοινωνία', 'μήνυμα', 'φόρμα', 'αλληλογραφία', 'συνεργασία'],
   },
   en: {
     title: 'Contact — Quiet Dispatch',
-    subtitle: 'Send a note or subscribe for new publications and poems by Φ.',
-    body: 'Get in touch with Olon 502 and Fotis Tade. Fill the 40-symbol meter to close the orbital ring.',
-    tags: ['contact', 'message', 'form', 'dispatch'],
+    subtitle: 'Send a direct message to Fotis Tade from the About Me page.',
+    body: 'Hardened Olon 502 contact form for general inquiries, exhibitions, licensing, and collaborations.',
+    tags: ['contact', 'message', 'form', 'dispatch', 'collaboration'],
   },
 };
 
@@ -971,13 +1067,21 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
       title: p.title.el,
       subtitle: p.epigraph?.el || p.compositionNote.el,
       body: p.verse.el,
-      tags: [p.year, 'ποίηση', 'ποίημα', 'Φώτης Τάδε', p.slug === 'kirozini' ? 'Kηροζίνη' : ''].filter(Boolean),
+      tags: [
+        p.year,
+        'ποίηση',
+        'ποίημα',
+        'Φώτης Τάδε',
+        p.slug === 'kirozini' ? 'Κηροζίνη' : '',
+        p.slug === 'ta-prepei-mou-ta-den-sou' ? 'Τα "πρέπει" μου - τα "δεν" σου' : '',
+        p.slug === 'eterofotoi-ilioi' ? 'Poetry Expo 27' : '',
+      ].filter(Boolean),
     },
     en: {
       title: p.title.en,
       subtitle: p.epigraph?.en || p.compositionNote.en,
       body: p.verse.en,
-      tags: [p.year, 'poem', 'verse', 'Fotis Tade'],
+      tags: [p.year, 'poem', 'verse', 'Fotis Tade', p.slug === 'eterofotoi-ilioi' ? 'Poetry Expo 27' : ''].filter(Boolean),
     },
   }));
 

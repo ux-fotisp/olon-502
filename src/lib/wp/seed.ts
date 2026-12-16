@@ -18,6 +18,14 @@ import type {
 
 export const SEED_CATEGORIES: CategoryDetail[] = [
   {
+    databaseId: 100,
+    name: '2026',
+    slug: 'y2026',
+    description: 'Ποιήματα της περιόδου 2026.',
+    accentToken: 'ink',
+    totalEntriesCount: POEM_CATALOG.filter((p) => p.categorySlug === 'y2026').length,
+  },
+  {
     databaseId: 101,
     name: '2018',
     slug: 'y2018',
@@ -58,13 +66,17 @@ export const SEED_POEMS: PoemDetail[] = POEM_CATALOG.map((poem, idx) => ({
   slug: poem.slug,
   title: poem.title.el,
   date:
-    poem.year === '2018'
-      ? '2018-04-12T22:45:00Z'
-      : `2017-${String(Math.max(1, 12 - idx * 2)).padStart(2, '0')}-15T20:10:00Z`,
+    poem.year === '2026'
+      ? '2026-03-01T19:00:00Z'
+      : poem.year === '2018'
+        ? '2018-04-12T22:45:00Z'
+        : `2017-${String(Math.max(1, 13 - idx * 2)).padStart(2, '0')}-15T20:10:00Z`,
   modified:
-    poem.year === '2018'
-      ? '2018-04-12T22:45:00Z'
-      : `2017-${String(Math.max(1, 12 - idx * 2)).padStart(2, '0')}-15T20:10:00Z`,
+    poem.year === '2026'
+      ? '2026-03-01T19:00:00Z'
+      : poem.year === '2018'
+        ? '2018-04-12T22:45:00Z'
+        : `2017-${String(Math.max(1, 13 - idx * 2)).padStart(2, '0')}-15T20:10:00Z`,
   epigraph: poem.epigraph?.el ?? null,
   compositionNote: poem.compositionNote.el,
   audioUrl: null,
@@ -78,7 +90,7 @@ export const SEED_POEMS: PoemDetail[] = POEM_CATALOG.map((poem, idx) => ({
     {
       name: poem.category.el,
       slug: poem.categorySlug,
-      accentToken: poem.year === '2018' ? 'terracotta' : 'slate',
+      accentToken: poem.year === '2026' ? 'ink' : poem.year === '2018' ? 'terracotta' : 'slate',
     },
   ],
   content: `<pre class="wp-block-verse">${poem.verse.el}</pre>`,

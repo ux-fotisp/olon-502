@@ -10,9 +10,9 @@ html {
   background-color: var(--bg);
   color: var(--fg);
   font-family: var(--font-primary);
-  font-size: 17px;
+  font-size: 19px;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(116px + env(safe-area-inset-top, 0px));
+  scroll-padding-top: calc(6.5rem + env(safe-area-inset-top, 0px));
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,7 +26,7 @@ body {
   flex-direction: column;
   background-color: var(--bg);
   color: var(--fg);
-  font: 400 1.06rem/1.62 var(--font-primary);
+  font: 400 1rem/1.68 var(--font-primary);
   overflow-x: clip;
   transition: background-color 0.45s var(--e), color 0.45s var(--e);
 }
@@ -117,8 +117,8 @@ html.is-theme-transitioning *::after {
 .mono {
   font-family: var(--font-primary);
   font-weight: 400;
-  font-size: 12px;
-  line-height: 1.4;
+  font-size: 0.72rem;
+  line-height: 1.45;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -127,9 +127,9 @@ html.is-theme-transitioning *::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 42px;
-  padding: 0 20px;
+  gap: 0.55rem;
+  min-height: 2.55rem;
+  padding: 0 1.25rem;
   border: 1px solid var(--fg);
   border-radius: 999px;
   background: transparent;
@@ -138,7 +138,7 @@ html.is-theme-transitioning *::after {
   cursor: pointer;
   font-family: var(--font-primary);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 0.76rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transition:
@@ -173,9 +173,9 @@ html.is-theme-transitioning *::after {
 .glass-anchor-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 16px;
+  gap: 0.5rem;
+  min-height: 2.35rem;
+  padding: 0 1.1rem;
   border-radius: 999px;
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -183,7 +183,7 @@ html.is-theme-transitioning *::after {
   border: 1px solid var(--glass-border);
   color: var(--fg);
   text-decoration: none;
-  font-size: 0.875rem;
+  font-size: 0.86rem;
   letter-spacing: 0.03em;
   transition:
     background-color 0.3s var(--e),
@@ -202,7 +202,7 @@ html.is-theme-transitioning *::after {
   width: 100%;
   max-width: var(--container-max);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2.25rem);
+  padding-inline: clamp(1.35rem, 4.5vw, 2.75rem);
 }
 
 .reading-column {
@@ -223,12 +223,12 @@ html.is-theme-transitioning *::after {
 .editorial-prose {
   font-family: var(--font-serif);
   font-size: var(--text-base);
-  line-height: 1.82;
+  line-height: 1.85;
   color: var(--ink-primary);
 }
 
 .editorial-prose > * + * {
-  margin-top: 1.45em;
+  margin-top: 1.65em;
 }
 
 .editorial-prose p {

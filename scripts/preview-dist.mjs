@@ -91,6 +91,20 @@ function resolveStaticFile(urlPathname) {
 
 const server = http.createServer(async (req, res) => {
   const reqUrl = req.url || '/';
+
+  // Local preview emulation for GET /.netlify/functions/csrf
+  if (reqUrl.split('?')[0] === '/.netlify/functions/csrf') {
+    const token = `preview-local-csrf.${Date.now()}`;
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Set-Cookie': `wlon_csrf=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600`,
+    });
+    res.end(JSON.stringify({ csrfToken: token, issuedAt: Date.now() }));
+    return;
+  }
+
   const resolved = resolveStaticFile(reqUrl);
 
   if (resolved) {
@@ -136,12 +150,14 @@ if (isSmokeTest) {
       { path: '/posts', expectStatus: 200, expectMatch: 'Posts' },
       { path: '/posts/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
       { path: '/poems', expectStatus: 200, expectMatch: 'Ποιήματα' },
-      { path: '/poems/kirozini', expectStatus: 200, expectMatch: 'Κηροζίνη' },
+      { path: '/poems/eterofotoi-ilioi', expectStatus: 200, expectMatch: 'Ετερόφωτοι ήλιοι' },
+      { path: '/poems/kirozini', expectStatus: 200, expectMatch: 'Kerosene | 2018' },
+      { path: '/poems/skylopnichtes', expectStatus: 200, expectMatch: 'Dog-Drowners' },
       { path: '/poems/proi-on', expectStatus: 200, expectMatch: 'Προϊ-ον' },
       { path: '/publications', expectStatus: 200, expectMatch: 'Δημοσιεύσεις' },
       { path: '/publications/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
       { path: '/publications/gama-to-amvourgo-kai-erotepsou', expectStatus: 200, expectMatch: 'Αμβούργο' },
-      { path: '/other-arts', expectStatus: 200, expectMatch: 'Arts & Crafts' },
+      { path: '/other-arts', expectStatus: 200, expectMatch: 'Άλλες Τέχνες' },
       { path: '/other-arts/music/nocturne-for-wet-limestone', expectStatus: 200, expectMatch: 'Nocturne for Wet Limestone' },
       { path: '/other-arts/photography/athens-sodium-rain', expectStatus: 200, expectMatch: 'Athens Sodium Rain' },
       { path: '/contact', expectStatus: 200, expectMatch: 'Επικοινωνήστε' },
@@ -149,7 +165,7 @@ if (isSmokeTest) {
       { path: '/api/search-index.json', expectStatus: 200, expectMatch: 'POEM' },
       { path: '/categories', expectStatus: 200, expectMatch: 'Categories' },
       { path: '/categories/y2017', expectStatus: 200, expectMatch: '2017' },
-      { path: '/about', expectStatus: 200, expectMatch: 'Σχετικά με Φ' },
+      { path: '/about', expectStatus: 200, expectMatch: 'Σχετικά με εμένα' },
       { path: '/rss.xml', expectStatus: 200, expectMatch: '<rss' },
       { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
       { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },
