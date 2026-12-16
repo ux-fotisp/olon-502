@@ -7,6 +7,7 @@ const C = ORBITAL_CENTER;
 
 <BaseLayout
   title="Page Not Found"
+  titleEl="Η σελίδα δεν βρέθηκε"
   description="The requested page could not be found in 502."
   noindex={true}
   pagefindIgnore={true}
@@ -49,15 +50,20 @@ const C = ORBITAL_CENTER;
         </svg>
       </div>
 
-      <p class="mono eyebrow">404 / Void</p>
-      <h1>404 — This page is not in the archive.</h1>
-      <p class="void-copy">
+      <p class="mono eyebrow" data-i18n="void.code">404 / Void</p>
+      <h1 data-lang-en>404 — This page is not in the archive.</h1>
+      <h1 data-lang-el>404 — Αυτή η σελίδα δεν υπάρχει στο αρχείο.</h1>
+      <p class="void-copy" data-lang-en>
         The link may have moved, or the draft has not been published yet.
       </p>
+      <p class="void-copy" data-lang-el>
+        Ο σύνδεσμος μπορεί να μετακινήθηκε ή το προσχέδιο να μην έχει δημοσιευτεί ακόμη.
+      </p>
       <div class="recovery-links">
-        <a class="btn solid" href="/">Return Home ↑</a>
-        <a class="btn" href="/posts">Browse Posts</a>
-        <a class="btn" href="/poems">Enter Poetry Room</a>
+        <a class="btn solid" href="/" data-i18n="nav.home">Home</a>
+        <a class="btn" href="/poems" data-i18n="nav.poems">Poems</a>
+        <a class="btn" href="/publications" data-i18n="nav.publications">Publications</a>
+        <a class="btn" href="/search" data-i18n="nav.search">Search</a>
       </div>
     </section>
   </div>

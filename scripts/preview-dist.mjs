@@ -44,6 +44,8 @@ const MIME_TYPES = {
   '.m4a': 'audio/mp4',
   '.wav': 'audio/wav',
   '.ogg': 'audio/ogg',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
   '.wasm': 'application/wasm',
   '.pagefind': 'application/octet-stream',
   '.pf_meta': 'application/octet-stream',
@@ -132,12 +134,22 @@ if (isSmokeTest) {
     const checks = [
       { path: '/', expectStatus: 200, expectMatch: '502' },
       { path: '/posts', expectStatus: 200, expectMatch: 'Posts' },
-      { path: '/posts/on-keeping-a-small-notebook', expectStatus: 200, expectMatch: 'On Keeping a Small Notebook' },
-      { path: '/poems', expectStatus: 200, expectMatch: 'Poems' },
-      { path: '/poems/room-502-after-rain', expectStatus: 200, expectMatch: 'Room 502, After Rain' },
+      { path: '/posts/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
+      { path: '/poems', expectStatus: 200, expectMatch: 'Ποιήματα' },
+      { path: '/poems/kirozini', expectStatus: 200, expectMatch: 'Κηροζίνη' },
+      { path: '/poems/proi-on', expectStatus: 200, expectMatch: 'Προϊ-ον' },
+      { path: '/publications', expectStatus: 200, expectMatch: 'Δημοσιεύσεις' },
+      { path: '/publications/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
+      { path: '/publications/gama-to-amvourgo-kai-erotepsou', expectStatus: 200, expectMatch: 'Αμβούργο' },
+      { path: '/other-arts', expectStatus: 200, expectMatch: 'Arts & Crafts' },
+      { path: '/other-arts/music/nocturne-for-wet-limestone', expectStatus: 200, expectMatch: 'Nocturne for Wet Limestone' },
+      { path: '/other-arts/photography/athens-sodium-rain', expectStatus: 200, expectMatch: 'Athens Sodium Rain' },
+      { path: '/contact', expectStatus: 200, expectMatch: 'Επικοινωνήστε' },
+      { path: '/search', expectStatus: 200, expectMatch: 'Αναζητήστε' },
+      { path: '/api/search-index.json', expectStatus: 200, expectMatch: 'POEM' },
       { path: '/categories', expectStatus: 200, expectMatch: 'Categories' },
-      { path: '/categories/night-notes', expectStatus: 200, expectMatch: 'Night Notes' },
-      { path: '/about', expectStatus: 200, expectMatch: 'About' },
+      { path: '/categories/y2017', expectStatus: 200, expectMatch: '2017' },
+      { path: '/about', expectStatus: 200, expectMatch: 'Σχετικά με Φ' },
       { path: '/rss.xml', expectStatus: 200, expectMatch: '<rss' },
       { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
       { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },
@@ -177,7 +189,7 @@ if (isSmokeTest) {
         process.exitCode = 1;
         return;
       }
-      console.log('\nALL 14 LOCAL PRODUCTION ROUTES VERIFIED!');
+      console.log(`\nALL ${checks.length} LOCAL PRODUCTION ROUTES VERIFIED!`);
       process.exitCode = 0;
     });
   });

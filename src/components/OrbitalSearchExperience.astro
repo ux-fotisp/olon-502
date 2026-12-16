@@ -1,0 +1,1148 @@
+---
+import { buildUnifiedSearchCatalog } from '../data/catalog';
+import { ORBITAL_SYMBOLS } from '../data/orbital-symbols';
+import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
+
+interface Props {
+  instanceId: 'modal' | 'page';
+}
+
+const { instanceId } = Astro.props;
+const catalog = buildUnifiedSearchCatalog();
+const isModal = instanceId === 'modal';
+
+const filterChips = [
+  { key: 'ALL', label: 'Όλα', i18nKey: 'filters.all' },
+  { key: 'POEM', label: 'Ποιήματα', i18nKey: 'filters.poem' },
+  { key: 'PUBLICATION', label: 'Δημοσιεύσεις', i18nKey: 'filters.publication' },
+  { key: 'ARTS', label: 'Arts & Crafts', i18nKey: 'filters.arts' },
+  { key: 'ABOUT', label: 'Σχετικά & Επικοινωνία', i18nKey: 'filters.about' },
+];
+
+const discoverySparks = [
+  'Κηροζίνη',
+  'Νέο κοστούμι',
+  'Φώτης Τάδε',
+  'Αμβούργο',
+  'Σκυλοπνίχτες',
+  'Προϊ-ον',
+  'Θηλιά αγάπης',
+  '2017',
+  '2018',
+];
+---
+
+<div
+  class:list={['olon-search-root', { 'olon-search-root--modal': isModal }]}
+  data-search-experience={instanceId}
+>
+  <!-- 1. Sculpted Orbital Resonance Search Bar -->
+  <div class="search-bar glass-surface" role="search">
+    <div class="reticle" aria-hidden="true">
+      <svg class="reticle-ring" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="21" />
+      </svg>
+      <svg class="reticle-glyph" viewBox="0 0 96 96">
+        <path data-reticle-path fill-rule="evenodd" d={ORBITAL_SYMBOLS[0][0]} />
+      </svg>
+    </div>
+
+    <label for={`olon-search-input-${instanceId}`} class="sr-only" data-i18n="search.title">
+      Αναζητήστε
+    </label>
+    <input
+      type="search"
+      id={`olon-search-input-${instanceId}`}
+      data-search-input
+      placeholder="Αναζήτηση τίτλων, στίχων, δημοσιεύσεων ή ελληνικών χωρίς τόνους…"
+      data-i18n-placeholder="search.placeholder"
+      autocomplete="off"
+      spellcheck="false"
+    />
+
+    <span class="mono count-pill" data-search-count aria-live="polite">
+      {catalog.length}/{catalog.length}
+    </span>
+
+    <button type="button" class="clear-btn" data-search-clear data-i18n="search.clear" hidden>
+      Καθαρισμός
+    </button>
+
+    {isModal && (
+      <div class="modal-actions">
+        <a href="/search" class="modal-chip-btn mono" data-search-fullpage title="Πλήρης σελίδα αναζήτησης">
+          ↗
+        </a>
+        <button type="button" class="modal-chip-btn mono" data-search-radial title="Κυκλικό Μενού (⌘K)">
+          ◎ ⌘K
+        </button>
+        <button type="button" class="modal-chip-btn mono" data-search-close aria-label="Κλείσιμο">
+          ESC
+        </button>
+      </div>
+    )}
+  </div>
+
+  <!-- 2. Discovery Sparks + Entity Filters -->
+  <div class="controls-band">
+    <div class="sparks-row" role="group" aria-label="Προτεινόμενοι όροι αναζήτησης">
+      <span class="mono row-caption" data-i18n="search.sparksLabel">Προτεινόμενοι όροι</span>
+      <div class="sparks-list">
+        {discoverySparks.map((spark) => (
+          <button type="button" class="spark-pill" data-search-spark={spark}>
+            {spark}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="filter-bar" data-search-filters role="toolbar" aria-label="Φίλτρα κατηγορίας">
+      {filterChips.map((chip, idx) => (
+        <button
+          type="button"
+          class="filter-chip"
+          data-search-filter={chip.key}
+          data-i18n={chip.i18nKey}
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+        >
+          {chip.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 3. 40-Symbol Interactive Archive Resonance Strip -->
+  <div class="resonance-strip glass-surface" aria-label="40 Σύμβολα Τροχιάς">
+    <span class="mono resonance-label" data-i18n="search.resonanceLabel">40 Σύμβολα Τροχιάς</span>
+    <div class="resonance-glyphs">
+      {ORBITAL_SYMBOLS.slice(0, 20).map(([d], idx) => (
+        <button
+          type="button"
+          class="res-glyph-btn is-lit"
+          data-res-glyph={idx}
+          title={`Σύμβολο ${String(idx + 1).padStart(2, '0')}`}
+          aria-label={`Φιλτράρισμα συμβόλου ${idx + 1}`}
+        >
+          <svg viewBox="0 0 96 96" aria-hidden="true">
+            <path fill-rule="evenodd" d={d} />
+          </svg>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- 4. Split-Pane Results + Live Orbital Preview Stage -->
+  <div class="search-stage">
+    <div class="results-col">
+      <div class="search-results-grid" data-search-results role="listbox" aria-label="Αποτελέσματα αναζήτησης">
+        {catalog.map((item, idx) => (
+          <a
+            href={item.uri}
+            class:list={['glass-result-card', { 'is-active': idx === 0 }]}
+            data-result-id={item.id}
+            data-object-type={item.objectType}
+            data-symbol-index={item.symbolIndex}
+            role="option"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            <div class="result-glyph" aria-hidden="true">
+              <OrbitalGlyph index={item.symbolIndex} class="res-svg" />
+            </div>
+            <div class="result-body">
+              <div class="result-meta mono">
+                <span class="type-badge">{item.objectType}</span>
+                <span aria-hidden="true">·</span>
+                <span>{item.year}</span>
+              </div>
+              <h2 class="result-title">{item.el.title}</h2>
+              <p class="result-sub">{item.el.subtitle}</p>
+              <p class="result-snippet" data-result-snippet hidden></p>
+            </div>
+            <span class="result-arrow" aria-hidden="true">↗</span>
+          </a>
+        ))}
+      </div>
+
+      <p class="search-empty" data-search-empty data-i18n="search.empty" hidden>
+        Δεν βρέθηκαν αντίστοιχες εγγραφές στο αρχείο. Δοκιμάστε άλλο όρο ή αφαιρέστε τα φίλτρα.
+      </p>
+    </div>
+
+    <aside class="preview-stage glass-surface" data-preview-stage aria-label="Ζωντανή προεπισκόπηση έργου">
+      <div class="stage-dial-wrap" aria-hidden="true">
+        <div class="stage-dial">
+          <svg class="stage-ring" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="95" />
+            <circle class="stage-inner" cx="100" cy="100" r="74" />
+          </svg>
+          <svg class="stage-center-glyph" viewBox="0 0 96 96">
+            <path data-stage-path fill-rule="evenodd" d={ORBITAL_SYMBOLS[catalog[0]?.symbolIndex ?? 0][0]} />
+          </svg>
+        </div>
+      </div>
+
+      <div class="stage-meta mono" data-stage-meta>
+        {catalog[0]?.year} · {catalog[0]?.objectType}
+      </div>
+      <h3 class="stage-title" data-stage-title>{catalog[0]?.el.title}</h3>
+      <p class="stage-sub" data-stage-sub>{catalog[0]?.el.subtitle}</p>
+      <div class="stage-excerpt" data-stage-excerpt>{catalog[0]?.el.body.slice(0, 280)}…</div>
+
+      <div class="stage-footer">
+        <a href={catalog[0]?.uri ?? '/'} class="btn solid stage-cta" data-stage-cta data-i18n="search.openWork">
+          Ανάγνωση έργου ↗
+        </a>
+        <span class="mono kbd-hints" aria-hidden="true">↑↓ πλοήγηση · ↵ άνοιγμα</span>
+      </div>
+    </aside>
+  </div>
+
+  <script
+    type="application/json"
+    data-search-payload
+    set:html={JSON.stringify({ catalog, symbolPaths: ORBITAL_SYMBOLS.slice(0, 20).map((s) => s[0]) })}
+  />
+</div>
+
+<script>
+  import type { SearchObjectType, UnifiedSearchEntry } from '../data/catalog';
+
+  const TYPE_LABELS: Record<'el' | 'en', Record<SearchObjectType, string>> = {
+    el: {
+      POEM: 'Ποίημα',
+      PUBLICATION: 'Δημοσίευση',
+      MUSIC_WORK: 'Arts & Crafts · Μουσική',
+      PHOTOGRAPHY_WORK: 'Arts & Crafts · Φωτογραφία',
+      ABOUT: 'Σελίδα Φ',
+    },
+    en: {
+      POEM: 'Poem',
+      PUBLICATION: 'Publication',
+      MUSIC_WORK: 'Arts & Crafts · Music',
+      PHOTOGRAPHY_WORK: 'Arts & Crafts · Photography',
+      ABOUT: 'Page Φ',
+    },
+  };
+
+  function normalizeChar(ch: string): string {
+    return ch
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/ς/g, 'σ');
+  }
+
+  function normalizeText(input: string): string {
+    let out = '';
+    for (const ch of input) {
+      out += normalizeChar(ch);
+    }
+    return out.trim();
+  }
+
+  function escapeHtml(raw: string): string {
+    return raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /**
+   * Highlights query tokens inside accented Greek/Latin text while preserving original diacritics.
+   */
+  function highlightPreservingAccents(source: string, tokens: string[]): { html: string; firstMatchIdx: number } {
+    if (!tokens.length || !source) {
+      return { html: escapeHtml(source), firstMatchIdx: -1 };
+    }
+
+    const normChars: string[] = [];
+    const indexMap: number[] = [];
+    for (let i = 0; i < source.length; i++) {
+      const stripped = normalizeChar(source[i]);
+      for (let k = 0; k < stripped.length; k++) {
+        normChars.push(stripped[k]);
+        indexMap.push(i);
+      }
+    }
+    const normStr = normChars.join('');
+    const ranges: Array<[number, number]> = [];
+
+    for (const tok of tokens) {
+      if (!tok) continue;
+      let pos = 0;
+      while (pos < normStr.length) {
+        const found = normStr.indexOf(tok, pos);
+        if (found === -1) break;
+        const origStart = indexMap[found];
+        const origEnd = indexMap[found + tok.length - 1] + 1;
+        ranges.push([origStart, origEnd]);
+        pos = found + tok.length;
+      }
+    }
+
+    if (ranges.length === 0) {
+      return { html: escapeHtml(source), firstMatchIdx: -1 };
+    }
+
+    ranges.sort((a, b) => a[0] - b[0]);
+    const merged: Array<[number, number]> = [ranges[0]];
+    for (let i = 1; i < ranges.length; i++) {
+      const prev = merged[merged.length - 1];
+      if (ranges[i][0] <= prev[1]) {
+        prev[1] = Math.max(prev[1], ranges[i][1]);
+      } else {
+        merged.push(ranges[i]);
+      }
+    }
+
+    let html = '';
+    let cursor = 0;
+    for (const [start, end] of merged) {
+      html += escapeHtml(source.slice(cursor, start));
+      html += `<mark class="olon-mark">${escapeHtml(source.slice(start, end))}</mark>`;
+      cursor = end;
+    }
+    html += escapeHtml(source.slice(cursor));
+    return { html, firstMatchIdx: merged[0][0] };
+  }
+
+  function buildSnippetHtml(body: string, tokens: string[]): string {
+    if (!tokens.length || !body) return '';
+    const { firstMatchIdx } = highlightPreservingAccents(body, tokens);
+    if (firstMatchIdx === -1) return '';
+    const start = Math.max(0, firstMatchIdx - 48);
+    const end = Math.min(body.length, firstMatchIdx + 115);
+    const prefix = start > 0 ? '…' : '';
+    const suffix = end < body.length ? '…' : '';
+    const slice = body.slice(start, end).replace(/\s+/g, ' ').trim();
+    return `${prefix}${highlightPreservingAccents(slice, tokens).html}${suffix}`;
+  }
+
+  function mountSearchExperience(root: HTMLElement) {
+    if (root.dataset.mounted === 'true') return;
+    root.dataset.mounted = 'true';
+
+    const payloadEl = root.querySelector<HTMLScriptElement>('[data-search-payload]');
+    const inputEl = root.querySelector<HTMLInputElement>('[data-search-input]');
+    const clearBtn = root.querySelector<HTMLButtonElement>('[data-search-clear]');
+    const countEl = root.querySelector<HTMLElement>('[data-search-count]');
+    const filtersEl = root.querySelector<HTMLElement>('[data-search-filters]');
+    const resultsEl = root.querySelector<HTMLElement>('[data-search-results]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-search-empty]');
+    const barEl = root.querySelector<HTMLElement>('.search-bar');
+    const reticlePath = root.querySelector<SVGPathElement>('[data-reticle-path]');
+    const fullpageLink = root.querySelector<HTMLAnchorElement>('[data-search-fullpage]');
+
+    const stagePath = root.querySelector<SVGPathElement>('[data-stage-path]');
+    const stageMeta = root.querySelector<HTMLElement>('[data-stage-meta]');
+    const stageTitle = root.querySelector<HTMLElement>('[data-stage-title]');
+    const stageSub = root.querySelector<HTMLElement>('[data-stage-sub]');
+    const stageExcerpt = root.querySelector<HTMLElement>('[data-stage-excerpt]');
+    const stageCta = root.querySelector<HTMLAnchorElement>('[data-stage-cta]');
+
+    if (!payloadEl || !inputEl || !filtersEl || !resultsEl || !emptyEl) return;
+
+    let catalog: UnifiedSearchEntry[] = [];
+    let symbolPaths: string[] = [];
+    try {
+      const parsed = JSON.parse(payloadEl.textContent || '{}');
+      catalog = parsed.catalog || [];
+      symbolPaths = parsed.symbolPaths || [];
+    } catch {
+      catalog = [];
+      symbolPaths = [];
+    }
+
+    const cardsById = new Map<string, HTMLAnchorElement>();
+    resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
+      if (card.dataset.resultId) cardsById.set(card.dataset.resultId, card);
+    });
+
+    const urlQuery = new URLSearchParams(window.location.search).get('q');
+    if (urlQuery && root.dataset.searchExperience === 'page') {
+      inputEl.value = urlQuery;
+    }
+
+    let activeFilter = 'ALL';
+    let activeGlyphFilter: number | null = null;
+    let activeItemId: string | null = catalog[0]?.id ?? null;
+    let visibleItems: UnifiedSearchEntry[] = [...catalog];
+
+    const getLang = (): 'el' | 'en' =>
+      document.documentElement.lang === 'en' ? 'en' : 'el';
+
+    const updateStage = (item: UnifiedSearchEntry | null, tokens: string[]) => {
+      const lang = getLang();
+      if (!item) {
+        if (stageTitle) stageTitle.textContent = '—';
+        if (stageSub) stageSub.textContent = '';
+        if (stageExcerpt) {
+          stageExcerpt.textContent =
+            lang === 'el'
+              ? 'Δεν βρέθηκε έργο για προεπισκόπηση.'
+              : 'No matching work to preview.';
+        }
+        if (stageCta) stageCta.hidden = true;
+        return;
+      }
+
+      const copy = lang === 'el' ? item.el : item.en;
+      const sym = symbolPaths[item.symbolIndex % symbolPaths.length];
+      if (sym && stagePath) stagePath.setAttribute('d', sym);
+      if (sym && reticlePath) reticlePath.setAttribute('d', sym);
+      if (stageMeta) stageMeta.textContent = `${item.year} · ${TYPE_LABELS[lang][item.objectType]}`;
+      if (stageTitle) stageTitle.innerHTML = highlightPreservingAccents(copy.title, tokens).html;
+      if (stageSub) stageSub.textContent = copy.subtitle;
+      if (stageExcerpt) {
+        const bodyPreview = copy.body.slice(0, 320) + (copy.body.length > 320 ? '…' : '');
+        stageExcerpt.innerHTML = highlightPreservingAccents(bodyPreview, tokens).html;
+      }
+      if (stageCta) {
+        stageCta.hidden = false;
+        stageCta.href = item.uri;
+      }
+
+      resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
+        const isSel = card.dataset.resultId === item.id;
+        card.classList.toggle('is-active', isSel);
+        card.setAttribute('aria-selected', String(isSel));
+      });
+    };
+
+    const render = () => {
+      const lang = getLang();
+      const rawQuery = inputEl.value;
+      const normQ = normalizeText(rawQuery);
+      const tokens = normQ.split(/\s+/).filter(Boolean);
+
+      if (clearBtn) clearBtn.hidden = rawQuery.length === 0;
+      if (fullpageLink) {
+        fullpageLink.href = rawQuery.trim()
+          ? `/search?q=${encodeURIComponent(rawQuery.trim())}`
+          : '/search';
+      }
+
+      visibleItems = [];
+      const litGlyphs = new Set<number>();
+
+      for (const item of catalog) {
+        const card = cardsById.get(item.id);
+        if (!card) continue;
+
+        const copy = lang === 'el' ? item.el : item.en;
+        const badgeEl = card.querySelector('.type-badge');
+        const titleEl = card.querySelector('.result-title');
+        const subEl = card.querySelector('.result-sub');
+        const snippetEl = card.querySelector<HTMLElement>('[data-result-snippet]');
+
+        if (badgeEl) badgeEl.textContent = TYPE_LABELS[lang][item.objectType];
+        if (titleEl) titleEl.innerHTML = highlightPreservingAccents(copy.title, tokens).html;
+        if (subEl) subEl.innerHTML = highlightPreservingAccents(copy.subtitle, tokens).html;
+
+        if (snippetEl) {
+          const snip = buildSnippetHtml(copy.body, tokens);
+          if (snip) {
+            snippetEl.innerHTML = snip;
+            snippetEl.hidden = false;
+          } else {
+            snippetEl.hidden = true;
+          }
+        }
+
+        const matchesType =
+          activeFilter === 'ALL' ||
+          (activeFilter === 'ARTS'
+            ? item.objectType === 'MUSIC_WORK' || item.objectType === 'PHOTOGRAPHY_WORK'
+            : item.objectType === activeFilter);
+
+        const matchesGlyph =
+          activeGlyphFilter === null || item.symbolIndex % 20 === activeGlyphFilter;
+
+        let matchesQuery = true;
+        if (tokens.length > 0) {
+          const hay = normalizeText(
+            [
+              item.el.title,
+              item.el.subtitle,
+              item.el.body,
+              ...item.el.tags,
+              item.en.title,
+              item.en.subtitle,
+              item.en.body,
+              ...item.en.tags,
+              item.year,
+            ].join(' '),
+          );
+          matchesQuery = tokens.every((tok) => hay.includes(tok));
+        }
+
+        const show = matchesType && matchesGlyph && matchesQuery;
+        card.hidden = !show;
+        if (show) {
+          visibleItems.push(item);
+          litGlyphs.add(item.symbolIndex % 20);
+        }
+      }
+
+      // Light up matching orbital symbols in the 40-symbol constellation strip
+      root.querySelectorAll<HTMLButtonElement>('[data-res-glyph]').forEach((btn) => {
+        const gIdx = Number(btn.dataset.resGlyph);
+        const lit = litGlyphs.has(gIdx);
+        btn.classList.toggle('is-lit', lit);
+        btn.classList.toggle('is-dim', !lit);
+        btn.classList.toggle('is-pinned', activeGlyphFilter === gIdx);
+      });
+
+      if (countEl) {
+        countEl.textContent = `${String(visibleItems.length).padStart(2, '0')}/${String(catalog.length).padStart(2, '0')}`;
+      }
+      emptyEl.hidden = visibleItems.length > 0;
+
+      if (!visibleItems.some((x) => x.id === activeItemId)) {
+        activeItemId = visibleItems[0]?.id ?? null;
+      }
+      const selected = visibleItems.find((x) => x.id === activeItemId) ?? visibleItems[0] ?? null;
+      updateStage(selected, tokens);
+    };
+
+    const pulseBar = () => {
+      if (!barEl) return;
+      barEl.classList.remove('is-pulsing');
+      void barEl.offsetWidth;
+      barEl.classList.add('is-pulsing');
+    };
+
+    inputEl.addEventListener('input', () => {
+      activeGlyphFilter = null;
+      pulseBar();
+      render();
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (visibleItems.length === 0) return;
+      const curIdx = visibleItems.findIndex((x) => x.id === activeItemId);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = visibleItems[(curIdx + 1) % visibleItems.length];
+        activeItemId = next.id;
+        const normQ = normalizeText(inputEl.value);
+        updateStage(next, normQ.split(/\s+/).filter(Boolean));
+        cardsById.get(next.id)?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = visibleItems[(curIdx - 1 + visibleItems.length) % visibleItems.length];
+        activeItemId = prev.id;
+        const normQ = normalizeText(inputEl.value);
+        updateStage(prev, normQ.split(/\s+/).filter(Boolean));
+        cardsById.get(prev.id)?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        const selected = visibleItems.find((x) => x.id === activeItemId) ?? visibleItems[0];
+        if (selected) {
+          e.preventDefault();
+          const modalDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+          if (modalDialog?.open) modalDialog.close();
+          window.location.assign(selected.uri);
+        }
+      }
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      inputEl.value = '';
+      activeGlyphFilter = null;
+      render();
+      inputEl.focus();
+    });
+
+    filtersEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-search-filter]');
+      if (!btn) return;
+      activeFilter = btn.dataset.searchFilter || 'ALL';
+      filtersEl.querySelectorAll<HTMLButtonElement>('[data-search-filter]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      render();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-search-spark]').forEach((sparkBtn) => {
+      sparkBtn.addEventListener('click', () => {
+        inputEl.value = sparkBtn.dataset.searchSpark || '';
+        activeFilter = 'ALL';
+        activeGlyphFilter = null;
+        filtersEl.querySelectorAll<HTMLButtonElement>('[data-search-filter]').forEach((b, idx) => {
+          b.setAttribute('aria-pressed', String(idx === 0));
+        });
+        pulseBar();
+        render();
+        inputEl.focus();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-res-glyph]').forEach((gBtn) => {
+      gBtn.addEventListener('click', () => {
+        const gIdx = Number(gBtn.dataset.resGlyph);
+        activeGlyphFilter = activeGlyphFilter === gIdx ? null : gIdx;
+        render();
+      });
+    });
+
+    resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
+      card.addEventListener('pointerenter', () => {
+        const id = card.dataset.resultId;
+        const found = visibleItems.find((x) => x.id === id);
+        if (found) {
+          activeItemId = found.id;
+          const normQ = normalizeText(inputEl.value);
+          updateStage(found, normQ.split(/\s+/).filter(Boolean));
+        }
+      });
+      card.addEventListener('click', () => {
+        const modalDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+        if (modalDialog?.open) modalDialog.close();
+      });
+    });
+
+    window.addEventListener('olon:lang-change', render);
+    render();
+  }
+
+  function initAllSearchExperiences() {
+    document.querySelectorAll<HTMLElement>('[data-search-experience]').forEach(mountSearchExperience);
+  }
+
+  initAllSearchExperiences();
+  document.addEventListener('astro:page-load', initAllSearchExperiences);
+</script>
+
+<style>
+  .olon-search-root {
+    display: grid;
+    gap: 18px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    transition: border-color 0.25s var(--e), box-shadow 0.35s var(--e);
+  }
+
+  .search-bar:focus-within {
+    border-color: var(--fg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--fg) 12%, transparent);
+  }
+
+  .search-bar.is-pulsing {
+    animation: reticlePulse 0.45s var(--e);
+  }
+
+  @keyframes reticlePulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--fg) 35%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 12px transparent;
+    }
+  }
+
+  .reticle {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+  }
+
+  .reticle-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.4;
+    stroke-dasharray: 2 4;
+    opacity: 0.65;
+    animation: spinSlow 24s linear infinite;
+  }
+
+  .reticle-glyph {
+    width: 18px;
+    height: 18px;
+    fill: var(--fg);
+    transition: transform 0.35s var(--e);
+  }
+
+  .search-bar:focus-within .reticle-glyph {
+    transform: rotate(90deg) scale(1.08);
+  }
+
+  @keyframes spinSlow {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .search-bar input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font-primary);
+    font-size: 1.08rem;
+    outline: none;
+  }
+
+  .search-bar input::placeholder {
+    color: var(--ink-muted);
+    opacity: 1;
+  }
+
+  .count-pill {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .clear-btn,
+  .modal-chip-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--fg);
+    min-height: 30px;
+    padding: 0 11px;
+    font-family: var(--font-primary);
+    font-size: 0.82rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
+  }
+
+  .clear-btn:hover,
+  .modal-chip-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .controls-band {
+    display: grid;
+    gap: 10px;
+  }
+
+  .sparks-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .row-caption {
+    color: var(--ink-muted);
+    margin-right: 4px;
+  }
+
+  .sparks-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .spark-pill {
+    appearance: none;
+    background: var(--surface-subtle);
+    border: 1px dashed var(--border-strong);
+    color: var(--fg);
+    border-radius: 999px;
+    padding: 3px 11px;
+    font-family: var(--font-primary);
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
+  }
+
+  .spark-pill:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-style: solid;
+    border-color: var(--fg);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-chip {
+    appearance: none;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--fg);
+    font-family: var(--font-primary);
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
+  }
+
+  .filter-chip:hover {
+    border-color: var(--fg);
+  }
+
+  .filter-chip[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .resonance-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .resonance-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .resonance-label {
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .resonance-glyphs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .res-glyph-btn {
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    padding: 4px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.25s var(--e), transform 0.25s var(--e), background-color 0.25s var(--e);
+  }
+
+  .res-glyph-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+
+  .res-glyph-btn.is-lit {
+    opacity: 0.92;
+  }
+
+  .res-glyph-btn.is-dim {
+    opacity: 0.14;
+  }
+
+  .res-glyph-btn.is-pinned,
+  .res-glyph-btn:hover {
+    opacity: 1;
+    transform: scale(1.16);
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .search-stage {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .results-col {
+    min-width: 0;
+  }
+
+  .search-results-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .glass-result-card {
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    text-decoration: none;
+    color: var(--fg);
+    transition: background-color 0.28s var(--e), color 0.28s var(--e), border-color 0.28s var(--e);
+  }
+
+  .glass-result-card[hidden] {
+    display: none;
+  }
+
+  .glass-result-card:hover,
+  .glass-result-card.is-active {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .result-glyph {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+  }
+
+  .glass-result-card:hover .result-glyph,
+  .glass-result-card.is-active .result-glyph {
+    border-color: currentColor;
+  }
+
+  .result-glyph :global(.res-svg) {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+
+  .result-body {
+    min-width: 0;
+  }
+
+  .result-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    opacity: 0.78;
+    margin-bottom: 3px;
+  }
+
+  .result-title {
+    margin: 0 0 3px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .result-sub {
+    margin: 0;
+    opacity: 0.85;
+    font-size: 0.94rem;
+    line-height: 1.4;
+  }
+
+  .result-snippet {
+    margin: 6px 0 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    opacity: 0.86;
+  }
+
+  .result-arrow {
+    font-size: 1.05rem;
+    opacity: 0.78;
+  }
+
+  :global(mark.olon-mark) {
+    background: var(--accent-primary-soft);
+    color: inherit;
+    padding: 0 3px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .glass-result-card.is-active :global(mark.olon-mark),
+  .glass-result-card:hover :global(mark.olon-mark) {
+    background: color-mix(in srgb, var(--bg) 25%, transparent);
+  }
+
+  .preview-stage {
+    position: sticky;
+    top: 86px;
+    padding: 22px;
+    border-radius: 22px;
+    display: grid;
+    gap: 12px;
+  }
+
+  .stage-dial-wrap {
+    display: flex;
+    justify-content: center;
+    padding-block: 4px 6px;
+  }
+
+  .stage-dial {
+    position: relative;
+    width: 136px;
+    height: 136px;
+    display: grid;
+    place-items: center;
+  }
+
+  .stage-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1.1;
+    stroke-dasharray: 1 5;
+    opacity: 0.45;
+    animation: spinSlow 42s linear infinite;
+  }
+
+  .stage-ring .stage-inner {
+    stroke-width: 0.7;
+    stroke-dasharray: 2 7;
+    opacity: 0.55;
+  }
+
+  .stage-center-glyph {
+    width: 52px;
+    height: 52px;
+    fill: var(--fg);
+  }
+
+  .stage-meta {
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .stage-title {
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .stage-sub {
+    margin: 0;
+    text-align: center;
+    color: var(--mute);
+    font-size: 0.95rem;
+  }
+
+  .stage-excerpt {
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    max-height: 210px;
+    overflow-y: auto;
+  }
+
+  .stage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .kbd-hints {
+    color: var(--ink-muted);
+  }
+
+  .search-empty {
+    margin: 0;
+    padding: 32px 24px;
+    border-radius: 18px;
+    border: 1px dashed var(--line);
+    color: var(--mute);
+    text-align: center;
+  }
+
+  @media (max-width: 900px) {
+    .search-stage {
+      grid-template-columns: 1fr;
+    }
+
+    .preview-stage {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .search-bar {
+      gap: 8px;
+      padding: 8px 12px;
+    }
+
+    .count-pill,
+    .modal-chip-btn[data-search-fullpage] {
+      display: none;
+    }
+
+    .glass-result-card {
+      grid-template-columns: 36px 1fr auto;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
+    .result-glyph {
+      width: 36px;
+      height: 36px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reticle-ring,
+    .stage-ring {
+      animation: none;
+    }
+  }
+</style>

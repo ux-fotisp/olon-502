@@ -1,0 +1,197 @@
+---
+import OrbitalGlyph from '../../../components/symbols/OrbitalGlyph.astro';
+import {
+  MUSIC_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  getPoemFromCatalog,
+  getPublicationFromCatalog,
+  type PhotographyWorkItem,
+} from '../../../data/catalog';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return PHOTOGRAPHY_CATALOG.map((plate) => ({
+    params: { slug: plate.slug },
+    props: { plate },
+  }));
+}
+
+interface Props {
+  plate: PhotographyWorkItem;
+}
+
+const { plate } = Astro.props;
+---
+
+<BaseLayout
+  title={plate.title.en}
+  titleEl={plate.title.el}
+  description={plate.plateNote.en}
+  pagefindIgnore={true}
+>
+  <article class="site-container detail-sheet">
+    <header class="detail-header reading-column">
+      <div class="back-row">
+        <a href="/other-arts#photography" class="back-link" data-i18n="otherArts.backPhoto">&larr; Back to Other Arts · Photography</a>
+      </div>
+
+      <div class="glyph-pill">
+        <OrbitalGlyph index={plate.symbolIndex} class="detail-glyph" />
+        <span class="mono" data-lang-en>{plate.year} · {plate.location.en}</span>
+        <span class="mono" data-lang-el>{plate.year} · {plate.location.el}</span>
+      </div>
+
+      <h1>
+        <span data-lang-en>{plate.title.en}</span>
+        <span data-lang-el>{plate.title.el}</span>
+      </h1>
+      <p class="detail-subtitle" data-lang-en>{plate.medium.en} · {plate.cameraSpec}</p>
+      <p class="detail-subtitle" data-lang-el>{plate.medium.el} · {plate.cameraSpec}</p>
+    </header>
+
+    <figure class="reading-column plate-figure glass-surface">
+      <div class="plate-aspect">
+        <img
+          src={plate.imageUrl}
+          alt={plate.title.en}
+          width={plate.width}
+          height={plate.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <figcaption data-lang-en>{plate.plateNote.en}</figcaption>
+      <figcaption data-lang-el>{plate.plateNote.el}</figcaption>
+    </figure>
+
+    <section class="reading-column detail-refs">
+      <span class="mono ref-heading" data-i18n="poems.connectedWorks">Connected Works</span>
+      <div class="ref-pills">
+        {plate.relatedPoemSlugs.map((slug) => {
+          const poem = getPoemFromCatalog(slug);
+          return (
+            poem && (
+              <a href={poem.uri} class="glass-anchor-pill">
+                <span data-lang-en>Poem: {poem.title.en}</span>
+                <span data-lang-el>Ποίημα: {poem.title.el}</span>
+              </a>
+            )
+          );
+        })}
+        {plate.relatedMusicSlugs.map((slug) => {
+          const m = MUSIC_CATALOG.find((item) => item.slug === slug);
+          return (
+            m && (
+              <a href={m.uri} class="glass-anchor-pill">
+                <span data-lang-en>Music: {m.title.en}</span>
+                <span data-lang-el>Μουσική: {m.title.el}</span>
+              </a>
+            )
+          );
+        })}
+        {plate.relatedPublicationSlugs.map((slug) => {
+          const pub = getPublicationFromCatalog(slug);
+          return (
+            pub && (
+              <a href={pub.uri} class="glass-anchor-pill">
+                <span data-lang-en>Publication: {pub.title.en}</span>
+                <span data-lang-el>Έκδοση: {pub.title.el}</span>
+              </a>
+            )
+          );
+        })}
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .detail-sheet {
+    display: grid;
+    gap: 28px;
+  }
+
+  .detail-header {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .back-row {
+    margin-bottom: 18px;
+  }
+
+  .back-link {
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .glyph-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .glyph-pill :global(.detail-glyph) {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(34px, 5vw, 56px);
+    font-weight: 400;
+    line-height: 1.08;
+  }
+
+  .detail-subtitle {
+    margin: 0;
+    color: var(--mute);
+    font-size: var(--text-lg);
+  }
+
+  .plate-figure {
+    margin-block: 0;
+    padding: 18px;
+    border-radius: 22px;
+    display: grid;
+    gap: 14px;
+  }
+
+  .plate-aspect {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+
+  .plate-aspect img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .plate-figure figcaption {
+    color: var(--ink-secondary);
+    line-height: 1.68;
+  }
+
+  .detail-refs {
+    display: grid;
+    gap: 12px;
+  }
+
+  .ref-heading {
+    color: var(--ink-muted);
+  }
+
+  .ref-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

@@ -1,0 +1,83 @@
+import el from './el.json';
+import en from './en.json';
+
+export type Locale = 'el' | 'en';
+export const LOCALE_STORAGE_KEY = 'olon-lang';
+
+export const translations = {
+  el,
+  en,
+} as const;
+
+export function lookupKey(locale: Locale, key: string): string | null {
+  const parts = key.split('.');
+  let current: unknown = translations[locale];
+  for (const part of parts) {
+    if (!current || typeof current !== 'object' || !(part in current)) {
+      return null;
+    }
+    current = (current as Record<string, unknown>)[part];
+  }
+  return typeof current === 'string' ? current : null;
+}
+
+export function getActiveLocale(): Locale {
+  if (typeof document === 'undefined') return 'el';
+  return document.documentElement.lang === 'en' ? 'en' : 'el';
+}
+
+export function applyLocale(locale: Locale, persist = true): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.lang = locale;
+  root.setAttribute('data-lang', locale);
+
+  if (persist) {
+    try {
+      localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+    } catch {
+      // Ignore storage restrictions
+    }
+  }
+
+  const nextTitle = root.getAttribute(locale === 'el' ? 'data-title-el' : 'data-title-en');
+  if (nextTitle) {
+    document.title = nextTitle;
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((elNode) => {
+    const key = elNode.dataset.i18n;
+    if (!key) return;
+    const translated = lookupKey(locale, key);
+    if (translated !== null) {
+      elNode.textContent = translated;
+    }
+  });
+
+  document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-i18n-placeholder]').forEach((inputNode) => {
+    const key = inputNode.dataset.i18nPlaceholder;
+    if (!key) return;
+    const translated = lookupKey(locale, key);
+    if (translated !== null) {
+      inputNode.placeholder = translated;
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((node) => {
+    const key = node.dataset.i18nAria;
+    if (!key) return;
+    const translated = lookupKey(locale, key);
+    if (translated !== null) {
+      node.setAttribute('aria-label', translated);
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>('[data-set-lang]').forEach((btn) => {
+    const target = btn.dataset.setLang;
+    const isActive = target === locale;
+    btn.setAttribute('aria-pressed', String(isActive));
+    btn.classList.toggle('is-active', isActive);
+  });
+
+  window.dispatchEvent(new CustomEvent('olon:lang-change', { detail: { lang: locale } }));
+}

@@ -1,181 +1,50 @@
 ---
-/**
- * Instant Zero-Cost Search Modal (`/`)
- *
- * Uses static Pagefind WASM full-text search in production (`/pagefind/pagefind.js`)
- * and gracefully falls back to `/api/search-index.json` during `astro dev`.
- */
+import OrbitalSearchExperience from './OrbitalSearchExperience.astro';
 ---
 
-<dialog id="cms502-search-dialog" class="search-dialog" aria-label="Search posts and poems">
-  <div class="search-panel">
-    <div class="search-input-bar">
-      <span class="search-icon" aria-hidden="true">&#8981;</span>
-      <input
-        type="search"
-        id="cms502-search-input"
-        placeholder="Search posts and poems…"
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <button type="button" class="close-btn" id="cms502-search-radial" title="Open Radial Navigation (⌘K)">
-        ⌘K
-      </button>
-      <button type="button" class="close-btn" id="cms502-search-close" aria-label="Close search">
-        Esc
-      </button>
-    </div>
-
-    <div class="search-results" id="cms502-search-results" role="region" aria-live="polite">
-      <p class="search-hint">Type a word, title, or phrase from any post or poem.</p>
-    </div>
+<dialog
+  id="cms502-search-dialog"
+  class="search-dialog"
+  aria-label="Τροχιακή Αναζήτηση ΩΛΟΝ"
+>
+  <div class="search-panel glass-surface">
+    <OrbitalSearchExperience instanceId="modal" />
   </div>
 </dialog>
 
 <script>
-  type FallbackItem = {
-    title: string;
-    uri: string;
-    entityType: 'post' | 'poem';
-    summary: string | null;
-    epigraph: string | null;
-    categories: string[];
-  };
-
   declare global {
     interface Window {
       __olonSearchKeyBound?: boolean;
+      __olonOpenSearchEventBound?: boolean;
     }
-  }
-
-  let pagefindInstance: any = null;
-  let fallbackIndex: FallbackItem[] | null = null;
-  let loadAttempted = false;
-
-  async function ensureSearchEngine() {
-    if (loadAttempted) return;
-    loadAttempted = true;
-    try {
-      const pfUrl = '/pagefind/pagefind.js';
-      pagefindInstance = await import(/* @vite-ignore */ pfUrl);
-      if (pagefindInstance?.init) {
-        await pagefindInstance.init();
-      }
-    } catch {
-      try {
-        const res = await fetch('/api/search-index.json');
-        if (res.ok) {
-          fallbackIndex = await res.json();
-        }
-      } catch {
-        fallbackIndex = [];
-      }
-    }
-  }
-
-  function escapeHtml(raw: string): string {
-    return raw
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  async function runQuery(query: string, resultsEl: HTMLElement) {
-    const trimmed = query.trim();
-    if (!trimmed) {
-      resultsEl.innerHTML =
-        '<p class="search-hint">Type a word, title, or phrase from any post or poem.</p>';
-      return;
-    }
-
-    await ensureSearchEngine();
-
-    if (pagefindInstance?.search) {
-      const search = await pagefindInstance.search(trimmed);
-      const top = await Promise.all(search.results.slice(0, 8).map((r: any) => r.data()));
-
-      if (top.length === 0) {
-        resultsEl.innerHTML = `<p class="search-hint">No matches found for &ldquo;${escapeHtml(trimmed)}&rdquo;.</p>`;
-        return;
-      }
-
-      resultsEl.innerHTML = top
-        .map((item: any) => {
-          const entity = item.meta?.entity || (item.url?.includes('/poems/') ? 'Poem' : 'Post');
-          const cleanUrl = (item.url || '/').replace(/\/index\.html$/, '') || '/';
-          const title = escapeHtml(item.meta?.title || cleanUrl);
-          return `
-            <a class="search-hit" href="${escapeHtml(cleanUrl)}">
-              <div class="hit-top">
-                <span class="hit-badge">${escapeHtml(entity)}</span>
-                <span class="hit-title">${title}</span>
-              </div>
-              <p class="hit-excerpt">${item.excerpt || ''}</p>
-            </a>
-          `;
-        })
-        .join('');
-      return;
-    }
-
-    const q = trimmed.toLowerCase();
-    const hits = (fallbackIndex || [])
-      .filter((item) => {
-        const hay = [item.title, item.summary, item.epigraph, ...(item.categories || [])]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
-        return hay.includes(q);
-      })
-      .slice(0, 8);
-
-    if (hits.length === 0) {
-      resultsEl.innerHTML = `<p class="search-hint">No matches found for &ldquo;${escapeHtml(trimmed)}&rdquo;.</p>`;
-      return;
-    }
-
-    resultsEl.innerHTML = hits
-      .map((item) => {
-        const label = item.entityType === 'poem' ? 'Poem' : 'Post';
-        const snippet = escapeHtml(item.epigraph || item.summary || '');
-        return `
-          <a class="search-hit" href="${escapeHtml(item.uri)}">
-            <div class="hit-top">
-              <span class="hit-badge">${label}</span>
-              <span class="hit-title">${escapeHtml(item.title)}</span>
-            </div>
-            ${snippet ? `<p class="hit-excerpt">${snippet}</p>` : ''}
-          </a>
-        `;
-      })
-      .join('');
   }
 
   function initSearchModal() {
     const dialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
-    const input = document.getElementById('cms502-search-input') as HTMLInputElement | null;
-    const closeBtn = document.getElementById('cms502-search-close');
-    const radialBtn = document.getElementById('cms502-search-radial');
-    const resultsEl = document.getElementById('cms502-search-results');
-    const triggers = document.querySelectorAll<HTMLElement>('[data-open-search]');
+    if (!dialog) return;
 
-    if (!dialog || !input || !resultsEl) return;
+    const input = dialog.querySelector<HTMLInputElement>('[data-search-input]');
+    const closeBtn = dialog.querySelector<HTMLElement>('[data-search-close]');
+    const radialBtn = dialog.querySelector<HTMLElement>('[data-search-radial]');
 
     const openModal = () => {
       const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
       if (menuDialog?.open) menuDialog.close();
       if (!dialog.open) {
         dialog.showModal();
-        ensureSearchEngine();
-        requestAnimationFrame(() => input.focus());
+        requestAnimationFrame(() => input?.focus());
       }
     };
 
-    triggers.forEach((btn) => {
-      if (btn.dataset.searchBound === 'true') return;
-      btn.dataset.searchBound = 'true';
-      btn.addEventListener('click', openModal);
+    document.querySelectorAll<HTMLElement>('[data-open-search]').forEach((trigger) => {
+      if (trigger.dataset.searchBound === 'true') return;
+      trigger.dataset.searchBound = 'true';
+      trigger.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        openModal();
+      });
     });
 
     if (dialog.dataset.bound !== 'true') {
@@ -190,13 +59,17 @@
       dialog.addEventListener('click', (e) => {
         if (e.target === dialog) dialog.close();
       });
+    }
 
-      let timer: number | undefined;
-      input.addEventListener('input', () => {
-        window.clearTimeout(timer);
-        timer = window.setTimeout(() => {
-          runQuery(input.value, resultsEl);
-        }, 120);
+    if (!window.__olonOpenSearchEventBound) {
+      window.__olonOpenSearchEventBound = true;
+      window.addEventListener('olon:open-search', () => {
+        const d = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+        const inp = d?.querySelector<HTMLInputElement>('[data-search-input]');
+        if (d && !d.open) {
+          d.showModal();
+          requestAnimationFrame(() => inp?.focus());
+        }
       });
     }
 
@@ -213,15 +86,7 @@
 
         if (e.key === '/' && !isTyping && !e.metaKey && !e.ctrlKey && !e.altKey) {
           e.preventDefault();
-          const searchDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
-          const searchInput = document.getElementById('cms502-search-input') as HTMLInputElement | null;
-          const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
-          if (menuDialog?.open) menuDialog.close();
-          if (searchDialog && !searchDialog.open) {
-            searchDialog.showModal();
-            ensureSearchEngine();
-            requestAnimationFrame(() => searchInput?.focus());
-          }
+          window.dispatchEvent(new CustomEvent('olon:open-search'));
         }
       });
     }
@@ -233,136 +98,28 @@
 
 <style>
   .search-dialog {
-    padding: 0;
-    border: 1px solid var(--fg);
-    border-radius: 24px;
-    background-color: var(--bg);
+    border: 0;
+    padding: 16px;
+    background: transparent;
     color: var(--fg);
-    width: min(92vw, 580px);
-    max-height: 78vh;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    width: min(95vw, 1040px);
+    max-width: none;
+    max-height: 90vh;
+    margin: auto;
   }
 
   .search-dialog::backdrop {
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
-    backdrop-filter: blur(6px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
 
   .search-panel {
-    display: flex;
-    flex-direction: column;
-    max-height: 78vh;
-  }
-
-  .search-input-bar {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .search-icon {
-    font-size: 1.15rem;
-    color: var(--ink-muted);
-  }
-
-  .search-input-bar input {
-    flex: 1;
-    border: none;
-    background: transparent;
-    color: var(--fg);
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    outline: none;
-  }
-
-  .close-btn {
-    appearance: none;
-    background: transparent;
-    border: 1px solid var(--line);
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    padding: 0.25rem 0.55rem;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
-  }
-
-  .close-btn:hover {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-  }
-
-  .search-results {
+    padding: clamp(16px, 2.5vw, 26px);
+    border-radius: 26px;
+    background: var(--glass-bg-strong);
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.22);
+    max-height: 85vh;
     overflow-y: auto;
-    padding: 0.75rem 1.25rem 1.25rem;
-  }
-
-  :global(.search-hint) {
-    margin: 0.5rem 0;
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    color: var(--ink-muted);
-  }
-
-  :global(.search-hit) {
-    display: block;
-    padding: 0.85rem 0.75rem;
-    border-bottom: 1px solid var(--line);
-    text-decoration: none;
-    border-radius: 14px;
-    transition: background-color 0.25s var(--e), color 0.25s var(--e);
-  }
-
-  :global(.search-hit:hover) {
-    background-color: var(--fg);
-    color: var(--bg);
-  }
-
-  :global(.hit-top) {
-    display: flex;
-    align-items: baseline;
-    gap: 0.65rem;
-    margin-bottom: 0.25rem;
-  }
-
-  :global(.hit-badge) {
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--accent-primary);
-  }
-
-  :global(.search-hit:hover .hit-badge) {
-    color: inherit;
-    opacity: 0.8;
-  }
-
-  :global(.hit-title) {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    font-size: 1.05rem;
-  }
-
-  :global(.hit-excerpt) {
-    margin: 0;
-    font-family: var(--font-sans);
-    font-size: 0.84rem;
-    line-height: 1.5;
-    opacity: 0.78;
-  }
-
-  :global(.hit-excerpt mark) {
-    background-color: var(--accent-primary-soft);
-    color: inherit;
-    padding: 0 3px;
-    border-radius: 3px;
   }
 </style>

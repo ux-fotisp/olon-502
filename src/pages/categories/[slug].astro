@@ -24,19 +24,24 @@ const poemCount = entries.filter((e) => e.entityType === 'poem').length;
 
 <BaseLayout
   title={category.name}
+  titleEl={`${category.name} — Κατηγορία`}
   description={category.description ?? `Posts and poems filed under ${category.name}.`}
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="cat-header reading-column" data-accent={category.accentToken}>
       <div class="back-row">
-        <a href="/categories" class="back-link">&larr; All Categories</a>
+        <a href="/categories" class="back-link">
+          <span data-lang-en>&larr; All Categories</span>
+          <span data-lang-el>&larr; Όλες οι Κατηγορίες</span>
+        </a>
       </div>
 
       <div class="cat-badge-row">
         <span class="cat-theme-pill">
           <span class="cat-dot" aria-hidden="true"></span>
-          Category
+          <span data-lang-en>Category</span>
+          <span data-lang-el>Κατηγορία</span>
         </span>
       </div>
 
@@ -46,16 +51,22 @@ const poemCount = entries.filter((e) => e.entityType === 'poem').length;
       {entries.length > 0 && (
         <div class="entity-tabs" role="toolbar" aria-label="Filter category by entity type">
           <button type="button" class="tab-btn is-selected" data-entity-filter="all">
-            All <span class="tab-count">{entries.length}</span>
+            <span data-lang-en>All</span>
+            <span data-lang-el>Όλα</span>
+            <span class="tab-count">{entries.length}</span>
           </button>
           {postCount > 0 && (
             <button type="button" class="tab-btn" data-entity-filter="post">
-              Posts <span class="tab-count">{postCount}</span>
+              <span data-lang-en>Posts</span>
+              <span data-lang-el>Κείμενα</span>
+              <span class="tab-count">{postCount}</span>
             </button>
           )}
           {poemCount > 0 && (
             <button type="button" class="tab-btn" data-entity-filter="poem">
-              Poems <span class="tab-count">{poemCount}</span>
+              <span data-lang-en>Poems</span>
+              <span data-lang-el>Ποιήματα</span>
+              <span class="tab-count">{poemCount}</span>
             </button>
           )}
         </div>

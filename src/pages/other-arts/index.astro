@@ -1,0 +1,561 @@
+---
+import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import {
+  MUSIC_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  getPoemFromCatalog,
+  getPublicationFromCatalog,
+} from '../../data/catalog';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Arts & Crafts"
+  titleEl="Arts & Crafts"
+  description="Complete unabridged catalog of musical compositions and monochrome photography plates from ΩΛΟΝ 502."
+  pagefindIgnore={true}
+>
+  <div class="site-container arts-page">
+    <header class="arts-header reading-column">
+      <p class="mono eyebrow" data-i18n="otherArts.eyebrow">01 / Arts &amp; Crafts · Πλήρης Κατάλογος</p>
+      <h1 data-i18n="otherArts.title">Arts &amp; Crafts</h1>
+      <p class="arts-lead" data-i18n="otherArts.subtitle">
+        Sound compositions and monochrome photographic plates paired directly with the poems and print editions of 502—presented complete on one continuous page.
+      </p>
+
+      <nav class="anchor-pills" aria-label="In-page sections">
+        <a href="#music" class="glass-anchor-pill">
+          <span aria-hidden="true">#</span>
+          <span data-i18n="anchors.music">Music ({MUSIC_CATALOG.length})</span>
+        </a>
+        <a href="#photography" class="glass-anchor-pill">
+          <span aria-hidden="true">#</span>
+          <span data-i18n="anchors.photography">Photography ({PHOTOGRAPHY_CATALOG.length})</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Section 1: Complete Music Catalog -->
+    <section id="music" class="arts-section" aria-labelledby="music-heading">
+      <div class="section-head reading-column">
+        <span class="mono section-eyebrow" data-i18n="otherArts.musicEyebrow">01 / Sound &amp; Chamber Works</span>
+        <h2 id="music-heading" data-i18n="otherArts.musicTitle">Music</h2>
+        <p class="section-desc" data-i18n="otherArts.musicDesc">
+          Unabridged scores, instrumentation notes, movement structures, and harmonic chord previews.
+        </p>
+      </div>
+
+      <div class="works-stack">
+        {MUSIC_CATALOG.map((work, index) => (
+          <article class="glass-work-card music-card" id={`music-${work.slug}`}>
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <div class="glyph-badge" aria-hidden="true">
+                  <OrbitalGlyph index={work.symbolIndex} class="work-glyph" />
+                </div>
+                <div>
+                  <div class="mono meta-line">
+                    <span data-lang-en>Music 0{index + 1} · {work.year} · {work.duration}</span>
+                    <span data-lang-el>Μουσική 0{index + 1} · {work.year} · {work.duration}</span>
+                  </div>
+                  <h3>
+                    <a href={work.uri}>
+                      <span data-lang-en>{work.title.en}</span>
+                      <span data-lang-el>{work.title.el}</span>
+                    </a>
+                  </h3>
+                  <p class="work-subtitle" data-lang-en>{work.instrumentation.en}</p>
+                  <p class="work-subtitle" data-lang-el>{work.instrumentation.el}</p>
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="btn tone-btn"
+                  data-play-chord={work.frequenciesHz.join(',')}
+                  data-i18n="otherArts.harmonicPreview"
+                  aria-pressed="false"
+                >
+                  ▶ Harmonic preview
+                </button>
+                <a href={work.uri} class="btn" data-i18n="otherArts.detail">Detail ↗</a>
+              </div>
+            </div>
+
+            <div class="music-body">
+              <div class="movements-box">
+                <span class="mono box-label" data-i18n="otherArts.movements">Movements</span>
+                <ol class="movements-list" data-lang-en>
+                  {work.movements.en.map((m) => <li>{m}</li>)}
+                </ol>
+                <ol class="movements-list" data-lang-el>
+                  {work.movements.el.map((m) => <li>{m}</li>)}
+                </ol>
+              </div>
+              <div class="notes-box">
+                <span class="mono box-label" data-i18n="otherArts.compositionNotes">Composition Notes</span>
+                <p data-lang-en>{work.notes.en}</p>
+                <p data-lang-el>{work.notes.el}</p>
+              </div>
+            </div>
+
+            {(work.relatedPoemSlugs.length > 0 || work.relatedPublicationSlugs.length > 0) && (
+              <div class="cross-refs">
+                <span class="mono ref-label" data-i18n="otherArts.crossRefs">Cross-references:</span>
+                {work.relatedPoemSlugs.map((slug) => {
+                  const poem = getPoemFromCatalog(slug);
+                  return (
+                    poem && (
+                      <a href={poem.uri} class="ref-pill">
+                        <span data-lang-en>Poem: {poem.title.en}</span>
+                        <span data-lang-el>Ποίημα: {poem.title.el}</span>
+                      </a>
+                    )
+                  );
+                })}
+                {work.relatedPublicationSlugs.map((slug) => {
+                  const pub = getPublicationFromCatalog(slug);
+                  return (
+                    pub && (
+                      <a href={pub.uri} class="ref-pill">
+                        <span data-lang-en>Publication: {pub.title.en}</span>
+                        <span data-lang-el>Έκδοση: {pub.title.el}</span>
+                      </a>
+                    )
+                  );
+                })}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 2: Complete Photography Catalog -->
+    <section id="photography" class="arts-section" aria-labelledby="photography-heading">
+      <div class="section-head reading-column">
+        <span class="mono section-eyebrow" data-i18n="otherArts.photoEyebrow">02 / Archival Plates</span>
+        <h2 id="photography-heading" data-i18n="otherArts.photoTitle">Photography</h2>
+        <p class="section-desc" data-i18n="otherArts.photoDesc">
+          Complete series of monochrome plates exposed alongside our written rooms.
+        </p>
+      </div>
+
+      <div class="photo-grid">
+        {PHOTOGRAPHY_CATALOG.map((plate, index) => (
+          <article class="glass-work-card photo-card" id={`photo-${plate.slug}`}>
+            <a href={plate.uri} class="photo-frame">
+              <img
+                src={plate.imageUrl}
+                alt={plate.title.en}
+                width={plate.width}
+                height={plate.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </a>
+
+            <div class="photo-meta">
+              <div class="photo-top">
+                <span class="mono meta-line" data-lang-en>
+                  Plate 0{index + 1} · {plate.year} · {plate.location.en}
+                </span>
+                <span class="mono meta-line" data-lang-el>
+                  Πλάκα 0{index + 1} · {plate.year} · {plate.location.el}
+                </span>
+                <OrbitalGlyph index={plate.symbolIndex} class="small-glyph" />
+              </div>
+
+              <h3>
+                <a href={plate.uri}>
+                  <span data-lang-en>{plate.title.en}</span>
+                  <span data-lang-el>{plate.title.el}</span>
+                </a>
+              </h3>
+
+              <p class="plate-medium" data-lang-en>{plate.medium.en} · {plate.cameraSpec}</p>
+              <p class="plate-medium" data-lang-el>{plate.medium.el} · {plate.cameraSpec}</p>
+              <p class="plate-note" data-lang-en>{plate.plateNote.en}</p>
+              <p class="plate-note" data-lang-el>{plate.plateNote.el}</p>
+
+              <div class="cross-refs">
+                {plate.relatedPoemSlugs.map((slug) => {
+                  const poem = getPoemFromCatalog(slug);
+                  return (
+                    poem && (
+                      <a href={poem.uri} class="ref-pill">
+                        <span data-lang-en>Poem: {poem.title.en}</span>
+                        <span data-lang-el>Ποίημα: {poem.title.el}</span>
+                      </a>
+                    )
+                  );
+                })}
+                {plate.relatedMusicSlugs.map((slug) => {
+                  const m = MUSIC_CATALOG.find((item) => item.slug === slug);
+                  return (
+                    m && (
+                      <a href={m.uri} class="ref-pill">
+                        <span data-lang-en>Music: {m.title.en}</span>
+                        <span data-lang-el>Μουσική: {m.title.el}</span>
+                      </a>
+                    )
+                  );
+                })}
+                <a href={plate.uri} class="ref-pill ref-pill--strong" data-i18n="otherArts.inspectPlate">
+                  Inspect plate ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  function initChordPreviews() {
+    let audioCtx: AudioContext | null = null;
+
+    document.querySelectorAll<HTMLButtonElement>('[data-play-chord]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+
+      btn.addEventListener('click', () => {
+        const raw = btn.dataset.playChord || '';
+        const freqs = raw
+          .split(',')
+          .map((n) => Number(n.trim()))
+          .filter((n) => Number.isFinite(n) && n > 0);
+        if (freqs.length === 0) return;
+
+        const Ctor =
+          window.AudioContext ||
+          (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        if (!Ctor) return;
+
+        if (!audioCtx) audioCtx = new Ctor();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        const now = audioCtx.currentTime;
+        const master = audioCtx.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.exponentialRampToValueAtTime(0.07, now + 0.25);
+        master.gain.exponentialRampToValueAtTime(0.0008, now + 2.2);
+        master.connect(audioCtx.destination);
+
+        freqs.forEach((f, idx) => {
+          if (!audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.connect(master);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + 2.3);
+        });
+
+        const isEl = document.documentElement.lang === 'el';
+        btn.setAttribute('aria-pressed', 'true');
+        btn.textContent = isEl ? '❚❚ Απήχηση…' : '❚❚ Resonating…';
+        window.setTimeout(() => {
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent =
+            document.documentElement.lang === 'el'
+              ? '▶ Αρμονική προεπισκόπηση'
+              : '▶ Harmonic preview';
+        }, 2100);
+      });
+    });
+  }
+
+  initChordPreviews();
+  document.addEventListener('astro:page-load', initChordPreviews);
+</script>
+
+<style>
+  .arts-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .arts-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow,
+  .section-eyebrow {
+    margin: 0 0 10px;
+    color: var(--ink-muted);
+    display: block;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-weight: 400;
+    font-size: clamp(44px, 6.5vw, 72px);
+    line-height: 1.02;
+  }
+
+  .arts-lead {
+    margin: 0 0 22px;
+    color: var(--mute);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  .anchor-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .arts-section {
+    display: grid;
+    gap: 28px;
+    padding-top: var(--space-4);
+    scroll-margin-top: 120px;
+  }
+
+  .section-head {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-head h2 {
+    margin: 0 0 8px;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .section-desc {
+    margin: 0;
+    color: var(--mute);
+  }
+
+  .works-stack {
+    display: grid;
+    gap: 22px;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .glass-work-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: clamp(20px, 3vw, 30px);
+    display: grid;
+    gap: 20px;
+    transition: border-color 0.3s var(--e), transform 0.3s var(--e);
+  }
+
+  .glass-work-card:hover {
+    border-color: var(--fg);
+  }
+
+  .card-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .card-title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .glyph-badge {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    background: var(--surface-subtle);
+  }
+
+  .glyph-badge :global(.work-glyph) {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .meta-line {
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .glass-work-card h3 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 2.5vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .glass-work-card h3 a {
+    text-decoration: none;
+  }
+
+  .work-subtitle {
+    margin: 0;
+    color: var(--mute);
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .music-body {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .box-label {
+    display: block;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .movements-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 6px;
+    color: var(--ink-secondary);
+  }
+
+  .notes-box p {
+    margin: 0;
+    color: var(--ink-secondary);
+    line-height: 1.68;
+  }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .photo-card {
+    padding: 18px;
+    gap: 16px;
+  }
+
+  .photo-frame {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+  }
+
+  .photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s var(--e);
+  }
+
+  .photo-card:hover .photo-frame img {
+    transform: scale(1.02);
+  }
+
+  .photo-meta {
+    display: grid;
+    gap: 8px;
+  }
+
+  .photo-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .photo-top :global(.small-glyph) {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    opacity: 0.7;
+  }
+
+  .plate-medium {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  .plate-note {
+    margin: 0;
+    color: var(--ink-secondary);
+    line-height: 1.62;
+  }
+
+  .cross-refs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .ref-label {
+    color: var(--ink-muted);
+  }
+
+  .ref-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
+  }
+
+  .ref-pill:hover,
+  .ref-pill--strong {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .ref-pill--strong:hover {
+    background: transparent;
+    color: var(--fg);
+  }
+
+  @media (max-width: 820px) {
+    .music-body,
+    .photo-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

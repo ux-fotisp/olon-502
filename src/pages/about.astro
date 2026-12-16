@@ -9,24 +9,28 @@ const about = await getAboutPage();
 ---
 
 <BaseLayout
-  title={about.title}
-  description={about.leadStatement ?? 'About 502 — Posts & Poems.'}
+  title="About Φ"
+  titleEl="Σχετικά με Φ"
+  description={about.leadStatement ?? 'About Φ — ΩΛΟΝ 502.'}
   ogImage={about.featuredImageUrl}
 >
   <article class="site-container about-orbital" data-pagefind-meta="entity:About">
     <header class="about-header reading-column" data-about-slot="header">
       <div class="about-eyebrow-row">
-        <p class="mono eyebrow">01 / About · Room 502</p>
+        <p class="mono eyebrow" data-i18n="about.eyebrow">01 / Σχετικά με Φ · Δωμάτιο 502</p>
         <div class="about-emblem" aria-hidden="true">
           <OrbitalGlyph index={12} class="emblem-glyph" />
           <PhiLogo class="emblem-phi" />
         </div>
       </div>
 
-      <h1>{about.title}</h1>
-      {about.leadStatement && (
-        <p class="lead-statement">{about.leadStatement}</p>
-      )}
+      <h1 data-i18n="about.title">Σχετικά με Φ</h1>
+      <p class="lead-statement" data-lang-en>
+        The archive of Φ (Fotis Tade)—dedicated to raw verse, unabridged publications, and Arts &amp; Crafts.
+      </p>
+      <p class="lead-statement" data-lang-el>
+        Ο χώρος του Φ (Φώτης Τάδε) αφιερωμένος στην ποίηση (2017–2018), τις αυτούσιες δημοσιεύσεις και τα Arts &amp; Crafts.
+      </p>
     </header>
 
     {about.featuredImageUrl && (
@@ -42,13 +46,24 @@ const about = await getAboutPage();
     <div
       class="editorial-prose reading-column about-body"
       data-about-slot="story"
+      data-lang-en
       set:html={about.content}
     />
 
+    <div class="editorial-prose reading-column about-body" data-lang-el>
+      <p>
+        Το ΩΛΟΝ 502 συγκεντρώνει το ποιητικό και πεζό αρχείο του Φ (Φώτης Τάδε) από το 2017–2018—από την «Κηροζίνη», το «Νέο κοστούμι» και τους «Σκυλοπνίχτες» έως το «Προϊ-ον» (Pause Art Mag)—μαζί με ηχητικές σπουδές και μονοχρωματικές φωτογραφίες.
+      </p>
+      <p>
+        Κάθε έργο συνδέεται οριζόντια μέσα από την τροχιά των 40 συμβόλων και διαβάζεται αυτούσιο χωρίς θόρυβο ή εφήμερες ροές.
+      </p>
+    </div>
+
     {about.colophonNote && (
       <footer class="about-colophon reading-column" data-about-slot="colophon">
-        <span class="mono colophon-tag">Colophon</span>
-        <p>{about.colophonNote}</p>
+        <span class="mono colophon-tag" data-i18n="about.colophon">Colophon</span>
+        <p data-lang-en>{about.colophonNote}</p>
+        <p data-lang-el>Στοιχειοθετημένο σε GFS Neohellenic (ΕΛ &amp; EN). Στατική έκδοση στο Netlify.</p>
       </footer>
     )}
 
@@ -56,8 +71,11 @@ const about = await getAboutPage();
       <ReaderSubscribeForm
         idPrefix="about"
         eyebrow="02 / Correspondence"
+        eyebrowEl="02 / Αλληλογραφία"
         heading="Write or Subscribe"
+        headingEl="Γράψτε ή Εγγραφείτε"
         caption="Leave an email address for occasional dispatches, or include a brief note below."
+        captionEl="Αφήστε το email σας για ήσυχες ενημερώσεις ή γράψτε ένα σύντομο σημείωμα."
       />
     </div>
   </article>
@@ -113,11 +131,9 @@ const about = await getAboutPage();
 
   h1 {
     margin: 0 0 14px;
-    font-family: var(--font-display);
-    font-weight: 300;
-    font-size: clamp(44px, 7vw, 80px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    font-size: clamp(44px, 7vw, 76px);
+    line-height: 1.02;
   }
 
   .lead-statement {

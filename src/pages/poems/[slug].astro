@@ -1,6 +1,12 @@
 ---
 import CategoryPill from '../../components/CategoryPill.astro';
 import PoemAudioPlayer from '../../components/PoemAudioPlayer.astro';
+import {
+  MUSIC_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  getPoemFromCatalog,
+  getPublicationFromCatalog,
+} from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllPoems } from '../../lib/wp/client';
 import { formatEditorialDate } from '../../lib/wp/format';
@@ -26,6 +32,18 @@ interface Props {
 
 const { poem, newerPoem, olderPoem } = Astro.props;
 const publishedDate = formatEditorialDate(poem.date, 'long');
+const catalogMatch = getPoemFromCatalog(poem.slug);
+
+const relatedMusic = (catalogMatch?.relatedMusicSlugs ?? [])
+  .map((s) => MUSIC_CATALOG.find((m) => m.slug === s))
+  .filter((m): m is NonNullable<typeof m> => Boolean(m));
+const relatedPubs = (catalogMatch?.relatedPublicationSlugs ?? [])
+  .map((s) => getPublicationFromCatalog(s))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p));
+const relatedPhotos = (catalogMatch?.relatedPhotoSlugs ?? [])
+  .map((s) => PHOTOGRAPHY_CATALOG.find((ph) => ph.slug === s))
+  .filter((ph): ph is NonNullable<typeof ph> => Boolean(ph));
+
 const poemJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -41,7 +59,8 @@ const poemJsonLd = {
 ---
 
 <BaseLayout
-  title={poem.title}
+  title={catalogMatch?.title.en ?? poem.title}
+  titleEl={catalogMatch?.title.el ?? poem.title}
   description={poem.epigraph ?? `A poem from 502.`}
   ogType="article"
   ogImage={poem.featuredImageUrl}
@@ -50,13 +69,19 @@ const poemJsonLd = {
   <article class="site-container poem-sheet" data-pagefind-meta="entity:Poem">
     <header class="poem-header verse-column">
       <div class="back-row">
-        <a href="/poems" class="back-link">&larr; All Poems</a>
+        <a href="/poems" class="back-link" data-i18n="poems.backAll">&larr; All Poems</a>
       </div>
 
-      <h1 class="poem-title">{poem.title}</h1>
+      <h1 class="poem-title">
+        <span data-lang-en>{catalogMatch?.title.en ?? poem.title}</span>
+        <span data-lang-el>{catalogMatch?.title.el ?? poem.title}</span>
+      </h1>
 
-      {poem.epigraph && (
-        <p class="poem-epigraph">{poem.epigraph}</p>
+      {(catalogMatch?.epigraph || poem.epigraph) && (
+        <>
+          <p class="poem-epigraph" data-lang-en>{catalogMatch?.epigraph?.en ?? poem.epigraph}</p>
+          <p class="poem-epigraph" data-lang-el>{catalogMatch?.epigraph?.el ?? poem.epigraph}</p>
+        </>
       )}
     </header>
 
@@ -77,15 +102,42 @@ const poemJsonLd = {
       </div>
     )}
 
-    <div
-      class="verse-canvas verse-column poem-stanzas"
-      data-preserve-whitespace={poem.preserveWhitespace ? 'true' : 'false'}
-      set:html={poem.content}
-    />
+    {catalogMatch ? (
+      <div class="verse-canvas verse-column poem-stanzas" data-lang-en data-preserve-whitespace="true">
+        <pre class="wp-block-verse">{catalogMatch.verse.en}</pre>
+      </div>
+    ) : (
+      <div
+        class="verse-canvas verse-column poem-stanzas"
+        data-lang-en
+        data-preserve-whitespace={poem.preserveWhitespace ? 'true' : 'false'}
+        set:html={poem.content}
+      />
+    )}
+
+    {catalogMatch && (
+      <div class="verse-canvas verse-column poem-stanzas" data-lang-el data-preserve-whitespace="true">
+        <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
+      </div>
+    )}
+
+    {catalogMatch?.externalUrl && catalogMatch?.externalLabel && (
+      <div class="verse-column external-credit">
+        <a href={catalogMatch.externalUrl} target="_blank" rel="noopener noreferrer" class="glass-anchor-pill">
+          <span data-lang-en>{catalogMatch.externalLabel.en}</span>
+          <span data-lang-el>{catalogMatch.externalLabel.el}</span>
+        </a>
+      </div>
+    )}
 
     <footer class="poem-colophon verse-column">
       <div class="colophon-line">
-        {poem.compositionNote ? (
+        {catalogMatch ? (
+          <>
+            <span class="composition-note" data-lang-en>&mdash; {catalogMatch.compositionNote.en}</span>
+            <span class="composition-note" data-lang-el>&mdash; {catalogMatch.compositionNote.el}</span>
+          </>
+        ) : poem.compositionNote ? (
           <span class="composition-note">&mdash; {poem.compositionNote}</span>
         ) : (
           <time datetime={poem.date} class="composition-note">{publishedDate}</time>
@@ -101,21 +153,51 @@ const poemJsonLd = {
       )}
     </footer>
 
+    {(relatedMusic.length > 0 || relatedPubs.length > 0 || relatedPhotos.length > 0) && (
+      <section class="poem-cross-refs verse-column" aria-label="Connected works">
+        <span class="mono ref-label" data-i18n="poems.connectedWorks">Connected Works</span>
+        <div class="ref-pills">
+          {relatedMusic.map((m) => (
+            <a href={m.uri} class="glass-anchor-pill">
+              <span data-lang-en>Music: {m.title.en}</span>
+              <span data-lang-el>Μουσική: {m.title.el}</span>
+            </a>
+          ))}
+          {relatedPubs.map((pub) => (
+            <a href={pub.uri} class="glass-anchor-pill">
+              <span data-lang-en>Publication: {pub.title.en}</span>
+              <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
+            </a>
+          ))}
+          {relatedPhotos.map((ph) => (
+            <a href={ph.uri} class="glass-anchor-pill">
+              <span data-lang-en>Photo: {ph.title.en}</span>
+              <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
     {(newerPoem || olderPoem) && (
       <nav class="adjacent-nav verse-column" aria-label="Adjacent poems">
         <div class="adjacent-cell">
           {olderPoem && (
             <a href={`/poems/${olderPoem.slug}`} class="adjacent-link">
-              <span class="adjacent-dir">&larr; Earlier Poem</span>
-              <span class="adjacent-title">{olderPoem.title}</span>
+              <span class="adjacent-dir" data-lang-en>&larr; Earlier Poem</span>
+              <span class="adjacent-dir" data-lang-el>&larr; Προηγούμενο Ποίημα</span>
+              <span class="adjacent-title" data-lang-en>{getPoemFromCatalog(olderPoem.slug)?.title.en ?? olderPoem.title}</span>
+              <span class="adjacent-title" data-lang-el>{getPoemFromCatalog(olderPoem.slug)?.title.el ?? olderPoem.title}</span>
             </a>
           )}
         </div>
         <div class="adjacent-cell adjacent-cell--right">
           {newerPoem && (
             <a href={`/poems/${newerPoem.slug}`} class="adjacent-link">
-              <span class="adjacent-dir">Newer Poem &rarr;</span>
-              <span class="adjacent-title">{newerPoem.title}</span>
+              <span class="adjacent-dir" data-lang-en>Newer Poem &rarr;</span>
+              <span class="adjacent-dir" data-lang-el>Νεότερο Ποίημα &rarr;</span>
+              <span class="adjacent-title" data-lang-en>{getPoemFromCatalog(newerPoem.slug)?.title.en ?? newerPoem.title}</span>
+              <span class="adjacent-title" data-lang-el>{getPoemFromCatalog(newerPoem.slug)?.title.el ?? newerPoem.title}</span>
             </a>
           )}
         </div>
@@ -138,11 +220,9 @@ const poemJsonLd = {
   }
 
   .back-link {
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     color: var(--ink-muted);
     text-decoration: none;
-    letter-spacing: 0.03em;
   }
 
   .back-link:hover {
@@ -151,18 +231,16 @@ const poemJsonLd = {
 
   .poem-title {
     margin: 0;
-    font-family: var(--font-serif);
     font-weight: 400;
     font-size: var(--text-2xl);
-    line-height: 1.25;
-    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
 
   .poem-epigraph {
     margin: 0.85rem 0 0;
     font-style: italic;
     color: var(--ink-secondary);
-    font-size: 1.02rem;
+    font-size: 1.08rem;
     line-height: 1.6;
   }
 
@@ -177,7 +255,6 @@ const poemJsonLd = {
 
   .poem-artwork figcaption {
     margin-top: 0.55rem;
-    font-family: var(--font-sans);
     font-size: var(--text-xs);
     color: var(--ink-muted);
   }
@@ -197,9 +274,8 @@ const poemJsonLd = {
   }
 
   .composition-note {
-    font-family: var(--font-serif);
     font-style: italic;
-    font-size: 0.96rem;
+    font-size: 1rem;
     color: var(--ink-muted);
   }
 
@@ -207,6 +283,22 @@ const poemJsonLd = {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
+  }
+
+  .poem-cross-refs {
+    padding-bottom: var(--space-6);
+    display: grid;
+    gap: 10px;
+  }
+
+  .ref-label {
+    color: var(--ink-muted);
+  }
+
+  .ref-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .adjacent-nav {
@@ -229,14 +321,12 @@ const poemJsonLd = {
   }
 
   .adjacent-dir {
-    font-family: var(--font-sans);
     font-size: var(--text-xs);
     color: var(--ink-muted);
   }
 
   .adjacent-title {
-    font-family: var(--font-serif);
-    font-size: 1.02rem;
+    font-size: 1.08rem;
     color: var(--ink-primary);
   }
 

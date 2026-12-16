@@ -1,0 +1,157 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "About Φ",
+    "poems": "Poems",
+    "publications": "Publications",
+    "otherArts": "Arts & Crafts",
+    "contact": "Contact",
+    "search": "Search"
+  },
+  "titles": {
+    "home": "ΩΛΟΝ 502 — Poems, Publications & Arts & Crafts",
+    "poems": "Poems — ΩΛΟΝ 502",
+    "publications": "Publications — ΩΛΟΝ 502",
+    "otherArts": "Arts & Crafts — ΩΛΟΝ 502",
+    "about": "About Φ — ΩΛΟΝ 502",
+    "contact": "Contact — ΩΛΟΝ 502",
+    "search": "Search — ΩΛΟΝ 502",
+    "notFound": "404 — ΩΛΟΝ 502"
+  },
+  "anchors": {
+    "music": "Music (3)",
+    "photography": "Photography (4)",
+    "editions": "Publications (2)",
+    "essays": "Text Archive (2)"
+  },
+  "filters": {
+    "all": "All",
+    "poem": "Poems",
+    "publication": "Publications",
+    "music": "Music",
+    "photography": "Photography",
+    "arts": "Arts & Crafts",
+    "about": "About & Contact"
+  },
+  "search": {
+    "eyebrow": "07 / Orbital Archive Search",
+    "title": "Search",
+    "lead": "Filter across poems, publications, Arts & Crafts, and pages by Φ—with Greek diacritic-insensitive matching and live orbital preview.",
+    "placeholder": "Search titles, stanzas, publications, or Greek without accents…",
+    "clear": "Clear",
+    "empty": "No matching entries found in the archive. Try removing filters or searching another term.",
+    "openWork": "Open work ↗",
+    "fullPage": "Full search page ↗",
+    "sparksLabel": "Discovery sparks",
+    "resonanceLabel": "40 Orbital Symbols",
+    "previewEmpty": "Select or hover a result to inspect its live orbital preview."
+  },
+  "home": {
+    "indexLabel": "01 / Orbital index · Room 502",
+    "heroSub": "A modular archive for poetry, publications, Arts & Crafts, and everything in between.",
+    "ctaExplore": "Explore archive ↘",
+    "ctaPoems": "Enter the Poetry Room ↗",
+    "scrollHint": "↓ Scroll to split the ring",
+    "dragHint": "Drag to turn / hover a symbol",
+    "workEyebrow": "02 / Query loop",
+    "workTitle": "Selected work.",
+    "workDesc": "Poems, publications, sound works, and plates arranged as orbital dials.",
+    "systemsEyebrow": "03 / Origin & Rooms matrix",
+    "systemsTitle": "Two rooms, one roof.",
+    "systemsDesc": "The literary archive of Φ (Fotis Tade): raw poems, unabridged publications, and Arts & Crafts.",
+    "rowWhat": "About Φ",
+    "rowStarted": "How It Started",
+    "rowPoetry": "The Poetry Room (54ch)",
+    "rowProse": "Publications & Arts & Crafts",
+    "journalEyebrow": "04 / Archive ledger",
+    "journalTitle": "Recent & verse.",
+    "journalDesc": "Poems, publications, and chamber studies preserved in the archive.",
+    "allPoems": "All Poems →",
+    "allPublications": "All Publications →",
+    "stateEyebrow": "05 / System state · Olon 502",
+    "stateTitle": "System online. Preview what happens when it isn’t.",
+    "invertBtn": "Invert palette",
+    "voidBtn": "Preview 502 / Void ↗",
+    "contactEyebrow": "06 / Contact",
+    "contactTitle": "Let’s talk.",
+    "contactDesc": "Write a message to Φ or leave your email address for occasional dispatches."
+  },
+  "poems": {
+    "eyebrow": "01 / Poetry Room",
+    "title": "Poems",
+    "subtitle": "Stanzas, lines, and fragments (2017–2018) with preserved lineation and Greek diacritics.",
+    "backAll": "← All Poems",
+    "readPoem": "Read poem ↗",
+    "connectedWorks": "Connected Works"
+  },
+  "publications": {
+    "eyebrow": "01 / Publications & Essays",
+    "title": "Publications",
+    "subtitle": "Unabridged essays and dispatches by Fotis Tade rendered complete on one page.",
+    "editionsEyebrow": "01 / Publications (Full Texts)",
+    "editionsTitle": "Publications",
+    "essaysEyebrow": "02 / Text Archive (64ch)",
+    "essaysTitle": "Archive",
+    "synopsis": "Full Text & Notes",
+    "contents": "Sections",
+    "readEdition": "Open publication ↗",
+    "readEssay": "Read text ↗",
+    "backAll": "← Back to Publications",
+    "connectedWorks": "Connected Works"
+  },
+  "otherArts": {
+    "eyebrow": "01 / Arts & Crafts · Unabridged Catalog",
+    "title": "Arts & Crafts",
+    "subtitle": "Sound compositions and monochrome photographic plates paired directly with the poems and publications of 502.",
+    "musicEyebrow": "01 / Sound & Chamber Works",
+    "musicTitle": "Music",
+    "musicDesc": "Unabridged scores, instrumentation notes, movement structures, and harmonic chord previews.",
+    "movements": "Movements",
+    "compositionNotes": "Composition Notes",
+    "harmonicPreview": "▶ Harmonic preview",
+    "detail": "Detail ↗",
+    "photoEyebrow": "02 / Archival Plates",
+    "photoTitle": "Photography",
+    "photoDesc": "Complete series of monochrome plates exposed alongside our written rooms.",
+    "inspectPlate": "Inspect plate ↗",
+    "crossRefs": "Cross-references:",
+    "backMusic": "← Back to Arts & Crafts · Music",
+    "backPhoto": "← Back to Arts & Crafts · Photography"
+  },
+  "about": {
+    "eyebrow": "01 / About Φ · Room 502",
+    "title": "About Φ",
+    "colophon": "Colophon",
+    "correspondenceEyebrow": "02 / Contact",
+    "correspondenceTitle": "Write to Φ",
+    "correspondenceCaption": "Leave an email address for occasional dispatches, or include a brief note below."
+  },
+  "contact": {
+    "eyebrow": "06 / Contact · Room 502",
+    "title": "Contact",
+    "subtitle": "Send a note directly to the ΩΛΟΝ 502 archive or subscribe for new publications and poems. Fill the fields to close the 40-symbol ring."
+  },
+  "form": {
+    "nameLabel": "01 / Name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "02 / Email",
+    "emailPlaceholder": "you@example.com",
+    "noteLabel": "03 / Message or Note",
+    "notePlaceholder": "What are you reading or writing?",
+    "submit": "Send dispatch ↗",
+    "metaTag": "[Netlify Forms · quiet-dispatch]"
+  },
+  "footer": {
+    "indexTitle": "01 / Index",
+    "dispatchTitle": "02 / Dispatch",
+    "systemTitle": "03 / System",
+    "topBtn": "Go to top / loop ↑",
+    "voidBtn": "502 / Void",
+    "rights": "ΩΛΟΝ 502 · Bilingual static archive. Zero tracking."
+  },
+  "void": {
+    "code": "502 / Void",
+    "message": "The loop is broken. Nothing is answering.",
+    "restore": "Restore system"
+  }
+}

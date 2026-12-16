@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#2E2E2B" />
+  <rect x="40" y="40" width="1120" height="820" fill="none" stroke="#E4E4DF" stroke-opacity="0.22" stroke-width="2" />
+  <line x1="120" y1="610" x2="1080" y2="610" stroke="#E4E4DF" stroke-width="2.5" />
+  <rect x="210" y="390" width="320" height="220" fill="#E4E4DF" fill-opacity="0.1" stroke="#E4E4DF" stroke-width="2" />
+  <line x1="370" y1="390" x2="370" y2="610" stroke="#E4E4DF" stroke-opacity="0.6" stroke-width="1.5" />
+  <circle cx="760" cy="480" r="118" fill="none" stroke="#E4E4DF" stroke-width="2" />
+  <circle cx="760" cy="480" r="82" fill="none" stroke="#E4E4DF" stroke-dasharray="2 9" stroke-width="2" />
+  <path d="M 880 180 L 740 310 L 940 310 Z" fill="#E4E4DF" fill-opacity="0.82" />
+  <line x1="840" y1="310" x2="840" y2="610" stroke="#E4E4DF" stroke-width="3" />
+  <text x="64" y="836" fill="#E4E4DF" fill-opacity="0.72" font-family="monospace" font-size="18" letter-spacing="4">PLATE III · BORROWED DESK STILL LIFE · 50MM</text>
+</svg>

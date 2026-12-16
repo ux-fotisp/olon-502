@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#2E2E2B" />
+  <rect x="40" y="40" width="1120" height="820" fill="none" stroke="#E4E4DF" stroke-opacity="0.22" stroke-width="2" />
+  <g stroke="#E4E4DF" stroke-opacity="0.16" stroke-width="1.5">
+    <line x1="180" y1="40" x2="180" y2="860" />
+    <line x1="420" y1="40" x2="420" y2="860" />
+    <line x1="780" y1="40" x2="780" y2="860" />
+    <line x1="1020" y1="40" x2="1020" y2="860" />
+    <line x1="40" y1="540" x2="1160" y2="540" />
+  </g>
+  <circle cx="600" cy="310" r="148" fill="#E4E4DF" fill-opacity="0.12" stroke="#E4E4DF" stroke-width="2" stroke-dasharray="2 10" />
+  <circle cx="600" cy="310" r="64" fill="#E4E4DF" fill-opacity="0.88" />
+  <ellipse cx="600" cy="690" rx="340" ry="74" fill="none" stroke="#E4E4DF" stroke-opacity="0.55" stroke-width="2" />
+  <ellipse cx="600" cy="690" rx="210" ry="38" fill="#E4E4DF" fill-opacity="0.14" stroke="#E4E4DF" stroke-opacity="0.4" stroke-width="1.5" />
+  <line x1="600" y1="374" x2="600" y2="690" stroke="#E4E4DF" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 8" />
+  <text x="64" y="836" fill="#E4E4DF" fill-opacity="0.72" font-family="monospace" font-size="18" letter-spacing="4">PLATE I · ATHENS SODIUM RAIN · 37.9838 N</text>
+</svg>

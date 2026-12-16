@@ -10,18 +10,22 @@ interface Props {
 const { site, currentPath } = Astro.props;
 
 const navItems = [
-  { label: 'Index', href: '/', sectionId: 'hero' },
-  { label: 'Work', href: '/#work', sectionId: 'work' },
-  { label: 'Poems', href: '/poems', sectionId: null },
-  { label: 'Posts', href: '/posts', sectionId: null },
-  { label: 'Themes', href: '/categories', sectionId: null },
-  { label: 'About', href: '/about', sectionId: null },
+  { label: 'Αρχική', href: '/', i18nKey: 'nav.home', isSearch: false },
+  { label: 'Σχετικά με Φ', href: '/about', i18nKey: 'nav.about', isSearch: false },
+  { label: 'Ποιήματα', href: '/poems', i18nKey: 'nav.poems', isSearch: false },
+  { label: 'Δημοσιεύσεις', href: '/publications', i18nKey: 'nav.publications', isSearch: false },
+  { label: 'Arts & Crafts', href: '/other-arts', i18nKey: 'nav.otherArts', isSearch: false },
+  { label: 'Επικοινωνήστε', href: '/contact', i18nKey: 'nav.contact', isSearch: false },
+  { label: 'Αναζητήστε', href: '/search', i18nKey: 'nav.search', isSearch: true },
 ];
 
 function isRouteActive(href: string, path: string): boolean {
-  if (href === '/') return path === '/';
-  if (href.startsWith('/#')) return false;
-  return path === href || path.startsWith(`${href}/`);
+  const clean = path.replace(/\/+$/, '') || '/';
+  if (href === '/') return clean === '/';
+  if (href === '/publications' && (clean === '/posts' || clean.startsWith('/posts/'))) {
+    return true;
+  }
+  return clean === href || clean.startsWith(`${href}/`);
 }
 
 const isDev = import.meta.env.DEV;
@@ -30,9 +34,9 @@ const isDev = import.meta.env.DEV;
 <header class="orbital-nav">
   <div class="wrap nav-inner">
     <div class="brand-group">
-      <a href="/" class="brand" aria-label={`ΩΛΟΝ · ${site.siteTitle} — Home`}>
+      <a href="/" class="brand" aria-label={`ΩΛΟΝ · ${site.siteTitle}`}>
         <PhiLogo class="brand-phi" />
-        <span>ΩΛΟΝ</span>
+        <span class="brand-name">ΩΛΟΝ</span>
         <span class="brand-code mono">{site.siteTitle}</span>
       </a>
       {isDev && (
@@ -40,38 +44,66 @@ const isDev = import.meta.env.DEV;
           class="source-pill"
           title={site.source === 'wordpress' ? 'Connected to live WPGraphQL' : 'Serving local Seed Studio fallback dataset'}
         >
-          {site.source === 'wordpress' ? 'Live WP' : 'Seed Studio'}
+          {site.source === 'wordpress' ? 'Live WP' : 'Seed'}
         </span>
       )}
     </div>
 
-    <nav class="links" aria-label="Primary">
-      {navItems.map((item) => {
-        const active = isRouteActive(item.href, currentPath);
-        return (
-          <a
-            href={item.href}
-            class:list={[{ on: active }]}
-            data-section-id={item.sectionId ?? undefined}
-            aria-current={active ? 'page' : undefined}
-          >
-            {item.label}
-          </a>
-        );
-      })}
+    <nav class="primary-nav" aria-label="Primary">
+      <ul class="nav-list">
+        {navItems.map((item) => {
+          const active = isRouteActive(item.href, currentPath);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['nav-link', { on: active }]}
+                data-i18n={item.i18nKey}
+                data-open-search={item.isSearch ? 'true' : undefined}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </nav>
 
-    <div class="ctas">
+    <div class="utility-zone" aria-label="Display, circular menu and language controls">
       <button
         type="button"
-        class="btn icon-btn"
-        data-open-search
-        aria-label="Search posts and poems (/)"
-        title="Search archive (/)"
+        class="btn kbtn glass-surface"
+        id="kbtn"
+        data-open-radial
+        aria-label="Open circular orbital menu (⌘K)"
+        title="Circular Menu (⌘K)"
       >
-        <span aria-hidden="true">&#8981;</span>
-        <span class="kbd-hint">/</span>
+        <span class="kbtn-ring" aria-hidden="true">◎</span>
+        <span class="kbtn-txt mono">⌘K</span>
       </button>
+
+      <div class="lang-switch glass-surface" role="group" aria-label="Language switcher">
+        <button
+          type="button"
+          class="lang-btn is-active"
+          data-set-lang="el"
+          aria-pressed="true"
+          aria-label="Ελληνικά"
+        >
+          EL
+        </button>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <button
+          type="button"
+          class="lang-btn"
+          data-set-lang="en"
+          aria-pressed="false"
+          aria-label="English"
+        >
+          EN
+        </button>
+      </div>
 
       <button
         type="button"
@@ -85,74 +117,32 @@ const isDev = import.meta.env.DEV;
         <span class="icon-sun" aria-hidden="true">&#9788;</span>
         <span class="icon-moon" aria-hidden="true">&#9790;</span>
       </button>
-
-      <button
-        type="button"
-        class="btn"
-        id="kbtn"
-        data-open-radial
-        aria-label="Open radial navigation menu (Cmd+K or Ctrl+K)"
-        title="Radial navigation (⌘K)"
-      >
-        ⌘K
-      </button>
-
-      <a class="btn solid nav-cta" href="/#contact">Quiet dispatch ↗</a>
     </div>
   </div>
 </header>
 
 <script>
+  import { applyLocale, getActiveLocale } from '../i18n';
   import { syncThemeButtons, toggleOlonTheme } from '../lib/theme-transition';
-
-  let activeObserver: IntersectionObserver | null = null;
 
   function initHeaderInteractions() {
     syncThemeButtons();
+    applyLocale(getActiveLocale(), false);
 
-    const themeButtons = document.querySelectorAll<HTMLElement>('[data-theme-toggle]');
-    themeButtons.forEach((btn) => {
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
       if (btn.dataset.themeBound === 'true') return;
       btn.dataset.themeBound = 'true';
       btn.addEventListener('click', (e) => toggleOlonTheme(e as MouseEvent));
     });
 
-    if (activeObserver) {
-      activeObserver.disconnect();
-      activeObserver = null;
-    }
-
-    const heroEl = document.getElementById('hero');
-    const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.orbital-nav .links a'));
-    if (!heroEl || navLinks.length === 0) return;
-
-    const sectionTargets = ['hero', 'work', 'systems', 'journal', 'contact']
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => Boolean(el));
-
-    if (sectionTargets.length === 0) return;
-
-    activeObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const id = entry.target.id;
-          navLinks.forEach((link) => {
-            const targetId = link.dataset.sectionId;
-            if (!targetId) {
-              link.classList.remove('on');
-              return;
-            }
-            const isHeroMatch = targetId === 'hero' && id === 'hero';
-            const isWorkMatch = targetId === 'work' && (id === 'work' || id === 'systems' || id === 'journal' || id === 'contact');
-            link.classList.toggle('on', isHeroMatch || isWorkMatch);
-          });
-        });
-      },
-      { rootMargin: '-45% 0px -50%' },
-    );
-
-    sectionTargets.forEach((sec) => activeObserver?.observe(sec));
+    document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) => {
+      if (btn.dataset.langBound === 'true') return;
+      btn.dataset.langBound = 'true';
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.setLang === 'en' ? 'en' : 'el';
+        applyLocale(target, true);
+      });
+    });
   }
 
   initHeaderInteractions();
@@ -164,18 +154,20 @@ const isDev = import.meta.env.DEV;
     position: sticky;
     top: env(safe-area-inset-top, 0px);
     z-index: 20;
-    background: color-mix(in srgb, var(--bg) 92%, transparent);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
+    background: var(--glass-bg-strong);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
     transition: background-color 0.45s var(--e), border-color 0.45s var(--e);
   }
 
   .nav-inner {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    height: 68px;
-    gap: 12px;
+    min-height: 68px;
+    gap: 14px;
+    padding-block: 8px;
   }
 
   .brand-group {
@@ -189,7 +181,8 @@ const isDev = import.meta.env.DEV;
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    font: 600 16px var(--font-sans);
+    font-weight: 700;
+    font-size: 16px;
     letter-spacing: 0.06em;
     text-decoration: none;
     color: var(--fg);
@@ -200,9 +193,10 @@ const isDev = import.meta.env.DEV;
   }
 
   .brand :global(svg) {
-    width: 30px;
-    height: 32px;
+    width: 28px;
+    height: 30px;
     fill: currentColor;
+    flex: none;
     transition: transform 0.9s var(--e);
   }
 
@@ -211,17 +205,16 @@ const isDev = import.meta.env.DEV;
   }
 
   .brand-code {
-    opacity: 0.65;
+    opacity: 0.72;
     padding-left: 8px;
     border-left: 1px solid var(--line);
   }
 
   .source-pill {
-    font-family: var(--font-mono);
     font-size: 10px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    padding: 3px 8px;
+    padding: 2px 8px;
     border-radius: 999px;
     background: var(--surface-subtle);
     border: 1px solid var(--line);
@@ -229,25 +222,40 @@ const isDev = import.meta.env.DEV;
     white-space: nowrap;
   }
 
-  .links {
+  .primary-nav {
     display: flex;
-    align-items: center;
-    gap: 24px;
-    font-size: 14px;
+    justify-content: center;
+    min-width: 0;
   }
 
-  .links a {
-    padding: 8px 0;
+  .nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 2px;
     position: relative;
     text-decoration: none;
     color: var(--fg);
+    font-size: 15px;
+    white-space: nowrap;
+    transition: color 0.25s var(--e);
   }
 
-  .links a::after {
+  .nav-link::after {
     content: "";
     position: absolute;
     left: 50%;
-    bottom: 0;
+    bottom: 1px;
     width: 5px;
     height: 5px;
     margin-left: -2.5px;
@@ -257,36 +265,89 @@ const isDev = import.meta.env.DEV;
     transition: transform 0.35s var(--e);
   }
 
-  .links a:hover::after,
-  .links a.on::after {
+  .nav-link:hover::after,
+  .nav-link.on::after {
     transform: scale(1);
   }
 
-  .ctas {
+  .nav-link.on {
+    font-weight: 700;
+  }
+
+  .utility-zone {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .kbtn {
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 6px;
+    font-size: 12px;
+    border-color: var(--glass-border);
+  }
+
+  .kbtn-ring {
+    font-size: 14px;
+    line-height: 1;
+    transition: transform 0.5s var(--e);
+  }
+
+  .kbtn:hover .kbtn-ring {
+    transform: rotate(90deg) scale(1.1);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 2px 4px;
+    border-radius: 999px;
+    gap: 2px;
+  }
+
+  .lang-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: var(--fg);
+    font-family: var(--font-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e);
+  }
+
+  .lang-btn:hover {
+    background: var(--surface-hover);
+  }
+
+  .lang-btn.is-active,
+  .lang-btn[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .lang-sep {
+    opacity: 0.35;
+    font-size: 12px;
+    user-select: none;
   }
 
   .icon-btn {
-    padding: 0 13px;
-    min-height: 38px;
-    gap: 6px;
-  }
-
-  .kbd-hint {
-    opacity: 0.65;
-  }
-
-  .theme-toggle {
-    width: 38px;
+    min-height: 36px;
+    width: 36px;
     padding: 0;
     font-size: 15px;
-  }
-
-  .orbital-nav .btn:not(.icon-btn) {
-    min-height: 38px;
-    padding: 0 16px;
   }
 
   :global(:root[data-theme="dark"]) .icon-moon {
@@ -297,21 +358,68 @@ const isDev = import.meta.env.DEV;
     display: none;
   }
 
-  @media (max-width: 1080px) {
-    .links {
+  @media (max-width: 1120px) {
+    .nav-inner {
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      gap: 6px 12px;
+      padding-block: 10px;
+    }
+
+    .brand-group {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .utility-zone {
+      grid-column: 2;
+      grid-row: 1;
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .primary-nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .primary-nav::-webkit-scrollbar {
       display: none;
+    }
+
+    .nav-list {
+      width: max-content;
+      min-width: 100%;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 4px 14px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      padding: 6px 2px;
     }
   }
 
-  @media (max-width: 640px) {
-    .nav-cta,
+  @media (max-width: 480px) {
+    .brand-code,
     .source-pill,
-    .kbd-hint {
+    .kbtn-txt {
       display: none;
     }
 
-    .brand-code {
-      display: none;
+    .kbtn {
+      width: 36px;
+      padding: 0;
+    }
+
+    .nav-link {
+      font-size: 13.5px;
     }
   }
 </style>

@@ -3,15 +3,21 @@ import { ORBITAL_SYMBOLS } from '../data/orbital-symbols';
 
 interface Props {
   heading?: string;
+  headingEl?: string;
   caption?: string;
+  captionEl?: string;
   eyebrow?: string;
+  eyebrowEl?: string;
   idPrefix?: string;
 }
 
 const {
   heading,
+  headingEl,
   caption,
+  captionEl,
   eyebrow,
+  eyebrowEl,
   idPrefix = 'dispatch',
 } = Astro.props;
 
@@ -27,9 +33,24 @@ const noteId = `${idPrefix}-note`;
 <div class="dispatch-block" data-dispatch-root>
   {(eyebrow || heading || caption) && (
     <div class="dispatch-head">
-      {eyebrow && <div class="mono">{eyebrow}</div>}
-      {heading && <h2 class="dispatch-heading">{heading}</h2>}
-      {caption && <p class="dispatch-caption">{caption}</p>}
+      {eyebrow && (
+        <>
+          <div class="mono" data-lang-en>{eyebrow}</div>
+          <div class="mono" data-lang-el>{eyebrowEl ?? eyebrow}</div>
+        </>
+      )}
+      {heading && (
+        <>
+          <h2 class="dispatch-heading" data-lang-en>{heading}</h2>
+          <h2 class="dispatch-heading" data-lang-el>{headingEl ?? heading}</h2>
+        </>
+      )}
+      {caption && (
+        <>
+          <p class="dispatch-caption" data-lang-en>{caption}</p>
+          <p class="dispatch-caption" data-lang-el>{captionEl ?? caption}</p>
+        </>
+      )}
     </div>
   )}
 
@@ -52,37 +73,40 @@ const noteId = `${idPrefix}-note`;
     </p>
 
     <label for={nameId}>
-      <span class="mono">01 / Name</span>
+      <span class="mono" data-i18n="form.nameLabel">01 / Name</span>
       <input
         type="text"
         id={nameId}
         name="name"
         placeholder="Your name"
+        data-i18n-placeholder="form.namePlaceholder"
         autocomplete="name"
         data-meter-input="short"
       />
     </label>
 
     <label for={emailId}>
-      <span class="mono">02 / Email</span>
+      <span class="mono" data-i18n="form.emailLabel">02 / Email</span>
       <input
         type="email"
         id={emailId}
         name="email"
         required
         placeholder="you@example.com"
+        data-i18n-placeholder="form.emailPlaceholder"
         autocomplete="email"
         data-meter-input="short"
       />
     </label>
 
     <label for={noteId}>
-      <span class="mono">03 / Note or Inquiry</span>
+      <span class="mono" data-i18n="form.noteLabel">03 / Note or Inquiry</span>
       <input
         type="text"
         id={noteId}
         name="note"
         placeholder="What are you working on or reading?"
+        data-i18n-placeholder="form.notePlaceholder"
         data-meter-input="long"
       />
     </label>
@@ -101,9 +125,9 @@ const noteId = `${idPrefix}-note`;
       </div>
 
       <div class="send-meta">
-        <button type="submit" class="btn solid">Send dispatch ↗</button>
+        <button type="submit" class="btn solid" data-i18n="form.submit">Send dispatch ↗</button>
         <p class="mono meter-status" id={countId} data-meter-status>[00/40 symbols lit]</p>
-        <p class="mono form-feedback" id={feedbackId} data-dispatch-feedback role="status" aria-live="polite">
+        <p class="mono form-feedback" id={feedbackId} data-dispatch-feedback data-i18n="form.metaTag" role="status" aria-live="polite">
           [Netlify Forms · quiet-dispatch]
         </p>
       </div>
@@ -133,14 +157,20 @@ const noteId = `${idPrefix}-note`;
         const litCount = Math.round(progress * syms.length);
         syms.forEach((sym, i) => sym.classList.toggle('lit', i < litCount));
         if (statusEl) {
+          const isEl = document.documentElement.lang === 'el';
           statusEl.textContent =
             litCount >= syms.length
-              ? '[40/40 ring closed]'
-              : `[${String(litCount).padStart(2, '0')}/40 symbols lit]`;
+              ? isEl
+                ? '[40/40 ο δακτύλιος έκλεισε]'
+                : '[40/40 ring closed]'
+              : isEl
+                ? `[${String(litCount).padStart(2, '0')}/40 σύμβολα]`
+                : `[${String(litCount).padStart(2, '0')}/40 symbols lit]`;
         }
       };
 
       inputs.forEach((input) => input.addEventListener('input', updateMeter));
+      window.addEventListener('olon:lang-change', updateMeter);
       updateMeter();
 
       form.addEventListener('submit', async (event) => {
@@ -247,8 +277,8 @@ const noteId = `${idPrefix}-note`;
   }
 
   .form input::placeholder {
-    color: var(--mute);
-    opacity: 0.72;
+    color: var(--ink-muted);
+    opacity: 1;
   }
 
   .send {

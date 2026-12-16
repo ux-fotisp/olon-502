@@ -9,15 +9,23 @@ const categories = await getAllCategories();
 
 <BaseLayout
   title="Categories"
+  titleEl="Θεματικές Κατηγορίες"
   description="Thematic threads shared across prose posts and poems."
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header reading-column">
-      <p class="mono eyebrow">01 / Shared Themes</p>
-      <h1>Categories</h1>
-      <p class="archive-subtitle">
+      <p class="mono eyebrow" data-lang-en>01 / Shared Themes</p>
+      <p class="mono eyebrow" data-lang-el>01 / Κοινές Θεματικές</p>
+      <h1>
+        <span data-lang-en>Categories</span>
+        <span data-lang-el>Κατηγορίες</span>
+      </h1>
+      <p class="archive-subtitle" data-lang-en>
         Themes and moods connecting both prose posts and poems.
+      </p>
+      <p class="archive-subtitle" data-lang-el>
+        Θέματα και διαθέσεις που συνδέουν πεζά κείμενα και ποιήματα.
       </p>
     </header>
 

@@ -2,43 +2,91 @@
 import ReaderSubscribeForm from '../components/ReaderSubscribeForm.astro';
 import OrbitalGlyph from '../components/symbols/OrbitalGlyph.astro';
 import PhiLogo from '../components/symbols/PhiLogo.astro';
-import { symbolIndexFromSlug } from '../data/orbital-symbols';
+import {
+  MUSIC_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  POEM_CATALOG,
+  PUBLICATION_CATALOG,
+} from '../data/catalog';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getAllCategories, getHomePage, getSiteOverview, getUnifiedEntries } from '../lib/wp/client';
+import { getHomePage, getSiteOverview } from '../lib/wp/client';
 
-const [home, site, allEntries, categories] = await Promise.all([
-  getHomePage(),
-  getSiteOverview(),
-  getUnifiedEntries({ limit: 12 }),
-  getAllCategories(),
-]);
+const [home, site] = await Promise.all([getHomePage(), getSiteOverview()]);
 
 const primaryCtaPath = home.primaryCtaPath || '/poems';
-const primaryCtaLabel = home.primaryCtaLabel || 'Enter Poetry Room';
 
-const curatedSlugs = new Set(home.curatedEntries.map((e) => e.slug));
-const dialEntries = [
-  ...home.curatedEntries,
-  ...allEntries.filter((e) => !curatedSlugs.has(e.slug)),
-].slice(0, 6);
+const dialWorks = [
+  ...POEM_CATALOG.slice(0, 2).map((p, idx) => ({
+    uri: p.uri,
+    entityKey: 'poem' as const,
+    symbolIndex: p.symbolIndex,
+    title: p.title,
+    blurb: p.epigraph ?? p.compositionNote,
+    metaEn: `0${idx + 1} / Poem / ${p.category.en}`,
+    metaEl: `0${idx + 1} / Ποίημα / ${p.category.el}`,
+  })),
+  ...PUBLICATION_CATALOG.slice(0, 2).map((pub, idx) => ({
+    uri: pub.uri,
+    entityKey: 'publication' as const,
+    symbolIndex: pub.symbolIndex,
+    title: pub.title,
+    blurb: pub.subtitle,
+    metaEn: `0${idx + 3} / Publication / ${pub.kindLabel.en}`,
+    metaEl: `0${idx + 3} / Δημοσίευση / ${pub.kindLabel.el}`,
+  })),
+  {
+    uri: MUSIC_CATALOG[0].uri,
+    entityKey: 'music' as const,
+    symbolIndex: MUSIC_CATALOG[0].symbolIndex,
+    title: MUSIC_CATALOG[0].title,
+    blurb: MUSIC_CATALOG[0].instrumentation,
+    metaEn: `05 / Music / ${MUSIC_CATALOG[0].duration}`,
+    metaEl: `05 / Μουσική / ${MUSIC_CATALOG[0].duration}`,
+  },
+  {
+    uri: PHOTOGRAPHY_CATALOG[0].uri,
+    entityKey: 'photography' as const,
+    symbolIndex: PHOTOGRAPHY_CATALOG[0].symbolIndex,
+    title: PHOTOGRAPHY_CATALOG[0].title,
+    blurb: PHOTOGRAPHY_CATALOG[0].location,
+    metaEn: `06 / Photography / ${PHOTOGRAPHY_CATALOG[0].year}`,
+    metaEl: `06 / Φωτογραφία / ${PHOTOGRAPHY_CATALOG[0].year}`,
+  },
+];
 
-const ledgerEntries = allEntries.slice(0, 6);
-
-function formatLedgerDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '2026.12.01';
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(d.getUTCDate()).padStart(2, '0');
-  return `${y}.${m}.${day}`;
-}
+const ledgerRows = [
+  ...POEM_CATALOG.slice(0, 3).map((p) => ({
+    uri: p.uri,
+    date: `${p.year}.12.06`,
+    symbolIndex: p.symbolIndex,
+    title: p.title,
+    badgeEn: p.compositionNote.en,
+    badgeEl: p.compositionNote.el,
+  })),
+  ...PUBLICATION_CATALOG.slice(0, 2).map((pub) => ({
+    uri: pub.uri,
+    date: `${pub.year}.11.20`,
+    symbolIndex: pub.symbolIndex,
+    title: pub.title,
+    badgeEn: pub.kindLabel.en,
+    badgeEl: pub.kindLabel.el,
+  })),
+  {
+    uri: MUSIC_CATALOG[0].uri,
+    date: `${MUSIC_CATALOG[0].year}.10.14`,
+    symbolIndex: MUSIC_CATALOG[0].symbolIndex,
+    title: MUSIC_CATALOG[0].title,
+    badgeEn: MUSIC_CATALOG[0].duration,
+    badgeEl: MUSIC_CATALOG[0].duration,
+  },
+];
 
 const wheelGlyphs = [10, 11, 4, 9];
 const wheelLabels = [
   'What This Is',
   'How It Started',
   'The Poetry Room (54ch)',
-  'The Prose & Theme Archive (64ch)',
+  'Publications & Other Arts',
 ];
 
 const homeJsonLd = {
@@ -51,6 +99,8 @@ const homeJsonLd = {
 ---
 
 <BaseLayout
+  title="Home"
+  titleEl="Αρχική"
   description={home.heroSubheadline ?? site.siteTagline}
   pagefindIgnore={true}
   flushMain={true}
@@ -60,22 +110,25 @@ const homeJsonLd = {
   <header id="hero" data-home-slot="hero">
     <div class="core">
       <div class="mono">
-        01 / Orbital index · Room {site.siteTitle}
+        <span data-i18n="home.indexLabel">01 / Orbital index · Room 502</span>
         <button type="button" class="loop mono" id="loop">[loop_active ❚❚]</button>
       </div>
       <h1>
         <span class="hero-greek">Το Ώλον<br />και το τίποτα</span>
-        <span class="hero-wp-headline">{home.heroHeadline}</span>
+        <span class="hero-wp-headline" data-lang-en>{home.heroHeadline}</span>
+        <span class="hero-wp-headline" data-lang-el>502 — Ποίηση, Δημοσιεύσεις &amp; Arts &amp; Crafts του Φ.</span>
       </h1>
-      {home.heroSubheadline && <p class="hero-sub">{home.heroSubheadline}</p>}
+      <p class="hero-sub" data-i18n="home.heroSub">
+        A modular archive for poetry, print editions, music, photography, and everything in between.
+      </p>
       <div class="ctas">
-        <a class="btn solid" href="#work">Explore archive ↘</a>
-        <a class="btn" href={primaryCtaPath}>{primaryCtaLabel} ↗</a>
+        <a class="btn solid" href="#work" data-i18n="home.ctaExplore">Explore archive ↘</a>
+        <a class="btn" href={primaryCtaPath} data-i18n="home.ctaPoems">Enter the Poetry Room ↗</a>
       </div>
     </div>
     <div class="hint mono">
-      <span>↓ Scroll to split the ring</span>
-      <span id="read">Drag to turn / hover a symbol</span>
+      <span data-i18n="home.scrollHint">↓ Scroll to split the ring</span>
+      <span id="read" data-i18n="home.dragHint">Drag to turn / hover a symbol</span>
     </div>
   </header>
 
@@ -84,70 +137,52 @@ const homeJsonLd = {
     <div class="wrap">
       <div class="head">
         <div>
-          <div class="mono">02 / Query loop</div>
-          <h2 id="work-heading">Selected work.</h2>
+          <div class="mono" data-i18n="home.workEyebrow">02 / Query loop</div>
+          <h2 id="work-heading" data-i18n="home.workTitle">Selected work.</h2>
         </div>
-        <p>Curated poems, essays, and dispatches arranged as orbital reading dials.</p>
+        <p data-i18n="home.workDesc">Poems, monographs, sound works, and plates arranged as orbital dials.</p>
       </div>
 
       <div class="filters" id="filters" role="toolbar" aria-label="Filter orbital work dials">
-        <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="chip" data-filter="entity:poem" aria-pressed="false">Poems</button>
-        <button type="button" class="chip" data-filter="entity:post" aria-pressed="false">Posts</button>
-        {categories.map((cat) => (
-          <button
-            type="button"
-            class="chip"
-            data-filter={`cat:${cat.slug}`}
-            aria-pressed="false"
-          >
-            {cat.name}
-          </button>
-        ))}
+        <button type="button" class="chip" data-filter="all" data-i18n="filters.all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-filter="poem" data-i18n="filters.poem" aria-pressed="false">Poems</button>
+        <button type="button" class="chip" data-filter="publication" data-i18n="filters.publication" aria-pressed="false">Publications</button>
+        <button type="button" class="chip" data-filter="music" data-i18n="filters.music" aria-pressed="false">Music</button>
+        <button type="button" class="chip" data-filter="photography" data-i18n="filters.photography" aria-pressed="false">Photography</button>
       </div>
 
       <div class="grid" id="grid">
-        {dialEntries.map((entry, n) => {
-          const g = symbolIndexFromSlug(entry.slug);
-          const catSlugs = entry.categories.map((c) => c.slug).join(',');
-          const primaryCategory = entry.categories[0]?.name ?? 'Archive';
-          const entityLabel = entry.entityType === 'poem' ? 'Poem' : 'Post';
-          const blurb = entry.epigraph ?? entry.summary ?? '';
-          return (
-            <article
-              class="work"
-              data-entity-type={entry.entityType}
-              data-categories={catSlugs}
-            >
-              <a
-                href={entry.uri}
-                class="dial"
-                aria-label={`${entry.title} — ${entityLabel} in ${primaryCategory}`}
-              >
-                <svg class="d" viewBox="0 0 200 200" aria-hidden="true">
-                  <circle cx="100" cy="100" r="98" />
-                </svg>
-                <div class="sat" aria-hidden="true">
-                  {[0, 1, 2, 3, 4, 5].map((j) => (
-                    <span class="sat-arm" style={`transform: rotate(${j * 60}deg)`}>
-                      <span class="sat-pos">
-                        <span class="sat-glyph">
-                          <OrbitalGlyph index={(g + j * 3 + 1) % 20} />
-                        </span>
+        {dialWorks.map((item) => (
+          <article class="work" data-entity-type={item.entityKey}>
+            <a href={item.uri} class="dial" aria-label={item.title.en}>
+              <svg class="d" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="98" />
+              </svg>
+              <div class="sat" aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5].map((j) => (
+                  <span class="sat-arm" style={`transform: rotate(${j * 60}deg)`}>
+                    <span class="sat-pos">
+                      <span class="sat-glyph">
+                        <OrbitalGlyph index={(item.symbolIndex + j * 3 + 1) % 20} />
                       </span>
                     </span>
-                  ))}
-                </div>
-                <OrbitalGlyph index={g} class="g" />
+                  </span>
+                ))}
+              </div>
+              <OrbitalGlyph index={item.symbolIndex} class="g" />
+            </a>
+            <h3>
+              <a href={item.uri}>
+                <span data-lang-en>{item.title.en}</span>
+                <span data-lang-el>{item.title.el}</span>
               </a>
-              <h3>
-                <a href={entry.uri}>{entry.title}</a>
-              </h3>
-              {blurb && <p>{blurb}</p>}
-              <div class="mono">0{n + 1} / {entityLabel} / {primaryCategory}</div>
-            </article>
-          );
-        })}
+            </h3>
+            <p data-lang-en>{item.blurb.en}</p>
+            <p data-lang-el>{item.blurb.el}</p>
+            <div class="mono" data-lang-en>{item.metaEn}</div>
+            <div class="mono" data-lang-el>{item.metaEl}</div>
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -157,9 +192,9 @@ const homeJsonLd = {
     <div class="wrap">
       <div class="cap">
         <div>
-          <div class="mono">03 / Origin &amp; Rooms matrix</div>
-          <h2 id="systems-heading">Two rooms, one roof.</h2>
-          <p class="cap-lead">
+          <div class="mono" data-i18n="home.systemsEyebrow">03 / Origin &amp; Rooms matrix</div>
+          <h2 id="systems-heading" data-i18n="home.systemsTitle">Two rooms, one roof.</h2>
+          <p class="cap-lead" data-i18n="home.systemsDesc">
             A calm headless WordPress writing studio paired with pre-rendered static paper for essays and lineated verse.
           </p>
 
@@ -195,17 +230,14 @@ const homeJsonLd = {
           <div class="row on" data-wheel-row="0" data-home-slot="what-this-is">
             <button type="button" aria-expanded="true">
               <OrbitalGlyph index={wheelGlyphs[0]} />
-              <span>What This Is</span>
+              <span data-i18n="home.rowWhat">What This Is</span>
             </button>
             <div class="b">
               <div>
-                {home.whatThisIs ? (
-                  <div class="editorial-prose row-prose" set:html={home.whatThisIs} />
-                ) : (
-                  <p>
-                    502 is a minimalist publication stripped down to two essentials: prose posts and poems.
-                  </p>
-                )}
+                <div class="editorial-prose row-prose" data-lang-en set:html={home.whatThisIs ?? '<p>502 is a minimalist publication stripped down to essentials.</p>'} />
+                <div class="editorial-prose row-prose" data-lang-el>
+                  <p>Το ΩΛΟΝ 502 συγκεντρώνει τα ποιήματα (2017–2018) και τις δημοσιεύσεις του Φ (Φώτης Τάδε) μαζί με μουσική και φωτογραφία—χωρίς θόρυβο ή εφήμερες ροές.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -213,17 +245,14 @@ const homeJsonLd = {
           <div class="row" data-wheel-row="1" data-home-slot="how-it-started">
             <button type="button" aria-expanded="false">
               <OrbitalGlyph index={wheelGlyphs[1]} />
-              <span>How It Started</span>
+              <span data-i18n="home.rowStarted">How It Started</span>
             </button>
             <div class="b">
               <div>
-                {home.howItStarted ? (
-                  <div class="editorial-prose row-prose" set:html={home.howItStarted} />
-                ) : (
-                  <p>
-                    It started with scattered notes, pocket notebook margins, and late-evening lines needing an unhurried home.
-                  </p>
-                )}
+                <div class="editorial-prose row-prose" data-lang-en set:html={home.howItStarted ?? '<p>It started with pocket notebook margins and late-evening lines.</p>'} />
+                <div class="editorial-prose row-prose" data-lang-el>
+                  <p>Ξεκίνησε από σημειώσεις σε μικρά τετράδια, περιθώρια και νυχτερινούς στίχους στην Αθήνα και στον Πειραιά που αναζητούσαν ένα σταθερό σπίτι στον ιστό.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -231,13 +260,17 @@ const homeJsonLd = {
           <div class="row" data-wheel-row="2">
             <button type="button" aria-expanded="false">
               <OrbitalGlyph index={wheelGlyphs[2]} />
-              <span>The Poetry Room (54ch)</span>
+              <span data-i18n="home.rowPoetry">The Poetry Room (54ch)</span>
             </button>
             <div class="b">
               <div>
-                <p>
-                  Dedicated 54ch verse canvas preserving every stanza break, leading indent, epigraph, composition note, and optional spoken-word audio reading.{' '}
+                <p data-lang-en>
+                  Dedicated 54ch verse canvas preserving every stanza break, leading indent, epigraph, and cross-references to musical scores.{' '}
                   <a href="/poems" class="row-inline-link">Enter Poetry Room →</a>
+                </p>
+                <p data-lang-el>
+                  Ξεχωριστός καμβάς στίχου 54ch που διατηρεί κάθε στροφή, εσοχή, επιγραφή και διασύνδεση με μουσικά έργα.{' '}
+                  <a href="/poems" class="row-inline-link">Είσοδος στα Ποιήματα →</a>
                 </p>
               </div>
             </div>
@@ -246,25 +279,23 @@ const homeJsonLd = {
           <div class="row" data-wheel-row="3">
             <button type="button" aria-expanded="false">
               <OrbitalGlyph index={wheelGlyphs[3]} />
-              <span>Prose &amp; Theme Archive (64ch)</span>
+              <span data-i18n="home.rowProse">Publications &amp; Other Arts</span>
             </button>
             <div class="b">
               <div>
-                <p>
-                  Long-form essays at a steady 64ch reading measure connected across five thematic category accents, instant Pagefind WASM search, and RSS.{' '}
-                  <a href="/posts" class="row-inline-link">Read Prose Posts →</a>
+                <p data-lang-en>
+                  Unabridged monographs, essays, sound compositions, and monochrome plates presented complete on flat landing pages.{' '}
+                  <a href="/other-arts" class="row-inline-link">Explore Other Arts →</a>
+                </p>
+                <p data-lang-el>
+                  Αυτούσιες μονογραφίες, δοκίμια, μουσικές συνθέσεις και μονοχρωματικές φωτογραφίες σε πλήρεις σελίδες χωρίς υπομενού.{' '}
+                  <a href="/other-arts" class="row-inline-link">Arts &amp; Crafts →</a>
                 </p>
               </div>
             </div>
           </div>
         </div>
       </div>
-
-      {home.extraContent && home.extraContent.trim() !== '' && (
-        <div class="home-extra reading-column" data-home-slot="extra-blocks">
-          <div class="editorial-prose" set:html={home.extraContent} />
-        </div>
-      )}
     </div>
   </section>
 
@@ -273,35 +304,32 @@ const homeJsonLd = {
     <div class="wrap">
       <div class="head">
         <div>
-          <div class="mono">04 / Archive ledger</div>
-          <h2 id="journal-heading">Journal &amp; verse.</h2>
+          <div class="mono" data-i18n="home.journalEyebrow">04 / Archive ledger</div>
+          <h2 id="journal-heading" data-i18n="home.journalTitle">Journal &amp; verse.</h2>
         </div>
         <div class="ledger-links">
-          <p>Recent posts and poems mirrored statically at build time.</p>
+          <p data-i18n="home.journalDesc">Recent poems, monographs, and chamber studies mirrored at build time.</p>
           <div class="ledger-nav mono">
-            <a href="/posts">All Posts →</a>
-            <a href="/poems">All Poems →</a>
+            <a href="/poems" data-i18n="home.allPoems">All Poems →</a>
+            <a href="/publications" data-i18n="home.allPublications">All Publications →</a>
           </div>
         </div>
       </div>
 
       <div class="jr" id="jr">
-        {ledgerEntries.map((entry) => {
-          const g = symbolIndexFromSlug(entry.slug);
-          const metaLabel =
-            entry.entityType === 'poem'
-              ? entry.compositionNote || 'Poem'
-              : `${entry.readingTimeMins ?? 3} min`;
-          return (
-            <a class="j" href={entry.uri}>
-              <time class="mono" datetime={entry.date}>{formatLedgerDate(entry.date)}</time>
-              <OrbitalGlyph index={g} />
-              <b>{entry.title}</b>
-              <span class="mono rd">{metaLabel}</span>
-              <span class="go" aria-hidden="true">↗</span>
-            </a>
-          );
-        })}
+        {ledgerRows.map((entry) => (
+          <a class="j" href={entry.uri}>
+            <time class="mono">{entry.date}</time>
+            <OrbitalGlyph index={entry.symbolIndex} />
+            <b>
+              <span data-lang-en>{entry.title.en}</span>
+              <span data-lang-el>{entry.title.el}</span>
+            </b>
+            <span class="mono rd" data-lang-en>{entry.badgeEn}</span>
+            <span class="mono rd" data-lang-el>{entry.badgeEl}</span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -311,14 +339,14 @@ const homeJsonLd = {
     <div class="wrap">
       <div class="state">
         <div>
-          <div class="mono">05 / System state · Olon {site.siteTitle}</div>
-          <strong>System online. Preview what happens when it isn’t.</strong>
+          <div class="mono" data-i18n="home.stateEyebrow">05 / System state · Olon 502</div>
+          <strong data-i18n="home.stateTitle">System online. Preview what happens when it isn’t.</strong>
         </div>
         <div class="ctas">
-          <button type="button" class="btn" id="inv" data-theme-toggle aria-pressed="false">
+          <button type="button" class="btn" id="inv" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">
             Invert palette
           </button>
-          <button type="button" class="btn" id="v502" data-open-void>
+          <button type="button" class="btn" id="v502" data-open-void data-i18n="home.voidBtn">
             Preview 502 / Void ↗
           </button>
         </div>
@@ -330,10 +358,10 @@ const homeJsonLd = {
   <section class="s" id="contact" data-home-slot="subscribe" aria-labelledby="contact-heading">
     <div class="wrap cap">
       <div>
-        <div class="mono">06 / Quiet dispatch</div>
-        <h2 id="contact-heading">Let’s talk.</h2>
-        <p class="cap-lead">
-          Leave an email address for occasional letters when new posts or poems arrive—or write a brief note to close the ring.
+        <div class="mono" data-i18n="home.contactEyebrow">06 / Quiet dispatch</div>
+        <h2 id="contact-heading" data-i18n="home.contactTitle">Let’s talk.</h2>
+        <p class="cap-lead" data-i18n="home.contactDesc">
+          Leave an email address for occasional letters when new poems or editions arrive.
         </p>
       </div>
       <ReaderSubscribeForm idPrefix="home" />
@@ -343,7 +371,6 @@ const homeJsonLd = {
 
 <script>
   function initHomeInteractions() {
-    // 1. Work Dials Filter Chips
     const filtersEl = document.getElementById('filters');
     const gridEl = document.getElementById('grid');
     if (filtersEl && gridEl && filtersEl.dataset.bound !== 'true') {
@@ -360,25 +387,11 @@ const homeJsonLd = {
         chips.forEach((c) => c.setAttribute('aria-pressed', String(c === btn)));
 
         works.forEach((work) => {
-          if (filter === 'all') {
-            work.classList.remove('off');
-            return;
-          }
-          if (filter.startsWith('entity:')) {
-            const wantEntity = filter.slice(7);
-            work.classList.toggle('off', work.dataset.entityType !== wantEntity);
-            return;
-          }
-          if (filter.startsWith('cat:')) {
-            const wantCat = filter.slice(4);
-            const cats = (work.dataset.categories || '').split(',').filter(Boolean);
-            work.classList.toggle('off', !cats.includes(wantCat));
-          }
+          work.classList.toggle('off', filter !== 'all' && work.dataset.entityType !== filter);
         });
       });
     }
 
-    // 2. 4-Quadrant Capabilities Wheel + Synced Accordion
     const spin = document.getElementById('spin');
     const rowsContainer = document.getElementById('rows');
     if (spin && rowsContainer && spin.dataset.bound !== 'true') {
@@ -409,13 +422,8 @@ const homeJsonLd = {
         });
       };
 
-      nodes.forEach((node, i) => {
-        node.addEventListener('click', () => pick(i));
-      });
-      rows.forEach((row, i) => {
-        const btn = row.querySelector('button');
-        btn?.addEventListener('click', () => pick(i));
-      });
+      nodes.forEach((node, i) => node.addEventListener('click', () => pick(i)));
+      rows.forEach((row, i) => row.querySelector('button')?.addEventListener('click', () => pick(i)));
 
       pick(0);
     }
@@ -437,6 +445,7 @@ const homeJsonLd = {
     user-select: none;
     -webkit-user-select: none;
     padding-inline: 16px;
+    overflow: hidden;
   }
 
   #hero.drag {
@@ -447,8 +456,8 @@ const homeJsonLd = {
     display: grid;
     justify-items: center;
     gap: 16px;
-    width: calc(var(--R, 900px) * 0.52);
-    min-width: min(300px, 84vw);
+    width: min(calc(var(--R, 900px) * 0.52), 100%);
+    min-width: min(290px, 88vw);
   }
 
   .core h1 {
@@ -459,23 +468,27 @@ const homeJsonLd = {
 
   .hero-greek {
     display: block;
-    font: 300 calc(var(--R, 900px) * 0.072) / 0.96 var(--font-display);
-    white-space: nowrap;
+    font-family: var(--font-primary);
+    font-weight: 400;
+    font-size: clamp(32px, calc(var(--R, 900px) * 0.068), 72px);
+    line-height: 0.98;
+    max-width: 100%;
   }
 
   .hero-wp-headline {
     display: block;
-    font: 600 clamp(14px, calc(var(--R, 900px) * 0.02), 20px) / 1.25 var(--font-sans);
-    letter-spacing: -0.015em;
+    font-weight: 700;
+    font-size: clamp(16px, calc(var(--R, 900px) * 0.02), 21px);
+    line-height: 1.25;
     max-width: 30ch;
     margin-inline: auto;
   }
 
   .hero-sub {
     margin: 0;
-    max-width: 34ch;
+    max-width: 36ch;
     color: var(--mute);
-    font-size: clamp(13px, calc(var(--R, 900px) * 0.0165), 16px);
+    font-size: clamp(15px, calc(var(--R, 900px) * 0.017), 18px);
   }
 
   .ctas {
@@ -510,8 +523,11 @@ const homeJsonLd = {
   }
 
   section.s h2 {
-    font: 600 clamp(38px, 5vw, 66px) / 1 var(--font-sans);
-    letter-spacing: -0.035em;
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: clamp(36px, 5vw, 62px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     margin: 14px 0 0;
     text-wrap: balance;
   }
@@ -542,11 +558,13 @@ const homeJsonLd = {
     padding: 0 16px;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: var(--bg);
+    background: var(--glass-bg);
     color: var(--fg);
     cursor: pointer;
-    font: 400 11px var(--font-mono);
-    letter-spacing: 0.09em;
+    font-family: var(--font-primary);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     transition: background-color 0.35s var(--e), color 0.35s var(--e), border-color 0.35s var(--e);
   }
@@ -585,7 +603,9 @@ const homeJsonLd = {
     margin: auto;
     border-radius: 50%;
     border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     color: var(--fg);
     display: grid;
     place-items: center;
@@ -677,8 +697,10 @@ const homeJsonLd = {
   }
 
   .work h3 {
-    font: 600 24px / 1.2 var(--font-sans);
-    letter-spacing: -0.02em;
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 1.2;
     margin: 22px 0 6px;
   }
 
@@ -695,7 +717,7 @@ const homeJsonLd = {
     margin: 0 auto 10px;
     max-width: 30ch;
     color: var(--mute);
-    font-size: 14.5px;
+    font-size: 15.5px;
   }
 
   .cap {
@@ -783,7 +805,9 @@ const homeJsonLd = {
 
   .row {
     border-top: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     border-radius: 36px;
     transition: background-color 0.45s var(--e), color 0.45s var(--e);
   }
@@ -798,8 +822,9 @@ const homeJsonLd = {
     padding: 20px 22px;
     text-align: left;
     cursor: pointer;
-    font: 600 clamp(20px, 2.2vw, 27px) var(--font-sans);
-    letter-spacing: -0.02em;
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: clamp(20px, 2.2vw, 27px);
   }
 
   .row button :global(svg) {
@@ -831,23 +856,19 @@ const homeJsonLd = {
     margin: 0;
     padding: 0 28px 26px 72px;
     color: inherit;
-    font-family: var(--font-sans);
-    font-size: 15.5px;
-    line-height: 1.6;
+    font-family: var(--font-primary);
+    font-size: 16.5px;
+    line-height: 1.62;
   }
 
   .row .b .row-prose :global(p) {
     margin: 0;
   }
 
-  .row .b .row-prose :global(p + p) {
-    margin-top: 0.75em;
-  }
-
   .row-inline-link {
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.08em;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     text-decoration: underline;
     white-space: nowrap;
@@ -870,12 +891,6 @@ const homeJsonLd = {
 
   .row.on a {
     color: var(--bg);
-  }
-
-  .home-extra {
-    margin-top: 56px;
-    padding-top: 40px;
-    border-top: 1px solid var(--line);
   }
 
   .ledger-links {
@@ -916,7 +931,6 @@ const homeJsonLd = {
 
   .j b {
     font-size: clamp(19px, 2.1vw, 27px);
-    letter-spacing: -0.02em;
     line-height: 1.2;
     min-width: 0;
   }
@@ -962,7 +976,6 @@ const homeJsonLd = {
 
   .state strong {
     font-size: clamp(18px, 2vw, 24px);
-    letter-spacing: -0.015em;
   }
 
   .state .btn {

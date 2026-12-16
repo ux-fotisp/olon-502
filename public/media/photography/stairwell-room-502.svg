@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#E4E4DF" />
+  <rect x="40" y="40" width="1120" height="820" fill="none" stroke="#2E2E2B" stroke-opacity="0.25" stroke-width="2" />
+  <g fill="none" stroke="#2E2E2B">
+    <circle cx="600" cy="450" r="320" stroke-width="2" stroke-opacity="0.25" />
+    <circle cx="600" cy="450" r="245" stroke-width="2" stroke-dasharray="3 12" />
+    <circle cx="600" cy="450" r="170" stroke-width="2.5" stroke-opacity="0.7" />
+    <circle cx="600" cy="450" r="95" stroke-width="2" stroke-dasharray="2 8" />
+    <circle cx="600" cy="450" r="28" fill="#2E2E2B" />
+  </g>
+  <g stroke="#2E2E2B" stroke-opacity="0.32" stroke-width="1.5">
+    <line x1="600" y1="130" x2="600" y2="770" />
+    <line x1="280" y1="450" x2="920" y2="450" />
+    <line x1="374" y1="224" x2="826" y2="676" />
+    <line x1="826" y1="224" x2="374" y2="676" />
+  </g>
+  <text x="64" y="836" fill="#2E2E2B" fill-opacity="0.72" font-family="monospace" font-size="18" letter-spacing="4">PLATE IV · STAIRWELL TO ROOM 502 · HELIX</text>
+</svg>

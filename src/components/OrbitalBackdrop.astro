@@ -297,8 +297,8 @@ const cardinalAngles = [0, 90, 180, 270];
       const dt = Math.min(now - last, 50) / 1000;
       last = now;
 
-      if (!paused) t += dt;
-      if (!down) {
+      if (!paused && !rm.matches) t += dt;
+      if (!down && !rm.matches) {
         drag += vel * dt;
         vel *= Math.exp(-dt * 2.2);
       }

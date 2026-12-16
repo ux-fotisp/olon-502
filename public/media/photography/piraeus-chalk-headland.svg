@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#E4E4DF" />
+  <rect x="40" y="40" width="1120" height="820" fill="none" stroke="#2E2E2B" stroke-opacity="0.25" stroke-width="2" />
+  <polygon points="40,560 390,350 670,450 930,300 1160,410 1160,560" fill="#2E2E2B" fill-opacity="0.86" />
+  <polygon points="40,560 280,430 560,510 880,390 1160,500 1160,560" fill="#2E2E2B" fill-opacity="0.24" />
+  <g stroke="#2E2E2B" stroke-opacity="0.35" stroke-width="2">
+    <line x1="40" y1="620" x2="1160" y2="620" />
+    <line x1="140" y1="665" x2="1060" y2="665" stroke-dasharray="16 10" />
+    <line x1="220" y1="710" x2="980" y2="710" />
+    <line x1="300" y1="755" x2="900" y2="755" stroke-dasharray="6 10" />
+  </g>
+  <circle cx="885" cy="195" r="96" fill="none" stroke="#2E2E2B" stroke-width="2" stroke-dasharray="2 12" />
+  <circle cx="885" cy="195" r="32" fill="none" stroke="#2E2E2B" stroke-width="2" />
+  <text x="64" y="836" fill="#2E2E2B" fill-opacity="0.72" font-family="monospace" font-size="18" letter-spacing="4">PLATE II · PIRAEUS CHALK HEADLAND · 18:50 EET</text>
+</svg>

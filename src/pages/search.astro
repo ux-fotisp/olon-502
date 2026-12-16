@@ -1,0 +1,58 @@
+---
+import OrbitalSearchExperience from '../components/OrbitalSearchExperience.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Search"
+  titleEl="Αναζητήστε"
+  description="Search across poems, publications, Arts & Crafts, and pages by Φ."
+  pagefindIgnore={true}
+>
+  <div class="site-container search-page">
+    <header class="search-header">
+      <p class="mono eyebrow" data-i18n="search.eyebrow">07 / Τροχιακή Αναζήτηση Αρχείου</p>
+      <h1 data-i18n="search.title">Αναζητήστε</h1>
+      <p class="search-lead" data-i18n="search.lead">
+        Αναζητήστε σε ποιήματα, δημοσιεύσεις, Arts &amp; Crafts και σελίδες του Φ—με αναγνώριση ελληνικών χωρίς τόνους και ζωντανή προεπισκόπηση τροχιάς.
+      </p>
+    </header>
+
+    <OrbitalSearchExperience instanceId="page" />
+  </div>
+</BaseLayout>
+
+<style>
+  .search-page {
+    max-width: 1120px;
+    display: grid;
+    gap: 24px;
+  }
+
+  .search-header {
+    display: grid;
+    gap: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(44px, 6.5vw, 72px);
+    line-height: 1.02;
+  }
+
+  .search-lead {
+    margin: 0;
+    max-width: 64ch;
+    color: var(--mute);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+  }
+</style>

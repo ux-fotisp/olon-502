@@ -1,4 +1,8 @@
 ---
+import '@fontsource/gfs-neohellenic/400.css';
+import '@fontsource/gfs-neohellenic/400-italic.css';
+import '@fontsource/gfs-neohellenic/700.css';
+import '@fontsource/gfs-neohellenic/700-italic.css';
 import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
@@ -11,6 +15,7 @@ import '../styles/global.css';
 
 interface Props {
   title?: string;
+  titleEl?: string;
   description?: string;
   ogType?: 'website' | 'article';
   ogImage?: string | null;
@@ -23,6 +28,7 @@ interface Props {
 const site = await getSiteOverview();
 const {
   title,
+  titleEl,
   description = site.siteTagline,
   ogType = 'website',
   ogImage = null,
@@ -32,12 +38,13 @@ const {
   jsonLd = null,
 } = Astro.props;
 
-const fullTitle = title ? `${title} — ${site.siteTitle}` : `${site.siteTitle} — ${site.siteTagline}`;
+const fullTitle = title ? `${title} — ΩΛΟΝ ${site.siteTitle}` : `ΩΛΟΝ ${site.siteTitle} — ${site.siteTagline}`;
+const fullTitleEl = titleEl ? `${titleEl} — ΩΛΟΝ ${site.siteTitle}` : `ΩΛΟΝ ${site.siteTitle} — Ποιήματα, Εκδόσεις & Άλλες Τέχνες`;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="el" data-title-en={fullTitle} data-title-el={fullTitleEl}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -48,13 +55,6 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
       type="application/rss+xml"
       title={`${site.siteTitle} — ${site.siteTagline}`}
       href="/rss.xml"
-    />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap"
     />
 
     <title>{fullTitle}</title>
@@ -73,18 +73,36 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
 
     <script is:inline>
       (function () {
-        function applySavedTheme() {
-          var saved = null;
+        function applySavedPreferences() {
+          var savedTheme = null;
+          var savedLang = null;
           try {
-            saved = localStorage.getItem('cms502-theme');
+            savedTheme = localStorage.getItem('cms502-theme');
+            savedLang = localStorage.getItem('olon-lang');
           } catch (_) {}
+
           var prefersDark =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved || (prefersDark ? 'dark' : 'light');
+          var theme = savedTheme || (prefersDark ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
+
+          var urlLang = null;
+          try {
+            urlLang = new URLSearchParams(window.location.search).get('lang');
+          } catch (_) {}
+          var lang = urlLang === 'en' || urlLang === 'el' ? urlLang : savedLang === 'en' ? 'en' : 'el';
+          document.documentElement.lang = lang;
+          document.documentElement.setAttribute('data-lang', lang);
+
+          var localizedTitle = document.documentElement.getAttribute(
+            lang === 'el' ? 'data-title-el' : 'data-title-en',
+          );
+          if (localizedTitle) {
+            document.title = localizedTitle;
+          }
         }
-        applySavedTheme();
-        document.addEventListener('astro:after-swap', applySavedTheme);
+        applySavedPreferences();
+        document.addEventListener('astro:after-swap', applySavedPreferences);
       })();
     </script>
 
@@ -101,9 +119,20 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
       <slot />
     </main>
     <Footer site={site} />
-    <RadialMenuDialog />
-    <Void502Dialog />
+    <RadialMenuDialog currentPath={Astro.url.pathname} />
     <SearchModal />
+    <Void502Dialog />
+
+    <script>
+      import { applyLocale, getActiveLocale } from '../i18n';
+
+      function syncLocaleOnNavigation() {
+        applyLocale(getActiveLocale(), false);
+      }
+
+      syncLocaleOnNavigation();
+      document.addEventListener('astro:page-load', syncLocaleOnNavigation);
+    </script>
   </body>
 </html>
 

@@ -1,0 +1,360 @@
+---
+import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import {
+  ESSAY_CATALOG,
+  MUSIC_CATALOG,
+  PUBLICATION_CATALOG,
+  getPoemFromCatalog,
+} from '../../data/catalog';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Publications"
+  titleEl="Δημοσιεύσεις"
+  description="Unabridged publications and essays by Fotis Tade rendered complete on one page."
+  pagefindIgnore={true}
+>
+  <div class="site-container pubs-page">
+    <header class="pubs-header reading-column">
+      <p class="mono eyebrow" data-i18n="publications.eyebrow">01 / Δημοσιεύσεις &amp; Κείμενα</p>
+      <h1 data-i18n="publications.title">Δημοσιεύσεις</h1>
+      <p class="pubs-lead" data-i18n="publications.subtitle">
+        Αυτούσια κείμενα και δοκίμια του Φώτη Τάδε παρουσιασμένα ολόκληρα σε μία σελίδα.
+      </p>
+
+      <nav class="anchor-pills" aria-label="In-page sections">
+        <a href="#editions" class="glass-anchor-pill">
+          <span aria-hidden="true">#</span>
+          <span data-i18n="anchors.editions">Editions ({PUBLICATION_CATALOG.length})</span>
+        </a>
+        <a href="#essays" class="glass-anchor-pill">
+          <span aria-hidden="true">#</span>
+          <span data-i18n="anchors.essays">Essays ({ESSAY_CATALOG.length})</span>
+        </a>
+      </nav>
+    </header>
+
+    <!-- Section 1: Print Editions & Monographs -->
+    <section id="editions" class="pubs-section" aria-labelledby="editions-heading">
+      <div class="section-head reading-column">
+        <span class="mono section-eyebrow" data-i18n="publications.editionsEyebrow">01 / Print Monographs &amp; Chapbooks</span>
+        <h2 id="editions-heading" data-i18n="publications.editionsTitle">Editions</h2>
+      </div>
+
+      <div class="pubs-stack">
+        {PUBLICATION_CATALOG.map((pub) => (
+          <article class="glass-pub-card" id={`pub-${pub.slug}`}>
+            <div class="pub-top">
+              <div class="pub-title-group">
+                <div class="glyph-badge" aria-hidden="true">
+                  <OrbitalGlyph index={pub.symbolIndex} class="pub-glyph" />
+                </div>
+                <div>
+                  <div class="mono meta-line">
+                    <span data-lang-en>{pub.kindLabel.en} · {pub.year} · {pub.pages} pp · ISBN {pub.isbn}</span>
+                    <span data-lang-el>{pub.kindLabel.el} · {pub.year} · {pub.pages} σελ. · ISBN {pub.isbn}</span>
+                  </div>
+                  <h3>
+                    <a href={pub.uri}>
+                      <span data-lang-en>{pub.title.en}</span>
+                      <span data-lang-el>{pub.title.el}</span>
+                    </a>
+                  </h3>
+                  <p class="pub-sub" data-lang-en>{pub.subtitle.en}</p>
+                  <p class="pub-sub" data-lang-el>{pub.subtitle.el}</p>
+                </div>
+              </div>
+              <a href={pub.uri} class="btn" data-i18n="publications.readEdition">Read edition ↗</a>
+            </div>
+
+            <div class="pub-body-full">
+              <div class="editorial-prose" data-lang-en set:html={pub.bodyHtml.en} />
+              <div class="editorial-prose" data-lang-el set:html={pub.bodyHtml.el} />
+            </div>
+
+            <div class="pub-grid">
+              <div>
+                <span class="mono box-label" data-i18n="publications.synopsis">Πλήρες Κείμενο &amp; Σημειώσεις</span>
+                <p class="pub-notes" data-lang-en>{pub.editorialNotes.en}</p>
+                <p class="pub-notes" data-lang-el>{pub.editorialNotes.el}</p>
+                <p class="pub-meta-small" data-lang-en>{pub.author.en} · {pub.publisher.en} — {pub.edition.en}</p>
+                <p class="pub-meta-small" data-lang-el>{pub.author.el} · {pub.publisher.el} — {pub.edition.el}</p>
+              </div>
+              <div>
+                <span class="mono box-label" data-i18n="publications.contents">Ενότητες</span>
+                <ul class="contents-list" data-lang-en>
+                  {pub.contents.en.map((c) => <li>{c}</li>)}
+                </ul>
+                <ul class="contents-list" data-lang-el>
+                  {pub.contents.el.map((c) => <li>{c}</li>)}
+                </ul>
+              </div>
+            </div>
+
+            <div class="cross-refs">
+              {pub.relatedPoemSlugs.map((slug) => {
+                const poem = getPoemFromCatalog(slug);
+                return (
+                  poem && (
+                    <a href={poem.uri} class="ref-pill">
+                      <span data-lang-en>Poem: {poem.title.en}</span>
+                      <span data-lang-el>Ποίημα: {poem.title.el}</span>
+                    </a>
+                  )
+                );
+              })}
+              {pub.relatedMusicSlugs.map((slug) => {
+                const m = MUSIC_CATALOG.find((item) => item.slug === slug);
+                return (
+                  m && (
+                    <a href={m.uri} class="ref-pill">
+                      <span data-lang-en>Music: {m.title.en}</span>
+                      <span data-lang-el>Μουσική: {m.title.el}</span>
+                    </a>
+                  )
+                );
+              })}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 2: Prose Essays -->
+    <section id="essays" class="pubs-section" aria-labelledby="essays-heading">
+      <div class="section-head reading-column">
+        <span class="mono section-eyebrow" data-i18n="publications.essaysEyebrow">02 / Prose Dispatches (64ch)</span>
+        <h2 id="essays-heading" data-i18n="publications.essaysTitle">Essays</h2>
+      </div>
+
+      <div class="pubs-stack">
+        {ESSAY_CATALOG.map((essay) => (
+          <article class="glass-pub-card essay-card">
+            <div class="pub-top">
+              <div class="pub-title-group">
+                <div class="glyph-badge" aria-hidden="true">
+                  <OrbitalGlyph index={essay.symbolIndex} class="pub-glyph" />
+                </div>
+                <div>
+                  <div class="mono meta-line">
+                    <span data-lang-en>{essay.category.en} · {essay.year} · {essay.readingTimeMins} min read</span>
+                    <span data-lang-el>{essay.category.el} · {essay.year} · {essay.readingTimeMins} λεπτά</span>
+                  </div>
+                  <h3>
+                    <a href={essay.uri}>
+                      <span data-lang-en>{essay.title.en}</span>
+                      <span data-lang-el>{essay.title.el}</span>
+                    </a>
+                  </h3>
+                  <p class="pub-sub" data-lang-en>{essay.excerpt.en}</p>
+                  <p class="pub-sub" data-lang-el>{essay.excerpt.el}</p>
+                </div>
+              </div>
+              <a href={essay.uri} class="btn" data-i18n="publications.readEssay">Read essay ↗</a>
+            </div>
+            <p class="pub-copy" data-lang-en>{essay.body.en}</p>
+            <p class="pub-copy" data-lang-el>{essay.body.el}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .pubs-page {
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .pubs-header {
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow,
+  .section-eyebrow {
+    margin: 0 0 10px;
+    color: var(--ink-muted);
+    display: block;
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-weight: 400;
+    font-size: clamp(44px, 6.5vw, 72px);
+    line-height: 1.02;
+  }
+
+  .pubs-lead {
+    margin: 0 0 22px;
+    color: var(--mute);
+    font-size: var(--text-lg);
+    line-height: 1.6;
+  }
+
+  .anchor-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pubs-section {
+    display: grid;
+    gap: 28px;
+    padding-top: var(--space-4);
+    scroll-margin-top: 120px;
+  }
+
+  .section-head {
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .pubs-stack {
+    display: grid;
+    gap: 22px;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .glass-pub-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    padding: clamp(20px, 3vw, 30px);
+    display: grid;
+    gap: 18px;
+  }
+
+  .pub-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .pub-title-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .glyph-badge {
+    width: 48px;
+    height: 48px;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    background: var(--surface-subtle);
+  }
+
+  .glyph-badge :global(.pub-glyph) {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .meta-line {
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .glass-pub-card h3 {
+    margin: 0 0 6px;
+    font-size: clamp(22px, 2.5vw, 28px);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .glass-pub-card h3 a {
+    text-decoration: none;
+  }
+
+  .pub-sub {
+    margin: 0;
+    color: var(--mute);
+  }
+
+  .pub-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .box-label {
+    display: block;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .pub-copy,
+  .pub-notes {
+    margin: 0 0 10px;
+    line-height: 1.68;
+    color: var(--ink-secondary);
+  }
+
+  .pub-meta-small {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .contents-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: grid;
+    gap: 6px;
+    color: var(--ink-secondary);
+  }
+
+  .cross-refs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .ref-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    font-size: 0.88rem;
+    text-decoration: none;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
+  }
+
+  .ref-pill:hover {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  @media (max-width: 800px) {
+    .pub-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

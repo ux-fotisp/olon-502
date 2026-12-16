@@ -1,5 +1,6 @@
 ---
 import CategoryPill from '../../components/CategoryPill.astro';
+import { getEssayFromCatalog } from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllPosts } from '../../lib/wp/client';
 import { formatEditorialDate } from '../../lib/wp/format';
@@ -24,6 +25,9 @@ interface Props {
 }
 
 const { post, newerPost, olderPost } = Astro.props;
+const catalogMatch = getEssayFromCatalog(post.slug);
+const newerMatch = newerPost ? getEssayFromCatalog(newerPost.slug) : undefined;
+const olderMatch = olderPost ? getEssayFromCatalog(olderPost.slug) : undefined;
 const publishedDate = formatEditorialDate(post.date, 'long');
 const postJsonLd = {
   '@context': 'https://schema.org',
@@ -40,8 +44,9 @@ const postJsonLd = {
 ---
 
 <BaseLayout
-  title={post.title}
-  description={post.excerpt ?? `An essay from 502.`}
+  title={catalogMatch?.title.en ?? post.title}
+  titleEl={catalogMatch?.title.el ?? post.title}
+  description={catalogMatch?.excerpt.en ?? post.excerpt ?? `An essay from 502.`}
   ogType="article"
   ogImage={post.featuredImageUrl}
   jsonLd={postJsonLd}
@@ -49,18 +54,30 @@ const postJsonLd = {
   <article class="site-container" data-pagefind-meta="entity:Post">
     <header class="post-header reading-column">
       <div class="back-row">
-        <a href="/posts" class="back-link">&larr; All Posts</a>
+        <a href="/publications#essays" class="back-link">
+          <span data-lang-en>&larr; Publications &amp; Essays</span>
+          <span data-lang-el>&larr; Εκδόσεις &amp; Δοκίμια</span>
+        </a>
       </div>
 
       <div class="post-meta">
         <time datetime={post.date}>{publishedDate}</time>
         <span aria-hidden="true">&middot;</span>
-        <span>{post.readingTimeMins} min read</span>
+        <span data-lang-en>{post.readingTimeMins} min read</span>
+        <span data-lang-el>{post.readingTimeMins} λεπτά ανάγνωσης</span>
       </div>
 
-      <h1 class="post-title">{post.title}</h1>
+      <h1 class="post-title">
+        <span data-lang-en>{catalogMatch?.title.en ?? post.title}</span>
+        <span data-lang-el>{catalogMatch?.title.el ?? post.title}</span>
+      </h1>
 
-      {post.excerpt && <p class="post-standfirst">{post.excerpt}</p>}
+      {(catalogMatch?.excerpt || post.excerpt) && (
+        <>
+          <p class="post-standfirst" data-lang-en>{catalogMatch?.excerpt.en ?? post.excerpt}</p>
+          <p class="post-standfirst" data-lang-el>{catalogMatch?.excerpt.el ?? post.excerpt}</p>
+        </>
+      )}
 
       {post.categories.length > 0 && (
         <div class="post-categories">
@@ -89,16 +106,20 @@ const postJsonLd = {
         <div class="adjacent-cell">
           {olderPost && (
             <a href={`/posts/${olderPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir">&larr; Earlier Post</span>
-              <span class="adjacent-title">{olderPost.title}</span>
+              <span class="adjacent-dir" data-lang-en>&larr; Earlier Essay</span>
+              <span class="adjacent-dir" data-lang-el>&larr; Παλαιότερο Δοκίμιο</span>
+              <span class="adjacent-title" data-lang-en>{olderMatch?.title.en ?? olderPost.title}</span>
+              <span class="adjacent-title" data-lang-el>{olderMatch?.title.el ?? olderPost.title}</span>
             </a>
           )}
         </div>
         <div class="adjacent-cell adjacent-cell--right">
           {newerPost && (
             <a href={`/posts/${newerPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir">Newer Post &rarr;</span>
-              <span class="adjacent-title">{newerPost.title}</span>
+              <span class="adjacent-dir" data-lang-en>Newer Essay &rarr;</span>
+              <span class="adjacent-dir" data-lang-el>Νεότερο Δοκίμιο &rarr;</span>
+              <span class="adjacent-title" data-lang-en>{newerMatch?.title.en ?? newerPost.title}</span>
+              <span class="adjacent-title" data-lang-el>{newerMatch?.title.el ?? newerPost.title}</span>
             </a>
           )}
         </div>

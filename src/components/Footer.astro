@@ -15,31 +15,41 @@ const year = new Date().getFullYear();
     <div class="footer-col">
       <PhiLogo class="footer-phi" />
       <b>ΩΛΟΝ · {site.siteTitle}</b>
-      <span class="footer-desc">
-        {site.siteTagline}. {site.publishedPostsCount} {site.publishedPostsCount === 1 ? 'post' : 'posts'} &amp; {site.publishedPoemsCount} {site.publishedPoemsCount === 1 ? 'poem' : 'poems'}.
+      <span class="footer-desc" data-lang-en>
+        Poems, Publications &amp; Arts &amp; Crafts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
       </span>
-      <span class="mono footer-copy">&copy; {year} {site.siteTitle}</span>
+      <span class="footer-desc" data-lang-el>
+        Ποιήματα, Δημοσιεύσεις &amp; Arts &amp; Crafts. {site.publishedPostsCount} δημοσιεύσεις &amp; {site.publishedPoemsCount} ποιήματα.
+      </span>
+      <span class="mono footer-copy" data-i18n="footer.rights">
+        &copy; {year} ΩΛΟΝ {site.siteTitle}. Δίγλωσσο στατικό αρχείο.
+      </span>
     </div>
 
     <div class="footer-col">
-      <span class="mono">01 / Index</span>
-      <a href="/poems">Poems</a>
-      <a href="/posts">Posts</a>
-      <a href="/categories">Categories</a>
-      <a href="/about">About</a>
+      <span class="mono" data-i18n="footer.indexTitle">01 / Ευρετήριο</span>
+      <a href="/" data-i18n="nav.home">Αρχική</a>
+      <a href="/about" data-i18n="nav.about">Σχετικά με Φ</a>
+      <a href="/poems" data-i18n="nav.poems">Ποιήματα</a>
+      <a href="/publications" data-i18n="nav.publications">Δημοσιεύσεις</a>
+      <a href="/other-arts" data-i18n="nav.otherArts">Arts &amp; Crafts</a>
+      <a href="/contact" data-i18n="nav.contact">Επικοινωνήστε</a>
+      <a href="/search" data-i18n="nav.search">Αναζητήστε</a>
     </div>
 
     <div class="footer-col">
-      <span class="mono">02 / Dispatch</span>
-      <a href="/#contact">Quiet dispatch</a>
-      <a href="/rss.xml">RSS feed</a>
-      <button type="button" class="footer-link-btn" data-open-search>Search archive</button>
+      <span class="mono" data-i18n="footer.dispatchTitle">02 / Αλληλογραφία</span>
+      <a href="/contact" data-i18n="nav.contact">Επικοινωνήστε</a>
+      <a href="/rss.xml">RSS</a>
+      <a href="/categories" data-lang-en>Archive Years</a>
+      <a href="/categories" data-lang-el>Χρονολογίες</a>
     </div>
 
     <div class="footer-col">
-      <span class="mono">03 / System</span>
-      <a class="btn" href="#main-content">Go to top / loop ↑</a>
-      <button type="button" class="btn" data-open-void>502 / Void</button>
+      <span class="mono" data-i18n="footer.systemTitle">03 / Σύστημα</span>
+      <a class="btn" href="#main-content" data-i18n="footer.topBtn">Επιστροφή στην κορυφή ↑</a>
+      <button type="button" class="btn" data-open-radial>◎ ⌘K</button>
+      <button type="button" class="btn" data-open-void data-i18n="footer.voidBtn">502 / Κενό</button>
     </div>
   </div>
 </footer>
@@ -59,7 +69,7 @@ const year = new Date().getFullYear();
     grid-template-columns: repeat(4, 1fr);
     gap: 28px;
     padding-block: 48px;
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .footer-col {
@@ -76,46 +86,42 @@ const year = new Date().getFullYear();
   }
 
   .footer-desc {
-    opacity: 0.82;
+    opacity: 0.85;
     max-width: 28ch;
   }
 
   .footer-copy {
-    opacity: 0.6;
+    opacity: 0.72;
     margin-top: 4px;
   }
 
-  .footer-col a:not(.btn),
-  .footer-link-btn {
-    background: none;
-    border: 0;
+  .footer-col a:not(.btn) {
     padding: 2px 0;
-    cursor: pointer;
     text-decoration: none;
     color: inherit;
-    opacity: 0.85;
-    transition: opacity 0.25s var(--e);
+    opacity: 0.88;
+    transition: opacity 0.2s var(--e);
   }
 
-  .footer-col a:not(.btn):hover,
-  .footer-link-btn:hover {
+  .footer-col a:not(.btn):hover {
     opacity: 1;
+    text-decoration: underline;
+  }
+
+  .footer-col .btn {
+    border-color: rgba(228, 228, 223, 0.55);
     color: #e4e4df;
   }
 
-  .orbital-footer .btn {
-    border-color: #e4e4df;
-    color: #e4e4df;
-  }
-
-  .orbital-footer .btn:hover {
+  .footer-col .btn:hover {
     background: #e4e4df;
     color: #2e2e2b;
+    border-color: #e4e4df;
   }
 
-  @media (max-width: 1000px) {
+  @media (max-width: 960px) {
     .footer-grid {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 

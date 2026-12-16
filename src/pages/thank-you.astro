@@ -4,21 +4,29 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout
   title="Thank You"
+  titleEl="Ευχαριστούμε"
   description="Your note has been received."
   noindex={true}
   pagefindIgnore={true}
 >
   <div class="site-container">
     <section class="thanks-box reading-column">
-      <p class="eyebrow">Quiet Dispatch</p>
-      <h1>Thank you for writing in.</h1>
-      <p>
-        Your submission has been recorded. You may return to the prose archive or step back into the poetry room whenever you are ready.
+      <p class="eyebrow" data-lang-en>Quiet Dispatch</p>
+      <p class="eyebrow" data-lang-el>Ήσυχη Αλληλογραφία</p>
+      <h1>
+        <span data-lang-en>Thank you for writing in.</span>
+        <span data-lang-el>Ευχαριστούμε για το μήνυμά σας.</span>
+      </h1>
+      <p data-lang-en>
+        Your submission has been recorded. You may return to publications or step back into the poetry room whenever you are ready.
+      </p>
+      <p data-lang-el>
+        Η αποστολή σας καταχωρίστηκε. Μπορείτε να επιστρέψετε στις εκδόσεις ή στο ποιητικό δωμάτιο όποτε είστε έτοιμοι.
       </p>
       <div class="thanks-links">
-        <a href="/">Return Home</a>
-        <a href="/poems">Read Poems</a>
-        <a href="/posts">Read Posts</a>
+        <a href="/" data-i18n="nav.home">Return Home</a>
+        <a href="/poems" data-i18n="nav.poems">Poems</a>
+        <a href="/publications" data-i18n="nav.publications">Publications</a>
       </div>
     </section>
   </div>

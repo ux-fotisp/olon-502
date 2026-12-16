@@ -7,7 +7,7 @@
   --bg: #e4e4df;
   --fg: #2e2e2b;
   --line: color-mix(in srgb, var(--fg) 18%, transparent);
-  --mute: color-mix(in srgb, var(--fg) 76%, var(--bg));
+  --mute: color-mix(in srgb, var(--fg) 80%, var(--bg));
   --e: cubic-bezier(0.4, 0, 0.2, 1);
   color-scheme: light;
 
@@ -18,8 +18,8 @@
   --surface-hover: color-mix(in srgb, var(--fg) 11%, var(--bg));
 
   --ink-primary: var(--fg);
-  --ink-secondary: color-mix(in srgb, var(--fg) 82%, var(--bg));
-  --ink-muted: color-mix(in srgb, var(--fg) 66%, var(--bg));
+  --ink-secondary: color-mix(in srgb, var(--fg) 86%, var(--bg));
+  --ink-muted: color-mix(in srgb, var(--fg) 75%, var(--bg));
 
   --border-hairline: var(--line);
   --border-strong: color-mix(in srgb, var(--fg) 34%, transparent);
@@ -29,16 +29,23 @@
 
   --shadow-card: 0 2px 14px rgba(46, 46, 43, 0.04);
 
-  /* 2. Typography Families */
-  --font-display: "Alegreya Sans", "Inter", system-ui, sans-serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  /* Monochrome Glassmorphism Surfaces */
+  --glass-bg: color-mix(in srgb, var(--bg) 78%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--bg) 90%, transparent);
+  --glass-border: color-mix(in srgb, var(--fg) 18%, transparent);
+  --glass-blur: blur(14px);
+
+  /* 2. Typography Families — Self-hosted GFS Neohellenic (Greek + Latin) */
+  --font-primary: 'GFS Neohellenic', sans-serif;
+  --font-display: var(--font-primary);
+  --font-sans: var(--font-primary);
+  --font-mono: var(--font-primary);
+  --font-serif: var(--font-primary);
 
   /* Prototype aliases */
-  --display: var(--font-display);
-  --body: var(--font-sans);
-  --mono: var(--font-mono);
+  --display: var(--font-primary);
+  --body: var(--font-primary);
+  --mono: var(--font-primary);
 
   /* 3. Fluid Editorial Type Scale */
   --text-xs: 0.75rem;
@@ -98,8 +105,8 @@
   --surface-hover: color-mix(in srgb, var(--fg) 13%, var(--bg));
 
   --ink-primary: var(--fg);
-  --ink-secondary: color-mix(in srgb, var(--fg) 84%, var(--bg));
-  --ink-muted: color-mix(in srgb, var(--fg) 68%, var(--bg));
+  --ink-secondary: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  --ink-muted: color-mix(in srgb, var(--fg) 78%, var(--bg));
 
   --border-hairline: var(--line);
   --border-strong: color-mix(in srgb, var(--fg) 34%, transparent);
@@ -108,6 +115,10 @@
   --accent-primary-soft: color-mix(in srgb, var(--accent-primary) 16%, transparent);
 
   --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.25);
+
+  --glass-bg: color-mix(in srgb, var(--bg) 76%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--bg) 88%, transparent);
+  --glass-border: color-mix(in srgb, var(--fg) 20%, transparent);
 
   --cat-bg: color-mix(in srgb, var(--fg) 9%, var(--bg));
   --cat-ink: var(--fg);

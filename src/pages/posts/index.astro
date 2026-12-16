@@ -13,20 +13,28 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 ---
 
 <BaseLayout
-  title="Posts"
+  title="Posts & Essays"
+  titleEl="Κείμενα & Δοκίμια"
   description="Essays, reflections, and unhurried prose."
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header reading-column">
-      <p class="mono eyebrow">01 / Prose Archive</p>
-      <h1>Posts</h1>
-      <p class="archive-subtitle">Short essays, notebook margins, and quiet observations.</p>
+      <p class="mono eyebrow" data-lang-en>01 / Prose Archive</p>
+      <p class="mono eyebrow" data-lang-el>01 / Αρχείο Πεζού Λόγου</p>
+      <h1>
+        <span data-lang-en>Posts</span>
+        <span data-lang-el>Κείμενα &amp; Δοκίμια</span>
+      </h1>
+      <p class="archive-subtitle" data-lang-en>Short essays, notebook margins, and quiet observations.</p>
+      <p class="archive-subtitle" data-lang-el>Σύντομα δοκίμια, σημειώσεις περιθωρίου και ήρεμοι στοχασμοί.</p>
 
       {postCategories.length > 0 && (
         <div class="filter-bar" role="toolbar" aria-label="Filter posts by category">
           <button type="button" class="filter-chip is-selected" data-filter-cat="all">
-            All <span class="chip-count">{posts.length}</span>
+            <span data-lang-en>All</span>
+            <span data-lang-el>Όλα</span>
+            <span class="chip-count">{posts.length}</span>
           </button>
           {postCategories.map((cat) => (
             <button

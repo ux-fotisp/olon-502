@@ -1,5 +1,6 @@
 ---
-import EntryCard from '../../components/EntryCard.astro';
+import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import { POEM_CATALOG } from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
 
@@ -10,44 +11,100 @@ const [poems, allCategories] = await Promise.all([
 
 const activeCategorySlugs = new Set(poems.flatMap((p) => p.categories.map((c) => c.slug)));
 const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slug));
+
+const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
 ---
 
 <BaseLayout
   title="Poems"
+  titleEl="Ποιήματα"
   description="Poetry with preserved stanza spacing, lineation, and optional spoken-word readings."
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header verse-column">
-      <p class="mono eyebrow">01 / Poetry Room</p>
-      <h1>Poems</h1>
-      <p class="archive-subtitle">Stanzas, late-hour lines, and fragments kept whole.</p>
+      <p class="mono eyebrow" data-i18n="poems.eyebrow">01 / Poetry Room</p>
+      <h1 data-i18n="poems.title">Poems</h1>
+      <p class="archive-subtitle" data-i18n="poems.subtitle">
+        Stanzas, late-hour lines, and fragments kept whole.
+      </p>
 
       {poemCategories.length > 0 && (
         <div class="filter-bar" role="toolbar" aria-label="Filter poems by category">
-          <button type="button" class="filter-chip is-selected" data-filter-poem-cat="all">
-            All <span class="chip-count">{poems.length}</span>
+          <button type="button" class="filter-chip is-selected" data-filter-poem-cat="all" data-i18n="filters.all">
+            All
           </button>
-          {poemCategories.map((cat) => (
-            <button
-              type="button"
-              class="filter-chip"
-              data-filter-poem-cat={cat.slug}
-              data-accent={cat.accentToken}
-            >
-              {cat.name}
-            </button>
-          ))}
+          {poemCategories.map((cat) => {
+            const matchPoem = POEM_CATALOG.find((p) => p.categorySlug === cat.slug);
+            return (
+              <button
+                type="button"
+                class="filter-chip"
+                data-filter-poem-cat={cat.slug}
+                data-accent={cat.accentToken}
+              >
+                <span data-lang-en>{cat.name}</span>
+                <span data-lang-el>{matchPoem?.category.el ?? cat.name}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </header>
 
     <section class="entries-list verse-column" id="poems-archive-list" aria-label="Published poems">
-      {poems.length === 0 ? (
-        <p class="empty-state">No poems have been published yet.</p>
-      ) : (
-        poems.map((entry) => <EntryCard entry={entry} showEntityBadge={false} />)
-      )}
+      {poems.map((entry) => {
+        const bi = catMap.get(entry.slug);
+        return (
+          <article
+            class="entry-card entry-card--poem"
+            data-entity-type="poem"
+            data-categories={entry.categories.map((c) => c.slug).join(',')}
+          >
+            <div class="entry-layout">
+              <a href={entry.uri} class="entry-glyph-link" aria-hidden="true" tabindex="-1">
+                <OrbitalGlyph index={bi?.symbolIndex ?? 0} class="entry-glyph" />
+              </a>
+
+              <div class="entry-content">
+                <div class="entry-meta-top mono">
+                  <span data-lang-en>{bi?.category.en ?? 'Poem'} · {bi?.compositionNote.en ?? ''}</span>
+                  <span data-lang-el>{bi?.category.el ?? 'Ποίημα'} · {bi?.compositionNote.el ?? ''}</span>
+                </div>
+
+                <h2 class="entry-title">
+                  <a href={entry.uri}>
+                    <span data-lang-en>{bi?.title.en ?? entry.title}</span>
+                    <span data-lang-el>{bi?.title.el ?? entry.title}</span>
+                  </a>
+                </h2>
+
+                {bi?.epigraph && (
+                  <>
+                    <p class="entry-epigraph" data-lang-en>&ldquo;{bi.epigraph.en}&rdquo;</p>
+                    <p class="entry-epigraph" data-lang-el>&ldquo;{bi.epigraph.el}&rdquo;</p>
+                  </>
+                )}
+
+                {(bi || entry.summary) && (
+                  <p class="entry-summary" data-lang-en>
+                    {bi ? `${bi.verse.en.split('\n').slice(0, 2).join(' / ')}…` : entry.summary}
+                  </p>
+                )}
+                {bi && (
+                  <p class="entry-summary" data-lang-el>
+                    {bi.verse.el.split('\n').slice(0, 2).join(' / ')}…
+                  </p>
+                )}
+
+                <a href={entry.uri} class="read-link mono" data-i18n="poems.readPoem">
+                  Read poem ↗
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </section>
   </div>
 </BaseLayout>
@@ -93,11 +150,9 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 
   h1 {
     margin: 0 0 10px;
-    font-family: var(--font-display);
-    font-weight: 300;
-    font-size: clamp(44px, 7vw, 76px);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    font-size: clamp(44px, 7vw, 72px);
+    line-height: 1.02;
   }
 
   .archive-subtitle {
@@ -115,18 +170,16 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 
   .filter-chip {
     appearance: none;
-    background: var(--bg);
-    border: 1px solid var(--line);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
     min-height: 36px;
     padding: 0 16px;
     border-radius: 999px;
     cursor: pointer;
-    transition: background-color 0.35s var(--e), color 0.35s var(--e), border-color 0.35s var(--e);
+    transition: background-color 0.3s var(--e), color 0.3s var(--e), border-color 0.3s var(--e);
   }
 
   .filter-chip:hover {
@@ -139,14 +192,71 @@ const poemCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
     border-color: var(--fg);
   }
 
-  .chip-count {
-    opacity: 0.7;
-    margin-left: 4px;
+  .entry-card {
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--line);
   }
 
-  .empty-state {
-    padding-block: var(--space-7);
+  .entry-layout {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .entry-glyph-link {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    display: grid;
+    place-items: center;
+    background: var(--surface-subtle);
+    color: var(--fg);
+    transition: background-color 0.3s var(--e), color 0.3s var(--e);
+  }
+
+  .entry-glyph-link :global(.entry-glyph) {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+  }
+
+  .entry-card:hover .entry-glyph-link {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .entry-meta-top {
     color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  .entry-title {
+    margin: 0 0 8px;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .entry-title a {
+    text-decoration: none;
+  }
+
+  .entry-epigraph {
+    margin: 0 0 8px;
     font-style: italic;
+    color: var(--ink-secondary);
+  }
+
+  .entry-summary {
+    margin: 0 0 12px;
+    color: var(--mute);
+    line-height: 1.7;
+  }
+
+  .read-link {
+    text-decoration: none;
+    color: var(--fg);
   }
 </style>

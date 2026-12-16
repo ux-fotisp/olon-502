@@ -1,18 +1,10 @@
 import type { APIRoute } from 'astro';
-import { getUnifiedEntries } from '../../lib/wp/client';
+import { buildUnifiedSearchCatalog } from '../../data/catalog';
 
 export const GET: APIRoute = async () => {
-  const entries = await getUnifiedEntries({ limit: 100 });
-  const compact = entries.map((e) => ({
-    title: e.title,
-    uri: e.uri,
-    entityType: e.entityType,
-    summary: e.summary,
-    epigraph: e.epigraph,
-    categories: e.categories.map((c) => c.name),
-  }));
+  const catalog = buildUnifiedSearchCatalog();
 
-  return new Response(JSON.stringify(compact), {
+  return new Response(JSON.stringify(catalog), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
     },
