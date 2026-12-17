@@ -1,61 +1,72 @@
-# Olon 502 (`wp-jamstack-cms-502`)
+# ΩΛΟΝ 502 (`wp-jamstack-cms-502`)
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/ux-fotisp/olon-502)
 
-A minimalist, near-zero-cost **Headless WordPress + Astro 5 Jamstack Content Management System** engineered for **Posts** (prose essays & reflections), **Poems** (lineation-preserved verse & optional spoken-word audio), an **Origin-Story Home Page** (*what this is & how it started*), and an **About Page**—transferable in one click to **Netlify** at **$0–$2/month**.
+A minimalist, near-zero-cost **Astro 5 + Netlify Jamstack** literary & visual archive with an optional **Headless WordPress (`WPGraphQL`)** studio—featuring a **Figma `Main-Page-Rev-1` monochrome glassmorphism UI**, **Orbital Navigation**, **bilingual `EL / EN` static i18n**, **Landscape Double Diamond `/about`**, **500px Photography Gallery (`@Sipno`)**, and a **hardened zero-cost serverless Contact Form**.
 
 ---
 
-## Architectural Highlights
+## Key Features
 
-* **Two-Room Literary Content Model:** Dedicated authoring and reading experiences for **Prose Posts** (`64ch` measure, auto reading time) and **Poems** (`54ch` verse canvas, strict stanza/line-break preservation, italic epigraphs, composition notes, and spoken-word audio readings), unified by shared thematic **Categories** (`neutral`, `terracotta`, `sage`, `slate`, `ink` design tokens).
-* **Zero-Plugin-Bloat WordPress Studio (`wordpress/`):** Requires **only free `WPGraphQL`** alongside our bundled `cms-502-core` plugin and `cms-502-headless` (`theme.json`) theme—stripping out comments, XML-RPC, and legacy Gutenberg noise.
-* **100% Static Public Delivery + Build-Time Media Mirror:** Public readers never touch the WordPress server. Astro pre-renders all public routes and mirrors WordPress images **and** Poem `.mp3`/`.m4a` audio files into `public/_wp-media/` on Netlify’s Edge CDN.
-* **Offline "Seed Studio" Workflow:** `npm run local` and `npm run dev` run out of the box even when Docker/WordPress is offline, seamlessly switching to live `WPGraphQL` data when WordPress is reachable.
-* **Passwordless Live Draft Previews (`/preview`):** Single on-demand Netlify Serverless Function rendering unpublished WordPress drafts and Gutenberg autosave revisions via constant-time `hash_equals` token verification (`CMS_502_PREVIEW_SECRET`).
-* **Zero-Cost Search, Feeds & Forms:** Static **Pagefind** WASM full-text search (`Cmd/Ctrl + K`), `/rss.xml`, context-aware `robots.txt` & `sitemap-index.xml`, and SSR-safe **Netlify Forms** (`quiet-dispatch`).
+- **Figma-Aligned Sticky Menu Bar & `#BREAD` Navigation:** Matches Figma **`olon-502` / `Main-Page-Rev-1` (`104:1451`)** 1:1 on the Home page (left `38×38` dotted orbital `Φ` mark, centered icon-only Search & Contact frosted pills, right `Group 55` glyph + `ΜΕΝΟΥ` pill), adds **`#BREAD`** (Back button + bilingual breadcrumbs) on all subpages, and auto-hides on scroll-down past `> 150vh`.
+- **Symmetric 5-Node Orbital Menu Overlay:** Native `<dialog>` overlay (`Cmd/Ctrl + K`) with 5 pentagon-spaced orbital entities (`Home`, `Poems`, `Publications`, `Other Arts`, `About Me`), icon-only Search & Contact circles below `Φ`, compact top-right overlapping `✕` orb, and paired **`EL | EN`** + **`Light | Dark`** controls.
+- **4-Stage Above-the-Fold Orbital Hero:** Staggered entry timeline (circles → 36 rotating external particles → 40 symbols → hero typography & CTAs) with full `prefers-reduced-motion: reduce` support.
+- **Strict `1.200` Minor-Third Typography (`18px` base):** Self-hosted **`GFS Neohellenic`** (`400`, `400i`, `700`, `700i`) for Greek and Latin across Light (`#E8E7E2`) and Dark (`#141414`) monochrome palettes.
+- **Landscape Double Diamond (`/about`):** Interactive 4-phase SVG journey (*Origins, Method, Friction, Synthesis*) synchronized with a frosted glass reading track and keyboard navigation.
+- **Bilingual Poetry, Publications & Full-Content `/other-arts`:** Verbatim `EL`/`EN` poetry archive (including 7 translated works), publications, music catalog, and a custom **500px Photography Gallery (`/other-arts/photography`)** displaying all **55** `@Sipno` photographs with EXIF lightbox, filters, and offline snapshot fallback.
+- **Client-Side Bilingual Search (`/search`):** Diacritic-insensitive Greek (`NFD`) + English search across `73` indexed works, complemented by Pagefind WASM.
+- **Hardened Zero-Cost Contact Backend:** Netlify Functions (`csrf.mts`, `contact.mts`) with HMAC-SHA256 double-submit CSRF, Cloudflare Turnstile verification, honeypot + `3s` dwell check, `zod` + CRLF/XSS sanitization, per-IP sliding-window rate limiting, and Brevo/Resend email delivery.
 
 ---
 
-## Engineering & Architecture Documentation Handbook
+## Documentation Suite
 
+### Core Guides (Frontend, Backend & QA)
 | Document | Scope |
 | :--- | :--- |
-| **[Local Run & Netlify Transfer Guide (`docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md`)](./docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md)** | **Start here:** All 4 local run modes (`npm run local`, `preview`, `verify`, `netlify:dev`) and 3 ways to transfer/deploy to Netlify (1-Click Button, GitHub UI, CLI). |
-| **[System Architecture & ADRs (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** | System topology, Mermaid publish & draft-preview sequence diagrams, **ADR-001 through ADR-007**, Netlify (#1) vs. Vercel (#2) decision, and $0–$2.50/mo cost matrix. |
-| **[Content Model & WordPress Backend (`docs/CONTENT_MODEL_AND_BACKEND.md`)](./docs/CONTENT_MODEL_AND_BACKEND.md)** | Entity-relationship diagram, custom fields for Posts/Poems/Home/About/Categories, `WPGraphQL` contract, and Gutenberg writing studio hardening. |
-| **[Design System, Frontend & SVG Assets (`docs/DESIGN_SYSTEM_AND_FRONTEND.md`)](./docs/DESIGN_SYSTEM_AND_FRONTEND.md)** | Figma-aligned CSS tokens (`src/styles/tokens.css`), Light/Dark palettes, route SSG/SSR matrix, Pagefind + Netlify Forms architecture, and `symbols-images-draft/` audit. |
-| **[Operations, Security & Troubleshooting (`docs/OPERATIONS_AND_SECURITY.md`)](./docs/OPERATIONS_AND_SECURITY.md)** | Environment variable scope rules, security threat-mitigation matrix, backup/restore/migration SOPs, secret rotation, and troubleshooting playbook. |
-| **[Project Roadmap (`docs/PROJECT_ROADMAP.md`)](./docs/PROJECT_ROADMAP.md)** | Unified cross-functional PM roadmap across **BackEnd**, **FrontEnd**, **Design**, and **QA** (completed baseline, `v1.0` launch tasks, milestones `M1`–`M4`, and risk register). |
-| **[BackEnd QA Audit (`docs/BACKEND_QA_AUDIT.md`)](./docs/BACKEND_QA_AUDIT.md)** | Remaining BackEnd tasks (`BE-01`..`BE-05`), installed QA dependencies (`PHP 8.3`, Docker), 5 remediated defects, and full static + live runtime QA pass matrix. |
-| **[WordPress Backend Quickstart (`wordpress/README.md`)](./wordpress/README.md)** | Docker Compose, LocalWP GUI, and ~$2 shared PHP host setup instructions. |
+| **[Frontend Architecture & Interaction Design (`docs/FRONTEND_ARCHITECTURE.md`)](./docs/FRONTEND_ARCHITECTURE.md)** | Astro 5 rendering, `1.200` Minor-Third `18px` typescale, Figma menu bar & `#BREAD`, Orbital Menu, 4-stage Hero timeline, Double Diamond `/about`, 500px gallery, static `EL/EN` i18n, and form UX. |
+| **[Backend, Serverless & Data Architecture (`docs/BACKEND_ARCHITECTURE.md`)](./docs/BACKEND_ARCHITECTURE.md)** | Netlify Functions (`csrf.mts`, `contact.mts`, `photos-500px.mts`), security pipeline, 500px GraphQL + snapshot fallback, WordPress `WPGraphQL` / Seed Studio bridge, SSR `/preview`, and environment variables. |
+| **[QA & Verification Handbook (`docs/QA_TESTING.md`)](./docs/QA_TESTING.md)** | Automated security suite (10 vectors), 28-route smoke tests, i18n/link/CLS audits, and desktop/mobile (`1440×900` & `390×844`) browser E2E pass matrix. |
+| **[Figma Project Sync (`docs/FIGMA_PROJECT_SYNC.md`)](./docs/FIGMA_PROJECT_SYNC.md)** | Live Figma connection (`olon-502`, `Main-Page-Rev-1`, `104:1451`) and Expected vs. Implemented token/menu mapping. |
+| **[Contact Form Setup (`docs/CONTACT_FORM_SETUP.md`)](./docs/CONTACT_FORM_SETUP.md)** | Step-by-step free-tier setup for Cloudflare Turnstile, Brevo/Resend, and Netlify environment variables. |
+
+### Reference & Operations Guides
+| Document | Scope |
+| :--- | :--- |
+| **[Local Run & Netlify Transfer Guide (`docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md`)](./docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md)** | All local run modes and 1-click / CLI Netlify deployment steps. |
+| **[System Architecture & ADRs (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** | High-level topology, ADRs, and cost matrix. |
+| **[Content Model & WordPress Backend (`docs/CONTENT_MODEL_AND_BACKEND.md`)](./docs/CONTENT_MODEL_AND_BACKEND.md)** | Entity schema, `WPGraphQL` contract, and headless WordPress studio setup. |
+| **[Operations, Security & Troubleshooting (`docs/OPERATIONS_AND_SECURITY.md`)](./docs/OPERATIONS_AND_SECURITY.md)** | Secret rotation, backup/restore SOPs, and troubleshooting playbook. |
+| **[WordPress Backend Quickstart (`wordpress/README.md`)](./wordpress/README.md)** | Docker Compose, LocalWP, and shared PHP host instructions. |
 
 ---
 
-## Quick Start (Local)
+## Quick Start & Commands
 
 ```powershell
-# Smart 1-command local start (auto-creates .env, boots Docker WP if active, or runs Seed Studio)
-npm run local
-# -> http://localhost:4321
-```
+# Install dependencies
+npm install
 
-### Command Reference (`package.json`)
+# Run local dev server (Seed Studio works offline; auto-connects to Docker WP if running)
+npm run local
+
+# Run full security suite, production build, Netlify pre-flight & 28-route smoke test
+node ./scripts/verify-contact-security.mjs
+npm run verify
+
+# Serve built production site locally (with Pagefind + local CSRF/Contact/500px proxy)
+node ./scripts/preview-dist.mjs --port 4323
+```
 
 | Command | Description |
 | :--- | :--- |
-| `npm run local` | Provisions local `.env` files, starts Docker WordPress if Docker Desktop is running (or falls back to Seed Studio), and launches `astro dev`. |
-| `npm run local:frontend` | Starts `astro dev` (`http://localhost:4321`) immediately without checking Docker. |
-| `npm run build` | Builds static site (`dist/`), serverless `/preview` function, and **Pagefind** WASM search index. |
-| `npm run preview` | Serves the production `dist/` folder + Pagefind search locally at `http://localhost:4321`. |
-| `npm run verify` | Runs full production build + Netlify pre-flight audit (`verify:netlify`) + 14-route live HTTP smoke test (`verify:local`). |
-| `npm run netlify:dev` | Runs `npx netlify-cli dev` (`http://localhost:8888`) to emulate Netlify Functions & headers locally. |
-| `npm run netlify:transfer` | Runs `npm run verify` and launches guided Netlify CLI site linking & deployment. |
-| `npm run wp:package` | Packages POSIX-clean `cms-502-core.zip` and `cms-502-headless.zip` into `wordpress/dist-zips/`. |
-| `npm run wp:configure` | Configures WordPress **Settings → Jamstack 502** (`frontend_url`, Build Hook, preview secret, `302` redirect) via WP-CLI. |
-| `npm run wp:verify` | Runs `php -l` syntax checks and live `WPGraphQL` assertions against `http://localhost:8080/graphql`. |
-| `npm run wp:verify:be03` | Validates Mode B (`Caddyfile`, `docker-compose.prod.yml`) + live webhook dispatch, cooldown, Astro SSR `/preview`, and `302` redirect. |
-| `npm run wp:backup` | Exports `database.sql`, portable `content.wxr.xml`, and `uploads.tar.gz` into `wordpress/backups/`. |
+| `npm run local` | Starts local development server (`astro dev`) with automatic `.env` and WordPress/Seed detection. |
+| `npm run build` | Builds `89` static HTML pages (`dist/`), `@astrojs/netlify` SSR function, and Pagefind WASM index. |
+| `npm run verify` | Runs `npm run build`, Netlify pre-flight (`verify:netlify`), and 28-route live HTTP smoke test (`verify:local`). |
+| `node ./scripts/verify-contact-security.mjs` | Runs all 10 security & delivery assertions on the hardened contact form backend. |
+| `node ./scripts/sync-500px-sipno.mjs` | Refreshes the local `src/data/sipno-500px-snapshot.json` snapshot from 500px (`@Sipno`). |
+| `npm run netlify:dev` | Runs `npx netlify-cli dev` (`http://localhost:8888`) with Netlify Functions & headers. |
+| `npm run netlify:transfer` | Verifies the build and launches guided Netlify CLI deployment. |
 
 ---
 
@@ -63,23 +74,20 @@ npm run local
 
 ```text
 olon-502/
-├── docs/                                # Complete Lead-Architect & operational handbook suite (6 guides)
+├── docs/                                # Frontend, Backend, QA, Figma Sync, Contact Setup & Ops documentation
+├── netlify/functions/                   # csrf.mts, contact.mts, photos-500px.mts (Netlify Serverless Functions)
 ├── public/                              # favicon.svg & Netlify Forms static parser skeleton (__forms.html)
-├── scripts/                             # start-local.ps1, preview-dist.mjs, verify-netlify-ready.mjs, deploy-netlify.ps1
+├── scripts/                             # preview-dist.mjs, verify-contact-security.mjs, verify-netlify-ready.mjs, sync-500px-sipno.mjs
 ├── src/
-│   ├── components/                      # Header, Footer, EntryCard, CategoryPill, PoemAudioPlayer, SearchModal, Forms
-│   ├── layouts/                         # BaseLayout.astro (View Transitions, SEO, JSON-LD, zero-FOUC theme toggle)
-│   ├── lib/wp/                          # Typed WPGraphQL client, Zod schemas, Seed Studio fallback & SHA-256 Media Mirror
-│   ├── pages/                           # /, /about, /posts, /poems, /categories, /preview (SSR), /rss.xml, /robots.txt, /404
-│   └── styles/                          # tokens.css (Figma-mapped CSS custom properties) & global.css
-├── symbols-images-draft/                # Vectorized brand symbol draft sheets prepared for Chunk 7A UX art-direction
-├── wordpress/
-│   ├── docker-compose.yml               # 1-command local WordPress 6.7 + MariaDB + WP-CLI auto-bootstrap
-│   ├── graphql-queries.graphql          # Ready-to-run WPGraphQL queries for every entity, unified stream & preview
-│   ├── plugins/cms-502-core/            # Zero-dependency Poems CPT, Home/About meta, Studio UX & Netlify shutdown bridge
-│   ├── themes/cms-502-headless/         # Calm Gutenberg theme.json writing canvas & headless redirect router
-│   └── scripts/                         # bootstrap-wp.sh, package-zips.ps1, verify-graphql.ps1, backup/restore
-├── astro.config.mjs                     # Context-aware Astro 5 + @astrojs/netlify + @astrojs/sitemap
-├── netlify.toml                         # Schema-validated Netlify build, [dev], [template] & immutable CDN headers
+│   ├── components/                      # Header (Figma 104:1451 + #BREAD), RadialMenuDialog, OrbitalBackdrop, DoubleDiamondAbout, HardenedContactForm, OrbitalSearchExperience, symbols/
+│   ├── data/                            # Bilingual catalog, poems, about copy, and sipno-500px-snapshot.json
+│   ├── i18n/                            # el.json, en.json (165 paired keys), and static i18n runtime
+│   ├── layouts/                         # BaseLayout.astro (View Transitions, SEO, JSON-LD, zero-FOUC theme/locale)
+│   ├── lib/                             # fivehundredpx.ts, theme-transition.ts, wp/ (WPGraphQL client + Seed fallback)
+│   ├── pages/                           # /, /about, /poems, /publications, /other-arts, /other-arts/photography, /search, /contact, /posts, /categories, /preview
+│   └── styles/                          # tokens.css (1.2 Minor-Third 18px scale + glass tokens) & global.css
+├── wordpress/                           # Optional Headless WordPress Docker stack, cms-502-core plugin & cms-502-headless theme
+├── astro.config.mjs                     # Astro 5 + @astrojs/netlify + @astrojs/sitemap
+├── netlify.toml                         # Build config, security headers & immutable caching
 └── package.json
 ```

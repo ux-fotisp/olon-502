@@ -7,7 +7,15 @@
     "publications": "Publications",
     "otherArts": "Other Arts",
     "about": "About Me",
-    "search": "Search"
+    "search": "Search",
+    "contact": "Contact",
+    "back": "Back",
+    "photography": "Photography",
+    "music": "Music",
+    "posts": "Posts",
+    "categories": "Archive Years",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "titles": {
     "home": "ΩΛΟΝ 502 — Poems, Publications & Other Arts",
@@ -117,7 +125,17 @@
     "inspectPlate": "Inspect plate ↗",
     "crossRefs": "Cross-references:",
     "backMusic": "← Back to Other Arts · Music",
-    "backPhoto": "← Back to Other Arts · Photography"
+    "backPhoto": "← Back to Photography",
+    "openFullGallery": "Open Full Photography Page (500px · Sipno) →"
+  },
+  "photography": {
+    "eyebrow": "02 / Live 500px Collection · @Sipno",
+    "subtitle": "Complete photography archive synchronized from 500px.com/p/sipno with EXIF technical metadata, live search, category/camera filters, and full-frame inspection.",
+    "searchPlaceholder": "Filter by title, description, camera, lens, or location…",
+    "quickInspect": "Inspect EXIF",
+    "permalink": "Detail page →",
+    "view500px": "View on 500px ↗",
+    "empty": "No photographs match the selected filters."
   },
   "about": {
     "eyebrow": "01 / About Me · Double Diamond",
@@ -148,7 +166,10 @@
     "sending": "Sending…",
     "turnstileWait": "Complete human verification above to enable message submission.",
     "sentSuccess": "Your message has been delivered securely. Thank you.",
-    "errorGeneric": "Unable to send your message. Please check the fields and try again."
+    "errorGeneric": "Unable to send your message. Please check the fields and try again.",
+    "unlockChecklist": "Fill all mandatory fields (*) with a verified email to unlock submit.",
+    "readyHint": "✓ Mandatory fields & email verified — ready to submit.",
+    "emailInvalid": "Enter a valid email address (e.g. name@domain.com)."
   },
   "form": {
     "nameLabel": "01 / Name",

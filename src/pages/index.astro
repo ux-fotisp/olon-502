@@ -107,6 +107,19 @@ const homeJsonLd = {
   jsonLd={homeJsonLd}
 >
   <!-- 01 / Orbital Hero -->
+  <script is:inline>
+    (function () {
+      try {
+        var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!rm && window.scrollY <= 120) {
+          document.documentElement.classList.add('is-home-intro');
+          window.setTimeout(function () {
+            document.documentElement.classList.remove('is-home-intro');
+          }, 2550);
+        }
+      } catch (_) {}
+    })();
+  </script>
   <header id="hero" data-home-slot="hero">
     <div class="core">
       <div class="mono">
@@ -470,7 +483,7 @@ const homeJsonLd = {
     display: block;
     font-family: var(--font-primary);
     font-weight: 400;
-    font-size: clamp(1.9rem, calc(var(--R, 900px) * 0.068), 4rem);
+    font-size: clamp(var(--text-4xl), calc(var(--R, 900px) * 0.068), var(--text-6xl));
     line-height: 0.98;
     max-width: 100%;
   }
@@ -478,7 +491,7 @@ const homeJsonLd = {
   .hero-wp-headline {
     display: block;
     font-weight: 700;
-    font-size: clamp(0.95rem, calc(var(--R, 900px) * 0.02), 1.18rem);
+    font-size: clamp(var(--text-base), calc(var(--R, 900px) * 0.02), var(--text-lg));
     line-height: 1.25;
     max-width: 30ch;
     margin-inline: auto;
@@ -488,7 +501,7 @@ const homeJsonLd = {
     margin: 0;
     max-width: 36ch;
     color: var(--mute);
-    font-size: clamp(0.9rem, calc(var(--R, 900px) * 0.017), 1.05rem);
+    font-size: clamp(var(--text-sm), calc(var(--R, 900px) * 0.017), var(--text-base));
   }
 
   .ctas {
@@ -525,7 +538,7 @@ const homeJsonLd = {
   section.s h2 {
     font-family: var(--font-primary);
     font-weight: 700;
-    font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+    font-size: clamp(var(--text-2xl), 4.6vw, var(--text-4xl));
     line-height: 1.04;
     letter-spacing: -0.02em;
     margin: var(--space-2) 0 0;
@@ -562,7 +575,7 @@ const homeJsonLd = {
     color: var(--fg);
     cursor: pointer;
     font-family: var(--font-primary);
-    font-size: 0.76rem;
+    font-size: var(--text-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -699,7 +712,7 @@ const homeJsonLd = {
   .work h3 {
     font-family: var(--font-primary);
     font-weight: 700;
-    font-size: 1.35rem;
+    font-size: var(--text-xl);
     line-height: 1.24;
     margin: var(--space-4) 0 var(--space-2);
   }
@@ -717,7 +730,7 @@ const homeJsonLd = {
     margin: 0 auto 10px;
     max-width: 30ch;
     color: var(--mute);
-    font-size: 0.92rem;
+    font-size: var(--text-sm);
   }
 
   .cap {
@@ -824,7 +837,7 @@ const homeJsonLd = {
     cursor: pointer;
     font-family: var(--font-primary);
     font-weight: 700;
-    font-size: clamp(1.12rem, 2.2vw, 1.48rem);
+    font-size: clamp(var(--text-lg), 2.2vw, var(--text-xl));
   }
 
   .row button :global(svg) {
@@ -857,7 +870,7 @@ const homeJsonLd = {
     padding: 0 28px 26px 72px;
     color: inherit;
     font-family: var(--font-primary);
-    font-size: 0.96rem;
+    font-size: var(--text-base);
     line-height: 1.66;
   }
 
@@ -867,7 +880,7 @@ const homeJsonLd = {
 
   .row-inline-link {
     font-weight: 700;
-    font-size: 0.76rem;
+    font-size: var(--text-xs);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     text-decoration: underline;
@@ -930,7 +943,7 @@ const homeJsonLd = {
   }
 
   .j b {
-    font-size: clamp(1.08rem, 2.1vw, 1.48rem);
+    font-size: clamp(var(--text-lg), 2.1vw, var(--text-xl));
     line-height: 1.2;
     min-width: 0;
   }
@@ -975,7 +988,7 @@ const homeJsonLd = {
   }
 
   .state strong {
-    font-size: clamp(1.05rem, 2vw, 1.35rem);
+    font-size: clamp(var(--text-lg), 2vw, var(--text-xl));
   }
 
   .state .btn {

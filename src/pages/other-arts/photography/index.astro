@@ -1,0 +1,947 @@
+---
+import OrbitalGlyph from '../../../components/symbols/OrbitalGlyph.astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getSipnoArchive } from '../../../lib/fivehundredpx';
+
+const archive = await getSipnoArchive();
+const { profile, photos } = archive;
+
+const totalViews = photos.reduce((sum, p) => sum + p.viewCount, 0);
+const totalLikes = photos.reduce((sum, p) => sum + p.likeCount, 0);
+
+const categoryCounts = new Map<string, number>();
+const cameraCounts = new Map<string, number>();
+for (const photo of photos) {
+  const cat = photo.category || 'Uncategorized';
+  categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
+  if (photo.exif.camera) {
+    cameraCounts.set(photo.exif.camera, (cameraCounts.get(photo.exif.camera) ?? 0) + 1);
+  }
+}
+
+const topCategories = Array.from(categoryCounts.entries()).sort((a, b) => b[1] - a[1]);
+const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
+---
+
+<BaseLayout
+  title={`Photography · ${profile.displayName} (@${profile.username})`}
+  titleEl={`Φωτογραφία · ${profile.displayName} (@${profile.username})`}
+  description={profile.about || `Photography portfolio of @${profile.username} synchronized from 500px with full EXIF details.`}
+>
+  <div class="site-container photo-page" data-sipno-gallery-root>
+    <header class="profile-masthead frosted-panel">
+      <div class="profile-top">
+        <div class="profile-id">
+          {profile.avatarUrl && (
+            <img
+              src={profile.avatarUrl}
+              alt={`${profile.displayName} avatar`}
+              width="84"
+              height="84"
+              loading="eager"
+              decoding="async"
+              class="profile-avatar"
+            />
+          )}
+          <div>
+            <p class="mono eyebrow" data-i18n="photography.eyebrow">
+              02 / Ζωντανή Συλλογή 500px · @Sipno
+            </p>
+            <h1>
+              <span data-lang-en>Photography — {profile.displayName}</span>
+              <span data-lang-el>Φωτογραφία — {profile.displayName}</span>
+            </h1>
+            <p class="profile-meta mono">
+              <span>@{profile.username}</span>
+              {(profile.city || profile.country) && (
+                <span> · {[profile.city, profile.country].filter(Boolean).join(', ')}</span>
+              )}
+              <span> · {photos.length} frames</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="profile-actions">
+          <a
+            href={profile.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn solid"
+          >
+            500px.com/p/sipno ↗
+          </a>
+        </div>
+      </div>
+
+      {profile.about && (
+        <blockquote class="profile-bio">&ldquo;{profile.about}&rdquo;</blockquote>
+      )}
+
+      <p class="page-sub" data-i18n="photography.subtitle">
+        Πλήρης συλλογή φωτογραφιών από το προφίλ 500px.com/p/sipno με τεχνικά στοιχεία EXIF, αναζήτηση, φίλτρα κατηγορίας/κάμερας και προβολή υψηλής ανάλυσης.
+      </p>
+
+      <div class="stats-strip mono">
+        <span class="stat-pill">{photos.length} Photographs</span>
+        <span class="stat-pill">{totalViews.toLocaleString('en-US')} Views</span>
+        <span class="stat-pill">{totalLikes.toLocaleString('en-US')} Likes</span>
+        <span class="stat-pill">{topCategories.length} Categories</span>
+      </div>
+    </header>
+
+    <!-- Filter Controls -->
+    <section class="gallery-controls frosted-panel" aria-label="Filter photographs">
+      <div class="search-row">
+        <input
+          type="search"
+          id="sipno-filter-input"
+          class="filter-input"
+          data-i18n-placeholder="photography.searchPlaceholder"
+          placeholder="Αναζήτηση τίτλου, περιγραφής, κάμερας, φακού ή τοποθεσίας…"
+          aria-label="Filter photographs"
+        />
+        <span class="mono visible-count" id="sipno-visible-count">{photos.length} / {photos.length}</span>
+      </div>
+
+      <div class="chip-scroll" role="toolbar" aria-label="Filter by 500px category">
+        <button type="button" class="filter-chip is-selected" data-cat-filter="all" aria-pressed="true">
+          <span data-lang-en>All ({photos.length})</span>
+          <span data-lang-el>Όλες ({photos.length})</span>
+        </button>
+        {topCategories.map(([cat, count]) => (
+          <button type="button" class="filter-chip" data-cat-filter={cat} aria-pressed="false">
+            {cat} ({count})
+          </button>
+        ))}
+      </div>
+
+      {cameras.length > 0 && (
+        <div class="chip-scroll chip-scroll--cameras" role="toolbar" aria-label="Filter by camera EXIF">
+          <button type="button" class="filter-chip filter-chip--sm is-selected" data-cam-filter="all" aria-pressed="true">
+            All Cameras
+          </button>
+          {cameras.map(([cam, count]) => (
+            <button type="button" class="filter-chip filter-chip--sm" data-cam-filter={cam} aria-pressed="false">
+              {cam} ({count})
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <!-- Photography Gallery Grid -->
+    <section class="sipno-grid" id="sipno-grid" aria-label="500px Photography Gallery">
+      {photos.map((photo, idx) => {
+        const ratioStyle = `aspect-ratio: ${photo.width} / ${photo.height};`;
+        const quickExif = [
+          photo.exif.camera,
+          photo.exif.focalLength,
+          photo.exif.aperture,
+          photo.exif.shutterSpeed,
+          photo.exif.iso,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        const searchBlob = [
+          photo.title,
+          photo.description,
+          photo.category,
+          photo.location,
+          photo.exif.camera,
+          photo.exif.lens,
+          photo.exif.focalLength,
+          photo.exif.aperture,
+          photo.exif.shutterSpeed,
+          photo.exif.iso,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+
+        return (
+          <article
+            class="sipno-card frosted-panel"
+            data-photo-card
+            data-photo-idx={idx}
+            data-photo-id={photo.id}
+            data-category={photo.category || 'Uncategorized'}
+            data-camera={photo.exif.camera || ''}
+            data-search={searchBlob}
+            data-photo-json={JSON.stringify(photo)}
+          >
+            <button
+              type="button"
+              class="thumb-trigger"
+              data-inspect-photo={idx}
+              aria-label={`Inspect EXIF and preview for ${photo.title}`}
+            >
+              <div class="thumb-frame is-loading" style={ratioStyle}>
+                <img
+                  src={photo.urls.small}
+                  data-500px-id={photo.id}
+                  data-500px-size="small"
+                  alt={photo.title}
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </button>
+
+            <div class="card-body">
+              <div class="card-meta-top mono">
+                <span>
+                  {photo.category || '500px'} · {photo.year}
+                  {photo.location ? ` · ${photo.location}` : ''}
+                </span>
+                <OrbitalGlyph index={(idx * 3 + 5) % 20} class="card-glyph" />
+              </div>
+
+              <h2 class="card-title">
+                <a href={photo.uri}>{photo.title}</a>
+              </h2>
+
+              {photo.description && (
+                <p class="card-desc">{photo.description}</p>
+              )}
+
+              {quickExif && (
+                <p class="card-exif mono">{quickExif}</p>
+              )}
+
+              <div class="card-footer">
+                <button
+                  type="button"
+                  class="btn card-inspect-btn"
+                  data-inspect-photo={idx}
+                  data-i18n="photography.quickInspect"
+                >
+                  Επιθεώρηση EXIF
+                </button>
+                <a href={photo.uri} class="detail-link mono" data-i18n="photography.permalink">
+                  Σελίδα έργου →
+                </a>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </section>
+
+    <p id="sipno-empty-state" class="empty-msg" hidden data-i18n="photography.empty">
+      Δεν βρέθηκαν φωτογραφίες με αυτά τα φίλτρα.
+    </p>
+  </div>
+
+  <!-- High-Res Lightbox & Full EXIF Inspector Dialog -->
+  <dialog id="photo-inspector-dialog" class="inspector-dialog" aria-label="Photograph EXIF Inspector" aria-modal="true">
+    <div class="inspector-shell">
+      <div class="inspector-topbar">
+        <span class="mono inspector-counter" id="inspector-counter">1 / {photos.length}</span>
+        <div class="inspector-nav">
+          <button type="button" class="btn" id="inspector-prev" aria-label="Previous photo">←</button>
+          <button type="button" class="btn" id="inspector-next" aria-label="Next photo">→</button>
+          <button type="button" class="btn solid" id="inspector-close" aria-label="Close inspector">✕</button>
+        </div>
+      </div>
+
+      <div class="inspector-content">
+        <div class="inspector-media">
+          <img id="inspector-img" src="" alt="" decoding="async" />
+        </div>
+
+        <div class="inspector-meta">
+          <h2 id="inspector-title"></h2>
+          <p id="inspector-desc" class="inspector-desc" hidden></p>
+
+          <dl class="exif-grid" id="inspector-exif-list"></dl>
+
+          <div class="inspector-links">
+            <a id="inspector-permalink" href="/other-arts/photography" class="btn solid" data-i18n="photography.permalink">
+              Σελίδα έργου →
+            </a>
+            <a id="inspector-500px" href={profile.profileUrl} target="_blank" rel="noopener noreferrer" class="btn" data-i18n="photography.view500px">
+              Προβολή στο 500px ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<script>
+  import type { SipnoPhotoItem } from '../../../lib/fivehundredpx';
+
+  let liveArchivePromise: Promise<{ photos: SipnoPhotoItem[] } | null> | null = null;
+
+  function isUrlNearExpiry(urlStr: string): boolean {
+    try {
+      const u = new URL(urlStr);
+      const exp = Number(u.searchParams.get('expiry'));
+      if (!Number.isFinite(exp)) return false;
+      return exp - Math.floor(Date.now() / 1000) < 600;
+    } catch {
+      return false;
+    }
+  }
+
+  async function fetchFresh500px(): Promise<{ photos: SipnoPhotoItem[] } | null> {
+    if (!liveArchivePromise) {
+      liveArchivePromise = fetch('/.netlify/functions/photos-500px')
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+    }
+    return liveArchivePromise;
+  }
+
+  function initSipnoPhotographyPage() {
+    const root = document.querySelector<HTMLElement>('[data-sipno-gallery-root]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-photo-card]'));
+    const filterInput = document.getElementById('sipno-filter-input') as HTMLInputElement | null;
+    const countEl = document.getElementById('sipno-visible-count');
+    const emptyEl = document.getElementById('sipno-empty-state');
+    const catButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cat-filter]'));
+    const camButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-cam-filter]'));
+
+    const dialog = document.getElementById('photo-inspector-dialog') as HTMLDialogElement | null;
+    const imgEl = document.getElementById('inspector-img') as HTMLImageElement | null;
+    const titleEl = document.getElementById('inspector-title');
+    const descEl = document.getElementById('inspector-desc');
+    const exifEl = document.getElementById('inspector-exif-list');
+    const counterEl = document.getElementById('inspector-counter');
+    const prevBtn = document.getElementById('inspector-prev');
+    const nextBtn = document.getElementById('inspector-next');
+    const closeBtn = document.getElementById('inspector-close');
+    const permalinkEl = document.getElementById('inspector-permalink') as HTMLAnchorElement | null;
+    const extLinkEl = document.getElementById('inspector-500px') as HTMLAnchorElement | null;
+
+    const photoMap = new Map<string, SipnoPhotoItem>();
+    cards.forEach((card) => {
+      try {
+        const parsed = JSON.parse(card.dataset.photoJson || '{}') as SipnoPhotoItem;
+        if (parsed.id) photoMap.set(parsed.id, parsed);
+      } catch {
+        // Ignore malformed dataset
+      }
+    });
+
+    // Clear loading skeleton when each image decodes + auto-refresh if signed URL expired
+    const imgs = Array.from(root.querySelectorAll<HTMLImageElement>('img[data-500px-id]'));
+    const triggerRefresh = async () => {
+      const fresh = await fetchFresh500px();
+      if (!fresh?.photos) return;
+      const freshById = new Map(fresh.photos.map((p) => [p.id, p]));
+      imgs.forEach((img) => {
+        const id = img.dataset['500pxId'];
+        const size = (img.dataset['500pxSize'] as keyof SipnoPhotoItem['urls']) || 'small';
+        const match = id ? freshById.get(id) : undefined;
+        if (match?.urls?.[size]) {
+          img.src = match.urls[size];
+          photoMap.set(match.id, match);
+        }
+      });
+    };
+
+    let needsRefresh = false;
+    imgs.forEach((img) => {
+      if (isUrlNearExpiry(img.src)) needsRefresh = true;
+      const frame = img.closest('.thumb-frame');
+      if (img.complete && img.naturalWidth > 0) {
+        frame?.classList.remove('is-loading');
+      } else {
+        img.addEventListener('load', () => frame?.classList.remove('is-loading'), { once: true });
+        img.addEventListener(
+          'error',
+          () => {
+            frame?.classList.remove('is-loading');
+            void triggerRefresh();
+          },
+          { once: true },
+        );
+      }
+    });
+    if (needsRefresh) {
+      void triggerRefresh();
+    }
+
+    let activeCategory = 'all';
+    let activeCamera = 'all';
+    let query = '';
+    let activeInspectorIndex = 0;
+
+    const getVisibleCards = () => cards.filter((c) => !c.hidden);
+
+    const applyFilters = () => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const cat = card.dataset.category || 'Uncategorized';
+        const cam = card.dataset.camera || '';
+        const blob = card.dataset.search || '';
+        const okCat = activeCategory === 'all' || cat === activeCategory;
+        const okCam = activeCamera === 'all' || cam === activeCamera;
+        const okQuery = !query || blob.includes(query);
+        const show = okCat && okCam && okQuery;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      if (countEl) countEl.textContent = `${visible} / ${cards.length}`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    catButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.catFilter || 'all';
+        catButtons.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-selected', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        applyFilters();
+      });
+    });
+
+    camButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCamera = btn.dataset.camFilter || 'all';
+        camButtons.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-selected', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+        applyFilters();
+      });
+    });
+
+    filterInput?.addEventListener('input', () => {
+      query = filterInput.value.trim().toLowerCase();
+      applyFilters();
+    });
+
+    const renderInspector = (visiblePos: number) => {
+      const vis = getVisibleCards();
+      if (!dialog || vis.length === 0) return;
+
+      const wrapped = ((visiblePos % vis.length) + vis.length) % vis.length;
+      activeInspectorIndex = wrapped;
+      const card = vis[wrapped];
+      const id = card.dataset.photoId || '';
+      const photo = photoMap.get(id);
+      if (!photo) return;
+
+      if (counterEl) counterEl.textContent = `${wrapped + 1} / ${vis.length}`;
+      if (imgEl) {
+        imgEl.src = photo.urls.large || photo.urls.medium || photo.urls.small;
+        imgEl.alt = photo.title;
+        imgEl.width = photo.width;
+        imgEl.height = photo.height;
+      }
+      if (titleEl) titleEl.textContent = photo.title;
+
+      if (descEl) {
+        if (photo.description) {
+          descEl.textContent = photo.description;
+          descEl.hidden = false;
+        } else {
+          descEl.hidden = true;
+        }
+      }
+
+      if (permalinkEl) permalinkEl.href = photo.uri;
+      if (extLinkEl) extLinkEl.href = photo.externalUrl;
+
+      if (exifEl) {
+        const rows: Array<[string, string]> = [];
+        if (photo.exif.camera) rows.push(['Camera', photo.exif.camera]);
+        if (photo.exif.lens) rows.push(['Lens', photo.exif.lens]);
+        if (photo.exif.focalLength) rows.push(['Focal Length', photo.exif.focalLength]);
+        if (photo.exif.aperture) rows.push(['Aperture', photo.exif.aperture]);
+        if (photo.exif.shutterSpeed) rows.push(['Shutter Speed', photo.exif.shutterSpeed]);
+        if (photo.exif.iso) rows.push(['ISO', photo.exif.iso]);
+        if (photo.category) rows.push(['Category', photo.category]);
+        if (photo.location) rows.push(['Location', photo.location]);
+        if (photo.takenAt) rows.push(['Captured', photo.takenAt.slice(0, 10)]);
+        else if (photo.uploadedAt) rows.push(['Uploaded', photo.uploadedAt.slice(0, 10)]);
+        rows.push(['Dimensions', `${photo.width} × ${photo.height}`]);
+        if (photo.viewCount > 0) rows.push(['Views', photo.viewCount.toLocaleString('en-US')]);
+        if (photo.likeCount > 0) rows.push(['Likes', photo.likeCount.toLocaleString('en-US')]);
+        if (photo.pulseScore !== null) rows.push(['500px Pulse', String(photo.pulseScore)]);
+
+        exifEl.replaceChildren();
+        for (const [label, val] of rows) {
+          const item = document.createElement('div');
+          item.className = 'exif-row';
+          const dt = document.createElement('dt');
+          dt.className = 'mono';
+          dt.textContent = label;
+          const dd = document.createElement('dd');
+          dd.textContent = val;
+          item.append(dt, dd);
+          exifEl.append(item);
+        }
+      }
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-inspect-photo]').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const card = trigger.closest<HTMLElement>('[data-photo-card]');
+        const vis = getVisibleCards();
+        const pos = card ? Math.max(0, vis.indexOf(card)) : 0;
+        renderInspector(pos);
+        dialog?.showModal();
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => renderInspector(activeInspectorIndex - 1));
+    nextBtn?.addEventListener('click', () => renderInspector(activeInspectorIndex + 1));
+    closeBtn?.addEventListener('click', () => dialog?.close());
+
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    dialog?.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        renderInspector(activeInspectorIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        renderInspector(activeInspectorIndex + 1);
+      }
+    });
+  }
+
+  initSipnoPhotographyPage();
+  document.addEventListener('astro:page-load', initSipnoPhotographyPage);
+</script>
+
+<style>
+  .photo-page {
+    display: grid;
+    gap: var(--space-6);
+    max-width: 74rem;
+  }
+
+  .frosted-panel {
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    border-radius: 22px;
+  }
+
+  .profile-masthead {
+    padding: clamp(1.35rem, 3.5vw, 2.4rem);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .profile-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .profile-id {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .profile-avatar {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--fg);
+  }
+
+  .eyebrow {
+    margin: 0 0 var(--space-1);
+    color: var(--ink-muted);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-1);
+    font-weight: 400;
+    font-size: clamp(var(--text-3xl), 4.5vw, var(--text-5xl));
+    line-height: 1.06;
+  }
+
+  .profile-meta {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .profile-bio {
+    margin: 0;
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--fg);
+    font-style: italic;
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+  }
+
+  .page-sub {
+    margin: 0;
+    color: var(--mute);
+    max-width: 68ch;
+  }
+
+  .stats-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    padding: 0.25rem 0.78rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    color: var(--fg);
+  }
+
+  .gallery-controls {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .search-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--space-2);
+  }
+
+  .filter-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-primary);
+    font-size: var(--text-base);
+    color: var(--fg);
+    outline: none;
+  }
+
+  .visible-count {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .chip-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-chip {
+    appearance: none;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    color: var(--fg);
+    font-family: var(--font-primary);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
+  }
+
+  .filter-chip--sm {
+    font-size: var(--text-2xs);
+    padding: 0.22rem 0.7rem;
+  }
+
+  .filter-chip:hover {
+    border-color: var(--fg);
+  }
+
+  .filter-chip.is-selected {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .sipno-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    align-items: start;
+  }
+
+  .sipno-card {
+    overflow: hidden;
+    display: grid;
+    transition: border-color 0.3s var(--e), transform 0.3s var(--e);
+  }
+
+  .sipno-card:hover {
+    border-color: var(--fg);
+    transform: translateY(-2px);
+  }
+
+  .thumb-trigger {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: zoom-in;
+    width: 100%;
+    display: block;
+  }
+
+  .thumb-frame {
+    position: relative;
+    width: 100%;
+    max-height: 26rem;
+    overflow: hidden;
+    background: var(--surface-subtle);
+  }
+
+  .thumb-frame.is-loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    animation: photoShimmer 1.4s infinite;
+  }
+
+  @keyframes photoShimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  .thumb-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s var(--e);
+  }
+
+  .sipno-card:hover .thumb-frame img {
+    transform: scale(1.03);
+  }
+
+  .card-body {
+    padding: var(--space-4);
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .card-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .card-meta-top :global(.card-glyph) {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    flex: none;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    line-height: 1.2;
+  }
+
+  .card-title a {
+    text-decoration: none;
+  }
+
+  .card-title a:hover {
+    text-decoration: underline;
+  }
+
+  .card-desc {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .card-exif {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+    margin-top: var(--space-1);
+  }
+
+  .card-inspect-btn {
+    min-height: 2.15rem;
+    padding: 0 0.85rem;
+    font-size: var(--text-2xs);
+  }
+
+  .detail-link {
+    font-size: var(--text-xs);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .empty-msg {
+    text-align: center;
+    padding: var(--space-6);
+    color: var(--ink-muted);
+  }
+
+  /* EXIF Lightbox Modal */
+  .inspector-dialog {
+    width: min(94vw, 68rem);
+    max-width: none;
+    max-height: 92vh;
+    padding: 0;
+    border: 1px solid var(--fg);
+    border-radius: 22px;
+    background: var(--bg);
+    color: var(--fg);
+    overflow: hidden;
+  }
+
+  .inspector-dialog::backdrop {
+    background: rgba(14, 14, 14, 0.72);
+    backdrop-filter: blur(14px);
+  }
+
+  .inspector-shell {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    max-height: 92vh;
+  }
+
+  .inspector-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .inspector-nav {
+    display: flex;
+    gap: 8px;
+  }
+
+  .inspector-content {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    overflow: auto;
+  }
+
+  .inspector-media {
+    background: var(--surface-subtle);
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    min-height: 20rem;
+  }
+
+  .inspector-media img {
+    max-width: 100%;
+    max-height: 70vh;
+    width: auto;
+    height: auto;
+    border-radius: 10px;
+  }
+
+  .inspector-meta {
+    padding: var(--space-5);
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .inspector-meta h2 {
+    margin: 0;
+    font-size: var(--text-2xl);
+  }
+
+  .inspector-desc {
+    margin: 0;
+    color: var(--ink-secondary);
+  }
+
+  .exif-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 14px;
+    padding: var(--space-3);
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+  }
+
+  .exif-grid :global(.exif-row) {
+    display: grid;
+    gap: 2px;
+  }
+
+  .exif-grid :global(dt) {
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .exif-grid :global(dd) {
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .inspector-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 980px) {
+    .sipno-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .inspector-content {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sipno-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

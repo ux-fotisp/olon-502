@@ -429,7 +429,7 @@ const mobileSegments = [
     border: 1px solid var(--frosted-card-border);
     color: var(--fg);
     font-family: var(--font-primary);
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
     font-weight: 700;
     cursor: pointer;
     transition:
@@ -470,7 +470,7 @@ const mobileSegments = [
     -webkit-backdrop-filter: var(--frosted-blur);
     border: 1px solid var(--frosted-card-border);
     color: var(--fg);
-    font-size: 1rem;
+    font-size: var(--text-base);
     cursor: pointer;
     display: grid;
     place-items: center;
@@ -540,7 +540,7 @@ const mobileSegments = [
 
   .dd-card-heading {
     margin: 0;
-    font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+    font-size: clamp(var(--text-xl), 2.5vw, var(--text-2xl));
     font-weight: 700;
     line-height: 1.2;
   }

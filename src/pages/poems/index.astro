@@ -151,8 +151,8 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
   h1 {
     margin: 0 0 var(--space-2);
     font-weight: 400;
-    font-size: clamp(2.4rem, 6.5vw, 4rem);
-    line-height: 1.04;
+    font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
+    line-height: 1.06;
   }
 
   .archive-subtitle {
@@ -174,7 +174,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
     border: 1px solid var(--glass-border);
     color: var(--fg);
     font-family: var(--font-primary);
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     min-height: 36px;
     padding: 0 16px;
     border-radius: 999px;

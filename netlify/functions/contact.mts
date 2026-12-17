@@ -65,7 +65,7 @@ const ContactPayloadSchema = z.object({
   email: z.string().trim().max(254).regex(EMAIL_RFC_REGEX),
   subject: z.enum(ALLOWED_SUBJECTS),
   message: z.string().trim().min(10).max(2500),
-  turnstileToken: z.string().trim().min(1).max(2048),
+  turnstileToken: z.string().trim().max(2048).optional().default(''),
 });
 
 function defaultGetEnv(key: string): string | undefined {
@@ -345,27 +345,35 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    // 6. Server-side Cloudflare Turnstile siteverify
+    // 6. Server-side Cloudflare Turnstile siteverify (when TURNSTILE_SECRET_KEY is configured)
     const turnstileSecret = getEnv('TURNSTILE_SECRET_KEY');
-    if (!turnstileSecret) {
-      return jsonResponse(500, { ok: false, code: 'MISCONFIGURED', message: { en: 'Verification unavailable.', el: 'Η επαλήθευση δεν είναι διαθέσιμη.' } });
-    }
-
-    const turnstileOk = await verifyTurnstile({
-      secret: turnstileSecret,
-      token: parsed.data.turnstileToken,
-      remoteIp: clientIp,
-    });
-
-    if (!turnstileOk) {
-      return jsonResponse(400, {
-        ok: false,
-        code: 'TURNSTILE_FAILED',
-        message: {
-          en: 'Human verification failed. Please retry the Turnstile check.',
-          el: 'Η επαλήθευση ανθρώπου απέτυχε. Δοκιμάστε ξανά.',
-        },
+    if (turnstileSecret) {
+      if (!parsed.data.turnstileToken || parsed.data.turnstileToken === 'no-widget-configured') {
+        return jsonResponse(400, {
+          ok: false,
+          code: 'TURNSTILE_FAILED',
+          message: {
+            en: 'Human verification failed. Please retry the Turnstile check.',
+            el: 'Η επαλήθευση ανθρώπου απέτυχε. Δοκιμάστε ξανά.',
+          },
+        });
+      }
+      const turnstileOk = await verifyTurnstile({
+        secret: turnstileSecret,
+        token: parsed.data.turnstileToken,
+        remoteIp: clientIp,
       });
+
+      if (!turnstileOk) {
+        return jsonResponse(400, {
+          ok: false,
+          code: 'TURNSTILE_FAILED',
+          message: {
+            en: 'Human verification failed. Please retry the Turnstile check.',
+            el: 'Η επαλήθευση ανθρώπου απέτυχε. Δοκιμάστε ξανά.',
+          },
+        });
+      }
     }
 
     // 7. Locked recipient + sanitized transactional email delivery

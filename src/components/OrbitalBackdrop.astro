@@ -3,6 +3,18 @@ import { LOGO_PATH, ORBITAL_CENTER, ORBITAL_SYMBOLS } from '../data/orbital-symb
 
 const C = ORBITAL_CENTER;
 const cardinalAngles = [0, 90, 180, 270];
+
+// Deterministic outer celestial particles orbiting outside r=1093 (radii 1148..1390)
+const externalParticles = Array.from({ length: 36 }, (_, i) => {
+  const angleDeg = (i * 137.508 + 11) % 360;
+  const rad = (angleDeg * Math.PI) / 180;
+  const radius = 1148 + ((i * 53) % 242);
+  const cx = Number((C + radius * Math.cos(rad)).toFixed(1));
+  const cy = Number((C + radius * Math.sin(rad)).toFixed(1));
+  const size = 2.6 + (i % 4) * 1.1;
+  const hollow = i % 5 === 0;
+  return { cx, cy, size, hollow };
+});
 ---
 
 <div id="orbits" aria-hidden="true" transition:persist="olon-orbits">
@@ -13,21 +25,46 @@ const cardinalAngles = [0, 90, 180, 270];
       </g>
       <g class="rd">
         <circle
-          class="dots"
-          cx={C}
-          cy={C}
-          r="1093"
-          stroke-width="7"
-          stroke-dasharray=".1 27.4"
-        />
-        <circle
-          class="dots"
+          class="dots rd-inner"
           cx={C}
           cy={C}
           r="732"
           stroke-width="7"
           stroke-dasharray=".1 20.3"
         />
+        <circle
+          class="rd-mid-hairline"
+          cx={C}
+          cy={C}
+          r="912"
+          fill="none"
+          stroke="var(--fg)"
+          stroke-width="1.6"
+          stroke-dasharray="4 14"
+        />
+        <circle
+          class="dots rd-outer"
+          cx={C}
+          cy={C}
+          r="1093"
+          stroke-width="7"
+          stroke-dasharray=".1 27.4"
+        />
+      </g>
+      <g class="rp" aria-hidden="true">
+        {
+          externalParticles.map((p) => (
+            <circle
+              class="ext-particle"
+              cx={p.cx}
+              cy={p.cy}
+              r={p.size}
+              fill={p.hollow ? 'none' : 'var(--fg)'}
+              stroke={p.hollow ? 'var(--fg)' : 'none'}
+              stroke-width={p.hollow ? '2' : undefined}
+            />
+          ))
+        }
       </g>
       <g class="ra">
         {
@@ -55,7 +92,7 @@ const cardinalAngles = [0, 90, 180, 270];
         {
           ORBITAL_SYMBOLS.map(([d, x, y], i) => (
             <g transform={`translate(${x} ${y})`}>
-              <path class="sym" data-i={i} fill-rule="evenodd" d={d} />
+              <path class="sym" data-i={i} style={`--sym-i:${i};`} fill-rule="evenodd" d={d} />
             </g>
           ))
         }
@@ -67,21 +104,36 @@ const cardinalAngles = [0, 90, 180, 270];
     <svg viewBox="0 0 2687 2687">
       <g class="rd">
         <circle
-          class="dots"
-          cx={C}
-          cy={C}
-          r="1093"
-          stroke-width="7"
-          stroke-dasharray=".1 27.4"
-        />
-        <circle
-          class="dots"
+          class="dots rd-inner"
           cx={C}
           cy={C}
           r="732"
           stroke-width="7"
           stroke-dasharray=".1 20.3"
         />
+        <circle
+          class="dots rd-outer"
+          cx={C}
+          cy={C}
+          r="1093"
+          stroke-width="7"
+          stroke-dasharray=".1 27.4"
+        />
+      </g>
+      <g class="rp" aria-hidden="true">
+        {
+          externalParticles.map((p) => (
+            <circle
+              class="ext-particle"
+              cx={p.cx}
+              cy={p.cy}
+              r={p.size}
+              fill={p.hollow ? 'none' : 'var(--fg)'}
+              stroke={p.hollow ? 'var(--fg)' : 'none'}
+              stroke-width={p.hollow ? '2' : undefined}
+            />
+          ))
+        }
       </g>
       <g class="ra">
         {
@@ -124,6 +176,7 @@ const cardinalAngles = [0, 90, 180, 270];
   declare global {
     interface Window {
       __olonOrbitsInitialized?: boolean;
+      __olonIntroTimer?: number;
     }
   }
 
@@ -151,6 +204,8 @@ const cardinalAngles = [0, 90, 180, 270];
     let hot = -1;
     let glideUntil = 0;
 
+    const sel = Array.from(rA.querySelectorAll<SVGPathElement>('.sym'));
+
     let curX = 0.5;
     let curY = 0.5;
     let curS = 1;
@@ -158,7 +213,20 @@ const cardinalAngles = [0, 90, 180, 270];
     let curOpB = 0;
     let hasInitPos = false;
 
-    const sel = Array.from(rA.querySelectorAll<SVGPathElement>('.sym'));
+    function triggerHomeTimeline() {
+      const heroEl = document.getElementById('hero');
+      if (window.__olonIntroTimer) {
+        window.clearTimeout(window.__olonIntroTimer);
+      }
+      if (!heroEl || rm.matches || window.scrollY > 120) {
+        document.documentElement.classList.remove('is-home-intro');
+        return;
+      }
+      document.documentElement.classList.add('is-home-intro');
+      window.__olonIntroTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove('is-home-intro');
+      }, 2480);
+    }
 
     function setHot(i: number) {
       if (i === hot) return;
@@ -212,6 +280,7 @@ const cardinalAngles = [0, 90, 180, 270];
 
     function bindPageControls() {
       computeLayout();
+      triggerHomeTimeline();
       setHot(-1);
       focus = 0;
       glideUntil = performance.now() + 450;
@@ -351,9 +420,11 @@ const cardinalAngles = [0, 90, 180, 270];
         el.style.transform = `translate(${x * vw - R / 2}px, ${curY * vh - R / 2}px) scale(${curS})`;
         el.style.opacity = String(op);
         const rot = s * (t * 1.5 + scrub + fEase) + drag;
+        const slowExtRot = -s * (t * 0.55 + scrub * 0.16) + drag * 0.35;
         el.querySelector('.rs')?.setAttribute('transform', `rotate(${rot} ${C} ${C})`);
         el.querySelector('.rd')?.setAttribute('transform', `rotate(${-rot * 0.5} ${C} ${C})`);
         el.querySelector('.ra')?.setAttribute('transform', `rotate(${s * (scrub * 0.25)} ${C} ${C})`);
+        el.querySelector('.rp')?.setAttribute('transform', `rotate(${slowExtRot} ${C} ${C})`);
       }
 
       const phiGroup = rA?.querySelector<SVGGElement>('.phi');
@@ -425,6 +496,14 @@ const cardinalAngles = [0, 90, 180, 270];
     stroke-linecap: round;
   }
 
+  .rd-mid-hairline {
+    opacity: 0.28;
+  }
+
+  .ext-particle {
+    opacity: 0.48;
+  }
+
   .sym {
     fill: var(--fg);
     transform-box: fill-box;
@@ -443,5 +522,112 @@ const cardinalAngles = [0, 90, 180, 270];
   #orbits .sym.twin {
     scale: 1.25;
     opacity: 1 !important;
+  }
+
+  /* ========================================================================
+     4-Stage WOW Above-the-Fold Entry Timeline (`html.is-home-intro`)
+     1) Circles -> 2) External particles -> 3) Symbols -> 4) Hero elements
+     ======================================================================== */
+  @keyframes wowCircleInsert {
+    from {
+      opacity: 0;
+      transform: scale(0.76);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes wowParticlesInsert {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes wowSymbolBloom {
+    from {
+      opacity: 0;
+      scale: 0.22;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+
+  @keyframes wowElementReveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  html.is-home-intro #rA .rd-inner {
+    transform-origin: 1343.5px 1343.5px;
+    animation: wowCircleInsert 640ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
+  }
+
+  html.is-home-intro #rA .rd-mid-hairline {
+    transform-origin: 1343.5px 1343.5px;
+    animation: wowCircleInsert 640ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+  }
+
+  html.is-home-intro #rA .rd-outer {
+    transform-origin: 1343.5px 1343.5px;
+    animation: wowCircleInsert 680ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+  }
+
+  html.is-home-intro #rA .rp,
+  html.is-home-intro #rA .ra {
+    transform-origin: 1343.5px 1343.5px;
+    animation: wowParticlesInsert 760ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both;
+  }
+
+  html.is-home-intro #rA .rs .sym {
+    animation: wowSymbolBloom 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(960ms + var(--sym-i, 0) * 14ms);
+  }
+
+  html.is-home-intro #rA .phi {
+    transform-origin: 1343.5px 1343.5px;
+    animation: wowElementReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms both;
+  }
+
+  html.is-home-intro [data-orbital-header] {
+    animation: wowElementReveal 540ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms both;
+  }
+
+  html.is-home-intro #hero .core > .mono {
+    animation: wowElementReveal 520ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms both;
+  }
+
+  html.is-home-intro #hero h1 {
+    animation: wowElementReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 1680ms both;
+  }
+
+  html.is-home-intro #hero .hero-sub {
+    animation: wowElementReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 1830ms both;
+  }
+
+  html.is-home-intro #hero .ctas,
+  html.is-home-intro #hero .hint {
+    animation: wowElementReveal 560ms cubic-bezier(0.22, 1, 0.36, 1) 1980ms both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.is-home-intro * {
+      animation-delay: 0ms !important;
+      animation-duration: 1ms !important;
+    }
   }
 </style>

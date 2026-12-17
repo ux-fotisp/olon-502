@@ -91,9 +91,10 @@ function resolveStaticFile(urlPathname) {
 
 const server = http.createServer(async (req, res) => {
   const reqUrl = req.url || '/';
+  const cleanUrl = reqUrl.split('?')[0];
 
   // Local preview emulation for GET /.netlify/functions/csrf
-  if (reqUrl.split('?')[0] === '/.netlify/functions/csrf') {
+  if (cleanUrl === '/.netlify/functions/csrf' && req.method === 'GET') {
     const token = `preview-local-csrf.${Date.now()}`;
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
@@ -102,6 +103,96 @@ const server = http.createServer(async (req, res) => {
       'Set-Cookie': `wlon_csrf=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600`,
     });
     res.end(JSON.stringify({ csrfToken: token, issuedAt: Date.now() }));
+    return;
+  }
+
+  // Local preview emulation for POST /.netlify/functions/contact
+  if (cleanUrl === '/.netlify/functions/contact' && req.method === 'POST') {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    try {
+      const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      const nameOk = String(data.name || '').trim().length >= 2;
+      const emailOk = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(
+        String(data.email || '').trim(),
+      );
+      const subjectOk = ['General', 'Exhibition', 'Licensing', 'Collaboration'].includes(
+        String(data.subject || ''),
+      );
+      const messageOk = String(data.message || '').trim().length >= 10;
+      const hpEmpty = !String(data.website_url || '').trim();
+      const valid = nameOk && emailOk && subjectOk && messageOk && hpEmpty;
+      if (!valid) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(
+          JSON.stringify({
+            ok: false,
+            failed: { nameOk, emailOk, subjectOk, messageOk, hpEmpty },
+            message: {
+              en: 'Please fill mandatory fields with a verified email.',
+              el: 'Συμπληρώστε όλα τα υποχρεωτικά πεδία με έγκυρο email.',
+            },
+          }),
+        );
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(
+        JSON.stringify({
+          ok: true,
+          message: {
+            en: 'Your message has been delivered securely. Thank you.',
+            el: 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.',
+          },
+        }),
+      );
+    } catch {
+      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false }));
+    }
+    return;
+  }
+
+  // Local preview emulation for GET /.netlify/functions/photos-500px
+  if (cleanUrl === '/.netlify/functions/photos-500px' && req.method === 'GET') {
+    try {
+      const { fetchSipnoFrom500pxGraphQL } = await import('../src/lib/fivehundredpx.ts');
+      const liveArchive = await fetchSipnoFrom500pxGraphQL('sipno');
+      res.writeHead(200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.end(JSON.stringify(liveArchive));
+    } catch {
+      try {
+        const snapPath = path.resolve(process.cwd(), 'src/data/sipno-500px-snapshot.json');
+        const snapJson = await readFile(snapPath, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(snapJson);
+      } catch {
+        res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: '500px unavailable' }));
+      }
+    }
+    return;
+  }
+
+  // Local preview emulation for POST /__forms.html (Home ReaderSubscribeForm)
+  if (cleanUrl === '/__forms.html' && req.method === 'POST') {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const params = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+    const emailOk = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(
+      String(params.get('email') || '').trim(),
+    );
+    const valid =
+      String(params.get('name') || '').trim().length >= 2 &&
+      emailOk &&
+      String(params.get('note') || '').trim().length >= 4 &&
+      !String(params.get('bot-field') || '').trim();
+    res.writeHead(valid ? 200 : 400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(valid ? 'OK' : 'Validation Error');
     return;
   }
 
@@ -158,6 +249,8 @@ if (isSmokeTest) {
       { path: '/publications/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
       { path: '/publications/gama-to-amvourgo-kai-erotepsou', expectStatus: 200, expectMatch: 'Αμβούργο' },
       { path: '/other-arts', expectStatus: 200, expectMatch: 'Άλλες Τέχνες' },
+      { path: '/other-arts/photography', expectStatus: 200, expectMatch: '500px.com/p/sipno' },
+      { path: '/other-arts/photography/under-urban-sky-h0qo8', expectStatus: 200, expectMatch: 'Canon EOS 600D' },
       { path: '/other-arts/music/nocturne-for-wet-limestone', expectStatus: 200, expectMatch: 'Nocturne for Wet Limestone' },
       { path: '/other-arts/photography/athens-sodium-rain', expectStatus: 200, expectMatch: 'Athens Sodium Rain' },
       { path: '/contact', expectStatus: 200, expectMatch: 'Επικοινωνήστε' },

@@ -109,7 +109,12 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
   </head>
   <body>
     <OrbitalBackdrop />
-    <Header site={site} currentPath={Astro.url.pathname} />
+    <Header
+      site={site}
+      currentPath={Astro.url.pathname}
+      pageTitleEn={title}
+      pageTitleEl={titleEl}
+    />
     <main
       id="main-content"
       class:list={['page-main', { 'page-main--flush': flushMain }]}

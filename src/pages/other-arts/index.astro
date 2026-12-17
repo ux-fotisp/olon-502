@@ -2,11 +2,14 @@
 import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
 import {
   MUSIC_CATALOG,
-  PHOTOGRAPHY_CATALOG,
   getPoemFromCatalog,
   getPublicationFromCatalog,
 } from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSipnoArchive } from '../../lib/fivehundredpx';
+
+const sipnoArchive = await getSipnoArchive();
+const featuredPhotos = sipnoArchive.photos.slice(0, 6);
 ---
 
 <BaseLayout
@@ -30,7 +33,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         </a>
         <a href="#photography" class="glass-anchor-pill">
           <span aria-hidden="true">#</span>
-          <span data-i18n="anchors.photography">Photography ({PHOTOGRAPHY_CATALOG.length})</span>
+          <span>
+            <span data-lang-en>Photography ({sipnoArchive.photos.length})</span>
+            <span data-lang-el>Φωτογραφία ({sipnoArchive.photos.length})</span>
+          </span>
+        </a>
+        <a href="/other-arts/photography" class="glass-anchor-pill">
+          <span data-i18n="otherArts.openFullGallery">Open Full Photography Page (500px · Sipno) →</span>
         </a>
       </nav>
     </header>
@@ -132,83 +141,91 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
     </section>
 
-    <!-- Section 2: Complete Photography Catalog -->
+    <!-- Section 2: Custom 500px Photography (@Sipno) Preview + Full Page CTA -->
     <section id="photography" class="arts-section" aria-labelledby="photography-heading">
       <div class="section-head reading-column">
         <span class="mono section-eyebrow" data-i18n="otherArts.photoEyebrow">02 / Archival Plates</span>
         <h2 id="photography-heading" data-i18n="otherArts.photoTitle">Photography</h2>
-        <p class="section-desc" data-i18n="otherArts.photoDesc">
-          Complete series of monochrome plates exposed alongside our written rooms.
+        <p class="section-desc" data-i18n="photography.subtitle">
+          Complete photography archive synchronized from 500px.com/p/sipno with EXIF technical metadata and full-frame inspection.
         </p>
+        <div class="photo-hub-cta">
+          <a href="/other-arts/photography" class="btn solid" data-i18n="otherArts.openFullGallery">
+            Open Full Photography Page (500px · Sipno) →
+          </a>
+          <a
+            href={sipnoArchive.profile.profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn"
+          >
+            500px.com/p/sipno ↗
+          </a>
+        </div>
       </div>
 
       <div class="photo-grid">
-        {PHOTOGRAPHY_CATALOG.map((plate, index) => (
-          <article class="glass-work-card photo-card" id={`photo-${plate.slug}`}>
-            <a href={plate.uri} class="photo-frame">
-              <img
-                src={plate.imageUrl}
-                alt={plate.title.en}
-                width={plate.width}
-                height={plate.height}
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
+        {featuredPhotos.map((plate, index) => {
+          const exifSummary = [
+            plate.exif.camera,
+            plate.exif.focalLength,
+            plate.exif.aperture,
+            plate.exif.shutterSpeed,
+            plate.exif.iso,
+          ]
+            .filter(Boolean)
+            .join(' · ');
 
-            <div class="photo-meta">
-              <div class="photo-top">
-                <span class="mono meta-line" data-lang-en>
-                  Plate 0{index + 1} · {plate.year} · {plate.location.en}
-                </span>
-                <span class="mono meta-line" data-lang-el>
-                  Πλάκα 0{index + 1} · {plate.year} · {plate.location.el}
-                </span>
-                <OrbitalGlyph index={plate.symbolIndex} class="small-glyph" />
+          return (
+            <article class="glass-work-card photo-card" id={`photo-${plate.slug}`}>
+              <a href={plate.uri} class="photo-frame" style={`aspect-ratio: ${plate.width} / ${plate.height};`}>
+                <img
+                  src={plate.urls.small}
+                  data-500px-id={plate.id}
+                  data-500px-size="small"
+                  alt={plate.title}
+                  width={plate.width}
+                  height={plate.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
+
+              <div class="photo-meta">
+                <div class="photo-top">
+                  <span class="mono meta-line">
+                    0{index + 1} · {plate.year}
+                    {plate.category ? ` · ${plate.category}` : ''}
+                    {plate.location ? ` · ${plate.location}` : ''}
+                  </span>
+                  <OrbitalGlyph index={(index * 3 + 5) % 20} class="small-glyph" />
+                </div>
+
+                <h3>
+                  <a href={plate.uri}>{plate.title}</a>
+                </h3>
+
+                {exifSummary && <p class="plate-medium mono">{exifSummary}</p>}
+                {plate.description && <p class="plate-note">{plate.description}</p>}
+
+                <div class="cross-refs">
+                  <a href={plate.uri} class="ref-pill ref-pill--strong" data-i18n="otherArts.inspectPlate">
+                    Inspect plate ↗
+                  </a>
+                  <a
+                    href={plate.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="ref-pill"
+                    data-i18n="photography.view500px"
+                  >
+                    View on 500px ↗
+                  </a>
+                </div>
               </div>
-
-              <h3>
-                <a href={plate.uri}>
-                  <span data-lang-en>{plate.title.en}</span>
-                  <span data-lang-el>{plate.title.el}</span>
-                </a>
-              </h3>
-
-              <p class="plate-medium" data-lang-en>{plate.medium.en} · {plate.cameraSpec}</p>
-              <p class="plate-medium" data-lang-el>{plate.medium.el} · {plate.cameraSpec}</p>
-              <p class="plate-note" data-lang-en>{plate.plateNote.en}</p>
-              <p class="plate-note" data-lang-el>{plate.plateNote.el}</p>
-
-              <div class="cross-refs">
-                {plate.relatedPoemSlugs.map((slug) => {
-                  const poem = getPoemFromCatalog(slug);
-                  return (
-                    poem && (
-                      <a href={poem.uri} class="ref-pill">
-                        <span data-lang-en>Poem: {poem.title.en}</span>
-                        <span data-lang-el>Ποίημα: {poem.title.el}</span>
-                      </a>
-                    )
-                  );
-                })}
-                {plate.relatedMusicSlugs.map((slug) => {
-                  const m = MUSIC_CATALOG.find((item) => item.slug === slug);
-                  return (
-                    m && (
-                      <a href={m.uri} class="ref-pill">
-                        <span data-lang-en>Music: {m.title.en}</span>
-                        <span data-lang-el>Μουσική: {m.title.el}</span>
-                      </a>
-                    )
-                  );
-                })}
-                <a href={plate.uri} class="ref-pill ref-pill--strong" data-i18n="otherArts.inspectPlate">
-                  Inspect plate ↗
-                </a>
-              </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </section>
   </div>
@@ -296,8 +313,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   h1 {
     margin: 0 0 var(--space-3);
     font-weight: 400;
-    font-size: clamp(2.4rem, 6vw, 4rem);
-    line-height: 1.04;
+    font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
+    line-height: 1.06;
   }
 
   .arts-lead {
@@ -327,7 +344,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   .section-head h2 {
     margin: 0 0 var(--space-2);
-    font-size: clamp(1.7rem, 4vw, 2.45rem);
+    font-size: clamp(var(--text-2xl), 4vw, var(--text-3xl));
     font-weight: 400;
     line-height: 1.12;
   }
@@ -335,6 +352,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   .section-desc {
     margin: 0;
     color: var(--mute);
+  }
+
+  .photo-hub-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: var(--space-3);
   }
 
   .works-stack {
@@ -400,7 +424,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   .glass-work-card h3 {
     margin: 0 0 0.4rem;
-    font-size: clamp(1.25rem, 2.5vw, 1.58rem);
+    font-size: clamp(var(--text-xl), 2.5vw, var(--text-2xl));
     font-weight: 700;
     line-height: 1.22;
   }
@@ -505,7 +529,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 
   .plate-medium {
     margin: 0;
-    font-size: 0.9rem;
+    font-size: var(--text-sm);
     color: var(--ink-muted);
   }
 
@@ -535,7 +559,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--surface-subtle);
-    font-size: 0.88rem;
+    font-size: var(--text-sm);
     text-decoration: none;
     transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
   }

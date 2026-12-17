@@ -28,6 +28,7 @@ const countId = `${idPrefix}-meter-count`;
 const nameId = `${idPrefix}-name`;
 const emailId = `${idPrefix}-email`;
 const noteId = `${idPrefix}-note`;
+const emailHintId = `${idPrefix}-email-hint`;
 ---
 
 <div class="dispatch-block" data-dispatch-root>
@@ -62,6 +63,7 @@ const noteId = `${idPrefix}-note`;
     netlify-honeypot="bot-field"
     class="form"
     id={formId}
+    novalidate
     data-dispatch-form
   >
     <input type="hidden" name="form-name" value="quiet-dispatch" />
@@ -73,11 +75,16 @@ const noteId = `${idPrefix}-note`;
     </p>
 
     <label for={nameId}>
-      <span class="mono" data-i18n="form.nameLabel">01 / Name</span>
+      <span class="mono">
+        <span data-i18n="form.nameLabel">01 / Όνομα</span>
+        <span class="req-star" aria-hidden="true">*</span>
+      </span>
       <input
         type="text"
         id={nameId}
         name="name"
+        required
+        minlength="2"
         placeholder="Your name"
         data-i18n-placeholder="form.namePlaceholder"
         autocomplete="name"
@@ -86,25 +93,40 @@ const noteId = `${idPrefix}-note`;
     </label>
 
     <label for={emailId}>
-      <span class="mono" data-i18n="form.emailLabel">02 / Email</span>
+      <span class="mono email-label-row">
+        <span>
+          <span data-i18n="form.emailLabel">02 / Email</span>
+          <span class="req-star" aria-hidden="true">*</span>
+        </span>
+        <span class="email-badge" data-dispatch-email-badge></span>
+      </span>
       <input
         type="email"
         id={emailId}
         name="email"
         required
+        aria-describedby={emailHintId}
         placeholder="you@example.com"
         data-i18n-placeholder="form.emailPlaceholder"
         autocomplete="email"
         data-meter-input="short"
       />
+      <span id={emailHintId} class="dispatch-error-hint" data-dispatch-email-hint hidden data-i18n="contact.emailInvalid">
+        Εισαγάγετε έγκυρη διεύθυνση email (π.χ. name@domain.gr).
+      </span>
     </label>
 
     <label for={noteId}>
-      <span class="mono" data-i18n="form.noteLabel">03 / Note or Inquiry</span>
+      <span class="mono">
+        <span data-i18n="form.noteLabel">03 / Μήνυμα ή Πρόταση</span>
+        <span class="req-star" aria-hidden="true">*</span>
+      </span>
       <input
         type="text"
         id={noteId}
         name="note"
+        required
+        minlength="4"
         placeholder="What are you working on or reading?"
         data-i18n-placeholder="form.notePlaceholder"
         data-meter-input="long"
@@ -125,10 +147,19 @@ const noteId = `${idPrefix}-note`;
       </div>
 
       <div class="send-meta">
-        <button type="submit" class="btn solid" data-i18n="form.submit">Send dispatch ↗</button>
+        <button
+          type="submit"
+          class="btn dispatch-submit-btn"
+          disabled
+          data-ready="false"
+          data-dispatch-submit
+        >
+          <span aria-hidden="true" data-dispatch-lock>🔒</span>
+          <span data-i18n="form.submit" data-dispatch-submit-text>Send dispatch ↗</span>
+        </button>
         <p class="mono meter-status" id={countId} data-meter-status>[00/40 symbols lit]</p>
         <p class="mono form-feedback" id={feedbackId} data-dispatch-feedback data-i18n="form.metaTag" role="status" aria-live="polite">
-          [Netlify Forms · quiet-dispatch]
+          [Ασφαλής Αλληλογραφία · ΩΛΟΝ]
         </p>
       </div>
     </div>
@@ -136,53 +167,119 @@ const noteId = `${idPrefix}-note`;
 </div>
 
 <script>
+  const EMAIL_DISPATCH_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
   function initDispatchForms() {
     document.querySelectorAll<HTMLElement>('[data-dispatch-root]').forEach((root) => {
       const form = root.querySelector<HTMLFormElement>('[data-dispatch-form]');
       const feedback = root.querySelector<HTMLElement>('[data-dispatch-feedback]');
       const statusEl = root.querySelector<HTMLElement>('[data-meter-status]');
+      const submitBtn = root.querySelector<HTMLButtonElement>('[data-dispatch-submit]');
+      const lockIcon = root.querySelector<HTMLElement>('[data-dispatch-lock]');
+      const submitText = root.querySelector<HTMLElement>('[data-dispatch-submit-text]');
+      const nameInput = root.querySelector<HTMLInputElement>('input[name="name"]');
+      const emailInput = root.querySelector<HTMLInputElement>('input[name="email"]');
+      const noteInput = root.querySelector<HTMLInputElement>('input[name="note"]');
+      const emailBadge = root.querySelector<HTMLElement>('[data-dispatch-email-badge]');
+      const emailHint = root.querySelector<HTMLElement>('[data-dispatch-email-hint]');
       const inputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-meter-input]'));
       const syms = Array.from(root.querySelectorAll<SVGPathElement>('[data-meter-ring] .sym'));
 
-      if (!form || !feedback || form.dataset.bound === 'true') return;
+      if (!form || !feedback || !submitBtn || !nameInput || !emailInput || !noteInput || form.dataset.bound === 'true') {
+        return;
+      }
       form.dataset.bound = 'true';
 
-      const updateMeter = () => {
-        if (inputs.length === 0 || syms.length === 0) return;
-        const progress =
-          inputs.reduce((sum, el) => {
-            const targetLen = el.dataset.meterInput === 'long' ? 18 : 8;
-            return sum + Math.min(el.value.trim().length / targetLen, 1);
-          }, 0) / inputs.length;
-        const litCount = Math.round(progress * syms.length);
-        syms.forEach((sym, i) => sym.classList.toggle('lit', i < litCount));
-        if (statusEl) {
-          const isEl = document.documentElement.lang === 'el';
-          statusEl.textContent =
-            litCount >= syms.length
-              ? isEl
-                ? '[40/40 ο δακτύλιος έκλεισε]'
-                : '[40/40 ring closed]'
-              : isEl
-                ? `[${String(litCount).padStart(2, '0')}/40 σύμβολα]`
-                : `[${String(litCount).padStart(2, '0')}/40 symbols lit]`;
+      let emailTouched = false;
+      let isSubmitting = false;
+
+      const updateMeterAndReadiness = () => {
+        const isEl = document.documentElement.lang === 'el';
+        const nameOk = nameInput.value.trim().length >= 2;
+        const emailVal = emailInput.value.trim();
+        const emailOk = EMAIL_DISPATCH_REGEX.test(emailVal);
+        const noteOk = noteInput.value.trim().length >= 4;
+
+        if (emailVal.length === 0) {
+          emailInput.removeAttribute('aria-invalid');
+          if (emailBadge) emailBadge.textContent = '';
+          if (emailHint) emailHint.hidden = true;
+        } else if (emailOk) {
+          emailInput.setAttribute('aria-invalid', 'false');
+          if (emailBadge) emailBadge.textContent = isEl ? '✓ Έγκυρο' : '✓ Verified';
+          if (emailHint) emailHint.hidden = true;
+        } else if (emailTouched || emailVal.includes('@')) {
+          emailInput.setAttribute('aria-invalid', 'true');
+          if (emailBadge) emailBadge.textContent = isEl ? 'Μη έγκυρο' : 'Invalid';
+          if (emailHint) emailHint.hidden = false;
+        }
+
+        if (inputs.length > 0 && syms.length > 0) {
+          const progress =
+            inputs.reduce((sum, el) => {
+              const targetLen = el.dataset.meterInput === 'long' ? 8 : 3;
+              return sum + Math.min(el.value.trim().length / targetLen, 1);
+            }, 0) / inputs.length;
+          const litCount = Math.round(progress * syms.length);
+          syms.forEach((sym, i) => sym.classList.toggle('lit', i < litCount));
+          if (statusEl) {
+            const missing: string[] = [];
+            if (!nameOk) missing.push(isEl ? 'Όνομα' : 'Name');
+            if (!emailOk) missing.push(isEl ? 'Έγκυρο Email' : 'Valid Email');
+            if (!noteOk) missing.push(isEl ? 'Μήνυμα' : 'Note');
+
+            statusEl.textContent =
+              missing.length === 0
+                ? isEl
+                  ? `[${String(litCount).padStart(2, '0')}/40 · ✓ Έτοιμο για αποστολή]`
+                  : `[${String(litCount).padStart(2, '0')}/40 · ✓ Ready to submit]`
+                : isEl
+                  ? `[${String(litCount).padStart(2, '0')}/40 · Απαιτείται: ${missing.join(', ')}]`
+                  : `[${String(litCount).padStart(2, '0')}/40 · Needed: ${missing.join(', ')}]`;
+          }
+        }
+
+        const ready = nameOk && emailOk && noteOk && !isSubmitting;
+        submitBtn.disabled = !ready;
+        submitBtn.dataset.ready = ready ? 'true' : 'false';
+        if (lockIcon) {
+          lockIcon.textContent = isSubmitting ? '⏳' : ready ? '✓' : '🔒';
         }
       };
 
-      inputs.forEach((input) => input.addEventListener('input', updateMeter));
-      window.addEventListener('olon:lang-change', updateMeter);
-      updateMeter();
+      inputs.forEach((input) => input.addEventListener('input', updateMeterAndReadiness));
+      emailInput.addEventListener('blur', () => {
+        emailTouched = true;
+        updateMeterAndReadiness();
+      });
+      window.addEventListener('olon:lang-change', updateMeterAndReadiness);
+      updateMeterAndReadiness();
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
+        const isEl = document.documentElement.lang === 'el';
+        const emailVal = emailInput.value.trim();
+
+        if (nameInput.value.trim().length < 2 || !EMAIL_DISPATCH_REGEX.test(emailVal) || noteInput.value.trim().length < 4) {
+          emailTouched = true;
+          updateMeterAndReadiness();
+          feedback.dataset.state = 'error';
+          feedback.textContent = isEl
+            ? '[Συμπληρώστε όνομα, έγκυρο email και μήνυμα.]'
+            : '[Please fill name, valid email, and note.]';
+          return;
+        }
+
         const formData = new FormData(form);
         const encoded = new URLSearchParams();
         formData.forEach((value, key) => {
           encoded.append(key, String(value));
         });
 
-        const isLocal =
-          window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        isSubmitting = true;
+        const origLabel = submitText?.textContent ?? '';
+        if (submitText) submitText.textContent = isEl ? 'Αποστολή…' : 'Sending…';
+        updateMeterAndReadiness();
 
         try {
           const res = await fetch('/__forms.html', {
@@ -192,20 +289,27 @@ const noteId = `${idPrefix}-note`;
           });
 
           if (res.ok) {
-            feedback.textContent = '[Received quietly. Thank you.]';
+            feedback.dataset.state = 'success';
+            feedback.textContent = isEl
+              ? '[Παρελήφθη με επιτυχία. Ευχαριστούμε.]'
+              : '[Received cleanly. Thank you.]';
             form.reset();
-            updateMeter();
-          } else if (isLocal) {
-            feedback.textContent = '[Local preview: captured automatically on Netlify Forms.]';
-            form.reset();
-            updateMeter();
+            emailTouched = false;
           } else {
-            feedback.textContent = '[Could not submit right now. Please try again.]';
+            feedback.dataset.state = 'error';
+            feedback.textContent = isEl
+              ? '[Αδυναμία αποστολής. Δοκιμάστε ξανά.]'
+              : '[Could not submit right now. Please try again.]';
           }
         } catch {
-          feedback.textContent = isLocal
-            ? '[Local preview: posts directly to Netlify Forms.]'
+          feedback.dataset.state = 'error';
+          feedback.textContent = isEl
+            ? '[Σφάλμα δικτύου — δοκιμάστε ξανά.]'
             : '[Network error — please try again.]';
+        } finally {
+          isSubmitting = false;
+          if (submitText && origLabel) submitText.textContent = origLabel;
+          updateMeterAndReadiness();
         }
       });
     });
@@ -221,13 +325,13 @@ const noteId = `${idPrefix}-note`;
   }
 
   .dispatch-head {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-4);
   }
 
   .dispatch-heading {
     margin: 10px 0 6px;
-    font: 600 clamp(1.5rem, 3vw, 2.05rem) / 1.12 var(--font-sans);
-    letter-spacing: -0.025em;
+    font: 600 clamp(var(--text-xl), 3vw, var(--text-2xl)) / 1.15 var(--font-sans);
+    letter-spacing: -0.02em;
   }
 
   .dispatch-caption {
@@ -259,17 +363,43 @@ const noteId = `${idPrefix}-note`;
     gap: 4px;
   }
 
+  .req-star {
+    color: var(--accent-primary);
+    font-weight: 700;
+  }
+
+  .email-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .email-badge {
+    font-size: var(--text-2xs);
+  }
+
+  .dispatch-error-hint {
+    font-size: var(--text-xs);
+    color: var(--accent-primary);
+    font-weight: 700;
+  }
+
   .form input[type="text"],
   .form input[type="email"] {
     background: transparent;
     border: 0;
     border-bottom: 1px solid var(--fg);
     padding: 12px 0;
-    font-size: 1.02rem;
+    font-size: var(--text-base);
     outline: none;
     min-width: 0;
     border-radius: 0;
-    transition: box-shadow 0.35s var(--e);
+    transition: box-shadow 0.35s var(--e), border-color 0.25s var(--e);
+  }
+
+  .form input[aria-invalid='true'] {
+    border-bottom-color: var(--accent-primary);
   }
 
   .form input:focus {
@@ -314,6 +444,28 @@ const noteId = `${idPrefix}-note`;
     justify-items: start;
   }
 
+  .dispatch-submit-btn[data-ready='false'],
+  .dispatch-submit-btn:disabled {
+    border: 1.5px dashed var(--border-strong);
+    background: transparent;
+    color: var(--ink-muted);
+    opacity: 0.72;
+    cursor: not-allowed;
+  }
+
+  .dispatch-submit-btn[data-ready='true']:not(:disabled) {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+    opacity: 1;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(20, 20, 20, 0.15);
+  }
+
+  .dispatch-submit-btn[data-ready='true']:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
   .meter-status {
     margin: 0;
     color: var(--ink-secondary);
@@ -322,5 +474,15 @@ const noteId = `${idPrefix}-note`;
   .form-feedback {
     margin: 0;
     color: var(--mute);
+  }
+
+  .form-feedback[data-state='success'] {
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  .form-feedback[data-state='error'] {
+    color: var(--accent-primary);
+    font-weight: 700;
   }
 </style>

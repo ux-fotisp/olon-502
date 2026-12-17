@@ -52,15 +52,20 @@
   --body: var(--font-primary);
   --mono: var(--font-primary);
 
-  /* 3. Fluid Proportional Type Scale (anchored to 19px root rem) */
-  --text-xs: 0.78rem;
-  --text-sm: 0.9rem;
-  --text-base: clamp(1rem, 0.96rem + 0.16vw, 1.08rem);
-  --text-verse: clamp(1.06rem, 1rem + 0.24vw, 1.18rem);
-  --text-lg: clamp(1.14rem, 1.06rem + 0.3vw, 1.28rem);
-  --text-xl: clamp(1.38rem, 1.24rem + 0.55vw, 1.68rem);
-  --text-2xl: clamp(1.75rem, 1.5rem + 0.95vw, 2.3rem);
-  --text-3xl: clamp(2.1rem, 1.75rem + 1.45vw, 2.9rem);
+  /* 3. Strict 1.200 Minor-Third Modular Type Scale (anchored to 18px root rem) */
+  --type-scale-ratio: 1.2;
+  --text-2xs: 0.694rem;  /* 12.50px */
+  --text-xs: 0.833rem;   /* 15.00px */
+  --text-sm: 0.833rem;   /* 15.00px */
+  --text-base: 1rem;     /* 18.00px */
+  --text-verse: clamp(1rem, 0.94rem + 0.35vw, 1.2rem); /* 18.00px -> 21.60px */
+  --text-lg: 1.2rem;     /* 21.60px */
+  --text-xl: 1.44rem;    /* 25.92px */
+  --text-2xl: 1.728rem;  /* 31.10px */
+  --text-3xl: 2.074rem;  /* 37.32px */
+  --text-4xl: 2.488rem;  /* 44.79px */
+  --text-5xl: 2.986rem;  /* 53.75px */
+  --text-6xl: 3.583rem;  /* 64.50px */
 
   /* 4. Reading Measures & Layout Containers */
   --measure-prose: 64ch;

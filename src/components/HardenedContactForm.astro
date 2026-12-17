@@ -13,6 +13,8 @@ const messageId = `${idPrefix}-message`;
 const honeypotId = `${idPrefix}-website-url`;
 const turnstileContainerId = `${idPrefix}-turnstile`;
 const statusId = `${idPrefix}-status`;
+const unlockId = `${idPrefix}-unlock-status`;
+const emailHintId = `${idPrefix}-email-hint`;
 ---
 
 <div
@@ -46,8 +48,9 @@ const statusId = `${idPrefix}-status`;
 
     <div class="field-row field-row--two">
       <div class="field-group">
-        <label class="mono field-label" for={nameId} data-i18n="contact.nameLabel">
-          01 / Ονοματεπώνυμο
+        <label class="mono field-label" for={nameId}>
+          <span data-i18n="contact.nameLabel">01 / Ονοματεπώνυμο</span>
+          <span class="req-star" aria-hidden="true">*</span>
         </label>
         <input
           id={nameId}
@@ -64,9 +67,13 @@ const statusId = `${idPrefix}-status`;
       </div>
 
       <div class="field-group">
-        <label class="mono field-label" for={emailId} data-i18n="contact.emailLabel">
-          02 / Email
-        </label>
+        <div class="label-split">
+          <label class="mono field-label" for={emailId}>
+            <span data-i18n="contact.emailLabel">02 / Email</span>
+            <span class="req-star" aria-hidden="true">*</span>
+          </label>
+          <span class="mono email-badge" data-email-badge aria-live="polite"></span>
+        </div>
         <input
           id={emailId}
           name="email"
@@ -74,19 +81,24 @@ const statusId = `${idPrefix}-status`;
           required
           maxlength="254"
           autocomplete="email"
+          aria-describedby={emailHintId}
           data-i18n-placeholder="contact.emailPlaceholder"
           placeholder="you@example.com"
           class="glass-input"
         />
+        <p id={emailHintId} class="field-error-hint" data-email-feedback hidden data-i18n="contact.emailInvalid">
+          Εισαγάγετε έγκυρη διεύθυνση email (π.χ. name@domain.gr).
+        </p>
       </div>
     </div>
 
     <div class="field-group">
-      <label class="mono field-label" for={subjectId} data-i18n="contact.subjectLabel">
-        03 / Θέμα
+      <label class="mono field-label" for={subjectId}>
+        <span data-i18n="contact.subjectLabel">03 / Θέμα</span>
+        <span class="req-star" aria-hidden="true">*</span>
       </label>
       <select id={subjectId} name="subject" required class="glass-input glass-select">
-        <option value="General" data-i18n="contact.subjectGeneral">Γενικό Μήνυμα</option>
+        <option value="General" selected data-i18n="contact.subjectGeneral">Γενικό Μήνυμα</option>
         <option value="Exhibition" data-i18n="contact.subjectExhibition">Έκθεση / Παρουσίαση</option>
         <option value="Licensing" data-i18n="contact.subjectLicensing">Αδειοδότηση / Άδεια Χρήσης</option>
         <option value="Collaboration" data-i18n="contact.subjectCollaboration">Συνεργασία</option>
@@ -95,10 +107,11 @@ const statusId = `${idPrefix}-status`;
 
     <div class="field-group">
       <div class="label-split">
-        <label class="mono field-label" for={messageId} data-i18n="contact.messageLabel">
-          04 / Μήνυμα
+        <label class="mono field-label" for={messageId}>
+          <span data-i18n="contact.messageLabel">04 / Μήνυμα</span>
+          <span class="req-star" aria-hidden="true">*</span>
         </label>
-        <span class="mono char-counter" data-char-counter>0 / 2500</span>
+        <span class="mono char-counter" data-char-counter>0 / 2500 (min 10)</span>
       </div>
       <textarea
         id={messageId}
@@ -113,37 +126,46 @@ const statusId = `${idPrefix}-status`;
       ></textarea>
     </div>
 
-    <div class="turnstile-zone">
-      <div
-        id={turnstileContainerId}
-        class="cf-turnstile"
-        data-sitekey={turnstileSiteKey || '1x00000000000000000000AA'}
-        data-theme="light"
-        data-turnstile-mount
-      ></div>
-      <p class="mono turnstile-hint" data-turnstile-hint data-i18n="contact.turnstileWait">
-        Ολοκληρώστε την επαλήθευση ανθρώπου παραπάνω για να ενεργοποιηθεί η αποστολή.
-      </p>
-    </div>
+    {turnstileSiteKey && (
+      <div class="turnstile-zone">
+        <div
+          id={turnstileContainerId}
+          class="cf-turnstile"
+          data-sitekey={turnstileSiteKey}
+          data-theme="light"
+          data-turnstile-mount
+        ></div>
+        <p class="mono turnstile-hint" data-turnstile-hint data-i18n="contact.turnstileWait">
+          Ολοκληρώστε την επαλήθευση ανθρώπου παραπάνω για να ενεργοποιηθεί η αποστολή.
+        </p>
+      </div>
+    )}
 
     <div class="submit-row">
       <button
         type="submit"
         class="glass-submit-btn mono"
         disabled
+        data-ready="false"
+        aria-describedby={unlockId}
         data-submit-btn
       >
+        <span class="submit-lock-icon" aria-hidden="true" data-submit-icon>🔒</span>
         <span data-submit-label data-i18n="contact.submit">Αποστολή μηνύματος ↗</span>
       </button>
 
-      <div
-        id={statusId}
-        class="contact-status"
-        role="status"
-        aria-live="polite"
-        data-contact-status
-      ></div>
+      <p id={unlockId} class="mono unlock-checklist" data-unlock-status aria-live="polite" data-i18n="contact.unlockChecklist">
+        Συμπληρώστε τα υποχρεωτικά πεδία (*) και έγκυρο email για ενεργοποίηση.
+      </p>
     </div>
+
+    <div
+      id={statusId}
+      class="contact-status"
+      role="status"
+      aria-live="polite"
+      data-contact-status
+    ></div>
   </form>
 </div>
 
@@ -165,6 +187,8 @@ const statusId = `${idPrefix}-status`;
       };
     }
   }
+
+  const EMAIL_RFC_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
 
   function loadTurnstileApi(): Promise<void> {
     if (window.turnstile) return Promise.resolve();
@@ -200,29 +224,105 @@ const statusId = `${idPrefix}-status`;
 
       const form = root.querySelector<HTMLFormElement>('[data-contact-form]');
       const renderedInput = root.querySelector<HTMLInputElement>('[data-rendered-at]');
+      const nameInput = root.querySelector<HTMLInputElement>('input[name="name"]');
+      const emailInput = root.querySelector<HTMLInputElement>('input[name="email"]');
+      const subjectSelect = root.querySelector<HTMLSelectElement>('select[name="subject"]');
       const messageInput = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
       const counter = root.querySelector<HTMLElement>('[data-char-counter]');
+      const emailBadge = root.querySelector<HTMLElement>('[data-email-badge]');
+      const emailFeedback = root.querySelector<HTMLElement>('[data-email-feedback]');
       const turnstileEl = root.querySelector<HTMLElement>('[data-turnstile-mount]');
       const hintEl = root.querySelector<HTMLElement>('[data-turnstile-hint]');
       const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit-btn]');
+      const submitIcon = root.querySelector<HTMLElement>('[data-submit-icon]');
       const submitLabel = root.querySelector<HTMLElement>('[data-submit-label]');
+      const unlockEl = root.querySelector<HTMLElement>('[data-unlock-status]');
       const statusEl = root.querySelector<HTMLElement>('[data-contact-status]');
       const configuredSiteKey = root.dataset.turnstileSitekey || '';
 
-      if (!form || !renderedInput || !submitBtn || !statusEl) return;
+      if (!form || !renderedInput || !submitBtn || !statusEl || !nameInput || !emailInput || !messageInput) {
+        return;
+      }
 
       renderedInput.value = String(Date.now());
       let csrfToken = '';
       let turnstileToken = '';
       let widgetId = '';
+      let emailTouched = false;
+      let isSubmitting = false;
 
-      if (messageInput && counter) {
-        const updateCounter = () => {
-          counter.textContent = `${messageInput.value.length} / 2500`;
-        };
-        messageInput.addEventListener('input', updateCounter);
-        updateCounter();
-      }
+      const evaluateReadiness = () => {
+        const lang = getActiveLang();
+        const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const msgVal = messageInput.value.trim();
+        const subjectVal = subjectSelect?.value ?? 'General';
+
+        const nameOk = nameVal.length >= 2 && nameVal.length <= 100;
+        const emailOk = EMAIL_RFC_REGEX.test(emailVal) && emailVal.length <= 254;
+        const subjectOk = ['General', 'Exhibition', 'Licensing', 'Collaboration'].includes(subjectVal);
+        const msgOk = msgVal.length >= 10 && msgVal.length <= 2500;
+        const turnstileOk = configuredSiteKey ? Boolean(turnstileToken) : true;
+
+        // Live email feedback & ARIA validity
+        if (emailVal.length === 0) {
+          emailInput.removeAttribute('aria-invalid');
+          emailInput.removeAttribute('data-valid');
+          if (emailBadge) emailBadge.textContent = '';
+          if (emailFeedback) emailFeedback.hidden = true;
+        } else if (emailOk) {
+          emailInput.setAttribute('aria-invalid', 'false');
+          emailInput.dataset.valid = 'true';
+          if (emailBadge) emailBadge.textContent = lang === 'en' ? '✓ Verified' : '✓ Έγκυρο';
+          if (emailFeedback) emailFeedback.hidden = true;
+        } else {
+          emailInput.dataset.valid = 'false';
+          if (emailTouched || emailVal.includes('@')) {
+            emailInput.setAttribute('aria-invalid', 'true');
+            if (emailBadge) emailBadge.textContent = lang === 'en' ? 'Invalid format' : 'Μη έγκυρο';
+            if (emailFeedback) {
+              emailFeedback.textContent =
+                lang === 'en'
+                  ? 'Enter a valid email address (e.g. name@domain.com).'
+                  : 'Εισαγάγετε έγκυρη διεύθυνση email (π.χ. name@domain.gr).';
+              emailFeedback.hidden = false;
+            }
+          }
+        }
+
+        if (counter) {
+          counter.textContent = `${messageInput.value.length} / 2500 (min 10)`;
+          counter.dataset.valid = msgOk ? 'true' : 'false';
+        }
+
+        const missing: string[] = [];
+        if (!nameOk) missing.push(lang === 'en' ? 'Name (2+)' : 'Όνομα (2+)');
+        if (!emailOk) missing.push(lang === 'en' ? 'Valid Email' : 'Έγκυρο Email');
+        if (!subjectOk) missing.push(lang === 'en' ? 'Subject' : 'Θέμα');
+        if (!msgOk) missing.push(lang === 'en' ? 'Message (10+)' : 'Μήνυμα (10+)');
+        if (!turnstileOk) missing.push('Turnstile');
+
+        const ready = missing.length === 0 && !isSubmitting;
+        submitBtn.disabled = !ready;
+        submitBtn.dataset.ready = ready ? 'true' : 'false';
+        if (submitIcon) {
+          submitIcon.textContent = isSubmitting ? '⏳' : ready ? '✓' : '🔒';
+        }
+        if (unlockEl) {
+          unlockEl.dataset.ready = ready ? 'true' : 'false';
+          if (missing.length === 0) {
+            unlockEl.textContent =
+              lang === 'en'
+                ? '✓ Mandatory fields & email verified — ready to submit.'
+                : '✓ Όλα τα υποχρεωτικά πεδία επαληθεύτηκαν — έτοιμο για αποστολή.';
+          } else {
+            unlockEl.textContent =
+              lang === 'en'
+                ? `Fill to unlock: ${missing.join(' · ')}`
+                : `Απαιτείται: ${missing.join(' · ')}`;
+          }
+        }
+      };
 
       const fetchCsrf = async () => {
         try {
@@ -236,11 +336,22 @@ const statusId = `${idPrefix}-status`;
             csrfToken = data.csrfToken;
           }
         } catch {
-          // Handled cleanly on submit retry if transient network issue
+          // Handled cleanly on submit retry
         }
       };
 
       void fetchCsrf();
+
+      nameInput.addEventListener('input', evaluateReadiness);
+      emailInput.addEventListener('input', evaluateReadiness);
+      emailInput.addEventListener('blur', () => {
+        emailTouched = true;
+        evaluateReadiness();
+      });
+      subjectSelect?.addEventListener('change', evaluateReadiness);
+      messageInput.addEventListener('input', evaluateReadiness);
+      window.addEventListener('olon:lang-change', evaluateReadiness);
+      evaluateReadiness();
 
       if (configuredSiteKey && turnstileEl) {
         await loadTurnstileApi();
@@ -250,18 +361,18 @@ const statusId = `${idPrefix}-status`;
             theme: 'light',
             callback: (token: string) => {
               turnstileToken = token;
-              submitBtn.disabled = false;
               if (hintEl) hintEl.hidden = true;
+              evaluateReadiness();
             },
             'expired-callback': () => {
               turnstileToken = '';
-              submitBtn.disabled = true;
               if (hintEl) hintEl.hidden = false;
+              evaluateReadiness();
             },
             'error-callback': () => {
               turnstileToken = '';
-              submitBtn.disabled = true;
               if (hintEl) hintEl.hidden = false;
+              evaluateReadiness();
             },
           });
         }
@@ -278,22 +389,27 @@ const statusId = `${idPrefix}-status`;
 
         const lang = getActiveLang();
         const formData = new FormData(form);
+        const turnstileRequired = Boolean(configuredSiteKey);
 
-        if (!form.checkValidity() || !turnstileToken) {
+        if (!form.checkValidity() || !EMAIL_RFC_REGEX.test(emailInput.value.trim()) || (turnstileRequired && !turnstileToken)) {
+          emailTouched = true;
+          evaluateReadiness();
           statusEl.dataset.state = 'error';
           statusEl.textContent =
             lang === 'en'
-              ? 'Please complete all required fields (minimum 10 characters in message) and human verification.'
-              : 'Συμπληρώστε όλα τα απαιτούμενα πεδία (τουλάχιστον 10 χαρακτήρες στο μήνυμα) και την επαλήθευση.';
-          form.reportValidity();
+              ? 'Please complete all mandatory fields with a verified email.'
+              : 'Συμπληρώστε όλα τα υποχρεωτικά πεδία με έγκυρο email.';
           return;
         }
 
-        submitBtn.disabled = true;
+        isSubmitting = true;
+        evaluateReadiness();
         const origText = submitLabel?.textContent ?? '';
         if (submitLabel) {
           submitLabel.textContent = lang === 'en' ? 'Sending…' : 'Αποστολή…';
         }
+
+        const honeypotInput = root.querySelector<HTMLInputElement>('input[name="website_url"]');
 
         try {
           const res = await fetch('/.netlify/functions/contact', {
@@ -304,13 +420,13 @@ const statusId = `${idPrefix}-status`;
               'X-CSRF-Token': csrfToken,
             },
             body: JSON.stringify({
-              name: String(formData.get('name') ?? ''),
-              email: String(formData.get('email') ?? ''),
-              subject: String(formData.get('subject') ?? 'General'),
-              message: String(formData.get('message') ?? ''),
-              website_url: String(formData.get('website_url') ?? ''),
-              rendered_at: Number(formData.get('rendered_at') ?? renderedInput.value),
-              'cf-turnstile-response': turnstileToken,
+              name: nameInput.value.trim(),
+              email: emailInput.value.trim(),
+              subject: subjectSelect?.value || 'General',
+              message: messageInput.value.trim(),
+              website_url: honeypotInput?.value ?? '',
+              rendered_at: Number(renderedInput.value || Date.now()),
+              'cf-turnstile-response': turnstileToken || 'no-widget-configured',
             }),
           });
 
@@ -327,8 +443,8 @@ const statusId = `${idPrefix}-status`;
                 ? 'Your message has been delivered securely. Thank you.'
                 : 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.');
             form.reset();
+            emailTouched = false;
             renderedInput.value = String(Date.now());
-            if (counter) counter.textContent = '0 / 2500';
             turnstileToken = '';
             if (window.turnstile && widgetId) {
               window.turnstile.reset(widgetId);
@@ -342,7 +458,6 @@ const statusId = `${idPrefix}-status`;
               (lang === 'en'
                 ? 'Unable to send your message. Please check the fields and try again.'
                 : 'Δεν κατέστη δυνατή η αποστολή του μηνύματος. Ελέγξτε τα πεδία και δοκιμάστε ξανά.');
-            submitBtn.disabled = false;
           }
         } catch {
           statusEl.dataset.state = 'error';
@@ -350,11 +465,12 @@ const statusId = `${idPrefix}-status`;
             lang === 'en'
               ? 'Network error while sending your message. Please try again.'
               : 'Σφάλμα δικτύου κατά την αποστολή. Παρακαλούμε δοκιμάστε ξανά.';
-          submitBtn.disabled = false;
         } finally {
+          isSubmitting = false;
           if (submitLabel && origText) {
             submitLabel.textContent = origText;
           }
+          evaluateReadiness();
         }
       });
     });
@@ -399,7 +515,7 @@ const statusId = `${idPrefix}-status`;
   .contact-heading {
     margin: 0;
     font-weight: 400;
-    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    font-size: clamp(var(--text-2xl), 3.2vw, var(--text-3xl));
     line-height: 1.15;
     color: var(--ink);
   }
@@ -407,7 +523,7 @@ const statusId = `${idPrefix}-status`;
   .contact-subtitle {
     margin: 0;
     color: var(--mute);
-    font-size: 0.98rem;
+    font-size: var(--text-base);
     line-height: 1.65;
     max-width: 58ch;
   }
@@ -448,25 +564,50 @@ const statusId = `${idPrefix}-status`;
 
   .field-label {
     color: var(--ink);
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 
+  .req-star {
+    color: var(--accent-primary);
+    font-weight: 700;
+  }
+
+  .email-badge,
   .char-counter {
     color: var(--mute);
-    font-size: 0.72rem;
+    font-size: var(--text-2xs);
+  }
+
+  .char-counter[data-valid='true'],
+  .email-badge {
+    color: var(--ink);
+  }
+
+  .field-error-hint {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--accent-primary);
+    font-weight: 700;
   }
 
   .glass-input {
     width: 100%;
     padding: 0.85rem 1rem;
     border-radius: 0.75rem;
-    border: 1px solid var(--line-2);
+    border: 1px solid var(--line-2, var(--border-strong));
     background: rgba(255, 255, 255, 0.58);
     color: var(--ink);
     font-family: var(--font-primary);
-    font-size: 1rem;
+    font-size: var(--text-base);
     line-height: 1.5;
     transition: border-color 0.25s var(--e), background-color 0.25s var(--e), box-shadow 0.25s var(--e);
+  }
+
+  .glass-input[aria-invalid='true'] {
+    border-color: var(--accent-primary);
   }
 
   :global([data-theme='dark']) .glass-input {
@@ -500,7 +641,7 @@ const statusId = `${idPrefix}-status`;
   .turnstile-hint {
     margin: 0;
     color: var(--mute);
-    font-size: 0.74rem;
+    font-size: var(--text-xs);
     line-height: 1.5;
   }
 
@@ -513,34 +654,78 @@ const statusId = `${idPrefix}-status`;
   }
 
   .glass-submit-btn {
-    padding: 0.85rem 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.9rem;
+    padding: 0.75rem 1.75rem;
     border-radius: 999px;
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--bg);
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: opacity 0.25s var(--e), transform 0.25s var(--e);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    transition:
+      background-color 0.28s var(--e),
+      color 0.28s var(--e),
+      border-color 0.28s var(--e),
+      opacity 0.25s var(--e),
+      transform 0.25s var(--e),
+      box-shadow 0.28s var(--e);
   }
 
-  .glass-submit-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    opacity: 0.9;
-  }
-
+  /* Clear Frozen vs. Unfrozen States */
+  .glass-submit-btn[data-ready='false'],
   .glass-submit-btn:disabled {
-    opacity: 0.42;
+    border: 1.5px dashed var(--border-strong);
+    background: transparent;
+    color: var(--ink-muted);
+    opacity: 0.72;
     cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .glass-submit-btn[data-ready='true']:not(:disabled) {
+    border: 1.5px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+    opacity: 1;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(20, 20, 20, 0.16);
+  }
+
+  .glass-submit-btn[data-ready='true']:hover:not(:disabled) {
+    transform: translateY(-2px);
+    opacity: 0.92;
+  }
+
+  .unlock-checklist {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    text-transform: none;
+    letter-spacing: 0.02em;
+  }
+
+  .unlock-checklist[data-ready='true'] {
+    color: var(--fg);
+    font-weight: 700;
   }
 
   .contact-status {
     min-height: 1.4rem;
-    font-size: 0.92rem;
+    font-size: var(--text-base);
     color: var(--ink);
   }
 
   .contact-status[data-state='error'] {
     font-weight: 700;
+    color: var(--accent-primary);
+  }
+
+  .contact-status[data-state='success'] {
+    font-weight: 700;
+    padding: 0.8rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--fg);
+    background: var(--surface-subtle);
   }
 
   @media (max-width: 720px) {

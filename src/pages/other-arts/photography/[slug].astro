@@ -8,102 +8,289 @@ import {
   type PhotographyWorkItem,
 } from '../../../data/catalog';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getSipnoArchive, type SipnoPhotoItem } from '../../../lib/fivehundredpx';
 
-export function getStaticPaths() {
-  return PHOTOGRAPHY_CATALOG.map((plate) => ({
-    params: { slug: plate.slug },
-    props: { plate },
+export async function getStaticPaths() {
+  const archive = await getSipnoArchive();
+
+  const sipnoPaths = archive.photos.map((photo, index) => ({
+    params: { slug: photo.slug },
+    props: {
+      kind: 'sipno' as const,
+      sipnoPhoto: photo,
+      sipnoProfile: archive.profile,
+      symbolIndex: (index * 3 + 5) % 20,
+      prevPhoto: index > 0 ? archive.photos[index - 1] : null,
+      nextPhoto: index < archive.photos.length - 1 ? archive.photos[index + 1] : null,
+    },
   }));
+
+  const legacyPaths = PHOTOGRAPHY_CATALOG.map((plate) => ({
+    params: { slug: plate.slug },
+    props: {
+      kind: 'legacy' as const,
+      plate,
+    },
+  }));
+
+  return [...sipnoPaths, ...legacyPaths];
 }
 
-interface Props {
+interface LegacyProps {
+  kind: 'legacy';
   plate: PhotographyWorkItem;
 }
 
-const { plate } = Astro.props;
+interface SipnoProps {
+  kind: 'sipno';
+  sipnoPhoto: SipnoPhotoItem;
+  sipnoProfile: { displayName: string; username: string; profileUrl: string };
+  symbolIndex: number;
+  prevPhoto: SipnoPhotoItem | null;
+  nextPhoto: SipnoPhotoItem | null;
+}
+
+type Props = LegacyProps | SipnoProps;
+const props = Astro.props;
+
+const sipnoExifRows: Array<[string, string]> = [];
+if (props.kind === 'sipno') {
+  const p = props.sipnoPhoto;
+  if (p.exif.camera) sipnoExifRows.push(['Camera', p.exif.camera]);
+  if (p.exif.lens) sipnoExifRows.push(['Lens', p.exif.lens]);
+  if (p.exif.focalLength) sipnoExifRows.push(['Focal Length', p.exif.focalLength]);
+  if (p.exif.aperture) sipnoExifRows.push(['Aperture', p.exif.aperture]);
+  if (p.exif.shutterSpeed) sipnoExifRows.push(['Shutter Speed', p.exif.shutterSpeed]);
+  if (p.exif.iso) sipnoExifRows.push(['ISO', p.exif.iso]);
+  if (p.category) sipnoExifRows.push(['Category', p.category]);
+  if (p.location) sipnoExifRows.push(['Location', p.location]);
+  if (p.takenAt) sipnoExifRows.push(['Captured', p.takenAt.slice(0, 10)]);
+  else if (p.uploadedAt) sipnoExifRows.push(['Uploaded', p.uploadedAt.slice(0, 10)]);
+  sipnoExifRows.push(['Dimensions', `${p.width} × ${p.height}`]);
+  if (p.viewCount > 0) sipnoExifRows.push(['Views', p.viewCount.toLocaleString('en-US')]);
+  if (p.likeCount > 0) sipnoExifRows.push(['Likes', p.likeCount.toLocaleString('en-US')]);
+  if (p.pulseScore !== null) sipnoExifRows.push(['500px Pulse', String(p.pulseScore)]);
+}
 ---
 
-<BaseLayout
-  title={plate.title.en}
-  titleEl={plate.title.el}
-  description={plate.plateNote.en}
-  pagefindIgnore={true}
->
-  <article class="site-container detail-sheet">
-    <header class="detail-header reading-column">
-      <div class="back-row">
-        <a href="/other-arts#photography" class="back-link" data-i18n="otherArts.backPhoto">&larr; Back to Other Arts · Photography</a>
-      </div>
+{props.kind === 'sipno' ? (
+  <BaseLayout
+    title={`${props.sipnoPhoto.title} — Photography`}
+    titleEl={`${props.sipnoPhoto.title} — Φωτογραφία`}
+    description={props.sipnoPhoto.description || `${props.sipnoPhoto.title} by ${props.sipnoProfile.displayName} (@${props.sipnoProfile.username}) on 500px.`}
+    ogImage={props.sipnoPhoto.urls.large}
+    pagefindIgnore={true}
+  >
+    <article class="site-container detail-sheet" data-sipno-detail-root>
+      <header class="detail-header reading-column">
+        <div class="back-row">
+          <a href="/other-arts/photography" class="back-link" data-i18n="otherArts.backPhoto">
+            &larr; Back to Photography
+          </a>
+        </div>
 
-      <div class="glyph-pill">
-        <OrbitalGlyph index={plate.symbolIndex} class="detail-glyph" />
-        <span class="mono" data-lang-en>{plate.year} · {plate.location.en}</span>
-        <span class="mono" data-lang-el>{plate.year} · {plate.location.el}</span>
-      </div>
+        <div class="glyph-pill">
+          <OrbitalGlyph index={props.symbolIndex} class="detail-glyph" />
+          <span class="mono">
+            {props.sipnoPhoto.year}
+            {props.sipnoPhoto.category ? ` · ${props.sipnoPhoto.category}` : ''}
+            {props.sipnoPhoto.location ? ` · ${props.sipnoPhoto.location}` : ''}
+            {` · @${props.sipnoProfile.username}`}
+          </span>
+        </div>
 
-      <h1>
-        <span data-lang-en>{plate.title.en}</span>
-        <span data-lang-el>{plate.title.el}</span>
-      </h1>
-      <p class="detail-subtitle" data-lang-en>{plate.medium.en} · {plate.cameraSpec}</p>
-      <p class="detail-subtitle" data-lang-el>{plate.medium.el} · {plate.cameraSpec}</p>
-    </header>
+        <h1>{props.sipnoPhoto.title}</h1>
+        {props.sipnoPhoto.description && (
+          <p class="detail-subtitle">{props.sipnoPhoto.description}</p>
+        )}
+      </header>
 
-    <figure class="reading-column plate-figure glass-surface">
-      <div class="plate-aspect">
-        <img
-          src={plate.imageUrl}
-          alt={plate.title.en}
-          width={plate.width}
-          height={plate.height}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
-      <figcaption data-lang-en>{plate.plateNote.en}</figcaption>
-      <figcaption data-lang-el>{plate.plateNote.el}</figcaption>
-    </figure>
+      <figure class="reading-column plate-figure glass-surface">
+        <div class="plate-aspect" style={`aspect-ratio: ${props.sipnoPhoto.width} / ${props.sipnoPhoto.height};`}>
+          <img
+            src={props.sipnoPhoto.urls.large}
+            data-500px-id={props.sipnoPhoto.id}
+            data-500px-size="large"
+            alt={props.sipnoPhoto.title}
+            width={props.sipnoPhoto.width}
+            height={props.sipnoPhoto.height}
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      </figure>
 
-    <section class="reading-column detail-refs">
-      <span class="mono ref-heading" data-i18n="poems.connectedWorks">Connected Works</span>
-      <div class="ref-pills">
-        {plate.relatedPoemSlugs.map((slug) => {
-          const poem = getPoemFromCatalog(slug);
-          return (
-            poem && (
-              <a href={poem.uri} class="glass-anchor-pill">
-                <span data-lang-en>Poem: {poem.title.en}</span>
-                <span data-lang-el>Ποίημα: {poem.title.el}</span>
+      <section class="reading-column exif-panel glass-surface" aria-label="EXIF Technical Details">
+        <span class="mono ref-heading">EXIF &amp; 500px Telemetry</span>
+        <dl class="exif-grid">
+          {sipnoExifRows.map(([label, value]) => (
+            <div class="exif-row">
+              <dt class="mono">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div class="ref-pills">
+          <a
+            href={props.sipnoPhoto.externalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn solid"
+            data-i18n="photography.view500px"
+          >
+            View on 500px ↗
+          </a>
+          <a href="/other-arts/photography" class="btn" data-i18n="otherArts.backPhoto">
+            &larr; Back to Photography
+          </a>
+        </div>
+      </section>
+
+      {(props.prevPhoto || props.nextPhoto) && (
+        <nav class="adjacent-nav reading-column" aria-label="Adjacent photographs">
+          <div>
+            {props.prevPhoto && (
+              <a href={props.prevPhoto.uri} class="adjacent-link">
+                <span class="mono adjacent-dir">&larr; Previous Frame</span>
+                <span class="adjacent-title">{props.prevPhoto.title}</span>
               </a>
-            )
-          );
-        })}
-        {plate.relatedMusicSlugs.map((slug) => {
-          const m = MUSIC_CATALOG.find((item) => item.slug === slug);
-          return (
-            m && (
-              <a href={m.uri} class="glass-anchor-pill">
-                <span data-lang-en>Music: {m.title.en}</span>
-                <span data-lang-el>Μουσική: {m.title.el}</span>
+            )}
+          </div>
+          <div class="adjacent-right">
+            {props.nextPhoto && (
+              <a href={props.nextPhoto.uri} class="adjacent-link">
+                <span class="mono adjacent-dir">Next Frame &rarr;</span>
+                <span class="adjacent-title">{props.nextPhoto.title}</span>
               </a>
-            )
-          );
-        })}
-        {plate.relatedPublicationSlugs.map((slug) => {
-          const pub = getPublicationFromCatalog(slug);
-          return (
-            pub && (
-              <a href={pub.uri} class="glass-anchor-pill">
-                <span data-lang-en>Publication: {pub.title.en}</span>
-                <span data-lang-el>Έκδοση: {pub.title.el}</span>
-              </a>
-            )
-          );
-        })}
-      </div>
-    </section>
-  </article>
-</BaseLayout>
+            )}
+          </div>
+        </nav>
+      )}
+    </article>
+
+    <script>
+      import type { SipnoPhotoItem } from '../../../lib/fivehundredpx';
+
+      function initSipnoDetailRefresh() {
+        const img = document.querySelector<HTMLImageElement>('[data-sipno-detail-root] img[data-500px-id]');
+        if (!img) return;
+        const id = img.dataset['500pxId'];
+        if (!id) return;
+
+        const doRefresh = async () => {
+          try {
+            const res = await fetch('/.netlify/functions/photos-500px');
+            if (!res.ok) return;
+            const data = (await res.json()) as { photos?: SipnoPhotoItem[] };
+            const match = data.photos?.find((p) => p.id === id);
+            if (match?.urls?.large) img.src = match.urls.large;
+          } catch {
+            // Keep existing URL
+          }
+        };
+
+        try {
+          const u = new URL(img.src);
+          const exp = Number(u.searchParams.get('expiry'));
+          if (Number.isFinite(exp) && exp - Math.floor(Date.now() / 1000) < 600) {
+            void doRefresh();
+          }
+        } catch {
+          // Ignore invalid URL
+        }
+        img.addEventListener('error', () => void doRefresh(), { once: true });
+      }
+
+      initSipnoDetailRefresh();
+      document.addEventListener('astro:page-load', initSipnoDetailRefresh);
+    </script>
+  </BaseLayout>
+) : (
+  <BaseLayout
+    title={props.plate.title.en}
+    titleEl={props.plate.title.el}
+    description={props.plate.plateNote.en}
+    pagefindIgnore={true}
+  >
+    <article class="site-container detail-sheet">
+      <header class="detail-header reading-column">
+        <div class="back-row">
+          <a href="/other-arts#photography" class="back-link" data-i18n="otherArts.backPhoto">
+            &larr; Back to Photography
+          </a>
+        </div>
+
+        <div class="glyph-pill">
+          <OrbitalGlyph index={props.plate.symbolIndex} class="detail-glyph" />
+          <span class="mono" data-lang-en>{props.plate.year} · {props.plate.location.en}</span>
+          <span class="mono" data-lang-el>{props.plate.year} · {props.plate.location.el}</span>
+        </div>
+
+        <h1>
+          <span data-lang-en>{props.plate.title.en}</span>
+          <span data-lang-el>{props.plate.title.el}</span>
+        </h1>
+        <p class="detail-subtitle" data-lang-en>{props.plate.medium.en} · {props.plate.cameraSpec}</p>
+        <p class="detail-subtitle" data-lang-el>{props.plate.medium.el} · {props.plate.cameraSpec}</p>
+      </header>
+
+      <figure class="reading-column plate-figure glass-surface">
+        <div class="plate-aspect">
+          <img
+            src={props.plate.imageUrl}
+            alt={props.plate.title.en}
+            width={props.plate.width}
+            height={props.plate.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+        <figcaption data-lang-en>{props.plate.plateNote.en}</figcaption>
+        <figcaption data-lang-el>{props.plate.plateNote.el}</figcaption>
+      </figure>
+
+      <section class="reading-column detail-refs">
+        <span class="mono ref-heading" data-i18n="poems.connectedWorks">Connected Works</span>
+        <div class="ref-pills">
+          {props.plate.relatedPoemSlugs.map((slug) => {
+            const poem = getPoemFromCatalog(slug);
+            return (
+              poem && (
+                <a href={poem.uri} class="glass-anchor-pill">
+                  <span data-lang-en>Poem: {poem.title.en}</span>
+                  <span data-lang-el>Ποίημα: {poem.title.el}</span>
+                </a>
+              )
+            );
+          })}
+          {props.plate.relatedMusicSlugs.map((slug) => {
+            const m = MUSIC_CATALOG.find((item) => item.slug === slug);
+            return (
+              m && (
+                <a href={m.uri} class="glass-anchor-pill">
+                  <span data-lang-en>Music: {m.title.en}</span>
+                  <span data-lang-el>Μουσική: {m.title.el}</span>
+                </a>
+              )
+            );
+          })}
+          {props.plate.relatedPublicationSlugs.map((slug) => {
+            const pub = getPublicationFromCatalog(slug);
+            return (
+              pub && (
+                <a href={pub.uri} class="glass-anchor-pill">
+                  <span data-lang-en>Publication: {pub.title.en}</span>
+                  <span data-lang-el>Έκδοση: {pub.title.el}</span>
+                </a>
+              )
+            );
+          })}
+        </div>
+      </section>
+    </article>
+  </BaseLayout>
+)}
 
 <style>
   .detail-sheet {
@@ -121,7 +308,7 @@ const { plate } = Astro.props;
   }
 
   .back-link {
-    font-size: 0.92rem;
+    font-size: var(--text-sm);
     color: var(--ink-muted);
     text-decoration: none;
   }
@@ -141,7 +328,7 @@ const { plate } = Astro.props;
 
   h1 {
     margin: 0 0 var(--space-2);
-    font-size: clamp(1.95rem, 5vw, 3.1rem);
+    font-size: clamp(var(--text-3xl), 5vw, var(--text-4xl));
     font-weight: 400;
     line-height: 1.08;
   }
@@ -162,22 +349,55 @@ const { plate } = Astro.props;
 
   .plate-aspect {
     aspect-ratio: 4 / 3;
+    max-height: 75vh;
     width: 100%;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--line);
+    background: var(--surface-subtle);
   }
 
   .plate-aspect img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
   }
 
   .plate-figure figcaption {
     color: var(--ink-secondary);
     line-height: 1.68;
+  }
+
+  .exif-panel {
+    padding: clamp(1.2rem, 3vw, 1.85rem);
+    border-radius: 22px;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .exif-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px 18px;
+  }
+
+  .exif-row {
+    display: grid;
+    gap: 3px;
+  }
+
+  .exif-row dt {
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .exif-row dd {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--fg);
   }
 
   .detail-refs {
@@ -193,5 +413,33 @@ const { plate } = Astro.props;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+  }
+
+  .adjacent-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+  }
+
+  .adjacent-right {
+    text-align: right;
+  }
+
+  .adjacent-link {
+    display: inline-grid;
+    gap: 4px;
+    text-decoration: none;
+  }
+
+  .adjacent-dir {
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .adjacent-title {
+    font-size: var(--text-base);
+    font-weight: 700;
   }
 </style>

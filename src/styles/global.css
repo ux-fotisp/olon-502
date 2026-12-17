@@ -10,7 +10,7 @@ html {
   background-color: var(--bg);
   color: var(--fg);
   font-family: var(--font-primary);
-  font-size: 19px;
+  font-size: 18px;
   scroll-behavior: smooth;
   scroll-padding-top: calc(6.5rem + env(safe-area-inset-top, 0px));
   overflow-x: clip;
@@ -26,9 +26,51 @@ body {
   flex-direction: column;
   background-color: var(--bg);
   color: var(--fg);
-  font: 400 1rem/1.68 var(--font-primary);
+  font: 400 var(--text-base)/1.68 var(--font-primary);
   overflow-x: clip;
   transition: background-color 0.45s var(--e), color 0.45s var(--e);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  color: var(--fg);
+}
+
+h1 {
+  font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: clamp(var(--text-2xl), 3.6vw, var(--text-3xl));
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: clamp(var(--text-xl), 2.5vw, var(--text-2xl));
+  line-height: 1.22;
+}
+
+h4 {
+  font-size: var(--text-xl);
+  line-height: 1.28;
+}
+
+h5 {
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+h6 {
+  font-size: var(--text-base);
+  line-height: 1.4;
 }
 
 html[lang="el"] [data-lang-en] {
@@ -117,7 +159,7 @@ html.is-theme-transitioning *::after {
 .mono {
   font-family: var(--font-primary);
   font-weight: 400;
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
   line-height: 1.45;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -138,7 +180,7 @@ html.is-theme-transitioning *::after {
   cursor: pointer;
   font-family: var(--font-primary);
   font-weight: 700;
-  font-size: 0.76rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   transition:
@@ -183,7 +225,7 @@ html.is-theme-transitioning *::after {
   border: 1px solid var(--glass-border);
   color: var(--fg);
   text-decoration: none;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   letter-spacing: 0.03em;
   transition:
     background-color 0.3s var(--e),

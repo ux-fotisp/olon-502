@@ -1,5 +1,6 @@
 import { symbolIndexFromSlug } from './orbital-symbols';
 import { ABOUT_PAGE_META, DOUBLE_DIAMOND_PHASES } from './about-double-diamond';
+import sipnoSnapshot from './sipno-500px-snapshot.json' with { type: 'json' };
 
 export type Locale = 'el' | 'en';
 
@@ -1148,10 +1149,44 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
     },
   }));
 
+  const sipnoSearchEntries: UnifiedSearchEntry[] = (sipnoSnapshot.photos || []).map((ph, idx) => {
+    const exifParts = [
+      ph.exif?.camera,
+      ph.exif?.lens,
+      ph.exif?.focalLength,
+      ph.exif?.aperture,
+      ph.exif?.shutterSpeed,
+      ph.exif?.iso,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return {
+      id: `photo-500px:${ph.slug}`,
+      slug: ph.slug,
+      uri: ph.uri,
+      objectType: 'PHOTOGRAPHY_WORK',
+      year: ph.year || '2026',
+      symbolIndex: (idx * 3 + 5) % 20,
+      el: {
+        title: ph.title,
+        subtitle: [ph.category, ph.location, exifParts].filter(Boolean).join(' · ') || '500px · @Sipno',
+        body: [ph.description, exifParts, '500px', 'Sipno', 'Fotis Π'].filter(Boolean).join(' '),
+        tags: ['φωτογραφία', '500px', 'sipno', ph.category || '', ph.exif?.camera || '', 'arts & crafts'].filter(Boolean),
+      },
+      en: {
+        title: ph.title,
+        subtitle: [ph.category, ph.location, exifParts].filter(Boolean).join(' · ') || '500px · @Sipno',
+        body: [ph.description, exifParts, '500px', 'Sipno', 'Fotis'].filter(Boolean).join(' '),
+        tags: ['photography', '500px', 'sipno', ph.category || '', ph.exif?.camera || '', 'arts & crafts'].filter(Boolean),
+      },
+    };
+  });
+
   return [
     ...poemEntries,
     ...pubEntries,
     ...musicEntries,
+    ...sipnoSearchEntries,
     ...photoEntries,
     ABOUT_SEARCH_RECORD,
     CONTACT_SEARCH_RECORD,

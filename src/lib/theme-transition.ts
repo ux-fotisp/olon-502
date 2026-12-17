@@ -50,6 +50,22 @@ export function syncThemeButtons(theme?: string): void {
   document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((el) => {
     el.setAttribute('aria-pressed', String(isDark));
   });
+  document.querySelectorAll<HTMLElement>('[data-set-theme]').forEach((el) => {
+    const target = el.getAttribute('data-set-theme') === 'dark' ? 'dark' : 'light';
+    const active = target === activeTheme;
+    el.classList.toggle('is-active', active);
+    el.setAttribute('aria-pressed', String(active));
+  });
+}
+
+export function setOlonTheme(target: 'light' | 'dark', event?: MouseEvent): void {
+  const root = document.documentElement;
+  const current = desiredTheme ?? (root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+  if (current === target) {
+    syncThemeButtons(target);
+    return;
+  }
+  toggleOlonTheme(event);
 }
 
 export function toggleOlonTheme(event?: MouseEvent): void {
