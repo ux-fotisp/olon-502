@@ -135,6 +135,14 @@ const emailHintId = `${idPrefix}-email-hint`;
           data-theme="light"
           data-turnstile-mount
         ></div>
+        <div class="turnstile-consent-box" data-turnstile-consent-box hidden>
+          <p class="mono turnstile-hint" data-i18n="contact.turnstileConsentNeeded">
+            Το Turnstile είναι απενεργοποιημένο βάσει επιλογής cookies. Ενεργοποιήστε το ή χρησιμοποιήστε την άμεση αποστολή παρακάτω.
+          </p>
+          <button type="button" class="btn btn--sm" data-enable-turnstile data-i18n="contact.enableTurnstileBtn">
+            Ενεργοποίηση Turnstile
+          </button>
+        </div>
         <p class="mono turnstile-hint" data-turnstile-hint data-i18n="contact.turnstileWait">
           Ολοκληρώστε την επαλήθευση ανθρώπου παραπάνω για να ενεργοποιηθεί η αποστολή.
         </p>
@@ -166,10 +174,29 @@ const emailHintId = `${idPrefix}-email-hint`;
       aria-live="polite"
       data-contact-status
     ></div>
+
+    <div class="adverse-fallback glass-surface" data-adverse-fallback hidden>
+      <div class="adverse-head">
+        <strong class="adverse-title" data-i18n="contact.fallbackTitle">Εναλλακτική Άμεση Επικοινωνία</strong>
+        <span class="mono adverse-ref" data-adverse-ref>REF: FALLBACK</span>
+      </div>
+      <p class="adverse-desc" data-i18n="contact.fallbackDesc">
+        Αν το πρόγραμμα περιήγησης μπλοκάρει την επαλήθευση ή υπάρξει περιορισμός, μπορείτε να αντιγράψετε το μήνυμά σας ή να το στείλετε απευθείας με email.
+      </p>
+      <div class="adverse-actions">
+        <button type="button" class="btn btn--sm" data-copy-draft data-i18n="contact.copyDraftBtn">
+          Αντιγραφή μηνύματος
+        </button>
+        <a class="btn btn--sm" data-direct-mailto href="mailto:fotispastrakis@gmail.com" data-i18n="contact.directMailBtn">
+          Άμεσο Email ↗
+        </a>
+      </div>
+    </div>
   </form>
 </div>
 
 <script>
+  import { hasExternalConsent, saveCookieConsent } from '../lib/cookie-consent';
   declare global {
     interface Window {
       turnstile?: {
@@ -232,24 +259,49 @@ const emailHintId = `${idPrefix}-email-hint`;
       const emailBadge = root.querySelector<HTMLElement>('[data-email-badge]');
       const emailFeedback = root.querySelector<HTMLElement>('[data-email-feedback]');
       const turnstileEl = root.querySelector<HTMLElement>('[data-turnstile-mount]');
+      const consentBox = root.querySelector<HTMLElement>('[data-turnstile-consent-box]');
+      const enableTurnstileBtn = root.querySelector<HTMLButtonElement>('[data-enable-turnstile]');
       const hintEl = root.querySelector<HTMLElement>('[data-turnstile-hint]');
       const submitBtn = root.querySelector<HTMLButtonElement>('[data-submit-btn]');
       const submitIcon = root.querySelector<HTMLElement>('[data-submit-icon]');
       const submitLabel = root.querySelector<HTMLElement>('[data-submit-label]');
       const unlockEl = root.querySelector<HTMLElement>('[data-unlock-status]');
       const statusEl = root.querySelector<HTMLElement>('[data-contact-status]');
+      const adverseBox = root.querySelector<HTMLElement>('[data-adverse-fallback]');
+      const adverseRef = root.querySelector<HTMLElement>('[data-adverse-ref]');
+      const copyDraftBtn = root.querySelector<HTMLButtonElement>('[data-copy-draft]');
+      const directMailtoEl = root.querySelector<HTMLAnchorElement>('[data-direct-mailto]');
       const configuredSiteKey = root.dataset.turnstileSitekey || '';
 
       if (!form || !renderedInput || !submitBtn || !statusEl || !nameInput || !emailInput || !messageInput) {
         return;
       }
 
-      renderedInput.value = String(Date.now());
+      const mountedTimestamp = Date.now();
+      renderedInput.value = String(mountedTimestamp);
+      let dwellTimer: number | undefined;
       let csrfToken = '';
       let turnstileToken = '';
       let widgetId = '';
       let emailTouched = false;
       let isSubmitting = false;
+
+      const syncDirectMailto = () => {
+        if (!directMailtoEl) return;
+        const subject = encodeURIComponent(
+          `ΩΛΟΝ 502 (${subjectSelect?.value || 'General'}) — ${nameInput.value.trim() || 'Reader'}`,
+        );
+        const body = encodeURIComponent(
+          `${messageInput.value.trim()}\n\n— ${nameInput.value.trim()} (${emailInput.value.trim()})`,
+        );
+        directMailtoEl.href = `mailto:fotispastrakis@gmail.com?subject=${subject}&body=${body}`;
+      };
+
+      const showAdverseFallback = (refCode: string) => {
+        syncDirectMailto();
+        if (adverseRef) adverseRef.textContent = `REF: ${refCode}`;
+        if (adverseBox) adverseBox.hidden = false;
+      };
 
       const evaluateReadiness = () => {
         const lang = getActiveLang();
@@ -301,7 +353,16 @@ const emailHintId = `${idPrefix}-email-hint`;
         if (!msgOk) missing.push(lang === 'en' ? 'Message (10+)' : 'Μήνυμα (10+)');
         if (!turnstileOk) missing.push('Turnstile');
 
-        const ready = missing.length === 0 && !isSubmitting;
+        const dwellRemainingMs = Math.max(0, 3050 - (Date.now() - mountedTimestamp));
+        const dwellElapsed = dwellRemainingMs === 0;
+        if (missing.length === 0 && !dwellElapsed && !dwellTimer) {
+          dwellTimer = window.setTimeout(() => {
+            dwellTimer = undefined;
+            evaluateReadiness();
+          }, dwellRemainingMs + 40);
+        }
+
+        const ready = missing.length === 0 && dwellElapsed && !isSubmitting;
         submitBtn.disabled = !ready;
         submitBtn.dataset.ready = ready ? 'true' : 'false';
         if (submitIcon) {
@@ -309,7 +370,12 @@ const emailHintId = `${idPrefix}-email-hint`;
         }
         if (unlockEl) {
           unlockEl.dataset.ready = ready ? 'true' : 'false';
-          if (missing.length === 0) {
+          if (missing.length === 0 && !dwellElapsed) {
+            unlockEl.textContent =
+              lang === 'en'
+                ? 'Security dwell check in progress… ready shortly.'
+                : 'Έλεγχος ασφαλείας σε εξέλιξη… έτοιμο σε λίγο.';
+          } else if (missing.length === 0) {
             unlockEl.textContent =
               lang === 'en'
                 ? '✓ Mandatory fields & email verified — ready to submit.'
@@ -321,6 +387,7 @@ const emailHintId = `${idPrefix}-email-hint`;
                 : `Απαιτείται: ${missing.join(' · ')}`;
           }
         }
+        syncDirectMailto();
       };
 
       const fetchCsrf = async () => {
@@ -352,8 +419,25 @@ const emailHintId = `${idPrefix}-email-hint`;
       window.addEventListener('olon:lang-change', evaluateReadiness);
       evaluateReadiness();
 
-      if (configuredSiteKey && turnstileEl) {
+      const mountTurnstile = async () => {
+        if (!configuredSiteKey || !turnstileEl || widgetId) return;
+        if (!hasExternalConsent()) {
+          if (consentBox) consentBox.hidden = false;
+          if (hintEl) hintEl.hidden = true;
+          showAdverseFallback('CONSENT_NECESSARY_ONLY');
+          return;
+        }
+        if (consentBox) consentBox.hidden = true;
+        if (hintEl) hintEl.hidden = false;
+
+        const watchdog = window.setTimeout(() => {
+          if (!window.turnstile && !turnstileToken) {
+            showAdverseFallback('TURNSTILE_BLOCKED');
+          }
+        }, 6000);
+
         await loadTurnstileApi();
+        window.clearTimeout(watchdog);
         if (window.turnstile && !widgetId) {
           widgetId = window.turnstile.render(turnstileEl, {
             sitekey: configuredSiteKey,
@@ -361,6 +445,7 @@ const emailHintId = `${idPrefix}-email-hint`;
             callback: (token: string) => {
               turnstileToken = token;
               if (hintEl) hintEl.hidden = true;
+              if (adverseBox) adverseBox.hidden = true;
               evaluateReadiness();
             },
             'expired-callback': () => {
@@ -371,10 +456,42 @@ const emailHintId = `${idPrefix}-email-hint`;
             'error-callback': () => {
               turnstileToken = '';
               if (hintEl) hintEl.hidden = false;
+              showAdverseFallback('TURNSTILE_BLOCKED');
               evaluateReadiness();
             },
           });
+        } else if (!window.turnstile) {
+          showAdverseFallback('TURNSTILE_BLOCKED');
         }
+      };
+
+      enableTurnstileBtn?.addEventListener('click', () => {
+        saveCookieConsent(true, 'custom');
+        void mountTurnstile();
+      });
+
+      window.addEventListener('olon:consent-change', () => {
+        if (hasExternalConsent()) {
+          if (adverseBox && adverseRef?.textContent?.includes('CONSENT_NECESSARY_ONLY')) {
+            adverseBox.hidden = true;
+          }
+          void mountTurnstile();
+        }
+      });
+
+      copyDraftBtn?.addEventListener('click', async () => {
+        const draft = `Subject: ${subjectSelect?.value || 'General'}\nFrom: ${nameInput.value.trim()} <${emailInput.value.trim()}>\n\n${messageInput.value.trim()}`;
+        try {
+          await navigator.clipboard.writeText(draft);
+          const lang = getActiveLang();
+          copyDraftBtn.textContent = lang === 'en' ? '✓ Copied' : '✓ Αντιγράφηκε';
+        } catch {
+          // Clipboard restricted; user can still use direct mailto link
+        }
+      });
+
+      if (configuredSiteKey && turnstileEl) {
+        void mountTurnstile();
       }
 
       form.addEventListener('submit', async (event) => {
@@ -456,6 +573,13 @@ const emailHintId = `${idPrefix}-email-hint`;
               (lang === 'en'
                 ? 'Unable to send your message. Please check the fields and try again.'
                 : 'Δεν κατέστη δυνατή η αποστολή του μηνύματος. Ελέγξτε τα πεδία και δοκιμάστε ξανά.');
+            const errRef =
+              res.status === 429
+                ? 'RATE_LIMITED'
+                : res.status === 403
+                  ? 'CSRF_SESSION'
+                  : 'DELIVERY_FAILED';
+            showAdverseFallback(errRef);
           }
         } catch {
           statusEl.dataset.state = 'error';
@@ -463,6 +587,7 @@ const emailHintId = `${idPrefix}-email-hint`;
             lang === 'en'
               ? 'Network error while sending your message. Please try again.'
               : 'Σφάλμα δικτύου κατά την αποστολή. Παρακαλούμε δοκιμάστε ξανά.';
+          showAdverseFallback('NETWORK_UNAVAILABLE');
         } finally {
           isSubmitting = false;
           if (submitLabel && origText) {
@@ -693,6 +818,49 @@ const emailHintId = `${idPrefix}-email-hint`;
     border-radius: 0.75rem;
     border: 1px solid var(--fg);
     background: var(--surface-subtle);
+  }
+
+  .turnstile-consent-box {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  .adverse-fallback {
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .adverse-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .adverse-title {
+    font-size: var(--text-base);
+    color: var(--fg);
+  }
+
+  .adverse-ref {
+    color: var(--ink-muted);
+  }
+
+  .adverse-desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .adverse-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   @media (max-width: 720px) {

@@ -16,7 +16,7 @@ A minimalist, near-zero-cost **Astro 5 + Netlify Jamstack** literary & visual ar
 - **Landscape Double Diamond (`/about`):** Interactive 4-phase SVG journey (*Origins, Method, Friction, Synthesis*) synchronized with a frosted glass reading track and keyboard navigation.
 - **Bilingual Poetry, Publications & 3-Craft `/other-arts` Showcase:** Verbatim `EL`/`EN` poetry archive (including 7 translated works), cleaned publications catalog (no `ISBN`/`σελ.`/`Δοκίμιο`), 3 large craft tiles (`Ήχος`, `Εικόνα`, `Λοιπά` at `10:16` desktop / `4:3` mobile), plus a custom **500px Photography Gallery (`/other-arts/photography`)** displaying all **55** `@Sipno` photographs with EXIF lightbox, filters, and offline snapshot fallback.
 - **Faceted Bilingual Search (`/search`):** Separated **Tags**, **Categories**, and **Through Time** discovery sparks, diacritic-insensitive Greek (`NFD`) + English search, and inherited **`04 / Archive ledger`** (`#journal`) below results.
-- **Hardened Zero-Cost Contact Backend:** Netlify Functions (`csrf.mts`, `contact.mts`, `submission-created.mts`, `_shared/mail.mts`) with HMAC-SHA256 double-submit CSRF, Cloudflare Turnstile verification, honeypot + `3s` dwell check, `zod` + CRLF/XSS sanitization, per-IP rate limiting, and Resend/Brevo + zero-key FormSubmit relay fallback to `fotispastrakis@gmail.com`.
+- **Hardened Zero-Cost Contact Backend & EU GDPR Frontend Guardrails:** Discreet monochrome glass GDPR Cookie Notice (`<= 5%` viewport area, granular modal, 1-click footer withdrawal), Turnstile consent gating, DAVE+R adverse-action fallback & shadow `Content-Security-Policy-Report-Only`, paired with Netlify Functions (`csrf.mts`, `contact.mts`, `submission-created.mts`, `_shared/mail.mts`).
 
 ---
 
@@ -35,7 +35,8 @@ A minimalist, near-zero-cost **Astro 5 + Netlify Jamstack** literary & visual ar
 | Document | Scope |
 | :--- | :--- |
 | **[Local Run & Netlify Transfer Guide (`docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md`)](./docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md)** | All local run modes and 1-click / CLI Netlify deployment steps. |
-| **[Pre-Launch Hosting & Project Roadmap (`docs/PROJECT_ROADMAP.md`)](./docs/PROJECT_ROADMAP.md)** | Milestone tracker & Section 7 Pre-Launch Hosting Decision Gate (GitHub Pages vs. Netlify / Cloudflare Pages custom domain). |
+| **[EU GDPR & DAVE+R Frontend Resilience (`docs/GDPR_AND_DAVE_R_FRONTEND.md`)](./docs/GDPR_AND_DAVE_R_FRONTEND.md)** | `<= 5%` frosted GDPR cookie bar & preferences modal, Turnstile prior-consent gating, DAVE+R adverse-action fallback (`C-C5`), signal de-correlation (`C-C2`), 500px image fallback (`B-B3`), and shadow CSP (`A-A3`). |
+| **[Pre-Launch Hosting & Project Roadmap (`docs/PROJECT_ROADMAP.md`)](./docs/PROJECT_ROADMAP.md)** | Milestone tracker, Section 7 Pre-Launch Hosting Decision Gate, and Section 8 Zero-Cost (`$0.00/mo`) Backend Policy Roadmap. |
 | **[Content Model & WordPress Backend (`docs/CONTENT_MODEL_AND_BACKEND.md`)](./docs/CONTENT_MODEL_AND_BACKEND.md)** | Entity schema, `WPGraphQL` contract, and headless WordPress studio setup. |
 | **[Operations, Security & Troubleshooting (`docs/OPERATIONS_AND_SECURITY.md`)](./docs/OPERATIONS_AND_SECURITY.md)** | Secret rotation, backup/restore SOPs, and troubleshooting playbook. |
 | **[WordPress Backend Quickstart (`wordpress/README.md`)](./wordpress/README.md)** | Docker Compose, LocalWP, and shared PHP host instructions. |

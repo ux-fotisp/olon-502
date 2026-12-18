@@ -88,7 +88,9 @@ Every primary action button, filter chip, and anchor pill inherits the Menu Bar'
 
 ---
 
-## 6. Forms Frozen → Unfrozen UX
-Both `src/components/ContactDispatchForm.astro` and `src/components/NewsletterDispatchForm.astro` enforce clear submit readiness using `.btn--lg`:
-- **Frozen State (`disabled`, dashed border, muted opacity):** Displayed until all mandatory fields pass client-side validation and email passes strict RFC syntax verification, with live hint copy explaining what remains.
-- **Unfrozen State (`enabled`, solid monochrome inversion):** Unlocks immediately upon valid input and transitions cleanly through `idle` → `submitting` → `success` / `error` states with localized bilingual feedback.
+## 6. Forms Frozen → Unfrozen UX, GDPR Consent & DAVE+R Resilience
+Both `src/components/ContactDispatchForm.astro` and `src/components/NewsletterDispatchForm.astro` enforce clear submit readiness using `.btn--lg`, **EU GDPR** Turnstile consent gating, and **DAVE+R** frontend resilience:
+- **Discreet GDPR Cookie Capsule (`src/components/GdprCookieNotice.astro` + `src/lib/cookie-consent.ts`):** Floating bottom capsule strictly capped `<= 5%` of viewport area (`38px` height) with frosted monochrome glassmorphism, equal-prominence **Necessary** / **Accept** controls, granular `<dialog id="gdpr-preferences-dialog">` preferences, and 1-click footer withdrawal (`SiteFooter.astro`).
+- **Frozen State (`disabled`, dashed border, muted opacity):** Displayed until all mandatory fields pass validation, email passes RFC syntax checks, and the `3s` client dwell check completes (`C-C2`), preventing false-positive server `400` errors on instant autofill.
+- **Unfrozen State (`enabled`, solid monochrome inversion):** Unlocks immediately upon valid input and transitions cleanly through `idle` → `submitting` → `success` / `error`.
+- **Adverse-Action Fallback (`C-C5`/`C-C7`) & Image Resilience (`B-B3`):** Surfaces copy/mailto correspondence with an opaque `REF:` code whenever Turnstile is unconsented, blocked (`6s` watchdog), or rate-limited; `photography/` swaps repeatedly failing 500px URLs to `plate-fallback.svg` (`CLS = 0`). See [GDPR_AND_DAVE_R_FRONTEND.md](./GDPR_AND_DAVE_R_FRONTEND.md).

@@ -1,0 +1,444 @@
+---
+// Discreet EU GDPR & ePrivacy floating capsule (<= 5% viewport area) + granular Preferences modal
+---
+
+<aside
+  id="gdpr-cookie-bar"
+  class="gdpr-bar"
+  role="region"
+  aria-label="Ειδοποίηση cookies και απορρήτου GDPR"
+  data-i18n-aria="cookies.barAria"
+  hidden
+>
+  <span class="gdpr-label gdpr-label--desktop" data-i18n="cookies.barDesktopLabel">
+    Cookies: απαραίτητα &amp; προαιρετικά
+  </span>
+  <span class="gdpr-label gdpr-label--mobile" data-i18n="cookies.barMobileLabel">
+    Cookies · GDPR
+  </span>
+
+  <div class="gdpr-actions">
+    <button
+      type="button"
+      class="cookie-pill-btn"
+      data-cookie-necessary
+      data-i18n="cookies.necessaryBtn"
+    >
+      Απαραίτητα
+    </button>
+    <button
+      type="button"
+      class="cookie-pill-btn"
+      data-cookie-accept
+      data-i18n="cookies.acceptAllBtn"
+    >
+      Αποδοχή
+    </button>
+    <button
+      type="button"
+      class="cookie-gear-btn"
+      data-cookie-prefs
+      aria-label="Ρυθμίσεις και λεπτομέρειες cookies"
+      data-i18n-aria="cookies.prefsBtnAria"
+    >
+      ⚙
+    </button>
+  </div>
+</aside>
+
+<dialog
+  id="gdpr-preferences-dialog"
+  class="gdpr-modal"
+  aria-labelledby="gdpr-modal-title"
+>
+  <div class="gdpr-modal-card">
+    <header class="gdpr-modal-head">
+      <div>
+        <p class="mono gdpr-eyebrow" data-i18n="cookies.modalEyebrow">
+          GDPR · Απόρρητο &amp; Αποθήκευση
+        </p>
+        <h2 id="gdpr-modal-title" class="gdpr-modal-title" data-i18n="cookies.modalTitle">
+          Προτιμήσεις Cookies
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="btn btn--sm gdpr-close-btn"
+        data-cookie-modal-close
+        aria-label="Κλείσιμο ρυθμίσεων cookies"
+        data-i18n-aria="cookies.closeModalAria"
+      >
+        ✕
+      </button>
+    </header>
+
+    <p class="gdpr-modal-intro" data-i18n="cookies.modalIntro">
+      Το ΩΛΟΝ 502 δεν χρησιμοποιεί διαφημιστικούς ιχνηλάτες ή analytics τρίτων. Χρησιμοποιούμε μόνο απολύτως απαραίτητη τοπική αποθήκευση/CSRF και, προαιρετικά, εξωτερική προστασία Turnstile &amp; πολυμέσα.
+    </p>
+
+    <div class="gdpr-categories">
+      <div class="gdpr-cat">
+        <div class="gdpr-cat-head">
+          <span class="mono gdpr-cat-title" data-i18n="cookies.catNecessaryTitle">
+            01 / Απολύτως Απαραίτητα (Πάντα Ενεργά)
+          </span>
+          <label class="gdpr-switch gdpr-switch--locked">
+            <input type="checkbox" checked disabled />
+            <span class="mono" data-i18n="cookies.alwaysActive">Απαραίτητο</span>
+          </label>
+        </div>
+        <p class="gdpr-cat-desc" data-i18n="cookies.catNecessaryDesc">
+          Απαιτούνται για την προστασία CSRF (olon_csrf), τη γλώσσα (olon-lang), το θέμα (cms502-theme) και την αποθήκευση της επιλογής σας (olon_cookie_consent).
+        </p>
+      </div>
+
+      <div class="gdpr-cat">
+        <div class="gdpr-cat-head">
+          <label for="gdpr-external-toggle" class="mono gdpr-cat-title" data-i18n="cookies.catExternalTitle">
+            02 / Εξωτερική Επαλήθευση &amp; Πολυμέσα (Προαιρετικά)
+          </label>
+          <label class="gdpr-switch">
+            <input id="gdpr-external-toggle" type="checkbox" data-cookie-external-input />
+          </label>
+        </div>
+        <p class="gdpr-cat-desc" data-i18n="cookies.catExternalDesc">
+          Επιτρέπει τη φόρτωση του Cloudflare Turnstile στις φόρμες επικοινωνίας και τη ζωντανή ανανέωση εικόνων από το CDN του 500px.
+        </p>
+      </div>
+    </div>
+
+    <footer class="gdpr-modal-footer">
+      <button type="button" class="btn btn--sm" data-cookie-modal-necessary data-i18n="cookies.rejectOptionalBtn">
+        Μόνο απαραίτητα
+      </button>
+      <button type="button" class="btn btn--sm" data-cookie-modal-save data-i18n="cookies.savePrefsBtn">
+        Αποθήκευση επιλογών
+      </button>
+      <button type="button" class="btn btn--sm" data-cookie-modal-accept data-i18n="cookies.acceptAllModalBtn">
+        Αποδοχή όλων
+      </button>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+  import {
+    getCookieConsent,
+    hasExternalConsent,
+    openCookiePreferences,
+    saveCookieConsent,
+  } from '../lib/cookie-consent';
+
+  function initGdprCookieNotice() {
+    const bar = document.getElementById('gdpr-cookie-bar');
+    const dialog = document.getElementById('gdpr-preferences-dialog') as HTMLDialogElement | null;
+    const externalToggle = document.getElementById('gdpr-external-toggle') as HTMLInputElement | null;
+
+    if (!bar || !dialog) return;
+
+    // Show discreet floating capsule only when no prior consent decision exists
+    bar.hidden = getCookieConsent() !== null;
+
+    if (bar.dataset.bound !== 'true') {
+      bar.dataset.bound = 'true';
+
+      bar.querySelector('[data-cookie-necessary]')?.addEventListener('click', () => {
+        saveCookieConsent(false, 'necessary');
+        bar.hidden = true;
+      });
+
+      bar.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
+        saveCookieConsent(true, 'all');
+        bar.hidden = true;
+      });
+
+      bar.querySelector('[data-cookie-prefs]')?.addEventListener('click', () => {
+        openCookiePreferences();
+      });
+    }
+
+    if (dialog.dataset.bound !== 'true') {
+      dialog.dataset.bound = 'true';
+
+      if (externalToggle) {
+        externalToggle.checked = hasExternalConsent();
+      }
+
+      dialog.querySelector('[data-cookie-modal-close]')?.addEventListener('click', () => {
+        dialog.close();
+      });
+
+      dialog.querySelector('[data-cookie-modal-necessary]')?.addEventListener('click', () => {
+        saveCookieConsent(false, 'necessary');
+        bar.hidden = true;
+        dialog.close();
+      });
+
+      dialog.querySelector('[data-cookie-modal-save]')?.addEventListener('click', () => {
+        const allowExternal = Boolean(externalToggle?.checked);
+        saveCookieConsent(allowExternal, allowExternal ? 'custom' : 'necessary');
+        bar.hidden = true;
+        dialog.close();
+      });
+
+      dialog.querySelector('[data-cookie-modal-accept]')?.addEventListener('click', () => {
+        saveCookieConsent(true, 'all');
+        bar.hidden = true;
+        dialog.close();
+      });
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+    }
+
+    // Bind footer / in-page withdrawal triggers
+    document.querySelectorAll<HTMLElement>('[data-open-cookie-settings]').forEach((trigger) => {
+      if (trigger.dataset.cookieBound === 'true') return;
+      trigger.dataset.cookieBound = 'true';
+      trigger.addEventListener('click', () => openCookiePreferences());
+    });
+  }
+
+  initGdprCookieNotice();
+  document.addEventListener('astro:page-load', initGdprCookieNotice);
+</script>
+
+<style>
+  /* First-layer discreet frosted capsule strictly capped <= 5% viewport area */
+  .gdpr-bar {
+    position: fixed;
+    bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+    height: 38px;
+    max-height: 40px;
+    width: max-content;
+    max-width: calc(100vw - 20px);
+    padding: 0 6px 0 12px;
+    border-radius: 999px;
+    background: var(--frosted-card-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: 0 8px 24px rgba(20, 20, 20, 0.12);
+    color: var(--fg);
+  }
+
+  .gdpr-bar[hidden] {
+    display: none !important;
+  }
+
+  .gdpr-label {
+    font-family: var(--font-primary);
+    font-size: 0.72rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--fg);
+    opacity: 0.92;
+  }
+
+  .gdpr-label--mobile {
+    display: none;
+  }
+
+  .gdpr-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Equal prominence & visual weight for Necessary vs Accept (GDPR compliant) */
+  .cookie-pill-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: 0.68rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
+  }
+
+  .cookie-pill-btn:hover,
+  .cookie-pill-btn:focus-visible {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .cookie-gear-btn {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--fg);
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
+  }
+
+  .cookie-gear-btn:hover,
+  .cookie-gear-btn:focus-visible {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  @media (max-width: 559px) {
+    .gdpr-label--desktop {
+      display: none;
+    }
+
+    .gdpr-label--mobile {
+      display: inline;
+    }
+  }
+
+  /* Second-layer Preferences Dialog */
+  .gdpr-modal {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    max-width: min(36rem, calc(100vw - 24px));
+    width: 100%;
+    margin: auto;
+    color: var(--fg);
+  }
+
+  .gdpr-modal::backdrop {
+    background: rgba(20, 20, 20, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .gdpr-modal-card {
+    background: var(--frosted-card-bg);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--frosted-card-border);
+    border-radius: 22px;
+    padding: clamp(1.2rem, 3.2vw, 1.85rem);
+    display: grid;
+    gap: var(--space-4);
+    box-shadow: 0 22px 56px rgba(20, 20, 20, 0.22);
+    color: var(--fg);
+  }
+
+  .gdpr-modal-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .gdpr-eyebrow {
+    margin: 0 0 4px;
+    color: var(--ink-muted);
+  }
+
+  .gdpr-modal-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .gdpr-close-btn {
+    flex-shrink: 0;
+    min-width: 2rem;
+    padding: 0 0.65rem;
+  }
+
+  .gdpr-modal-intro {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .gdpr-categories {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .gdpr-cat {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: var(--space-3);
+    display: grid;
+    gap: 6px;
+  }
+
+  .gdpr-cat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    flex-wrap: wrap;
+  }
+
+  .gdpr-cat-title {
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .gdpr-cat-desc {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .gdpr-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .gdpr-switch input[type='checkbox'] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--fg);
+    cursor: pointer;
+  }
+
+  .gdpr-switch--locked {
+    opacity: 0.78;
+    cursor: default;
+  }
+
+  .gdpr-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--line);
+  }
+</style>

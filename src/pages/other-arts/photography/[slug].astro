@@ -179,15 +179,28 @@ if (props.kind === 'sipno') {
         if (!id) return;
 
         const doRefresh = async () => {
+          if (img.dataset.fallbackApplied === 'true') return;
+          if (img.dataset.retried === 'true') {
+            img.dataset.fallbackApplied = 'true';
+            img.src = '/media/photography/plate-fallback.svg';
+            return;
+          }
+          img.dataset.retried = 'true';
           try {
             const res = await fetch('/.netlify/functions/photos-500px');
-            if (!res.ok) return;
-            const data = (await res.json()) as { photos?: SipnoPhotoItem[] };
-            const match = data.photos?.find((p) => p.id === id);
-            if (match?.urls?.large) img.src = match.urls.large;
+            if (res.ok) {
+              const data = (await res.json()) as { photos?: SipnoPhotoItem[] };
+              const match = data.photos?.find((p) => p.id === id);
+              if (match?.urls?.large) {
+                img.src = match.urls.large;
+                return;
+              }
+            }
           } catch {
-            // Keep existing URL
+            // Fall through to archival SVG plate
           }
+          img.dataset.fallbackApplied = 'true';
+          img.src = '/media/photography/plate-fallback.svg';
         };
 
         try {
@@ -199,7 +212,7 @@ if (props.kind === 'sipno') {
         } catch {
           // Ignore invalid URL
         }
-        img.addEventListener('error', () => void doRefresh(), { once: true });
+        img.addEventListener('error', () => void doRefresh());
       }
 
       initSipnoDetailRefresh();

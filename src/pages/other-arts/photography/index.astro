@@ -330,21 +330,27 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       }
     });
 
-    // Clear loading skeleton when each image decodes + auto-refresh if signed URL expired
+    // Clear loading skeleton when each image decodes + deduplicated refresh / plate fallback (DAVE+R B-B3)
     const imgs = Array.from(root.querySelectorAll<HTMLImageElement>('img[data-500px-id]'));
-    const triggerRefresh = async () => {
-      const fresh = await fetchFresh500px();
-      if (!fresh?.photos) return;
-      const freshById = new Map(fresh.photos.map((p) => [p.id, p]));
-      imgs.forEach((img) => {
-        const id = img.dataset['500pxId'];
-        const size = (img.dataset['500pxSize'] as keyof SipnoPhotoItem['urls']) || 'small';
-        const match = id ? freshById.get(id) : undefined;
-        if (match?.urls?.[size]) {
-          img.src = match.urls[size];
-          photoMap.set(match.id, match);
-        }
-      });
+    let refreshPromise: Promise<void> | null = null;
+    const triggerRefresh = () => {
+      if (!refreshPromise) {
+        refreshPromise = (async () => {
+          const fresh = await fetchFresh500px();
+          if (!fresh?.photos) return;
+          const freshById = new Map(fresh.photos.map((p) => [p.id, p]));
+          imgs.forEach((img) => {
+            const id = img.dataset['500pxId'];
+            const size = (img.dataset['500pxSize'] as keyof SipnoPhotoItem['urls']) || 'small';
+            const match = id ? freshById.get(id) : undefined;
+            if (match?.urls?.[size]) {
+              img.src = match.urls[size];
+              photoMap.set(match.id, match);
+            }
+          });
+        })();
+      }
+      return refreshPromise;
     };
 
     let needsRefresh = false;
@@ -355,14 +361,22 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
         frame?.classList.remove('is-loading');
       } else {
         img.addEventListener('load', () => frame?.classList.remove('is-loading'), { once: true });
-        img.addEventListener(
-          'error',
-          () => {
-            frame?.classList.remove('is-loading');
-            void triggerRefresh();
-          },
-          { once: true },
-        );
+        img.addEventListener('error', () => {
+          frame?.classList.remove('is-loading');
+          if (img.dataset.fallbackApplied === 'true') return;
+          if (img.dataset.retried !== 'true') {
+            img.dataset.retried = 'true';
+            void triggerRefresh().then(() => {
+              if (!img.complete || img.naturalWidth === 0) {
+                img.dataset.fallbackApplied = 'true';
+                img.src = '/media/photography/plate-fallback.svg';
+              }
+            });
+          } else {
+            img.dataset.fallbackApplied = 'true';
+            img.src = '/media/photography/plate-fallback.svg';
+          }
+        });
       }
     });
     if (needsRefresh) {

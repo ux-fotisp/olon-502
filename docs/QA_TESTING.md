@@ -64,5 +64,6 @@ Verified across all `89` built HTML files in `dist/`:
 | **Faceted `/search` + Ledger** | Separated **Tags**, **Categories**, **Through Time** sparks; `0` `.resonance-strip` & `0` `aside.preview-stage`; inherited `#journal` Ledger; crisp active card title contrast | Responsive stacked facets & clean ledger | PASS |
 | **Landscape Double Diamond (`/about`)** | Left-to-right `stroke-dashoffset` sync across Phases I–IV, keyboard `ArrowLeft`/`ArrowRight`, `EL ↔ EN` switching | Vertical stacked `◇` over `◇`, zero CLS | PASS |
 | **Custom 500px Photography Gallery** | 55 `@Sipno` photos + EXIF lightbox + category/camera filters + live search | Responsive grid, zero overflow | PASS |
-| **Contact & Subscribe Forms** | Frozen dashed submit → unfrozen solid submit on valid RFC email + mandatory fields; `POST /.netlify/functions/contact` returns `200` | Full touch ergonomics & clear status feedback | PASS |
-| **Console & Network Hygiene** | `0` console errors, `0` failed HTTP requests | `0` console errors, `0` failed HTTP requests | PASS |
+| **Contact & Subscribe Forms** | Frozen dashed submit → unfrozen solid submit on valid RFC email + mandatory fields + `3s` dwell; Adverse-Action `REF` fallback + copy/mailto; `POST /.netlify/functions/contact` returns `200` | Full touch ergonomics & clear status feedback | PASS |
+| **EU GDPR Cookie Notice & Shadow CSP** | `#gdpr-cookie-bar` height `38px` (`<= 5%` viewport area), equal-prominence Necessary/Accept, modal + footer withdrawal; `0` `Content-Security-Policy-Report-Only` console violations | `<= 5%` viewport area (`<= 16,458 px²` on `390×844`), zero overflow | PASS |
+| **Console & Network Hygiene** | `0` console errors, `0` failed local HTTP requests | `0` console errors, `0` failed local HTTP requests | PASS |

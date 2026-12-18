@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-label="Archival monochrome geometric photography plate placeholder">
+  <rect width="1200" height="900" fill="#E8E7E2" />
+  <g fill="none" stroke="#141414" stroke-width="1.5">
+    <rect x="36" y="36" width="1128" height="828" stroke-opacity="0.22" />
+    <circle cx="600" cy="450" r="240" stroke-opacity="0.28" stroke-dasharray="6 10" />
+    <circle cx="600" cy="450" r="144" stroke-opacity="0.45" />
+    <circle cx="600" cy="450" r="44" stroke-opacity="0.7" />
+    <line x1="280" y1="450" x2="920" y2="450" stroke-opacity="0.22" />
+    <line x1="600" y1="130" x2="600" y2="770" stroke-opacity="0.22" />
+  </g>
+</svg>

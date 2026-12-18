@@ -242,5 +242,17 @@ flowchart LR
 | **500px Photography Freshness** | Add a scheduled daily GitHub Action running `node ./scripts/sync-500px-sipno.mjs` + rebuild so signed CDN URLs stay fresh | Built-in snapshot + live `/.netlify/functions/photos-500px` proxy |
 | **Contact Form Email Delivery** | Point forms to FormSubmit / Formspree / Web3Forms or a free Cloudflare Worker | Full hardened stack (`csrf.mts`, `contact.mts`, `submission-created.mts`, Turnstile, rate limit, Brevo/Resend) works natively |
 | **WordPress Draft Previews (`/preview`)** | Not available on static GitHub Pages | Works out of the box via `.netlify/v1/functions/ssr` |
-| **HTTP Security & Cache Headers** | GitHub Pages platform defaults only | Full custom headers from `netlify.toml` (`HSTS`, `X-Frame-Options`, immutable `/_astro/*`) |
+| **HTTP Security & Cache Headers** | GitHub Pages platform defaults only | Full custom headers from `netlify.toml` (`HSTS`, `X-Frame-Options`, `Content-Security-Policy-Report-Only`, immutable `/_astro/*`) |
 | **Refactoring Required at Pre-Launch** | Medium (remove Netlify adapter/SSR `/preview`, add GH Action + external form endpoint) | Zero refactoring; connect custom domain and verify env vars |
+
+---
+
+## 8. Zero-Cost (`$0.00/mo`) Backend Policy Roadmap *(Planned — Backend Pending)*
+
+> **Implemented Frontend Foundations:** EU GDPR Cookie Consent (`GdprCookieNotice.astro` + `cookie-consent.ts`), Turnstile prior-consent gating & `6s` watchdog, Adverse-Action Fallback UI (`C-C5`/`C-C7`), client `3s` dwell timer (`C-C2`), 500px archival SVG fallback (`B-B3`), and shadow `Content-Security-Policy-Report-Only` + `Permissions-Policy` headers (`A-A3`).
+
+To guarantee a hard **`$0.00/month`** ceiling on the backend with zero overage risk:
+1. **Local-Only Docker WordPress → Git Snapshot:** Run WordPress authoring strictly on `localhost` (`$0`), commit synced content/media to Git, and gate SSR `/preview` behind `DISABLE_SSR_PREVIEW` in production.
+2. **Netlify Quota & Build Budget Shields:** Enforce `build.ignore` in `netlify.toml` for doc-only commits (`300 min/mo` cap), run pre-deploy security/QA gates on free GitHub Actions public-repo runners (`$0`), and enforce early `Content-Length <= 8192` guards in `contact.mts`.
+3. **Edge-Cached `photos-500px.mts`:** Add `Netlify-CDN-Cache-Control: public, s-maxage=21600, stale-while-revalidate=86400` plus snapshot `200` fallback (`X-Data-Source: snapshot-fallback`) and weekly GitHub Actions snapshot sync.
+4. **Eliminate Netlify Forms `100/mo` Cap:** Route `NewsletterDispatchForm` primarily through `/.netlify/functions/contact` (keeping `/__forms.html` only for non-JS fallback) and add HTTP `429` quota failover from Resend/Brevo to the `$0` FormSubmit relay in `_shared/mail.mts`.

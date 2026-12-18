@@ -4,6 +4,7 @@ import '@fontsource/gfs-neohellenic/400-italic.css';
 import '@fontsource/gfs-neohellenic/700.css';
 import '@fontsource/gfs-neohellenic/700-italic.css';
 import { ClientRouter } from 'astro:transitions';
+import GdprCookieNotice from '../components/GdprCookieNotice.astro';
 import OrbitalCanvasBackdrop from '../components/OrbitalCanvasBackdrop.astro';
 import OrbitalMenuModal from '../components/OrbitalMenuModal.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -134,6 +135,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     <SiteFooter site={site} />
     <OrbitalMenuModal currentPath={Astro.url.pathname} />
     <SystemVoidModal />
+    <GdprCookieNotice />
 
     <script>
       import { applyLocale, getActiveLocale } from '../i18n';

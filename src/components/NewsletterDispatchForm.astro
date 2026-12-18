@@ -161,6 +161,12 @@ const emailHintId = `${idPrefix}-email-hint`;
         <p class="mono form-feedback" id={feedbackId} data-dispatch-feedback data-i18n="form.metaTag" role="status" aria-live="polite">
           [Ασφαλής Αλληλογραφία · ΩΛΟΝ]
         </p>
+        <p class="dispatch-fallback" data-dispatch-fallback hidden>
+          <span class="mono" data-dispatch-ref>REF: DISPATCH_UNAVAILABLE</span>
+          <a class="btn btn--sm" data-dispatch-mailto href="mailto:fotispastrakis@gmail.com" data-i18n="contact.directMailBtn">
+            Άμεσο Email ↗
+          </a>
+        </p>
       </div>
     </div>
   </form>
@@ -174,6 +180,9 @@ const emailHintId = `${idPrefix}-email-hint`;
       const form = root.querySelector<HTMLFormElement>('[data-dispatch-form]');
       const feedback = root.querySelector<HTMLElement>('[data-dispatch-feedback]');
       const statusEl = root.querySelector<HTMLElement>('[data-meter-status]');
+      const fallbackEl = root.querySelector<HTMLElement>('[data-dispatch-fallback]');
+      const fallbackRefEl = root.querySelector<HTMLElement>('[data-dispatch-ref]');
+      const fallbackMailtoEl = root.querySelector<HTMLAnchorElement>('[data-dispatch-mailto]');
       const submitBtn = root.querySelector<HTMLButtonElement>('[data-dispatch-submit]');
       const lockIcon = root.querySelector<HTMLElement>('[data-dispatch-lock]');
       const submitText = root.querySelector<HTMLElement>('[data-dispatch-submit-text]');
@@ -328,6 +337,7 @@ const emailHintId = `${idPrefix}-email-hint`;
             feedback.textContent = isEl
               ? '[Παρελήφθη με επιτυχία. Ευχαριστούμε.]'
               : '[Received cleanly. Thank you.]';
+            if (fallbackEl) fallbackEl.hidden = true;
             form.reset();
             emailTouched = false;
           } else {
@@ -335,12 +345,26 @@ const emailHintId = `${idPrefix}-email-hint`;
             feedback.textContent = isEl
               ? '[Αδυναμία αποστολής. Δοκιμάστε ξανά.]'
               : '[Could not submit right now. Please try again.]';
+            if (fallbackEl) fallbackEl.hidden = false;
+            if (fallbackRefEl) fallbackRefEl.textContent = `REF: HTTP_${res.status}`;
+            if (fallbackMailtoEl) {
+              const subject = encodeURIComponent(`ΩΛΟΝ 502 Dispatch — ${nameInput.value.trim()}`);
+              const body = encodeURIComponent(`${noteInput.value.trim()}\n\n— ${nameInput.value.trim()} (${emailVal})`);
+              fallbackMailtoEl.href = `mailto:fotispastrakis@gmail.com?subject=${subject}&body=${body}`;
+            }
           }
         } catch {
           feedback.dataset.state = 'error';
           feedback.textContent = isEl
             ? '[Σφάλμα δικτύου — δοκιμάστε ξανά.]'
             : '[Network error — please try again.]';
+          if (fallbackEl) fallbackEl.hidden = false;
+          if (fallbackRefEl) fallbackRefEl.textContent = 'REF: NETWORK_ERROR';
+          if (fallbackMailtoEl) {
+            const subject = encodeURIComponent(`ΩΛΟΝ 502 Dispatch — ${nameInput.value.trim()}`);
+            const body = encodeURIComponent(`${noteInput.value.trim()}\n\n— ${nameInput.value.trim()} (${emailVal})`);
+            fallbackMailtoEl.href = `mailto:fotispastrakis@gmail.com?subject=${subject}&body=${body}`;
+          }
         } finally {
           isSubmitting = false;
           if (submitText && origLabel) submitText.textContent = origLabel;
