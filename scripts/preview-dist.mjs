@@ -136,13 +136,59 @@ const server = http.createServer(async (req, res) => {
         );
         return;
       }
+
+      if (process.env.MAIL_API_KEY) {
+        try {
+          const { buildFormattedEmailPayload, dispatchTransactionalEmail, LOCKED_RECIPIENT_EMAIL } =
+            await import('../netlify/functions/_shared/mail.mts');
+          const recipient = process.env.CONTACT_RECIPIENT_EMAIL || LOCKED_RECIPIENT_EMAIL;
+          const payload = buildFormattedEmailPayload({
+            recipient,
+            senderEmail: process.env.MAIL_SENDER_EMAIL,
+            name: String(data.name || '').trim(),
+            email: String(data.email || '').trim(),
+            subject: String(data.subject || 'General'),
+            message: String(data.message || '').trim(),
+          });
+          await dispatchTransactionalEmail(payload, {
+            mailApiKey: process.env.MAIL_API_KEY,
+            mailProvider: process.env.MAIL_PROVIDER,
+            mailSenderEmail: process.env.MAIL_SENDER_EMAIL,
+          });
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(
+            JSON.stringify({
+              ok: true,
+              message: {
+                en: 'Your message has been delivered securely. Thank you.',
+                el: 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.',
+              },
+            }),
+          );
+          return;
+        } catch (err) {
+          res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(
+            JSON.stringify({
+              ok: false,
+              message: {
+                en: `Email delivery failed: ${err instanceof Error ? err.message : 'Upstream error'}`,
+                el: 'Η αποστολή του email απέτυχε.',
+              },
+            }),
+          );
+          return;
+        }
+      }
+
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(
         JSON.stringify({
           ok: true,
+          localPreviewOnly: true,
           message: {
-            en: 'Your message has been delivered securely. Thank you.',
-            el: 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.',
+            en: 'Local preview validated cleanly. Deploy to Netlify (or set MAIL_API_KEY) to deliver to fotispastrakis@gmail.com.',
+            el: 'Επιτυχής τοπική επικύρωση (preview). Στο live site παραδίδεται στο fotispastrakis@gmail.com.',
           },
         }),
       );
@@ -238,7 +284,7 @@ if (isSmokeTest) {
 
     const checks = [
       { path: '/', expectStatus: 200, expectMatch: '502' },
-      { path: '/posts', expectStatus: 200, expectMatch: 'Posts' },
+      { path: '/posts', expectStatus: 200, expectMatch: 'Archive Texts' },
       { path: '/posts/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
       { path: '/poems', expectStatus: 200, expectMatch: 'Ποιήματα' },
       { path: '/poems/eterofotoi-ilioi', expectStatus: 200, expectMatch: 'Ετερόφωτοι ήλιοι' },

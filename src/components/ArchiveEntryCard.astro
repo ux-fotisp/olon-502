@@ -2,8 +2,8 @@
 import { symbolIndexFromSlug } from '../data/orbital-symbols';
 import { formatEditorialDate } from '../lib/wp/format';
 import type { EntrySummary } from '../lib/wp/types';
-import CategoryPill from './CategoryPill.astro';
-import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
+import CategoryBadgePill from './CategoryBadgePill.astro';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
 interface Props {
   entry: EntrySummary;
@@ -23,7 +23,7 @@ const glyphIndex = symbolIndexFromSlug(entry.slug);
 >
   <div class="entry-layout">
     <a href={entry.uri} class="entry-glyph-link" aria-hidden="true" tabindex="-1">
-      <OrbitalGlyph index={glyphIndex} class="entry-glyph" />
+      <OrbitalSymbolIcon index={glyphIndex} class="entry-glyph" />
     </a>
 
     <div class="entry-content">
@@ -70,7 +70,7 @@ const glyphIndex = symbolIndexFromSlug(entry.slug);
       <div class="entry-footer">
         <div class="entry-cats">
           {entry.categories.map((cat) => (
-            <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+            <CategoryBadgePill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
           ))}
         </div>
         {isPoem && entry.compositionNote && (

@@ -3,14 +3,19 @@ import { getStore } from '@netlify/blobs';
 import type { Context } from '@netlify/functions';
 import { z } from 'zod';
 import {
+  LOCKED_RECIPIENT_EMAIL,
+  buildFormattedEmailPayload,
+  dispatchTransactionalEmail,
+} from './_shared/mail.mts';
+import {
   CSRF_COOKIE_LOCAL,
   CSRF_COOKIE_PROD,
   PRODUCTION_ORIGIN,
-  escapeHtml,
   extractCookieValue,
   isAllowedRequestOrigin,
   isLocalHttpRequest,
   jsonResponse,
+  resolveCsrfSecret,
   stripCrlf,
   verifyDoubleSubmitCsrf,
 } from './_shared/security.mts';
@@ -34,7 +39,7 @@ export interface RateLimitStore {
 
 export interface EmailSendPayload {
   recipient: string;
-  senderEmail: string;
+  senderEmail?: string;
   replyToEmail: string;
   replyToName: string;
   subjectLine: string;
@@ -57,7 +62,10 @@ export interface ContactHandlerDeps {
     token: string;
     remoteIp: string;
   }) => Promise<boolean>;
-  sendEmail?: (payload: EmailSendPayload, env: { apiKey: string; provider: 'brevo' | 'resend' }) => Promise<void>;
+  sendEmail?: (
+    payload: EmailSendPayload,
+    env: { apiKey: string; provider: 'brevo' | 'resend'; mailProvider?: string },
+  ) => Promise<{ delivered?: boolean; needsActivation?: boolean; detail?: string } | void>;
 }
 
 const ContactPayloadSchema = z.object({
@@ -74,13 +82,23 @@ function defaultGetEnv(key: string): string | undefined {
 }
 
 function defaultGetRateLimitStore(): RateLimitStore {
-  const store = getStore({ name: 'contact-rate-limits', consistency: 'strong' });
-  return {
-    get: (key) => store.get(key, { type: 'json' }),
-    setJSON: async (key, value) => {
-      await store.setJSON(key, value);
-    },
-  };
+  try {
+    const store = getStore({ name: 'contact-rate-limits', consistency: 'strong' });
+    return {
+      get: (key) => store.get(key, { type: 'json' }),
+      setJSON: async (key, value) => {
+        await store.setJSON(key, value);
+      },
+    };
+  } catch {
+    const fallbackMem = new Map<string, unknown>();
+    return {
+      get: async (key) => fallbackMem.get(key) ?? null,
+      setJSON: async (key, value) => {
+        fallbackMem.set(key, value);
+      },
+    };
+  }
 }
 
 async function defaultVerifyTurnstile(args: {
@@ -108,48 +126,13 @@ async function defaultVerifyTurnstile(args: {
 
 async function defaultSendEmail(
   payload: EmailSendPayload,
-  env: { apiKey: string; provider: 'brevo' | 'resend' },
-): Promise<void> {
-  if (env.provider === 'resend') {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: `ΩΛΟΝ 502 <${payload.senderEmail}>`,
-        to: [payload.recipient],
-        reply_to: payload.replyToEmail,
-        subject: payload.subjectLine,
-        text: payload.textContent,
-        html: payload.htmlContent,
-      }),
-    });
-    if (!res.ok) {
-      throw new Error(`Resend API error: HTTP ${res.status}`);
-    }
-    return;
-  }
-
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': env.apiKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      sender: { email: payload.senderEmail, name: 'ΩΛΟΝ 502 Contact' },
-      to: [{ email: payload.recipient, name: 'Fotis Pastrakis' }],
-      replyTo: { email: payload.replyToEmail, name: payload.replyToName },
-      subject: payload.subjectLine,
-      textContent: payload.textContent,
-      htmlContent: payload.htmlContent,
-    }),
+  env: { apiKey: string; provider: 'brevo' | 'resend'; mailProvider?: string },
+) {
+  return dispatchTransactionalEmail(payload, {
+    mailApiKey: env.apiKey,
+    mailProvider: env.mailProvider || env.provider,
+    mailSenderEmail: payload.senderEmail,
   });
-  if (!res.ok) {
-    throw new Error(`Brevo API error: HTTP ${res.status}`);
-  }
 }
 
 function getClientIp(req: Request, context?: Context): string {
@@ -166,6 +149,7 @@ function getClientIp(req: Request, context?: Context): string {
  */
 export function createContactHandler(deps: ContactHandlerDeps = {}) {
   const getEnv = deps.getEnv ?? defaultGetEnv;
+  const allowRuntimeFallback = !deps.getEnv;
   const now = deps.now ?? (() => Date.now());
   const getRateLimitStore = deps.getRateLimitStore ?? defaultGetRateLimitStore;
   const verifyTurnstile = deps.verifyTurnstile ?? defaultVerifyTurnstile;
@@ -198,9 +182,13 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
     }
 
     // 2. Stateless HMAC-SHA256 signed double-submit CSRF cookie check
-    const csrfSecret = getEnv('CSRF_SECRET');
-    if (!csrfSecret || csrfSecret.length < 16) {
-      return jsonResponse(500, { ok: false, code: 'MISCONFIGURED', message: { en: 'Server configuration error.', el: 'Σφάλμα ρύθμισης διακομιστή.' } });
+    const csrfSecret = resolveCsrfSecret(getEnv, allowRuntimeFallback);
+    if (!csrfSecret) {
+      return jsonResponse(500, {
+        ok: false,
+        code: 'MISCONFIGURED',
+        message: { en: 'Server configuration error.', el: 'Σφάλμα ρύθμισης διακομιστή.' },
+      });
     }
 
     const cookieToken = extractCookieValue(req.headers.get('cookie'), [
@@ -309,7 +297,6 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
           ? rawBody.turnstileToken
           : '';
 
-    // Reject explicit CRLF header injection attempts in header-bound inputs
     if (/[\r\n\0]/.test(rawEmail) || /[\r\n\0]/.test(rawSubject)) {
       return jsonResponse(400, {
         ok: false,
@@ -376,60 +363,50 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       }
     }
 
-    // 7. Locked recipient + sanitized transactional email delivery
-    const mailApiKey = getEnv('MAIL_API_KEY');
-    if (!mailApiKey) {
-      return jsonResponse(500, { ok: false, code: 'MISCONFIGURED', message: { en: 'Mail transport unconfigured.', el: 'Η υπηρεσία αποστολής δεν έχει ρυθμιστεί.' } });
-    }
-
-    const recipient = getEnv('CONTACT_RECIPIENT_EMAIL') || 'fotispastrakis@gmail.com';
-    const senderEmail = getEnv('MAIL_SENDER_EMAIL') || 'noreply@wlon.netlify.app';
+    // 7. Locked recipient + sanitized transactional email delivery (Resend / Brevo / FormSubmit relay)
+    const mailApiKey = getEnv('MAIL_API_KEY') ?? '';
+    const recipient = getEnv('CONTACT_RECIPIENT_EMAIL') || LOCKED_RECIPIENT_EMAIL;
+    const senderEmail = getEnv('MAIL_SENDER_EMAIL');
     const providerEnv = getEnv('MAIL_PROVIDER')?.toLowerCase();
     const provider: 'brevo' | 'resend' =
       providerEnv === 'resend' || mailApiKey.startsWith('re_') ? 'resend' : 'brevo';
 
-    const escapedName = escapeHtml(parsed.data.name);
-    const escapedEmail = escapeHtml(parsed.data.email);
-    const escapedSubject = escapeHtml(parsed.data.subject);
-    const escapedMessage = escapeHtml(parsed.data.message).replaceAll('\n', '<br />');
+    const formatted = buildFormattedEmailPayload({
+      recipient,
+      senderEmail,
+      name: parsed.data.name,
+      email: parsed.data.email,
+      subject: parsed.data.subject,
+      message: parsed.data.message,
+    });
 
-    const subjectLine = stripCrlf(`[ΩΛΟΝ 502 · ${parsed.data.subject}] ${parsed.data.name}`).slice(0, 180);
+    const emailPayload: EmailSendPayload = {
+      ...formatted,
+      fields: {
+        name: formatted.fields.name,
+        email: formatted.fields.email,
+        subject: parsed.data.subject,
+        message: formatted.fields.message,
+      },
+    };
 
     try {
-      await sendEmail(
-        {
-          recipient,
-          senderEmail,
-          replyToEmail: parsed.data.email,
-          replyToName: parsed.data.name,
-          subjectLine,
-          textContent: [
-            `ΩΛΟΝ 502 — Hardened Contact Dispatch`,
-            `Name: ${escapedName}`,
-            `Email: ${escapedEmail}`,
-            `Subject: ${escapedSubject}`,
-            ``,
-            escapeHtml(parsed.data.message),
-          ].join('\n'),
-          htmlContent: [
-            `<div style="font-family:sans-serif;line-height:1.6;color:#141414;">`,
-            `<h2 style="margin:0 0 12px;">ΩΛΟΝ 502 — New Contact Dispatch</h2>`,
-            `<p><strong>Name:</strong> ${escapedName}<br/>`,
-            `<strong>Reply-To:</strong> ${escapedEmail}<br/>`,
-            `<strong>Subject:</strong> ${escapedSubject}</p>`,
-            `<hr style="border:none;border-top:1px solid #d4d3ce;margin:16px 0;" />`,
-            `<p>${escapedMessage}</p>`,
-            `</div>`,
-          ].join(''),
-          fields: {
-            name: escapedName,
-            email: escapedEmail,
-            subject: parsed.data.subject,
-            message: escapedMessage,
+      const dispatchResult = await sendEmail(emailPayload, {
+        apiKey: mailApiKey,
+        provider,
+        mailProvider: providerEnv,
+      });
+
+      if (dispatchResult && dispatchResult.needsActivation) {
+        return jsonResponse(202, {
+          ok: false,
+          code: 'RELAY_ACTIVATION_REQUIRED',
+          message: {
+            en: 'One-time confirmation required: an activation link was sent to fotispastrakis@gmail.com. Open it to activate inbox forwarding.',
+            el: 'Απαιτείται εφάπαξ επιβεβαίωση: στάλθηκε σύνδεσμος ενεργοποίησης στο fotispastrakis@gmail.com. Πατήστε τον για ενεργοποίηση παράδοσης.',
           },
-        },
-        { apiKey: mailApiKey, provider },
-      );
+        });
+      }
     } catch {
       return jsonResponse(502, {
         ok: false,

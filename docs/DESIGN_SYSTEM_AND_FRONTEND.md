@@ -62,13 +62,13 @@ Synchronized 1:1 with `CMS_502_Content_Meta::ACCENT_TOKENS` in WordPress:
 
 ## 3. Dual-Engine Search & SSR-Safe Netlify Forms
 
-1. **Instant Search (`src/components/SearchModal.astro`):**
-   * Triggered via the header search button or `Cmd/Ctrl + K`.
-   * Dynamically imports `/pagefind/pagefind.js` (`/* @vite-ignore */`) at runtime in production builds (`npm run build`) for full-text WASM search with highlighted `<mark>` excerpts.
-   * Falls back automatically to `/api/search-index.json` during `npm run dev` so search works without running a static build first.
-2. **Netlify Forms with Hybrid SSR (`public/__forms.html` + `ReaderSubscribeForm.astro`):**
+1. **Instant Search (`src/components/ArchiveSearchModal.astro` & `ArchiveSearchPanel.astro`):**
+   * Triggered via the header search button or `Cmd/Ctrl + K`, or navigated directly on `/search`.
+   * Separates Discovery Sparks into **Tags**, **Categories**, and **Through Time**, and inherits `ArchiveLedgerSection.astro` (`04 / Archive ledger`).
+   * Dynamically imports `/pagefind/pagefind.js` (`/* @vite-ignore */`) at runtime in production builds (`npm run build`) for full-text WASM search with highlighted `<mark>` excerpts, falling back to `/api/search-index.json` during `npm run dev`.
+2. **Netlify Forms with Hybrid SSR (`public/__forms.html` + `NewsletterDispatchForm.astro`):**
    * Because `@astrojs/netlify` attaches an SSR function for `/preview`, AJAX POSTs to `/` would be intercepted by SSR rather than Netlify’s form handler.
-   * `public/__forms.html` registers the static `quiet-dispatch` schema at deploy time, and `ReaderSubscribeForm.astro` submits URL-encoded (`application/x-www-form-urlencoded`) payloads directly to `/__forms.html`.
+   * `public/__forms.html` registers the static `quiet-dispatch` and `olon-contact` schemas at deploy time, and `NewsletterDispatchForm.astro` submits URL-encoded (`application/x-www-form-urlencoded`) payloads directly to `/__forms.html` (with `netlify/functions/submission-created.mts` forwarding submissions to `fotispastrakis@gmail.com`).
 
 ---
 

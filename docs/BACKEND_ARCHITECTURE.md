@@ -9,9 +9,11 @@ This document details the serverless backend, security controls, third-party dat
 The site deploys to **Netlify** as a hybrid static + serverless application (`@astrojs/netlify`):
 - **Static Edge CDN (`dist/`):** Serves all `89` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, `/api/search-index.json`, and Pagefind WASM indexes at zero compute cost.
 - **Netlify Functions (`netlify/functions/`):**
-  1. `GET /.netlify/functions/csrf` (`netlify/functions/csrf.mts`) — Issues signed double-submit CSRF tokens.
-  2. `POST /.netlify/functions/contact` (`netlify/functions/contact.mts`) — Hardened, rate-limited contact form delivery to `fotispastrakis@gmail.com`.
-  3. `GET /.netlify/functions/photos-500px` (`netlify/functions/photos-500px.mts`) — Live zero-expiry proxy for `@Sipno` 500px photography metadata and signed CDN URLs.
+  1. `GET /.netlify/functions/csrf` (`netlify/functions/csrf.mts`) — Issues signed double-submit CSRF tokens (`resolveCsrfSecret` in `_shared/security.mts`).
+  2. `POST /.netlify/functions/contact` (`netlify/functions/contact.mts`) — Hardened, rate-limited contact form delivery to `fotispastrakis@gmail.com` via `_shared/mail.mts`.
+  3. `POST /.netlify/functions/submission-created` (`netlify/functions/submission-created.mts`) — Event-triggered forwarder for Netlify Forms (`quiet-dispatch`, `olon-contact`) routing dispatches to `fotispastrakis@gmail.com`.
+  4. `GET /.netlify/functions/photos-500px` (`netlify/functions/photos-500px.mts`) — Live zero-expiry proxy for `@Sipno` 500px photography metadata and signed CDN URLs.
+- **Pre-Launch Hosting Decision:** See Section 7 of [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md) for the GitHub Pages vs. Netlify / Cloudflare Pages custom-domain comparison table.
 - **Astro On-Demand SSR Function (`.netlify/v1/functions/ssr`):** Powers `/preview` for passwordless WordPress draft previews.
 
 ---
@@ -23,9 +25,9 @@ Designed for zero-cost production operation on Netlify Free Tier with defense-in
 ### 2.1 Security Control Pipeline
 1. **Strict Origin & Transport Enforcement:**
    - `netlify.toml` enforces HTTPS, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and strict CSP/frame headers.
-   - `POST /.netlify/functions/contact` rejects requests whose `Origin` header does not match trusted origins (`https://wlon.netlify.app` or local preview origins in dev) with HTTP `403`.
+   - `POST /.netlify/functions/contact` accepts trusted production origins (`wlon.netlify.app`, `olon-502.netlify.app`, optional `ALLOWED_ORIGIN`), `netlify.app` deploy previews, or local preview origins in dev, and rejects untrusted origins with HTTP `403`.
 2. **Stateless Signed Double-Submit CSRF (`csrf.mts` → `contact.mts`):**
-   - `GET /.netlify/functions/csrf` generates a random nonce signed via `HMAC-SHA256(nonce, CSRF_SECRET)`, sets it in an `HttpOnly; Secure; SameSite=Strict; Path=/` cookie (`olon_csrf`), and returns the token in JSON.
+   - `GET /.netlify/functions/csrf` generates a random nonce signed via `HMAC-SHA256` using `CSRF_SECRET` (or deterministic process runtime fallback via `resolveCsrfSecret` when unconfigured on Netlify, preventing live `500`s), sets an `HttpOnly; Secure; SameSite=Strict; Path=/` cookie (`olon_csrf`), and returns the token in JSON.
    - Frontend echoes the token in `X-CSRF-Token`. Server validates both HMAC signature and constant-time equality (`crypto.timingSafeEqual`) between cookie and header; mismatches return HTTP `403`.
 3. **Human Verification & Bot Traps:**
    - **Cloudflare Turnstile:** Server verifies `cf-turnstile-response` against `https://challenges.cloudflare.com/turnstile/v0/siteverify` using `TURNSTILE_SECRET_KEY` before any email dispatch (`400 TURNSTILE_FAILED` on failure).
@@ -38,8 +40,9 @@ Designed for zero-cost production operation on Netlify Free Tier with defense-in
 5. **Sliding-Window Per-IP Rate Limiting:**
    - Enforces `max 3 requests / 15 minutes` and `10 requests / 24 hours` keyed by `x-nf-client-connection-ip`.
    - Persists counters via **Netlify Blobs** (or Upstash Redis if configured), with in-memory fallback in local test mode. Exceeding limits returns HTTP `429 Too Many Requests` with `Retry-After` header.
-6. **Transactional Email Delivery:**
-   - Supports **Brevo** (free tier: 300/day) or **Resend** (free tier: 3,000/month) via `MAIL_PROVIDER` and `MAIL_API_KEY`. Full setup steps are documented in [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md).
+6. **Transactional & Relay Email Delivery (`netlify/functions/_shared/mail.mts`):**
+   - Supports **Resend** (free tier: 3,000/month, auto-using `onboarding@resend.dev` when sender is unset or `.netlify.app`) and **Brevo** (free tier: 300/day, defaulting sender to `CONTACT_RECIPIENT_EMAIL`) when `MAIL_API_KEY` is configured.
+   - When `MAIL_API_KEY` is absent in Netlify production, automatically falls back to the zero-API-key **FormSubmit** AJAX relay (`https://formsubmit.co/ajax/fotispastrakis@gmail.com`), surfacing a clear `202` prompt only for the one-time FormSubmit inbox activation confirmation. Full setup steps are documented in [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md).
 
 ---
 

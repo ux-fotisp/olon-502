@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
   PHOTOGRAPHY_CATALOG,
@@ -36,7 +36,7 @@ const { work } = Astro.props;
       </div>
 
       <div class="glyph-pill">
-        <OrbitalGlyph index={work.symbolIndex} class="detail-glyph" />
+        <OrbitalSymbolIcon index={work.symbolIndex} class="detail-glyph" />
         <span class="mono">{work.year} · {work.duration}</span>
       </div>
 
@@ -69,7 +69,7 @@ const { work } = Astro.props;
           const poem = getPoemFromCatalog(slug);
           return (
             poem && (
-              <a href={poem.uri} class="glass-anchor-pill">
+              <a href={poem.uri} class="glass-anchor-pill btn--sm">
                 <span data-lang-en>Poem: {poem.title.en}</span>
                 <span data-lang-el>Ποίημα: {poem.title.el}</span>
               </a>
@@ -80,7 +80,7 @@ const { work } = Astro.props;
           const pub = getPublicationFromCatalog(slug);
           return (
             pub && (
-              <a href={pub.uri} class="glass-anchor-pill">
+              <a href={pub.uri} class="glass-anchor-pill btn--sm">
                 <span data-lang-en>Publication: {pub.title.en}</span>
                 <span data-lang-el>Έκδοση: {pub.title.el}</span>
               </a>
@@ -91,7 +91,7 @@ const { work } = Astro.props;
           const ph = PHOTOGRAPHY_CATALOG.find((p) => p.slug === slug);
           return (
             ph && (
-              <a href={ph.uri} class="glass-anchor-pill">
+              <a href={ph.uri} class="glass-anchor-pill btn--sm">
                 <span data-lang-en>Photo: {ph.title.en}</span>
                 <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
               </a>

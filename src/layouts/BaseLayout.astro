@@ -4,11 +4,11 @@ import '@fontsource/gfs-neohellenic/400-italic.css';
 import '@fontsource/gfs-neohellenic/700.css';
 import '@fontsource/gfs-neohellenic/700-italic.css';
 import { ClientRouter } from 'astro:transitions';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import OrbitalBackdrop from '../components/OrbitalBackdrop.astro';
-import RadialMenuDialog from '../components/RadialMenuDialog.astro';
-import Void502Dialog from '../components/Void502Dialog.astro';
+import OrbitalCanvasBackdrop from '../components/OrbitalCanvasBackdrop.astro';
+import OrbitalMenuModal from '../components/OrbitalMenuModal.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SystemVoidModal from '../components/SystemVoidModal.astro';
 import { getSiteOverview } from '../lib/wp/client';
 import '../styles/global.css';
 
@@ -99,6 +99,15 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
           if (localizedTitle) {
             document.title = localizedTitle;
           }
+
+          // Arm 4-stage home intro timeline before first paint so Φ never flashes unpositioned
+          var cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
+          var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (cleanPath === '/' && !rm && window.scrollY <= 120) {
+            document.documentElement.classList.add('is-home-intro');
+          } else {
+            document.documentElement.classList.remove('is-home-intro');
+          }
         }
         applySavedPreferences();
         document.addEventListener('astro:after-swap', applySavedPreferences);
@@ -108,8 +117,8 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     <ClientRouter />
   </head>
   <body>
-    <OrbitalBackdrop />
-    <Header
+    <OrbitalCanvasBackdrop />
+    <SiteHeader
       site={site}
       currentPath={Astro.url.pathname}
       pageTitleEn={title}
@@ -122,9 +131,9 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     >
       <slot />
     </main>
-    <Footer site={site} />
-    <RadialMenuDialog currentPath={Astro.url.pathname} />
-    <Void502Dialog />
+    <SiteFooter site={site} />
+    <OrbitalMenuModal currentPath={Astro.url.pathname} />
+    <SystemVoidModal />
 
     <script>
       import { applyLocale, getActiveLocale } from '../i18n';

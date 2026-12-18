@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
   PHOTOGRAPHY_CATALOG,
@@ -36,9 +36,9 @@ const { pub } = Astro.props;
       </div>
 
       <div class="glyph-pill">
-        <OrbitalGlyph index={pub.symbolIndex} class="detail-glyph" />
-        <span class="mono" data-lang-en>{pub.kindLabel.en} · {pub.year} · {pub.pages} pp</span>
-        <span class="mono" data-lang-el>{pub.kindLabel.el} · {pub.year} · {pub.pages} σελ.</span>
+        <OrbitalSymbolIcon index={pub.symbolIndex} class="detail-glyph" />
+        <span class="mono" data-lang-en>{pub.kindLabel.en} · {pub.year}</span>
+        <span class="mono" data-lang-el>{pub.kindLabel.el} · {pub.year}</span>
       </div>
 
       <h1>
@@ -77,7 +77,7 @@ const { pub } = Astro.props;
           const poem = getPoemFromCatalog(slug);
           return (
             poem && (
-              <a href={poem.uri} class="glass-anchor-pill">
+              <a href={poem.uri} class="glass-anchor-pill btn--sm">
                 <span data-lang-en>Poem: {poem.title.en}</span>
                 <span data-lang-el>Ποίημα: {poem.title.el}</span>
               </a>
@@ -88,7 +88,7 @@ const { pub } = Astro.props;
           const m = MUSIC_CATALOG.find((item) => item.slug === slug);
           return (
             m && (
-              <a href={m.uri} class="glass-anchor-pill">
+              <a href={m.uri} class="glass-anchor-pill btn--sm">
                 <span data-lang-en>Music: {m.title.en}</span>
                 <span data-lang-el>Μουσική: {m.title.el}</span>
               </a>
@@ -99,7 +99,7 @@ const { pub } = Astro.props;
           const ph = PHOTOGRAPHY_CATALOG.find((p) => p.slug === slug);
           return (
             ph && (
-              <a href={ph.uri} class="glass-anchor-pill">
+              <a href={ph.uri} class="glass-anchor-pill btn--sm">
                 <span data-lang-en>Photo: {ph.title.en}</span>
                 <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
               </a>

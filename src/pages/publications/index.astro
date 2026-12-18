@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   ESSAY_CATALOG,
   MUSIC_CATALOG,
@@ -20,26 +20,26 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <p class="mono eyebrow" data-i18n="publications.eyebrow">01 / Δημοσιεύσεις &amp; Κείμενα</p>
       <h1 data-i18n="publications.title">Δημοσιεύσεις</h1>
       <p class="pubs-lead" data-i18n="publications.subtitle">
-        Αυτούσια κείμενα και δοκίμια του Φώτη Τάδε παρουσιασμένα ολόκληρα σε μία σελίδα.
+        Αυτούσια κείμενα και δημοσιεύσεις του Φώτη Τάδε παρουσιασμένα ολόκληρα σε μία σελίδα.
       </p>
 
       <nav class="anchor-pills" aria-label="In-page sections">
-        <a href="#editions" class="glass-anchor-pill">
+        <a href="#editions" class="glass-anchor-pill btn--md">
           <span aria-hidden="true">#</span>
           <span data-i18n="anchors.editions">Editions ({PUBLICATION_CATALOG.length})</span>
         </a>
-        <a href="#essays" class="glass-anchor-pill">
+        <a href="#essays" class="glass-anchor-pill btn--md">
           <span aria-hidden="true">#</span>
-          <span data-i18n="anchors.essays">Essays ({ESSAY_CATALOG.length})</span>
+          <span data-i18n="anchors.essays">Texts ({ESSAY_CATALOG.length})</span>
         </a>
       </nav>
     </header>
 
-    <!-- Section 1: Print Editions & Monographs -->
+    <!-- Section 1: Publications (Full Texts) -->
     <section id="editions" class="pubs-section" aria-labelledby="editions-heading">
       <div class="section-head reading-column">
-        <span class="mono section-eyebrow" data-i18n="publications.editionsEyebrow">01 / Print Monographs &amp; Chapbooks</span>
-        <h2 id="editions-heading" data-i18n="publications.editionsTitle">Editions</h2>
+        <span class="mono section-eyebrow" data-i18n="publications.editionsEyebrow">01 / Δημοσιεύσεις (Πλήρη Κείμενα)</span>
+        <h2 id="editions-heading" data-i18n="publications.editionsTitle">Δημοσιεύσεις</h2>
       </div>
 
       <div class="pubs-stack">
@@ -48,12 +48,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             <div class="pub-top">
               <div class="pub-title-group">
                 <div class="glyph-badge" aria-hidden="true">
-                  <OrbitalGlyph index={pub.symbolIndex} class="pub-glyph" />
+                  <OrbitalSymbolIcon index={pub.symbolIndex} class="pub-glyph" />
                 </div>
                 <div>
                   <div class="mono meta-line">
-                    <span data-lang-en>{pub.kindLabel.en} · {pub.year} · {pub.pages} pp · ISBN {pub.isbn}</span>
-                    <span data-lang-el>{pub.kindLabel.el} · {pub.year} · {pub.pages} σελ. · ISBN {pub.isbn}</span>
+                    <span data-lang-en>{pub.kindLabel.en} · {pub.year}</span>
+                    <span data-lang-el>{pub.kindLabel.el} · {pub.year}</span>
                   </div>
                   <h3>
                     <a href={pub.uri}>
@@ -65,7 +65,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                   <p class="pub-sub" data-lang-el>{pub.subtitle.el}</p>
                 </div>
               </div>
-              <a href={pub.uri} class="btn" data-i18n="publications.readEdition">Read edition ↗</a>
+              <a href={pub.uri} class="btn btn--md" data-i18n="publications.readEdition">Άνοιγμα δημοσίευσης ↗</a>
             </div>
 
             <div class="pub-body-full">
@@ -97,7 +97,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 const poem = getPoemFromCatalog(slug);
                 return (
                   poem && (
-                    <a href={poem.uri} class="ref-pill">
+                    <a href={poem.uri} class="btn btn--sm">
                       <span data-lang-en>Poem: {poem.title.en}</span>
                       <span data-lang-el>Ποίημα: {poem.title.el}</span>
                     </a>
@@ -108,7 +108,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 const m = MUSIC_CATALOG.find((item) => item.slug === slug);
                 return (
                   m && (
-                    <a href={m.uri} class="ref-pill">
+                    <a href={m.uri} class="btn btn--sm">
                       <span data-lang-en>Music: {m.title.en}</span>
                       <span data-lang-el>Μουσική: {m.title.el}</span>
                     </a>
@@ -121,11 +121,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </div>
     </section>
 
-    <!-- Section 2: Prose Essays -->
+    <!-- Section 2: Archive Texts -->
     <section id="essays" class="pubs-section" aria-labelledby="essays-heading">
       <div class="section-head reading-column">
-        <span class="mono section-eyebrow" data-i18n="publications.essaysEyebrow">02 / Prose Dispatches (64ch)</span>
-        <h2 id="essays-heading" data-i18n="publications.essaysTitle">Essays</h2>
+        <span class="mono section-eyebrow" data-i18n="publications.essaysEyebrow">02 / Αρχείο Κειμένων (64ch)</span>
+        <h2 id="essays-heading" data-i18n="publications.essaysTitle">Αρχείο</h2>
       </div>
 
       <div class="pubs-stack">
@@ -134,7 +134,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             <div class="pub-top">
               <div class="pub-title-group">
                 <div class="glyph-badge" aria-hidden="true">
-                  <OrbitalGlyph index={essay.symbolIndex} class="pub-glyph" />
+                  <OrbitalSymbolIcon index={essay.symbolIndex} class="pub-glyph" />
                 </div>
                 <div>
                   <div class="mono meta-line">
@@ -151,7 +151,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                   <p class="pub-sub" data-lang-el>{essay.excerpt.el}</p>
                 </div>
               </div>
-              <a href={essay.uri} class="btn" data-i18n="publications.readEssay">Read essay ↗</a>
+              <a href={essay.uri} class="btn btn--md" data-i18n="publications.readEssay">Ανάγνωση κειμένου ↗</a>
             </div>
             <p class="pub-copy" data-lang-en>{essay.body.en}</p>
             <p class="pub-copy" data-lang-el>{essay.body.el}</p>

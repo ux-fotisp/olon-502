@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import { POEM_CATALOG } from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
@@ -31,7 +31,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
 
       {poemCategories.length > 0 && (
         <div class="filter-bar" role="toolbar" aria-label="Filter poems by category">
-          <button type="button" class="filter-chip is-selected" data-filter-poem-cat="all" data-i18n="filters.all">
+          <button type="button" class="btn btn--sm filter-chip is-selected" data-filter-poem-cat="all" data-i18n="filters.all">
             All
           </button>
           {poemCategories.map((cat) => {
@@ -39,7 +39,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
             return (
               <button
                 type="button"
-                class="filter-chip"
+                class="btn btn--sm filter-chip"
                 data-filter-poem-cat={cat.slug}
                 data-accent={cat.accentToken}
               >
@@ -63,7 +63,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
           >
             <div class="entry-layout">
               <a href={entry.uri} class="entry-glyph-link" aria-hidden="true" tabindex="-1">
-                <OrbitalGlyph index={bi?.symbolIndex ?? 0} class="entry-glyph" />
+                <OrbitalSymbolIcon index={bi?.symbolIndex ?? 0} class="entry-glyph" />
               </a>
 
               <div class="entry-content">
@@ -97,7 +97,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
                   </p>
                 )}
 
-                <a href={entry.uri} class="read-link mono" data-i18n="poems.readPoem">
+                <a href={entry.uri} class="btn btn--md read-link" data-i18n="poems.readPoem">
                   Read poem ↗
                 </a>
               </div>
@@ -168,30 +168,6 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
     gap: 8px;
   }
 
-  .filter-chip {
-    appearance: none;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    color: var(--fg);
-    font-family: var(--font-primary);
-    font-size: var(--text-sm);
-    min-height: 36px;
-    padding: 0 16px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background-color 0.3s var(--e), color 0.3s var(--e), border-color 0.3s var(--e);
-  }
-
-  .filter-chip:hover {
-    border-color: var(--fg);
-  }
-
-  .filter-chip.is-selected {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-  }
-
   .entry-card {
     padding-block: var(--space-6);
     border-bottom: 1px solid var(--line);
@@ -256,7 +232,6 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
   }
 
   .read-link {
-    text-decoration: none;
-    color: var(--fg);
+    margin-top: 6px;
   }
 </style>

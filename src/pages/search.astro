@@ -1,24 +1,29 @@
 ---
-import OrbitalSearchExperience from '../components/OrbitalSearchExperience.astro';
+import ArchiveLedgerSection from '../components/ArchiveLedgerSection.astro';
+import ArchiveSearchPanel from '../components/ArchiveSearchPanel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout
   title="Search"
-  titleEl="Αναζητήστε"
+  titleEl="Αναζήτηση"
   description="Search across poems, publications, Arts & Crafts, and pages by Φ."
   pagefindIgnore={true}
 >
   <div class="site-container search-page">
     <header class="search-header">
-      <p class="mono eyebrow" data-i18n="search.eyebrow">07 / Τροχιακή Αναζήτηση Αρχείου</p>
-      <h1 data-i18n="search.title">Αναζητήστε</h1>
+      <p class="mono eyebrow" data-i18n="search.eyebrow">06 / Τροχιακή Αναζήτηση Αρχείου</p>
+      <h1 data-i18n="search.title">Αναζήτηση</h1>
       <p class="search-lead" data-i18n="search.lead">
-        Αναζητήστε σε ποιήματα, δημοσιεύσεις, Arts &amp; Crafts και σελίδες του Φ—με αναγνώριση ελληνικών χωρίς τόνους και ζωντανή προεπισκόπηση τροχιάς.
+        Αναζητήστε σε ποιήματα, δημοσιεύσεις, ήχο, εικόνα, λοιπές κατασκευές και Σχετικά—με αναγνώριση ελληνικών χωρίς τόνους.
       </p>
     </header>
 
-    <OrbitalSearchExperience instanceId="page" />
+    <ArchiveSearchPanel instanceId="page" />
+  </div>
+
+  <div class="search-ledger-wrap">
+    <ArchiveLedgerSection sectionId="journal" />
   </div>
 </BaseLayout>
 
@@ -26,13 +31,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .search-page {
     max-width: 1120px;
     display: grid;
-    gap: 24px;
+    gap: 28px;
   }
 
   .search-header {
     display: grid;
     gap: 10px;
-    padding-bottom: 20px;
+    padding-bottom: 22px;
     border-bottom: 1px solid var(--line);
   }
 
@@ -54,5 +59,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     color: var(--mute);
     font-size: var(--text-lg);
     line-height: 1.55;
+  }
+
+  .search-ledger-wrap {
+    margin-top: clamp(3rem, 6vw, 5rem);
   }
 </style>

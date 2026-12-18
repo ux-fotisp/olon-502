@@ -1,6 +1,6 @@
 ---
 import { DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
-import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
 const glyphIndices = [10, 11, 4, 12];
 
@@ -149,11 +149,11 @@ const mobileSegments = [
           aria-controls={`dd-panel-${i}`}
           aria-selected={i === 0 ? 'true' : 'false'}
           tabindex={i === 0 ? '0' : '-1'}
-          class="dd-tab"
+          class="dd-tab btn btn--sm"
           data-dd-tab={i}
         >
           <span class="dd-tab-glyph" aria-hidden="true">
-            <OrbitalGlyph index={glyphIndices[i]} />
+            <OrbitalSymbolIcon index={glyphIndices[i]} />
           </span>
           <span class="dd-tab-label">
             <span data-lang-en>{phase.labelEn}</span>
@@ -166,7 +166,7 @@ const mobileSegments = [
     <div class="dd-arrows">
       <button
         type="button"
-        class="dd-arrow-btn"
+        class="dd-arrow-btn btn btn--md"
         data-dd-prev
         data-i18n-aria="about.prevPhase"
         aria-label="Previous phase"
@@ -176,7 +176,7 @@ const mobileSegments = [
       <span class="mono dd-counter" data-dd-counter>01 / 04</span>
       <button
         type="button"
-        class="dd-arrow-btn"
+        class="dd-arrow-btn btn btn--md"
         data-dd-next
         data-i18n-aria="about.nextPhase"
         aria-label="Next phase"
@@ -202,7 +202,7 @@ const mobileSegments = [
               <span data-lang-en>{phase.romanEn} &middot; {phase.modeEn}</span>
               <span data-lang-el>{phase.romanEl} &middot; {phase.modeEl}</span>
             </span>
-            <OrbitalGlyph index={glyphIndices[i]} class="dd-panel-glyph" />
+            <OrbitalSymbolIcon index={glyphIndices[i]} class="dd-panel-glyph" />
           </div>
 
           <h2 class="dd-card-heading">
@@ -415,33 +415,6 @@ const mobileSegments = [
     gap: var(--space-2);
   }
 
-  .dd-tab {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 2.55rem;
-    padding: 0.4rem 1.05rem;
-    border-radius: 999px;
-    background: var(--frosted-card-bg);
-    backdrop-filter: var(--frosted-blur);
-    -webkit-backdrop-filter: var(--frosted-blur);
-    border: 1px solid var(--frosted-card-border);
-    color: var(--fg);
-    font-family: var(--font-primary);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color 0.3s var(--e),
-      color 0.3s var(--e),
-      border-color 0.3s var(--e);
-  }
-
-  .dd-tab:hover {
-    border-color: var(--fg);
-  }
-
   .dd-tab[aria-selected="true"] {
     background: var(--fg);
     color: var(--bg);
@@ -461,26 +434,8 @@ const mobileSegments = [
   }
 
   .dd-arrow-btn {
-    appearance: none;
-    width: 2.55rem;
-    height: 2.55rem;
-    border-radius: 50%;
-    background: var(--frosted-card-bg);
-    backdrop-filter: var(--frosted-blur);
-    -webkit-backdrop-filter: var(--frosted-blur);
-    border: 1px solid var(--frosted-card-border);
-    color: var(--fg);
-    font-size: var(--text-base);
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
-  }
-
-  .dd-arrow-btn:hover {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
+    width: 2.444rem;
+    padding: 0;
   }
 
   .dd-counter {

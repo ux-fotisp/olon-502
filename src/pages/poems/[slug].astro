@@ -1,6 +1,6 @@
 ---
-import CategoryPill from '../../components/CategoryPill.astro';
-import PoemAudioPlayer from '../../components/PoemAudioPlayer.astro';
+import CategoryBadgePill from '../../components/CategoryBadgePill.astro';
+import VerseAudioPlayer from '../../components/VerseAudioPlayer.astro';
 import {
   MUSIC_CATALOG,
   PHOTOGRAPHY_CATALOG,
@@ -98,7 +98,7 @@ const poemJsonLd = {
 
     {poem.audioUrl && (
       <div class="verse-column">
-        <PoemAudioPlayer audioUrl={poem.audioUrl} poemTitle={poem.title} />
+        <VerseAudioPlayer audioUrl={poem.audioUrl} poemTitle={poem.title} />
       </div>
     )}
 
@@ -130,7 +130,7 @@ const poemJsonLd = {
 
     {catalogMatch?.externalUrl && catalogMatch?.externalLabel && (
       <div class="verse-column external-credit">
-        <a href={catalogMatch.externalUrl} target="_blank" rel="noopener noreferrer" class="glass-anchor-pill">
+        <a href={catalogMatch.externalUrl} target="_blank" rel="noopener noreferrer" class="glass-anchor-pill btn--sm">
           <span data-lang-en>{catalogMatch.externalLabel.en}</span>
           <span data-lang-el>{catalogMatch.externalLabel.el}</span>
         </a>
@@ -154,7 +154,7 @@ const poemJsonLd = {
       {poem.categories.length > 0 && (
         <div class="poem-categories">
           {poem.categories.map((cat) => (
-            <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+            <CategoryBadgePill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
           ))}
         </div>
       )}
@@ -165,19 +165,19 @@ const poemJsonLd = {
         <span class="mono ref-label" data-i18n="poems.connectedWorks">Connected Works</span>
         <div class="ref-pills">
           {relatedMusic.map((m) => (
-            <a href={m.uri} class="glass-anchor-pill">
+            <a href={m.uri} class="glass-anchor-pill btn--sm">
               <span data-lang-en>Music: {m.title.en}</span>
               <span data-lang-el>Μουσική: {m.title.el}</span>
             </a>
           ))}
           {relatedPubs.map((pub) => (
-            <a href={pub.uri} class="glass-anchor-pill">
+            <a href={pub.uri} class="glass-anchor-pill btn--sm">
               <span data-lang-en>Publication: {pub.title.en}</span>
               <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
             </a>
           ))}
           {relatedPhotos.map((ph) => (
-            <a href={ph.uri} class="glass-anchor-pill">
+            <a href={ph.uri} class="glass-anchor-pill btn--sm">
               <span data-lang-en>Photo: {ph.title.en}</span>
               <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
             </a>

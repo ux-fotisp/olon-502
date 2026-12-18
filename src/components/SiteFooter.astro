@@ -1,6 +1,6 @@
 ---
 import type { SiteOverview } from '../lib/wp/types';
-import PhiLogo from './symbols/PhiLogo.astro';
+import BrandPhiMark from './symbols/BrandPhiMark.astro';
 
 interface Props {
   site: SiteOverview;
@@ -13,7 +13,7 @@ const year = new Date().getFullYear();
 <footer class="orbital-footer">
   <div class="wrap footer-grid">
     <div class="footer-col">
-      <PhiLogo class="footer-phi" />
+      <BrandPhiMark class="footer-phi" />
       <b>ΩΛΟΝ · {site.siteTitle}</b>
       <span class="footer-desc" data-lang-en>
         Poems, Publications &amp; Other Arts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
@@ -46,10 +46,10 @@ const year = new Date().getFullYear();
 
     <div class="footer-col">
       <span class="mono" data-i18n="footer.systemTitle">03 / Σύστημα</span>
-      <a class="btn" href="#main-content" data-i18n="footer.topBtn">Επιστροφή στην κορυφή ↑</a>
-      <button type="button" class="btn" data-open-radial data-i18n="nav.menuTrigger">Μενού</button>
-      <button type="button" class="btn" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">Αντιστροφή παλέτας</button>
-      <button type="button" class="btn" data-open-void data-i18n="footer.voidBtn">502 / Κενό</button>
+      <a class="btn btn--md" href="#main-content" data-i18n="footer.topBtn">Επιστροφή στην κορυφή ↑</a>
+      <button type="button" class="btn btn--md" data-open-radial data-i18n="nav.menuTrigger">Μενού</button>
+      <button type="button" class="btn btn--md" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">Αντιστροφή παλέτας</button>
+      <button type="button" class="btn btn--md" data-open-void data-i18n="footer.voidBtn">502 / Κενό</button>
     </div>
   </div>
 </footer>
@@ -125,11 +125,14 @@ const year = new Date().getFullYear();
   }
 
   .footer-col .btn {
-    border-color: rgba(232, 231, 226, 0.55);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+    border-color: rgba(232, 231, 226, 0.28);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     color: #e8e7e2;
   }
 
-  .footer-col .btn:hover {
+  .footer-col .btn:hover,
+  .footer-col .btn:focus-visible {
     background: #e8e7e2;
     color: #141414;
     border-color: #e8e7e2;

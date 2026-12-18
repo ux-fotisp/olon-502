@@ -32,7 +32,7 @@ Authoritative Lead-Engineer reference for environment variable scoping, security
 | **CDN caching of private unpublished drafts** | `/preview` explicitly sets `Cache-Control: private, no-store, no-cache, must-revalidate` and `X-Robots-Tag: noindex, nofollow` on the SSR response. | `src/pages/preview.astro` |
 | **Duplicate indexing of Netlify Deploy Previews** | `robots.txt.ts` detects non-production Netlify `CONTEXT` (`deploy-preview`, `branch-deploy`) and emits `Disallow: /`. | `src/pages/robots.txt.ts` |
 | **XSS / unsanitized meta inputs in `wp-admin`** | Every meta box verifies `wp_verify_nonce()` + `current_user_can()`, and sanitizes via `sanitize_text_field`, `esc_url_raw`, `absint`, `wp_kses_post`, or strict token enum allowlists. | `class-content-meta.php`, `class-netlify-sync.php` |
-| **Form spam on reader email dispatches** | Combines Netlify’s Akismet filter with a hidden `netlify-honeypot="bot-field"` trap. | `public/__forms.html`, `ReaderSubscribeForm.astro` |
+| **Form spam on reader email dispatches** | Combines Netlify’s Akismet filter with a hidden `netlify-honeypot="bot-field"` trap. | `public/__forms.html`, `NewsletterDispatchForm.astro` |
 
 ---
 

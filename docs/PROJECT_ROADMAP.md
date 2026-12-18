@@ -214,3 +214,33 @@ flowchart LR
 | **Linux PHP Host Rejects Windows-Zipped Plugin/Theme Archives** | Low | Medium | **BackEnd (`BE-02`):** Never use Windows `Compress-Archive`; always generate `cms-502-core.zip` and `cms-502-headless.zip` via `npm run wp:package` (`package-zips.ps1` using `.NET ZipArchive` POSIX forward slashes). |
 | **Raw `VTracer` SVGs (`129–337 KB`) Inflate HTML Payload & Break Dark Mode** | High *(if skipped)* | Medium | **Design + FrontEnd (`DS-03`, `FE-03`):** Enforce `< 4 KB` SVGO budget per extracted `<Symbol />` component and replace all hardcoded `fill="#000000"` with `fill="currentColor"`. |
 | **Long Poem Lines Overflow or Clip on `320px–414px` Viewports** | Medium | Medium | **Design + QA (`DS-04`, `QA-04`):** Validate `.verse-column` (`54ch`) and `.verse-canvas` (`white-space: pre-wrap`) line-wrapping across `320px–414px` viewports during `DS-04` and `QA-04`. |
+
+---
+
+## 7. Pre-Launch Hosting Decision Gate — GitHub Pages vs. Netlify / Cloudflare Pages (Custom Domain)
+
+**Decision Timing:** Deferred to **Pre-Launch Sign-Off** (when the user declares the project ready for pre-launch). Both paths support a custom domain with free HTTPS at **\$0.00/mo**, with a clear architectural trade-off on serverless capabilities.
+
+### 7.1 What Works Out-of-the-Box on GitHub Pages + Custom Domain (\$0/mo)
+- All pre-rendered static HTML pages (`/`, `/about`, `/poems`, `/publications`, `/other-arts`, `/other-arts/photography`, `/search`, etc.).
+- Self-hosted `GFS Neohellenic` WOFF2 font subsets, Light/Dark palettes, static `EL/EN` i18n, Figma menu bar + `#BREAD`, Orbital Menu, Double Diamond `/about`, and Pagefind WASM search.
+- Custom domain (`public/CNAME` + DNS `A`/`CNAME` records) with free Let's Encrypt HTTPS and GitHub Actions CI/CD on every `git push`.
+
+### 7.2 What Stops Working on Pure GitHub Pages (Static-Only Constraints)
+1. **Serverless Contact Functions (`netlify/functions/csrf.mts`, `contact.mts`, `submission-created.mts`):** GitHub Pages does not execute backend functions.
+2. **Live Request-Time 500px Signed URL Refresh (`netlify/functions/photos-500px.mts`):** Cannot refresh expiring CDN signatures dynamically at request time without a server/worker or scheduled rebuild.
+3. **On-Demand SSR WordPress Draft Previews (`/preview`):** Requires an on-demand SSR compute function.
+4. **Custom HTTP Response Security Headers (`netlify.toml`):** GitHub Pages does not support custom `Strict-Transport-Security`, `X-Frame-Options`, or immutable cache rules.
+
+### 7.3 Two-Option Pre-Launch Decision Matrix
+
+| Criteria | Option A — Pure GitHub Pages + Custom Domain (\$0/mo) | Option B — Netlify (or Cloudflare Pages) Free Tier + Custom Domain (\$0/mo) |
+| :--- | :--- | :--- |
+| **Source & Auto-Deploy** | GitHub repo + `.github/workflows/deploy.yml` on push | GitHub repo + automatic deploy on push |
+| **Custom Domain & SSL** | `public/CNAME` + DNS `A`/`CNAME` records (Free Let's Encrypt SSL) | Built-in custom domain DNS + Free Let's Encrypt SSL |
+| **Astro Adapter (`astro.config.mjs`)** | Remove `@astrojs/netlify`; switch strictly to `output: 'static'` | Keep `@astrojs/netlify` hybrid SSG + serverless functions |
+| **500px Photography Freshness** | Add a scheduled daily GitHub Action running `node ./scripts/sync-500px-sipno.mjs` + rebuild so signed CDN URLs stay fresh | Built-in snapshot + live `/.netlify/functions/photos-500px` proxy |
+| **Contact Form Email Delivery** | Point forms to FormSubmit / Formspree / Web3Forms or a free Cloudflare Worker | Full hardened stack (`csrf.mts`, `contact.mts`, `submission-created.mts`, Turnstile, rate limit, Brevo/Resend) works natively |
+| **WordPress Draft Previews (`/preview`)** | Not available on static GitHub Pages | Works out of the box via `.netlify/v1/functions/ssr` |
+| **HTTP Security & Cache Headers** | GitHub Pages platform defaults only | Full custom headers from `netlify.toml` (`HSTS`, `X-Frame-Options`, immutable `/_astro/*`) |
+| **Refactoring Required at Pre-Launch** | Medium (remove Netlify adapter/SSR `/preview`, add GH Action + external form endpoint) | Zero refactoring; connect custom domain and verify env vars |

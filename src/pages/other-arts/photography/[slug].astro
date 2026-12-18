@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
   PHOTOGRAPHY_CATALOG,
@@ -90,7 +90,7 @@ if (props.kind === 'sipno') {
         </div>
 
         <div class="glyph-pill">
-          <OrbitalGlyph index={props.symbolIndex} class="detail-glyph" />
+          <OrbitalSymbolIcon index={props.symbolIndex} class="detail-glyph" />
           <span class="mono">
             {props.sipnoPhoto.year}
             {props.sipnoPhoto.category ? ` · ${props.sipnoPhoto.category}` : ''}
@@ -136,12 +136,12 @@ if (props.kind === 'sipno') {
             href={props.sipnoPhoto.externalUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn solid"
+            class="btn btn--md solid"
             data-i18n="photography.view500px"
           >
             View on 500px ↗
           </a>
-          <a href="/other-arts/photography" class="btn" data-i18n="otherArts.backPhoto">
+          <a href="/other-arts/photography" class="btn btn--md" data-i18n="otherArts.backPhoto">
             &larr; Back to Photography
           </a>
         </div>
@@ -222,7 +222,7 @@ if (props.kind === 'sipno') {
         </div>
 
         <div class="glyph-pill">
-          <OrbitalGlyph index={props.plate.symbolIndex} class="detail-glyph" />
+          <OrbitalSymbolIcon index={props.plate.symbolIndex} class="detail-glyph" />
           <span class="mono" data-lang-en>{props.plate.year} · {props.plate.location.en}</span>
           <span class="mono" data-lang-el>{props.plate.year} · {props.plate.location.el}</span>
         </div>
@@ -257,7 +257,7 @@ if (props.kind === 'sipno') {
             const poem = getPoemFromCatalog(slug);
             return (
               poem && (
-                <a href={poem.uri} class="glass-anchor-pill">
+                <a href={poem.uri} class="glass-anchor-pill btn--sm">
                   <span data-lang-en>Poem: {poem.title.en}</span>
                   <span data-lang-el>Ποίημα: {poem.title.el}</span>
                 </a>
@@ -268,7 +268,7 @@ if (props.kind === 'sipno') {
             const m = MUSIC_CATALOG.find((item) => item.slug === slug);
             return (
               m && (
-                <a href={m.uri} class="glass-anchor-pill">
+                <a href={m.uri} class="glass-anchor-pill btn--sm">
                   <span data-lang-en>Music: {m.title.en}</span>
                   <span data-lang-el>Μουσική: {m.title.el}</span>
                 </a>
@@ -279,7 +279,7 @@ if (props.kind === 'sipno') {
             const pub = getPublicationFromCatalog(slug);
             return (
               pub && (
-                <a href={pub.uri} class="glass-anchor-pill">
+                <a href={pub.uri} class="glass-anchor-pill btn--sm">
                   <span data-lang-en>Publication: {pub.title.en}</span>
                   <span data-lang-el>Έκδοση: {pub.title.el}</span>
                 </a>

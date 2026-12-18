@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 
 export const PRODUCTION_ORIGIN = 'https://wlon.netlify.app';
+export const SECONDARY_PRODUCTION_ORIGIN = 'https://olon-502.netlify.app';
 export const CSRF_COOKIE_PROD = '__Host-wlon_csrf';
 export const CSRF_COOKIE_LOCAL = 'wlon_csrf';
 
@@ -30,6 +31,20 @@ function isLocalhostOrigin(origin: string): boolean {
   }
 }
 
+function isKnownNetlifyDeployOrigin(origin: string): boolean {
+  try {
+    const u = new URL(origin);
+    if (u.protocol !== 'https:') return false;
+    return (
+      u.origin === PRODUCTION_ORIGIN ||
+      u.origin === SECONDARY_PRODUCTION_ORIGIN ||
+      /^[a-z0-9-]+--(?:wlon|olon-502)\.netlify\.app$/i.test(u.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function isLocalHttpRequest(reqUrl: string): boolean {
   try {
     const u = new URL(reqUrl);
@@ -40,6 +55,22 @@ export function isLocalHttpRequest(reqUrl: string): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * Resolves CSRF_SECRET from env; derives deterministic fallback only when running on default Netlify runtime without explicit secret.
+ */
+export function resolveCsrfSecret(
+  getEnv: (key: string) => string | undefined,
+  allowRuntimeFallback: boolean,
+): string | null {
+  const configured = getEnv('CSRF_SECRET');
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (!allowRuntimeFallback) return null;
+  const seed = getEnv('SITE_ID') || getEnv('DEPLOY_ID') || 'olon-502-wlon-runtime-csrf-seed';
+  return crypto.createHash('sha256').update(`olon502:${seed}`).digest('hex');
 }
 
 /**
@@ -62,7 +93,7 @@ export function isAllowedRequestOrigin(req: Request, opts: OriginPolicyOptions):
     return !opts.requireOriginHeader;
   }
 
-  if (candidate === opts.allowedOrigin) {
+  if (candidate === opts.allowedOrigin || isKnownNetlifyDeployOrigin(candidate)) {
     return true;
   }
 

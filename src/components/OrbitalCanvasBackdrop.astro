@@ -20,7 +20,7 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
 <div id="orbits" aria-hidden="true" transition:persist="olon-orbits">
   <div class="ring" id="rA">
     <svg viewBox="0 0 2687 2687">
-      <g class="phi" transform="translate(733 688)" fill="var(--fg)">
+      <g class="phi" transform="translate(733 688)" fill="var(--fg)" opacity="0">
         <path fill-rule="evenodd" d={LOGO_PATH} />
       </g>
       <g class="rd">
@@ -278,12 +278,98 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
       }
     }
 
+    const sm = (x: number) => x * x * (3 - 2 * x);
+
+    function applyPositions(now: number) {
+      const dt = Math.min(now - last, 50) / 1000;
+      last = now;
+
+      if (!paused && !rm.matches) t += dt;
+      if (!down && !rm.matches) {
+        drag += vel * dt;
+        vel *= Math.exp(-dt * 2.2);
+      }
+
+      const y = window.scrollY;
+      let a = stops[0];
+      let b = a;
+      for (let i = 0; i < stops.length; i++) {
+        if (y >= stops[i][0]) {
+          a = stops[i];
+          b = stops[i + 1] || a;
+        }
+      }
+
+      const f = a === b || b[0] === a[0] ? 0 : sm(Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))));
+      const v = a.map((q, i) => q + (b[i] - q) * f);
+      const targetOpB = isHome ? v[4] * Math.min(1, y / (vh * 0.35)) : v[4];
+
+      if (!hasInitPos || rm.matches) {
+        curX = v[1];
+        curY = v[2];
+        curS = v[3];
+        curOpA = v[4];
+        curOpB = targetOpB;
+        hasInitPos = true;
+      } else if (now < glideUntil) {
+        const k = 1 - Math.exp(-dt * 10);
+        curX += (v[1] - curX) * k;
+        curY += (v[2] - curY) * k;
+        curS += (v[3] - curS) * k;
+        curOpA += (v[4] - curOpA) * k;
+        curOpB += (targetOpB - curOpB) * k;
+      } else {
+        curX = v[1];
+        curY = v[2];
+        curS = v[3];
+        curOpA = v[4];
+        curOpB = targetOpB;
+      }
+
+      const scrub = rm.matches ? 0 : y * 0.04;
+      fEase += (focus - fEase) * (1 - Math.exp(-dt * 6));
+
+      const pairs: Array<[HTMLElement, number, number, number]> = [
+        [rA as HTMLElement, curX, 1, curOpA],
+        [rB as HTMLElement, 1 - curX, -1, curOpB],
+      ];
+
+      for (const [el, x, s, op] of pairs) {
+        el.style.transform = `translate(${x * vw - R / 2}px, ${curY * vh - R / 2}px) scale(${curS})`;
+        el.style.opacity = String(op);
+        const rot = s * (t * 1.5 + scrub + fEase) + drag;
+        const slowExtRot = -s * (t * 0.55 + scrub * 0.16) + drag * 0.35;
+        el.querySelector('.rs')?.setAttribute('transform', `rotate(${rot} ${C} ${C})`);
+        el.querySelector('.rd')?.setAttribute('transform', `rotate(${-rot * 0.5} ${C} ${C})`);
+        el.querySelector('.ra')?.setAttribute('transform', `rotate(${s * (scrub * 0.25)} ${C} ${C})`);
+        el.querySelector('.rp')?.setAttribute('transform', `rotate(${slowExtRot} ${C} ${C})`);
+      }
+
+      const phiGroup = rA?.querySelector<SVGGElement>('.phi');
+      if (phiGroup) {
+        const phiOpacity = isHome
+          ? (0.1 + 0.06 * (1 + Math.sin((t * Math.PI) / 6))) * Math.max(0, 1 - y / (vh * 0.5))
+          : 0;
+        phiGroup.style.setProperty('--phi-op', String(phiOpacity));
+        phiGroup.style.opacity = String(phiOpacity);
+      }
+
+      if (rA) rA.dataset.positioned = 'true';
+      if (rB) rB.dataset.positioned = 'true';
+    }
+
+    function frame(now: number) {
+      applyPositions(now);
+      requestAnimationFrame(frame);
+    }
+
     function bindPageControls() {
       computeLayout();
       triggerHomeTimeline();
       setHot(-1);
       focus = 0;
       glideUntil = performance.now() + 450;
+      applyPositions(performance.now());
 
       const loopBtn = document.getElementById('loop');
       const syncLoopLabel = () => {
@@ -360,89 +446,17 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
       }
     }
 
-    const sm = (x: number) => x * x * (3 - 2 * x);
-
-    function frame(now: number) {
-      const dt = Math.min(now - last, 50) / 1000;
-      last = now;
-
-      if (!paused && !rm.matches) t += dt;
-      if (!down && !rm.matches) {
-        drag += vel * dt;
-        vel *= Math.exp(-dt * 2.2);
-      }
-
-      const y = window.scrollY;
-      let a = stops[0];
-      let b = a;
-      for (let i = 0; i < stops.length; i++) {
-        if (y >= stops[i][0]) {
-          a = stops[i];
-          b = stops[i + 1] || a;
-        }
-      }
-
-      const f = a === b || b[0] === a[0] ? 0 : sm(Math.min(1, Math.max(0, (y - a[0]) / (b[0] - a[0]))));
-      const v = a.map((q, i) => q + (b[i] - q) * f);
-      const targetOpB = isHome ? v[4] * Math.min(1, y / (vh * 0.35)) : v[4];
-
-      if (!hasInitPos || rm.matches) {
-        curX = v[1];
-        curY = v[2];
-        curS = v[3];
-        curOpA = v[4];
-        curOpB = targetOpB;
-        hasInitPos = true;
-      } else if (now < glideUntil) {
-        const k = 1 - Math.exp(-dt * 10);
-        curX += (v[1] - curX) * k;
-        curY += (v[2] - curY) * k;
-        curS += (v[3] - curS) * k;
-        curOpA += (v[4] - curOpA) * k;
-        curOpB += (targetOpB - curOpB) * k;
-      } else {
-        curX = v[1];
-        curY = v[2];
-        curS = v[3];
-        curOpA = v[4];
-        curOpB = targetOpB;
-      }
-
-      const scrub = rm.matches ? 0 : y * 0.04;
-      fEase += (focus - fEase) * (1 - Math.exp(-dt * 6));
-
-      const pairs: Array<[HTMLElement, number, number, number]> = [
-        [rA as HTMLElement, curX, 1, curOpA],
-        [rB as HTMLElement, 1 - curX, -1, curOpB],
-      ];
-
-      for (const [el, x, s, op] of pairs) {
-        el.style.transform = `translate(${x * vw - R / 2}px, ${curY * vh - R / 2}px) scale(${curS})`;
-        el.style.opacity = String(op);
-        const rot = s * (t * 1.5 + scrub + fEase) + drag;
-        const slowExtRot = -s * (t * 0.55 + scrub * 0.16) + drag * 0.35;
-        el.querySelector('.rs')?.setAttribute('transform', `rotate(${rot} ${C} ${C})`);
-        el.querySelector('.rd')?.setAttribute('transform', `rotate(${-rot * 0.5} ${C} ${C})`);
-        el.querySelector('.ra')?.setAttribute('transform', `rotate(${s * (scrub * 0.25)} ${C} ${C})`);
-        el.querySelector('.rp')?.setAttribute('transform', `rotate(${slowExtRot} ${C} ${C})`);
-      }
-
-      const phiGroup = rA?.querySelector<SVGGElement>('.phi');
-      if (phiGroup) {
-        const phiOpacity = isHome
-          ? (0.1 + 0.06 * (1 + Math.sin((t * Math.PI) / 6))) * Math.max(0, 1 - y / (vh * 0.5))
-          : 0;
-        phiGroup.style.opacity = String(phiOpacity);
-      }
-
-      requestAnimationFrame(frame);
-    }
-
     if (!window.__olonOrbitsInitialized) {
       window.__olonOrbitsInitialized = true;
 
-      window.addEventListener('resize', computeLayout);
-      window.addEventListener('load', computeLayout);
+      window.addEventListener('resize', () => {
+        computeLayout();
+        applyPositions(performance.now());
+      });
+      window.addEventListener('load', () => {
+        computeLayout();
+        applyPositions(performance.now());
+      });
 
       document.addEventListener('pointerover', (e) => {
         const target = e.target as HTMLElement | null;
@@ -482,12 +496,22 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
     will-change: transform, opacity;
   }
 
+  /* Prevent top-left unpositioned flash before synchronous placement */
+  #orbits .ring:not([data-positioned="true"]) {
+    opacity: 0 !important;
+    visibility: hidden;
+  }
+
   #orbits .ring svg,
   .void .ring svg {
     display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
+  }
+
+  #rA .phi {
+    opacity: 0;
   }
 
   .dots {
@@ -526,7 +550,7 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
 
   /* ========================================================================
      4-Stage WOW Above-the-Fold Entry Timeline (`html.is-home-intro`)
-     1) Circles -> 2) External particles -> 3) Symbols -> 4) Hero elements
+     1) Circles -> 2) External particles -> 3) Symbols -> 4) Hero elements & Φ
      ======================================================================== */
   @keyframes wowCircleInsert {
     from {
@@ -572,6 +596,16 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
     }
   }
 
+  /* Opacity-only reveal preserves SVG transform="translate(733 688)" centering */
+  @keyframes wowPhiReveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: var(--phi-op, 0.16);
+    }
+  }
+
   html.is-home-intro #rA .rd-inner {
     transform-origin: 1343.5px 1343.5px;
     animation: wowCircleInsert 640ms cubic-bezier(0.22, 1, 0.36, 1) 20ms both;
@@ -599,8 +633,7 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
   }
 
   html.is-home-intro #rA .phi {
-    transform-origin: 1343.5px 1343.5px;
-    animation: wowElementReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms both;
+    animation: wowPhiReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 1540ms both;
   }
 
   html.is-home-intro [data-orbital-header] {

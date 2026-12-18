@@ -12,10 +12,11 @@ A minimalist, near-zero-cost **Astro 5 + Netlify Jamstack** literary & visual ar
 - **Symmetric 5-Node Orbital Menu Overlay:** Native `<dialog>` overlay (`Cmd/Ctrl + K`) with 5 pentagon-spaced orbital entities (`Home`, `Poems`, `Publications`, `Other Arts`, `About Me`), icon-only Search & Contact circles below `Φ`, compact top-right overlapping `✕` orb, and paired **`EL | EN`** + **`Light | Dark`** controls.
 - **4-Stage Above-the-Fold Orbital Hero:** Staggered entry timeline (circles → 36 rotating external particles → 40 symbols → hero typography & CTAs) with full `prefers-reduced-motion: reduce` support.
 - **Strict `1.200` Minor-Third Typography (`18px` base):** Self-hosted **`GFS Neohellenic`** (`400`, `400i`, `700`, `700i`) for Greek and Latin across Light (`#E8E7E2`) and Dark (`#141414`) monochrome palettes.
+- **3-Size Frosted Pill System & Generous Negative Space:** Reusable `PillButton.astro` and global `.btn--sm` / `.btn--md` / `.btn--lg` styles inherit the Menu Bar frosted pill proportions across every page, paired with expanded negative space below `#hero`.
 - **Landscape Double Diamond (`/about`):** Interactive 4-phase SVG journey (*Origins, Method, Friction, Synthesis*) synchronized with a frosted glass reading track and keyboard navigation.
-- **Bilingual Poetry, Publications & Full-Content `/other-arts`:** Verbatim `EL`/`EN` poetry archive (including 7 translated works), publications, music catalog, and a custom **500px Photography Gallery (`/other-arts/photography`)** displaying all **55** `@Sipno` photographs with EXIF lightbox, filters, and offline snapshot fallback.
-- **Client-Side Bilingual Search (`/search`):** Diacritic-insensitive Greek (`NFD`) + English search across `73` indexed works, complemented by Pagefind WASM.
-- **Hardened Zero-Cost Contact Backend:** Netlify Functions (`csrf.mts`, `contact.mts`) with HMAC-SHA256 double-submit CSRF, Cloudflare Turnstile verification, honeypot + `3s` dwell check, `zod` + CRLF/XSS sanitization, per-IP sliding-window rate limiting, and Brevo/Resend email delivery.
+- **Bilingual Poetry, Publications & 3-Craft `/other-arts` Showcase:** Verbatim `EL`/`EN` poetry archive (including 7 translated works), cleaned publications catalog (no `ISBN`/`σελ.`/`Δοκίμιο`), 3 large craft tiles (`Ήχος`, `Εικόνα`, `Λοιπά` at `10:16` desktop / `4:3` mobile), plus a custom **500px Photography Gallery (`/other-arts/photography`)** displaying all **55** `@Sipno` photographs with EXIF lightbox, filters, and offline snapshot fallback.
+- **Faceted Bilingual Search (`/search`):** Separated **Tags**, **Categories**, and **Through Time** discovery sparks, diacritic-insensitive Greek (`NFD`) + English search, and inherited **`04 / Archive ledger`** (`#journal`) below results.
+- **Hardened Zero-Cost Contact Backend:** Netlify Functions (`csrf.mts`, `contact.mts`, `submission-created.mts`, `_shared/mail.mts`) with HMAC-SHA256 double-submit CSRF, Cloudflare Turnstile verification, honeypot + `3s` dwell check, `zod` + CRLF/XSS sanitization, per-IP rate limiting, and Resend/Brevo + zero-key FormSubmit relay fallback to `fotispastrakis@gmail.com`.
 
 ---
 
@@ -34,7 +35,7 @@ A minimalist, near-zero-cost **Astro 5 + Netlify Jamstack** literary & visual ar
 | Document | Scope |
 | :--- | :--- |
 | **[Local Run & Netlify Transfer Guide (`docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md`)](./docs/LOCAL_AND_NETLIFY_TRANSFER_GUIDE.md)** | All local run modes and 1-click / CLI Netlify deployment steps. |
-| **[System Architecture & ADRs (`docs/ARCHITECTURE.md`)](./docs/ARCHITECTURE.md)** | High-level topology, ADRs, and cost matrix. |
+| **[Pre-Launch Hosting & Project Roadmap (`docs/PROJECT_ROADMAP.md`)](./docs/PROJECT_ROADMAP.md)** | Milestone tracker & Section 7 Pre-Launch Hosting Decision Gate (GitHub Pages vs. Netlify / Cloudflare Pages custom domain). |
 | **[Content Model & WordPress Backend (`docs/CONTENT_MODEL_AND_BACKEND.md`)](./docs/CONTENT_MODEL_AND_BACKEND.md)** | Entity schema, `WPGraphQL` contract, and headless WordPress studio setup. |
 | **[Operations, Security & Troubleshooting (`docs/OPERATIONS_AND_SECURITY.md`)](./docs/OPERATIONS_AND_SECURITY.md)** | Secret rotation, backup/restore SOPs, and troubleshooting playbook. |
 | **[WordPress Backend Quickstart (`wordpress/README.md`)](./wordpress/README.md)** | Docker Compose, LocalWP, and shared PHP host instructions. |
@@ -75,13 +76,13 @@ node ./scripts/preview-dist.mjs --port 4323
 ```text
 olon-502/
 ├── docs/                                # Frontend, Backend, QA, Figma Sync, Contact Setup & Ops documentation
-├── netlify/functions/                   # csrf.mts, contact.mts, photos-500px.mts (Netlify Serverless Functions)
-├── public/                              # favicon.svg & Netlify Forms static parser skeleton (__forms.html)
+├── netlify/functions/                   # csrf.mts, contact.mts, submission-created.mts, photos-500px.mts & _shared/
+├── public/                              # favicon.svg, media/crafts/ SVG backdrops & __forms.html
 ├── scripts/                             # preview-dist.mjs, verify-contact-security.mjs, verify-netlify-ready.mjs, sync-500px-sipno.mjs
 ├── src/
-│   ├── components/                      # Header (Figma 104:1451 + #BREAD), RadialMenuDialog, OrbitalBackdrop, DoubleDiamondAbout, HardenedContactForm, OrbitalSearchExperience, symbols/
+│   ├── components/                      # SiteHeader, OrbitalMenuModal, OrbitalCanvasBackdrop, ArchiveSearchPanel, ArchiveLedgerSection, CraftCategoryTile, DoubleDiamondJourney, ContactDispatchForm, ui/PillButton, symbols/
 │   ├── data/                            # Bilingual catalog, poems, about copy, and sipno-500px-snapshot.json
-│   ├── i18n/                            # el.json, en.json (165 paired keys), and static i18n runtime
+│   ├── i18n/                            # el.json, en.json (182 paired keys), and static i18n runtime
 │   ├── layouts/                         # BaseLayout.astro (View Transitions, SEO, JSON-LD, zero-FOUC theme/locale)
 │   ├── lib/                             # fivehundredpx.ts, theme-transition.ts, wp/ (WPGraphQL client + Seed fallback)
 │   ├── pages/                           # /, /about, /poems, /publications, /other-arts, /other-arts/photography, /search, /contact, /posts, /categories, /preview

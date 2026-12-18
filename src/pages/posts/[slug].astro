@@ -1,5 +1,5 @@
 ---
-import CategoryPill from '../../components/CategoryPill.astro';
+import CategoryBadgePill from '../../components/CategoryBadgePill.astro';
 import { getEssayFromCatalog } from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllPosts } from '../../lib/wp/client';
@@ -46,7 +46,7 @@ const postJsonLd = {
 <BaseLayout
   title={catalogMatch?.title.en ?? post.title}
   titleEl={catalogMatch?.title.el ?? post.title}
-  description={catalogMatch?.excerpt.en ?? post.excerpt ?? `An essay from 502.`}
+  description={catalogMatch?.excerpt.en ?? post.excerpt ?? `Archive dispatch from ΩΛΟΝ 502.`}
   ogType="article"
   ogImage={post.featuredImageUrl}
   jsonLd={postJsonLd}
@@ -54,9 +54,9 @@ const postJsonLd = {
   <article class="site-container" data-pagefind-meta="entity:Post">
     <header class="post-header reading-column">
       <div class="back-row">
-        <a href="/publications#essays" class="back-link">
-          <span data-lang-en>&larr; Publications &amp; Essays</span>
-          <span data-lang-el>&larr; Εκδόσεις &amp; Δοκίμια</span>
+        <a href="/publications" class="back-link">
+          <span data-lang-en>&larr; Publications &amp; Ledger</span>
+          <span data-lang-el>&larr; Δημοσιεύσεις</span>
         </a>
       </div>
 
@@ -82,7 +82,7 @@ const postJsonLd = {
       {post.categories.length > 0 && (
         <div class="post-categories">
           {post.categories.map((cat) => (
-            <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+            <CategoryBadgePill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
           ))}
         </div>
       )}
@@ -106,8 +106,8 @@ const postJsonLd = {
         <div class="adjacent-cell">
           {olderPost && (
             <a href={`/posts/${olderPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en>&larr; Earlier Essay</span>
-              <span class="adjacent-dir" data-lang-el>&larr; Παλαιότερο Δοκίμιο</span>
+              <span class="adjacent-dir" data-lang-en>&larr; Earlier Text</span>
+              <span class="adjacent-dir" data-lang-el>&larr; Παλαιότερο Κείμενο</span>
               <span class="adjacent-title" data-lang-en>{olderMatch?.title.en ?? olderPost.title}</span>
               <span class="adjacent-title" data-lang-el>{olderMatch?.title.el ?? olderPost.title}</span>
             </a>
@@ -116,8 +116,8 @@ const postJsonLd = {
         <div class="adjacent-cell adjacent-cell--right">
           {newerPost && (
             <a href={`/posts/${newerPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en>Newer Essay &rarr;</span>
-              <span class="adjacent-dir" data-lang-el>Νεότερο Δοκίμιο &rarr;</span>
+              <span class="adjacent-dir" data-lang-en>Newer Text &rarr;</span>
+              <span class="adjacent-dir" data-lang-el>Νεότερο Κείμενο &rarr;</span>
               <span class="adjacent-title" data-lang-en>{newerMatch?.title.en ?? newerPost.title}</span>
               <span class="adjacent-title" data-lang-el>{newerMatch?.title.el ?? newerPost.title}</span>
             </a>

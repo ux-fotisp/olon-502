@@ -1,6 +1,6 @@
 ---
-import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
-import PhiLogo from './symbols/PhiLogo.astro';
+import BrandPhiMark from './symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
 interface Props {
   currentPath?: string;
@@ -58,14 +58,14 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
               aria-current={active ? 'page' : undefined}
               style={style}
             >
-              <OrbitalGlyph index={node.glyph} />
+              <OrbitalSymbolIcon index={node.glyph} />
               <span class="node-label" data-i18n={node.i18nKey}>{node.label}</span>
             </a>
           );
         })
       }
 
-      <!-- Top-right overlapping Close circle (~18.5% smaller, X symbol only) -->
+      <!-- Top-right overlapping Close circle (X symbol only) -->
       <button
         type="button"
         class="radial-close-orb"
@@ -82,7 +82,7 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
       <!-- Central Φ hub with icon-only Search & Contact symbols directly beneath Φ -->
       <div class="radial-center-hub">
         <a href="/" class="center-phi-link" data-radial-link aria-label="ΩΛΟΝ Home">
-          <PhiLogo class="center-phi" />
+          <BrandPhiMark class="center-phi" />
         </a>
         <span class="mono radial-readout" id="radial-readout" aria-live="polite">ΩΛΟΝ · 502</span>
 
@@ -474,7 +474,6 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
     rotate: 90deg;
   }
 
-  /* Upper-right overlapping X Close circle — reduced another ~18% (3.4rem desktop), icon only */
   .radial-close-orb {
     position: absolute;
     left: 79.4%;
@@ -518,7 +517,6 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
     transform: translate(-50%, -50%) scale(1.08);
   }
 
-  /* Symmetrically centered Φ hub with icon-only Search & Contact circles below */
   .radial-center-hub {
     position: absolute;
     left: 50%;

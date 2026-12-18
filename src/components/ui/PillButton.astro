@@ -1,0 +1,58 @@
+---
+interface Props {
+  href?: string;
+  size?: 'sm' | 'md' | 'lg';
+  variant?: 'glass' | 'solid';
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+  id?: string;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  [key: string]: unknown;
+}
+
+const {
+  href,
+  size = 'md',
+  variant = 'glass',
+  type = 'button',
+  class: className,
+  id,
+  target,
+  rel,
+  ariaLabel,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  'btn',
+  `btn--${size}`,
+  variant === 'solid' ? 'btn--solid solid' : '',
+  className ?? '',
+];
+---
+
+{href ? (
+  <a
+    href={href}
+    id={id}
+    target={target}
+    rel={rel}
+    aria-label={ariaLabel}
+    class:list={classes}
+    {...rest}
+  >
+    <slot />
+  </a>
+) : (
+  <button
+    type={type}
+    id={id}
+    aria-label={ariaLabel}
+    class:list={classes}
+    {...rest}
+  >
+    <slot />
+  </button>
+)}

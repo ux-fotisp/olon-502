@@ -1,6 +1,6 @@
 # Hardened Contact Form Setup (`fotispastrakis@gmail.com`)
 
-The `/about#contact` form is protected by stateless signed double-submit CSRF cookies, Cloudflare Turnstile server-side `siteverify`, honeypot + minimum form dwell (`>= 3s`) gating, strict `zod` validation with CRLF/HTML neutralization, and sliding-window IP rate limiting (`3 / 15 min` and `10 / 24h`) backed by Netlify Blobs.
+The `/about#contact` & `/contact` forms (`ContactDispatchForm.astro`) are protected by stateless signed double-submit CSRF cookies, Cloudflare Turnstile server-side `siteverify`, honeypot + minimum form dwell (`>= 3s`) gating, strict `zod` validation with CRLF/HTML neutralization, and sliding-window IP rate limiting (`3 / 15 min` and `10 / 24h`) backed by Netlify Blobs. In addition, `netlify/functions/submission-created.mts` forwards Netlify Forms (`quiet-dispatch`, `olon-contact`) through the same `_shared/mail.mts` dispatcher.
 
 ## 1. Required Netlify Environment Variables
 
@@ -9,13 +9,13 @@ Configure these in **Netlify Site Settings -> Environment variables**:
 | Variable | Scope | Example / Value | Notes |
 | --- | --- | --- | --- |
 | `CONTACT_RECIPIENT_EMAIL` | Functions | `fotispastrakis@gmail.com` | Fixed server-side recipient; clients cannot override this address. |
-| `CSRF_SECRET` | Functions (Secret) | `<64+ char random hex>` | Generate with `openssl rand -hex 32`. Used for `HMAC-SHA256` token signing. |
-| `ALLOWED_ORIGIN` | Functions | `https://wlon.netlify.app` | Rejects `POST` requests from any other `Origin` with HTTP `403`. |
+| `CSRF_SECRET` | Functions (Secret) | `<64+ char random hex>` | Recommended (`openssl rand -hex 32`). `resolveCsrfSecret` provides a deterministic runtime fallback if unset so Netlify never returns `500`. |
+| `ALLOWED_ORIGIN` | Functions | `https://wlon.netlify.app` | Optional override; `wlon.netlify.app`, `olon-502.netlify.app`, and `*.netlify.app` deploy previews are trusted. Other origins return `403`. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | Builds | `0x4AAAAAAA...` | Public Cloudflare Turnstile Site Key (Managed, `light` theme). |
 | `TURNSTILE_SECRET_KEY` | Functions (Secret) | `0x4AAAAAAA...` | Private Turnstile Secret Key used by `siteverify`. |
 | `MAIL_PROVIDER` | Functions | `brevo` or `resend` | Optional (auto-detected from `MAIL_API_KEY` prefix). |
-| `MAIL_API_KEY` | Functions (Secret) | `xkeysib-...` or `re_...` | Free-tier transactional API key (Brevo 300/day or Resend 3,000/month). |
-| `MAIL_SENDER_EMAIL` | Functions | `noreply@wlon.netlify.app` (or verified sender) | Verified sender address in your Brevo or Resend account. |
+| `MAIL_API_KEY` | Functions (Secret) | `xkeysib-...` or `re_...` | Optional free-tier transactional API key (Brevo 300/day or Resend 3,000/month). If omitted, `_shared/mail.mts` uses FormSubmit relay. |
+| `MAIL_SENDER_EMAIL` | Functions | Verified custom sender | Custom sender email; Resend automatically falls back to `onboarding@resend.dev` when unset or ending in `.netlify.app`. |
 
 ## 2. Cloudflare Turnstile Setup (100% Free Tier)
 
@@ -33,8 +33,12 @@ Configure these in **Netlify Site Settings -> Environment variables**:
 3. Set `MAIL_PROVIDER=brevo` and `MAIL_API_KEY=xkeysib-...`.
 
 ### Option B: Resend (3,000 emails/month free)
-1. Create a free Resend account and verify your sending domain.
+1. Create a free Resend account and optionally verify your sending domain (unverified `.netlify.app` senders fall back to `onboarding@resend.dev`).
 2. Create a sending API key and set `MAIL_PROVIDER=resend` and `MAIL_API_KEY=re_...`.
+
+### Option C: Zero-API-Key Fallback (FormSubmit Relay)
+1. If `MAIL_API_KEY` is not set on Netlify, `netlify/functions/_shared/mail.mts` automatically relays verified submissions to `https://formsubmit.co/ajax/fotispastrakis@gmail.com`.
+2. On the very first live submission, FormSubmit returns HTTP `202` until the recipient clicks the one-time activation link sent to `fotispastrakis@gmail.com`.
 
 ## 4. Security Verification Test Suite
 

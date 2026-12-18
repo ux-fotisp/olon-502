@@ -13,14 +13,14 @@ This document tracks the live Figma workspace connection and maps the codebase C
 
 ## 2. Menu Bar Alignment (`104:1451` Expected vs. Implemented)
 
-| Region / Property | Figma `Main-Page-Rev-1` (`104:1451`) | Implemented (`src/components/Header.astro`) |
+| Region / Property | Figma `Main-Page-Rev-1` (`104:1451`) | Implemented (`src/components/SiteHeader.astro`) |
 | :--- | :--- | :--- |
 | **Header Surface** | Sticky top, `blur(12px)`, `#e8e7e2cc`, `1px solid #b8b7b1` bottom border | Matches 1:1 in Light mode + dark-mode inversion (`rgba(20,20,20,0.82)`) |
 | **Container** | `max-width: 1440px`, `min-height: 76px`, `padding: 12px 64px` | `max-width: 1440px`, `min-height: 76px`, `padding: 12px clamp(16px, 4.44vw, 64px)` |
-| **Left Zone (Home)** | `38×38` orbital dotted ring (`104:1457`) + `19×19` `Φ` (`104:1455`) | `FigmaOrbitRing` (`38×38`) + `PhiLogo` (`19×19`) linking to `/` |
+| **Left Zone (Home)** | `38×38` orbital dotted ring (`104:1457`) + `19×19` `Φ` (`104:1455`) | `BrandOrbitRingIcon` (`38×38`) + `BrandPhiMark` (`19×19`) linking to `/` |
 | **Left Zone (Subpages `#BREAD`)** | Same base header + `#BREAD` directive | `38×38` Orbital `Φ` emblem + Back pill (`[data-nav-back]`) + bilingual `<nav aria-label="Breadcrumb">` |
 | **Center Zone (`111:1296`)** | Two frosted `44px`-high `40px`-radius pills (`16px` gap): `[search symbol]` & `[contact symbol]` | Two frosted `44px`-high `40px`-radius icon-only pills (`16px` gap): Search magnifying glass (`/search`) & Contact envelope (`/about#contact`) |
-| **Right Zone (`111:1289`)** | `126×44` frosted `40px`-radius pill: `Group 55` glyph (`17.27×23.935`) + `ΜΕΝΟΥ` (`GFS Neohellenic` Bold, uppercase, `0.1em` tracking) | Exact `FigmaMenuGlyph` (`17.27×23.935`) + bilingual `Μενού` / `Menu` trigger opening `#orbital-menu-overlay` |
+| **Right Zone (`111:1289`)** | `126×44` frosted `40px`-radius pill: `Group 55` glyph (`17.27×23.935`) + `ΜΕΝΟΥ` (`GFS Neohellenic` Bold, uppercase, `0.1em` tracking) | Exact `MenuHexagramIcon` (`17.27×23.935`) + bilingual `Μενού` / `Menu` trigger opening `#orbital-menu-overlay` (styled via global `PillButton` `.btn--sm`/`.btn--md`/`.btn--lg` tokens) |
 | **Scroll Behavior** | Sticky top | Auto-hides on scroll-down past `> 150vh`; reveals on scroll-up, `<= 150vh`, `focusin`, or overlay open |
 
 ---

@@ -1,6 +1,6 @@
 ---
-import CategoryPill from '../components/CategoryPill.astro';
-import PoemAudioPlayer from '../components/PoemAudioPlayer.astro';
+import CategoryBadgePill from '../components/CategoryBadgePill.astro';
+import VerseAudioPlayer from '../components/VerseAudioPlayer.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getDraftPreview } from '../lib/wp/client';
 import { formatEditorialDate } from '../lib/wp/format';
@@ -162,7 +162,7 @@ const refreshHref = Astro.url.pathname + Astro.url.search;
         </header>
 
         {preview.audioUrl && (
-          <PoemAudioPlayer audioUrl={preview.audioUrl} poemTitle={preview.title || 'Poem'} />
+          <VerseAudioPlayer audioUrl={preview.audioUrl} poemTitle={preview.title || 'Poem'} />
         )}
 
         <div
@@ -175,7 +175,7 @@ const refreshHref = Astro.url.pathname + Astro.url.search;
           {preview.compositionNote && <span class="comp-note">&mdash; {preview.compositionNote}</span>}
           <div class="cat-row">
             {preview.categories.map((cat) => (
-              <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+              <CategoryBadgePill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
             ))}
           </div>
         </footer>
@@ -217,7 +217,7 @@ const refreshHref = Astro.url.pathname + Astro.url.search;
           {preview.categories.length > 0 && (
             <div class="cat-row">
               {preview.categories.map((cat) => (
-                <CategoryPill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
+                <CategoryBadgePill name={cat.name} slug={cat.slug} accentToken={cat.accentToken} />
               ))}
             </div>
           )}

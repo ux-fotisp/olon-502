@@ -1,5 +1,5 @@
 ---
-import EntryCard from '../../components/EntryCard.astro';
+import ArchiveEntryCard from '../../components/ArchiveEntryCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
 import type { CategoryDetail } from '../../lib/wp/types';
@@ -50,20 +50,20 @@ const poemCount = entries.filter((e) => e.entityType === 'poem').length;
 
       {entries.length > 0 && (
         <div class="entity-tabs" role="toolbar" aria-label="Filter category by entity type">
-          <button type="button" class="tab-btn is-selected" data-entity-filter="all">
+          <button type="button" class="btn btn--sm tab-btn is-selected" data-entity-filter="all">
             <span data-lang-en>All</span>
             <span data-lang-el>Όλα</span>
             <span class="tab-count">{entries.length}</span>
           </button>
           {postCount > 0 && (
-            <button type="button" class="tab-btn" data-entity-filter="post">
+            <button type="button" class="btn btn--sm tab-btn" data-entity-filter="post">
               <span data-lang-en>Posts</span>
               <span data-lang-el>Κείμενα</span>
               <span class="tab-count">{postCount}</span>
             </button>
           )}
           {poemCount > 0 && (
-            <button type="button" class="tab-btn" data-entity-filter="poem">
+            <button type="button" class="btn btn--sm tab-btn" data-entity-filter="poem">
               <span data-lang-en>Poems</span>
               <span data-lang-el>Ποιήματα</span>
               <span class="tab-count">{poemCount}</span>
@@ -77,7 +77,7 @@ const poemCount = entries.filter((e) => e.entityType === 'poem').length;
       {entries.length === 0 ? (
         <p class="empty-state">No entries have been published in this category yet.</p>
       ) : (
-        entries.map((entry) => <EntryCard entry={entry} showEntityBadge={true} />)
+        entries.map((entry) => <ArchiveEntryCard entry={entry} showEntityBadge={true} />)
       )}
     </section>
   </div>
@@ -172,30 +172,6 @@ const poemCount = entries.filter((e) => e.entityType === 'poem').length;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-  }
-
-  .tab-btn {
-    appearance: none;
-    background: transparent;
-    border: 1px solid var(--border-hairline);
-    color: var(--ink-secondary);
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    padding: 0.32rem 0.78rem;
-    border-radius: var(--radius-pill);
-    cursor: pointer;
-    transition: all 0.15s ease;
-  }
-
-  .tab-btn:hover {
-    border-color: var(--border-strong);
-    color: var(--ink-primary);
-  }
-
-  .tab-btn.is-selected {
-    background: var(--ink-primary);
-    color: var(--surface-paper);
-    border-color: var(--ink-primary);
   }
 
   .tab-count {

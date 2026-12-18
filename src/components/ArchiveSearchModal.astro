@@ -1,5 +1,5 @@
 ---
-import OrbitalSearchExperience from './OrbitalSearchExperience.astro';
+import ArchiveSearchPanel from './ArchiveSearchPanel.astro';
 ---
 
 <dialog
@@ -8,7 +8,7 @@ import OrbitalSearchExperience from './OrbitalSearchExperience.astro';
   aria-label="Τροχιακή Αναζήτηση ΩΛΟΝ"
 >
   <div class="search-panel glass-surface">
-    <OrbitalSearchExperience instanceId="modal" />
+    <ArchiveSearchPanel instanceId="modal" />
   </div>
 </dialog>
 
@@ -29,7 +29,7 @@ import OrbitalSearchExperience from './OrbitalSearchExperience.astro';
     const radialBtn = dialog.querySelector<HTMLElement>('[data-search-radial]');
 
     const openModal = () => {
-      const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
+      const menuDialog = document.getElementById('orbital-menu-overlay') as HTMLDialogElement | null;
       if (menuDialog?.open) menuDialog.close();
       if (!dialog.open) {
         dialog.showModal();
@@ -53,7 +53,7 @@ import OrbitalSearchExperience from './OrbitalSearchExperience.astro';
       closeBtn?.addEventListener('click', () => dialog.close());
       radialBtn?.addEventListener('click', () => {
         dialog.close();
-        const menuDialog = document.getElementById('menu') as HTMLDialogElement | null;
+        const menuDialog = document.getElementById('orbital-menu-overlay') as HTMLDialogElement | null;
         if (menuDialog && !menuDialog.open) menuDialog.showModal();
       });
       dialog.addEventListener('click', (e) => {

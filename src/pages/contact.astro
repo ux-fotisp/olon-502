@@ -1,7 +1,7 @@
 ---
-import HardenedContactForm from '../components/HardenedContactForm.astro';
-import OrbitalGlyph from '../components/symbols/OrbitalGlyph.astro';
-import PhiLogo from '../components/symbols/PhiLogo.astro';
+import ContactDispatchForm from '../components/ContactDispatchForm.astro';
+import BrandPhiMark from '../components/symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from '../components/symbols/OrbitalSymbolIcon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -16,8 +16,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="contact-eyebrow-row">
         <p class="mono eyebrow" data-i18n="contact.eyebrow">06 / Επικοινωνήστε · Δωμάτιο 502</p>
         <div class="contact-emblem" aria-hidden="true">
-          <OrbitalGlyph index={15} class="emblem-glyph" />
-          <PhiLogo class="emblem-phi" />
+          <OrbitalSymbolIcon index={15} class="emblem-glyph" />
+          <BrandPhiMark class="emblem-phi" />
         </div>
       </div>
 
@@ -28,7 +28,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </header>
 
     <div class="reading-column">
-      <HardenedContactForm idPrefix="contact-page" />
+      <ContactDispatchForm idPrefix="contact-page" />
     </div>
   </article>
 </BaseLayout>

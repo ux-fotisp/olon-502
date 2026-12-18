@@ -44,10 +44,10 @@ Executes 10 live handler assertions against `csrf.mts` and `contact.mts`:
 
 ### 2.3 Content, i18n, Asset Budget & Integrity Audit
 Verified across all `89` built HTML files in `dist/`:
-- **i18n Parity:** `165/165` keys match between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `140` distinct `data-i18n*` attributes resolve in both locales.
-- **Search Index Integrity:** `dist/api/search-index.json` contains `73` items and 100% of indexed URIs resolve to built HTML pages.
-- **Link & Asset Hygiene:** `0` broken internal links, images, CSS, or JS references; `0` secrets in `dist/_astro/`; `10` valid JSON-LD structured data blocks; `9` valid RSS `<item>` entries; `86` sitemap URLs.
-- **IA & Accessibility Invariants:** `0` dropdown triggers (`aria-haspopup="menu" = 0`); 5 orbital nodes + Search/Contact below `Φ` on every page; self-hosted `GFS Neohellenic` Greek (8 WOFF2) & Latin (4 WOFF2) subsets emitted; all photography images declare `loading="lazy"`, `decoding="async"`, `width`, and `height`.
+- **i18n Parity:** Full 1:1 key parity verified between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `data-i18n*` attributes resolve in both locales.
+- **Search Index & Taxonomy Hygiene:** `dist/api/search-index.json` indexes all domain items (`POEM`, `PUBLICATION`, `MUSIC_WORK`, `PHOTOGRAPHY_WORK`, `OTHER_CRAFT`, `ABOUT`) with 100% resolvable URIs; zero `ISBN`, `σελ.`/`pp`, or `Δοκίμιο`/`Essay` markers emitted on publications/posts.
+- **Link & Asset Hygiene:** `0` broken internal links, images, CSS, or JS references; `0` secrets in `dist/_astro/`; valid JSON-LD structured data blocks, RSS `<item>` entries, and sitemap URLs.
+- **IA & Accessibility Invariants:** `0` dropdown triggers (`aria-haspopup="menu" = 0`); 5 orbital nodes + Search/Contact below `Φ` on every page; self-hosted `GFS Neohellenic` Greek & Latin subsets emitted; all photography and craft assets use explicit aspect containers (`10:16` desktop / `4:3` mobile on `/other-arts`).
 
 ---
 
@@ -59,7 +59,9 @@ Verified across all `89` built HTML files in `dist/`:
 | **Subpage `#BREAD` Navigation** | Orbital `Φ` + Back button + bilingual breadcrumb trail alongside Search/Contact/`ΜΕΝΟΥ` with zero overlap | Compact Back icon button + single-row controls, `0px` horizontal overflow | PASS |
 | **Scroll Auto-Hide (`> 150vh`)** | Gains `.is-scroll-hidden` past `150vh` downward scroll; reveals on scroll-up or `focusin` | Same behavior verified | PASS |
 | **Orbital Menu Overlay** | 5 symmetric pentagon nodes, reduced icon-only top-right `✕` orb (`3.4rem`), Search & Contact icon circles below `Φ`, `EL/EN` + `Light/Dark` dock | Compact symmetric orbit (`min(74vw, 286px)`), reduced `✕` orb (`2.32rem`), `0px` horizontal overflow | PASS |
-| **4-Stage WOW Hero Timeline** | Circles → 36 external particles → 40 symbols → Hero content; static under `prefers-reduced-motion: reduce` | Smooth responsive scaling | PASS |
+| **4-Stage WOW Hero Timeline** | Circles → 36 external particles → 40 symbols → Hero content (`g.phi` hidden until Stage 4, zero top-left flash); expanded below-the-fold negative space (`~173px` section padding) | Same Stage-4 timing verified (`~113px` section padding), `0px` horizontal overflow | PASS |
+| **3-Craft `/other-arts` Tiles** | 3 tiles (`Ήχος`, `Εικόνα`, `Λοιπά`) at `10:16` (`374.04 × 598.46px`, ratio `0.6250`) with monochrome SVG backdrops | 3 tiles at `4:3` (`326.03 × 244.52px`, ratio `1.3334`), mobile buttons wrap cleanly (`0px` overflow) | PASS |
+| **Faceted `/search` + Ledger** | Separated **Tags**, **Categories**, **Through Time** sparks; `0` `.resonance-strip` & `0` `aside.preview-stage`; inherited `#journal` Ledger; crisp active card title contrast | Responsive stacked facets & clean ledger | PASS |
 | **Landscape Double Diamond (`/about`)** | Left-to-right `stroke-dashoffset` sync across Phases I–IV, keyboard `ArrowLeft`/`ArrowRight`, `EL ↔ EN` switching | Vertical stacked `◇` over `◇`, zero CLS | PASS |
 | **Custom 500px Photography Gallery** | 55 `@Sipno` photos + EXIF lightbox + category/camera filters + live search | Responsive grid, zero overflow | PASS |
 | **Contact & Subscribe Forms** | Frozen dashed submit → unfrozen solid submit on valid RFC email + mandatory fields; `POST /.netlify/functions/contact` returns `200` | Full touch ergonomics & clear status feedback | PASS |

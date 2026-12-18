@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../../components/symbols/OrbitalSymbolIcon.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getSipnoArchive } from '../../../lib/fivehundredpx';
 
@@ -66,7 +66,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
             href={profile.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn solid"
+            class="btn btn--md solid"
           >
             500px.com/p/sipno ↗
           </a>
@@ -104,12 +104,12 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       </div>
 
       <div class="chip-scroll" role="toolbar" aria-label="Filter by 500px category">
-        <button type="button" class="filter-chip is-selected" data-cat-filter="all" aria-pressed="true">
+        <button type="button" class="btn btn--sm filter-chip is-selected" data-cat-filter="all" aria-pressed="true">
           <span data-lang-en>All ({photos.length})</span>
           <span data-lang-el>Όλες ({photos.length})</span>
         </button>
         {topCategories.map(([cat, count]) => (
-          <button type="button" class="filter-chip" data-cat-filter={cat} aria-pressed="false">
+          <button type="button" class="btn btn--sm filter-chip" data-cat-filter={cat} aria-pressed="false">
             {cat} ({count})
           </button>
         ))}
@@ -117,11 +117,11 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 
       {cameras.length > 0 && (
         <div class="chip-scroll chip-scroll--cameras" role="toolbar" aria-label="Filter by camera EXIF">
-          <button type="button" class="filter-chip filter-chip--sm is-selected" data-cam-filter="all" aria-pressed="true">
+          <button type="button" class="btn btn--sm filter-chip is-selected" data-cam-filter="all" aria-pressed="true">
             All Cameras
           </button>
           {cameras.map(([cam, count]) => (
-            <button type="button" class="filter-chip filter-chip--sm" data-cam-filter={cam} aria-pressed="false">
+            <button type="button" class="btn btn--sm filter-chip" data-cam-filter={cam} aria-pressed="false">
               {cam} ({count})
             </button>
           ))}
@@ -195,7 +195,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
                   {photo.category || '500px'} · {photo.year}
                   {photo.location ? ` · ${photo.location}` : ''}
                 </span>
-                <OrbitalGlyph index={(idx * 3 + 5) % 20} class="card-glyph" />
+                <OrbitalSymbolIcon index={(idx * 3 + 5) % 20} class="card-glyph" />
               </div>
 
               <h2 class="card-title">
@@ -213,7 +213,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
               <div class="card-footer">
                 <button
                   type="button"
-                  class="btn card-inspect-btn"
+                  class="btn btn--sm card-inspect-btn"
                   data-inspect-photo={idx}
                   data-i18n="photography.quickInspect"
                 >
@@ -240,9 +240,9 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       <div class="inspector-topbar">
         <span class="mono inspector-counter" id="inspector-counter">1 / {photos.length}</span>
         <div class="inspector-nav">
-          <button type="button" class="btn" id="inspector-prev" aria-label="Previous photo">←</button>
-          <button type="button" class="btn" id="inspector-next" aria-label="Next photo">→</button>
-          <button type="button" class="btn solid" id="inspector-close" aria-label="Close inspector">✕</button>
+          <button type="button" class="btn btn--sm" id="inspector-prev" aria-label="Previous photo">←</button>
+          <button type="button" class="btn btn--sm" id="inspector-next" aria-label="Next photo">→</button>
+          <button type="button" class="btn btn--sm solid" id="inspector-close" aria-label="Close inspector">✕</button>
         </div>
       </div>
 
@@ -258,10 +258,10 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
           <dl class="exif-grid" id="inspector-exif-list"></dl>
 
           <div class="inspector-links">
-            <a id="inspector-permalink" href="/other-arts/photography" class="btn solid" data-i18n="photography.permalink">
+            <a id="inspector-permalink" href="/other-arts/photography" class="btn btn--md solid" data-i18n="photography.permalink">
               Σελίδα έργου →
             </a>
-            <a id="inspector-500px" href={profile.profileUrl} target="_blank" rel="noopener noreferrer" class="btn" data-i18n="photography.view500px">
+            <a id="inspector-500px" href={profile.profileUrl} target="_blank" rel="noopener noreferrer" class="btn btn--md" data-i18n="photography.view500px">
               Προβολή στο 500px ↗
             </a>
           </div>
@@ -644,29 +644,6 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-  }
-
-  .filter-chip {
-    appearance: none;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    color: var(--fg);
-    font-family: var(--font-primary);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    padding: 0.3rem 0.85rem;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
-  }
-
-  .filter-chip--sm {
-    font-size: var(--text-2xs);
-    padding: 0.22rem 0.7rem;
-  }
-
-  .filter-chip:hover {
-    border-color: var(--fg);
   }
 
   .filter-chip.is-selected {

@@ -1,8 +1,8 @@
 ---
 import type { SiteOverview } from '../lib/wp/types';
-import FigmaMenuGlyph from './symbols/FigmaMenuGlyph.astro';
-import FigmaOrbitRing from './symbols/FigmaOrbitRing.astro';
-import PhiLogo from './symbols/PhiLogo.astro';
+import BrandOrbitRingIcon from './symbols/BrandOrbitRingIcon.astro';
+import BrandPhiMark from './symbols/BrandPhiMark.astro';
+import MenuHexagramIcon from './symbols/MenuHexagramIcon.astro';
 
 interface Props {
   site: SiteOverview;
@@ -181,15 +181,15 @@ if (!isHome) {
         data-i18n-aria="nav.home"
         aria-current={isHome ? 'page' : undefined}
       >
-        <FigmaOrbitRing class="brand-orbital-ring" />
-        <PhiLogo class="brand-orbital-phi" />
+        <BrandOrbitRingIcon class="brand-orbital-ring" />
+        <BrandPhiMark class="brand-orbital-phi" />
       </a>
 
       {!isHome && (
         <div class="nav-bread-cluster">
           <a
             href={parentHref}
-            class="nav-back-btn figma-pill"
+            class="nav-back-btn btn btn--sm"
             data-nav-back
             data-fallback-href={parentHref}
             aria-label="Πίσω"
@@ -253,7 +253,7 @@ if (!isHome) {
     <div class="nav-center-actions" data-figma-node="111:1296">
       <a
         href="/search"
-        class:list={['figma-pill figma-pill--symbol', { 'is-active': cleanPath === '/search' }]}
+        class:list={['figma-pill figma-pill--symbol btn--md', { 'is-active': cleanPath === '/search' }]}
         data-i18n-aria="nav.search"
         aria-label="Αναζήτηση"
         title="Search"
@@ -267,7 +267,7 @@ if (!isHome) {
 
       <a
         href="/about#contact"
-        class="figma-pill figma-pill--symbol"
+        class="figma-pill figma-pill--symbol btn--md"
         data-i18n-aria="nav.contact"
         aria-label="Επικοινωνία"
         title="Contact"
@@ -290,14 +290,14 @@ if (!isHome) {
     <div class="nav-right-zone">
       <button
         type="button"
-        class="figma-pill figma-pill--menu orbital-menu-btn"
+        class="figma-pill figma-pill--menu btn--md orbital-menu-btn"
         id="orbital-menu-trigger"
         data-open-radial
         aria-expanded="false"
         aria-controls="orbital-menu-overlay"
         aria-label="Open Orbital Menu"
       >
-        <FigmaMenuGlyph class="menu-glyph-svg" />
+        <MenuHexagramIcon class="menu-glyph-svg" />
         <span class="orbital-menu-label" data-i18n="nav.menuTrigger">Μενού</span>
       </button>
     </div>
@@ -495,13 +495,8 @@ if (!isHome) {
   }
 
   .nav-back-btn {
-    gap: 6px;
     padding: 0 14px 0 10px;
-    height: 38px;
-    min-height: 38px;
-    font: 700 var(--text-xs)/1 var(--font-primary);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    gap: 6px;
   }
 
   .nav-back-btn svg {
@@ -559,55 +554,6 @@ if (!isHome) {
     max-width: 22ch;
   }
 
-  /* Shared Figma Frosted Glass Pill (40px radius, 44px height) */
-  .figma-pill {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    height: 44px;
-    border-radius: 40px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.24) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow:
-      0 2px 10px rgba(20, 20, 20, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    color: var(--fg);
-    text-decoration: none;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition:
-      background 0.28s var(--e),
-      background-color 0.28s var(--e),
-      color 0.28s var(--e),
-      border-color 0.28s var(--e),
-      transform 0.22s var(--e),
-      box-shadow 0.28s var(--e);
-  }
-
-  :global([data-theme="dark"]) .figma-pill {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
-    border-color: rgba(232, 231, 226, 0.22);
-    box-shadow:
-      0 2px 12px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  }
-
-  .figma-pill:hover,
-  .figma-pill:focus-visible,
-  .figma-pill.is-active,
-  .figma-pill[aria-expanded="true"] {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-    box-shadow: 0 6px 20px rgba(20, 20, 20, 0.16);
-  }
-
-  .figma-pill:active {
-    transform: scale(0.97);
-  }
-
   /* Center Zone: Figma 111:1296 (Search + Contact Symbol-Only Pills) */
   .nav-center-actions {
     display: flex;
@@ -643,12 +589,6 @@ if (!isHome) {
     gap: 6px;
     padding: 0 22px;
     min-width: 126px;
-    font-family: var(--font-primary);
-    font-weight: 700;
-    font-size: var(--text-xs);
-    line-height: 20px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
 
   .figma-pill--menu :global(.menu-glyph-svg) {
@@ -714,7 +654,7 @@ if (!isHome) {
     }
 
     .nav-back-btn {
-      width: 38px;
+      width: 36px;
       padding: 0;
     }
 
@@ -724,11 +664,6 @@ if (!isHome) {
 
     .nav-center-actions {
       gap: 8px;
-    }
-
-    .figma-pill {
-      min-height: 40px;
-      height: 40px;
     }
 
     .figma-pill--symbol {

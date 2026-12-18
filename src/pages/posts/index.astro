@@ -1,5 +1,5 @@
 ---
-import EntryCard from '../../components/EntryCard.astro';
+import ArchiveEntryCard from '../../components/ArchiveEntryCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
 
@@ -13,9 +13,9 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 ---
 
 <BaseLayout
-  title="Posts & Essays"
-  titleEl="Κείμενα & Δοκίμια"
-  description="Essays, reflections, and unhurried prose."
+  title="Archive Texts"
+  titleEl="Κείμενα & Δημοσιεύσεις"
+  description="Texts, dispatches, and unhurried prose."
   pagefindIgnore={true}
 >
   <div class="site-container">
@@ -23,15 +23,15 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
       <p class="mono eyebrow" data-lang-en>01 / Prose Archive</p>
       <p class="mono eyebrow" data-lang-el>01 / Αρχείο Πεζού Λόγου</p>
       <h1>
-        <span data-lang-en>Posts</span>
-        <span data-lang-el>Κείμενα &amp; Δοκίμια</span>
+        <span data-lang-en>Archive Texts</span>
+        <span data-lang-el>Κείμενα &amp; Δημοσιεύσεις</span>
       </h1>
-      <p class="archive-subtitle" data-lang-en>Short essays, notebook margins, and quiet observations.</p>
-      <p class="archive-subtitle" data-lang-el>Σύντομα δοκίμια, σημειώσεις περιθωρίου και ήρεμοι στοχασμοί.</p>
+      <p class="archive-subtitle" data-lang-en>Dispatches, notebook margins, and quiet observations.</p>
+      <p class="archive-subtitle" data-lang-el>Κείμενα, σημειώσεις περιθωρίου και ήρεμοι στοχασμοί.</p>
 
       {postCategories.length > 0 && (
         <div class="filter-bar" role="toolbar" aria-label="Filter posts by category">
-          <button type="button" class="filter-chip is-selected" data-filter-cat="all">
+          <button type="button" class="btn btn--sm filter-chip is-selected" data-filter-cat="all">
             <span data-lang-en>All</span>
             <span data-lang-el>Όλα</span>
             <span class="chip-count">{posts.length}</span>
@@ -39,7 +39,7 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
           {postCategories.map((cat) => (
             <button
               type="button"
-              class="filter-chip"
+              class="btn btn--sm filter-chip"
               data-filter-cat={cat.slug}
               data-accent={cat.accentToken}
             >
@@ -54,7 +54,7 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
       {posts.length === 0 ? (
         <p class="empty-state">No prose posts have been published yet.</p>
       ) : (
-        posts.map((entry) => <EntryCard entry={entry} showEntityBadge={false} />)
+        posts.map((entry) => <ArchiveEntryCard entry={entry} showEntityBadge={false} />)
       )}
     </section>
   </div>
@@ -119,32 +119,6 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-  }
-
-  .filter-chip {
-    appearance: none;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    min-height: 36px;
-    padding: 0 16px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: background-color 0.35s var(--e), color 0.35s var(--e), border-color 0.35s var(--e);
-  }
-
-  .filter-chip:hover {
-    border-color: var(--fg);
-  }
-
-  .filter-chip.is-selected {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
   }
 
   .chip-count {

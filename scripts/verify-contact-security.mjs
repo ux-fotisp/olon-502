@@ -99,11 +99,13 @@ console.log('  [PASS] GET /.netlify/functions/csrf -> 200 with HttpOnly; Secure;
 
 // (a2) Forged / mismatched CSRF token -> 403
 {
+  const lastChar = tokenA.csrfToken.slice(-1);
+  const flippedChar = lastChar === 'f' ? '0' : 'f';
   const res = await handleContact(
     makeContactRequest({
       ip: '203.0.113.12',
       cookiePair: tokenA.cookiePair,
-      csrfHeader: `${tokenA.csrfToken.slice(0, -1)}f`,
+      csrfHeader: `${tokenA.csrfToken.slice(0, -1)}${flippedChar}`,
       body: {
         name: 'Elena',
         email: 'elena@example.com',

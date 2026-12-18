@@ -1,7 +1,7 @@
 ---
 import { buildUnifiedSearchCatalog } from '../data/catalog';
 import { ORBITAL_SYMBOLS } from '../data/orbital-symbols';
-import OrbitalGlyph from './symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
 interface Props {
   instanceId: 'modal' | 'page';
@@ -11,15 +11,17 @@ const { instanceId } = Astro.props;
 const catalog = buildUnifiedSearchCatalog();
 const isModal = instanceId === 'modal';
 
-const filterChips = [
+const categoryFilters = [
   { key: 'ALL', label: 'Όλα', i18nKey: 'filters.all' },
   { key: 'POEM', label: 'Ποιήματα', i18nKey: 'filters.poem' },
   { key: 'PUBLICATION', label: 'Δημοσιεύσεις', i18nKey: 'filters.publication' },
-  { key: 'ARTS', label: 'Arts & Crafts', i18nKey: 'filters.arts' },
-  { key: 'ABOUT', label: 'Σχετικά & Επικοινωνία', i18nKey: 'filters.about' },
+  { key: 'MUSIC_WORK', label: 'Ήχος', i18nKey: 'filters.sound' },
+  { key: 'PHOTOGRAPHY_WORK', label: 'Εικόνα', i18nKey: 'filters.image' },
+  { key: 'OTHER_CRAFT', label: 'Λοιπά', i18nKey: 'filters.otherCrafts' },
+  { key: 'ABOUT', label: 'Σχετικά', i18nKey: 'filters.about' },
 ];
 
-const discoverySparks = [
+const tagSparks = [
   'Ετερόφωτοι ήλιοι',
   'twenty-one grams',
   'κηροζίνη',
@@ -28,8 +30,12 @@ const discoverySparks = [
   'Θηλιά αγάπης',
   'Φώτης Τάδε',
   'Αμβούργο',
-  '2026',
+  'Sipno',
 ];
+
+const distinctYears = Array.from(
+  new Set(catalog.map((item) => item.year).filter((y) => /^\d{4}$/.test(y))),
+).sort((a, b) => Number(b) - Number(a));
 ---
 
 <div
@@ -48,7 +54,7 @@ const discoverySparks = [
     </div>
 
     <label for={`olon-search-input-${instanceId}`} class="sr-only" data-i18n="search.title">
-      Αναζητήστε
+      Αναζήτηση
     </label>
     <input
       type="search"
@@ -64,74 +70,90 @@ const discoverySparks = [
       {catalog.length}/{catalog.length}
     </span>
 
-    <button type="button" class="clear-btn" data-search-clear data-i18n="search.clear" hidden>
+    <button type="button" class="btn btn--sm clear-btn" data-search-clear data-i18n="search.clear" hidden>
       Καθαρισμός
     </button>
 
     {isModal && (
       <div class="modal-actions">
-        <a href="/search" class="modal-chip-btn mono" data-search-fullpage title="Πλήρης σελίδα αναζήτησης">
+        <a href="/search" class="btn btn--sm modal-chip-btn" data-search-fullpage title="Πλήρης σελίδα αναζήτησης">
           ↗
         </a>
-        <button type="button" class="modal-chip-btn mono" data-search-radial title="Κυκλικό Μενού (⌘K)">
+        <button type="button" class="btn btn--sm modal-chip-btn" data-search-radial title="Κυκλικό Μενού (⌘K)">
           ◎ ⌘K
         </button>
-        <button type="button" class="modal-chip-btn mono" data-search-close aria-label="Κλείσιμο">
+        <button type="button" class="btn btn--sm modal-chip-btn" data-search-close aria-label="Κλείσιμο">
           ESC
         </button>
       </div>
     )}
   </div>
 
-  <!-- 2. Discovery Sparks + Entity Filters -->
+  <!-- 2. Separated Discovery Facets: Tags, Categories & Through Time Segmentation -->
   <div class="controls-band">
-    <div class="sparks-row" role="group" aria-label="Προτεινόμενοι όροι αναζήτησης">
-      <span class="mono row-caption" data-i18n="search.sparksLabel">Προτεινόμενοι όροι</span>
-      <div class="sparks-list">
-        {discoverySparks.map((spark) => (
-          <button type="button" class="spark-pill" data-search-spark={spark}>
-            {spark}
+    <!-- Facet 1: Tags -->
+    <div class="facet-row" role="group" aria-label="Ετικέτες">
+      <span class="mono row-caption" data-i18n="search.tagsLabel">Ετικέτες</span>
+      <div class="pill-wrap">
+        {tagSparks.map((tag) => (
+          <button
+            type="button"
+            class="btn btn--sm facet-pill"
+            data-search-tag={tag}
+            aria-pressed="false"
+          >
+            {tag}
           </button>
         ))}
       </div>
     </div>
 
-    <div class="filter-bar" data-search-filters role="toolbar" aria-label="Φίλτρα κατηγορίας">
-      {filterChips.map((chip, idx) => (
+    <!-- Facet 2: Categories -->
+    <div class="facet-row" data-search-filters role="toolbar" aria-label="Κατηγορίες">
+      <span class="mono row-caption" data-i18n="search.categoriesLabel">Κατηγορίες</span>
+      <div class="pill-wrap">
+        {categoryFilters.map((chip, idx) => (
+          <button
+            type="button"
+            class:list={['btn btn--sm facet-pill', { 'is-selected': idx === 0 }]}
+            data-search-filter={chip.key}
+            data-i18n={chip.i18nKey}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Facet 3: Through Time Segmentation -->
+    <div class="facet-row" data-search-time role="toolbar" aria-label="Διαχρονική Κατάτμηση">
+      <span class="mono row-caption" data-i18n="search.timeLabel">Διαχρονική Κατάτμηση</span>
+      <div class="pill-wrap">
         <button
           type="button"
-          class="filter-chip"
-          data-search-filter={chip.key}
-          data-i18n={chip.i18nKey}
-          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class="btn btn--sm facet-pill is-selected"
+          data-search-year="ALL"
+          data-i18n="search.allYears"
+          aria-pressed="true"
         >
-          {chip.label}
+          Όλα τα έτη
         </button>
-      ))}
+        {distinctYears.map((yr) => (
+          <button
+            type="button"
+            class="btn btn--sm facet-pill"
+            data-search-year={yr}
+            aria-pressed="false"
+          >
+            {yr}
+          </button>
+        ))}
+      </div>
     </div>
   </div>
 
-  <!-- 3. 40-Symbol Interactive Archive Resonance Strip -->
-  <div class="resonance-strip glass-surface" aria-label="40 Σύμβολα Τροχιάς">
-    <span class="mono resonance-label" data-i18n="search.resonanceLabel">40 Σύμβολα Τροχιάς</span>
-    <div class="resonance-glyphs">
-      {ORBITAL_SYMBOLS.slice(0, 20).map(([d], idx) => (
-        <button
-          type="button"
-          class="res-glyph-btn is-lit"
-          data-res-glyph={idx}
-          title={`Σύμβολο ${String(idx + 1).padStart(2, '0')}`}
-          aria-label={`Φιλτράρισμα συμβόλου ${idx + 1}`}
-        >
-          <svg viewBox="0 0 96 96" aria-hidden="true">
-            <path fill-rule="evenodd" d={d} />
-          </svg>
-        </button>
-      ))}
-    </div>
-  </div>
-
-  <!-- 4. Split-Pane Results + Live Orbital Preview Stage -->
+  <!-- 3. Full-Width Search Results List -->
   <div class="search-stage">
     <div class="results-col">
       <div class="search-results-grid" data-search-results role="listbox" aria-label="Αποτελέσματα αναζήτησης">
@@ -146,7 +168,7 @@ const discoverySparks = [
             aria-selected={idx === 0 ? 'true' : 'false'}
           >
             <div class="result-glyph" aria-hidden="true">
-              <OrbitalGlyph index={item.symbolIndex} class="res-svg" />
+              <OrbitalSymbolIcon index={item.symbolIndex} class="res-svg" />
             </div>
             <div class="result-body">
               <div class="result-meta mono">
@@ -167,34 +189,6 @@ const discoverySparks = [
         Δεν βρέθηκαν αντίστοιχες εγγραφές στο αρχείο. Δοκιμάστε άλλο όρο ή αφαιρέστε τα φίλτρα.
       </p>
     </div>
-
-    <aside class="preview-stage glass-surface" data-preview-stage aria-label="Ζωντανή προεπισκόπηση έργου">
-      <div class="stage-dial-wrap" aria-hidden="true">
-        <div class="stage-dial">
-          <svg class="stage-ring" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="95" />
-            <circle class="stage-inner" cx="100" cy="100" r="74" />
-          </svg>
-          <svg class="stage-center-glyph" viewBox="0 0 96 96">
-            <path data-stage-path fill-rule="evenodd" d={ORBITAL_SYMBOLS[catalog[0]?.symbolIndex ?? 0][0]} />
-          </svg>
-        </div>
-      </div>
-
-      <div class="stage-meta mono" data-stage-meta>
-        {catalog[0]?.year} · {catalog[0]?.objectType}
-      </div>
-      <h3 class="stage-title" data-stage-title>{catalog[0]?.el.title}</h3>
-      <p class="stage-sub" data-stage-sub>{catalog[0]?.el.subtitle}</p>
-      <div class="stage-excerpt" data-stage-excerpt>{catalog[0]?.el.body.slice(0, 280)}…</div>
-
-      <div class="stage-footer">
-        <a href={catalog[0]?.uri ?? '/'} class="btn solid stage-cta" data-stage-cta data-i18n="search.openWork">
-          Ανάγνωση έργου ↗
-        </a>
-        <span class="mono kbd-hints" aria-hidden="true">↑↓ πλοήγηση · ↵ άνοιγμα</span>
-      </div>
-    </aside>
   </div>
 
   <script
@@ -211,15 +205,17 @@ const discoverySparks = [
     el: {
       POEM: 'Ποίημα',
       PUBLICATION: 'Δημοσίευση',
-      MUSIC_WORK: 'Arts & Crafts · Μουσική',
-      PHOTOGRAPHY_WORK: 'Arts & Crafts · Φωτογραφία',
+      MUSIC_WORK: 'Arts & Crafts · Ήχος',
+      PHOTOGRAPHY_WORK: 'Arts & Crafts · Εικόνα',
+      OTHER_CRAFT: 'Arts & Crafts · Λοιπά',
       ABOUT: 'Σελίδα Φ',
     },
     en: {
       POEM: 'Poem',
       PUBLICATION: 'Publication',
-      MUSIC_WORK: 'Arts & Crafts · Music',
-      PHOTOGRAPHY_WORK: 'Arts & Crafts · Photography',
+      MUSIC_WORK: 'Arts & Crafts · Sound',
+      PHOTOGRAPHY_WORK: 'Arts & Crafts · Image',
+      OTHER_CRAFT: 'Arts & Crafts · Other',
       ABOUT: 'Page Φ',
     },
   };
@@ -248,9 +244,6 @@ const discoverySparks = [
       .replace(/"/g, '&quot;');
   }
 
-  /**
-   * Highlights query tokens inside accented Greek/Latin text while preserving original diacritics.
-   */
   function highlightPreservingAccents(source: string, tokens: string[]): { html: string; firstMatchIdx: number } {
     if (!tokens.length || !source) {
       return { html: escapeHtml(source), firstMatchIdx: -1 };
@@ -328,18 +321,12 @@ const discoverySparks = [
     const clearBtn = root.querySelector<HTMLButtonElement>('[data-search-clear]');
     const countEl = root.querySelector<HTMLElement>('[data-search-count]');
     const filtersEl = root.querySelector<HTMLElement>('[data-search-filters]');
+    const timeEl = root.querySelector<HTMLElement>('[data-search-time]');
     const resultsEl = root.querySelector<HTMLElement>('[data-search-results]');
     const emptyEl = root.querySelector<HTMLElement>('[data-search-empty]');
     const barEl = root.querySelector<HTMLElement>('.search-bar');
     const reticlePath = root.querySelector<SVGPathElement>('[data-reticle-path]');
     const fullpageLink = root.querySelector<HTMLAnchorElement>('[data-search-fullpage]');
-
-    const stagePath = root.querySelector<SVGPathElement>('[data-stage-path]');
-    const stageMeta = root.querySelector<HTMLElement>('[data-stage-meta]');
-    const stageTitle = root.querySelector<HTMLElement>('[data-stage-title]');
-    const stageSub = root.querySelector<HTMLElement>('[data-stage-sub]');
-    const stageExcerpt = root.querySelector<HTMLElement>('[data-stage-excerpt]');
-    const stageCta = root.querySelector<HTMLAnchorElement>('[data-stage-cta]');
 
     if (!payloadEl || !inputEl || !filtersEl || !resultsEl || !emptyEl) return;
 
@@ -364,49 +351,31 @@ const discoverySparks = [
       inputEl.value = urlQuery;
     }
 
-    let activeFilter = 'ALL';
-    let activeGlyphFilter: number | null = null;
+    let activeCategory = 'ALL';
+    let activeYear = 'ALL';
     let activeItemId: string | null = catalog[0]?.id ?? null;
     let visibleItems: UnifiedSearchEntry[] = [...catalog];
 
     const getLang = (): 'el' | 'en' =>
       document.documentElement.lang === 'en' ? 'en' : 'el';
 
-    const updateStage = (item: UnifiedSearchEntry | null, tokens: string[]) => {
-      const lang = getLang();
-      if (!item) {
-        if (stageTitle) stageTitle.textContent = '—';
-        if (stageSub) stageSub.textContent = '';
-        if (stageExcerpt) {
-          stageExcerpt.textContent =
-            lang === 'el'
-              ? 'Δεν βρέθηκε έργο για προεπισκόπηση.'
-              : 'No matching work to preview.';
-        }
-        if (stageCta) stageCta.hidden = true;
-        return;
+    const syncSelection = (item: UnifiedSearchEntry | null) => {
+      if (item) {
+        const sym = symbolPaths[item.symbolIndex % symbolPaths.length];
+        if (sym && reticlePath) reticlePath.setAttribute('d', sym);
       }
-
-      const copy = lang === 'el' ? item.el : item.en;
-      const sym = symbolPaths[item.symbolIndex % symbolPaths.length];
-      if (sym && stagePath) stagePath.setAttribute('d', sym);
-      if (sym && reticlePath) reticlePath.setAttribute('d', sym);
-      if (stageMeta) stageMeta.textContent = `${item.year} · ${TYPE_LABELS[lang][item.objectType]}`;
-      if (stageTitle) stageTitle.innerHTML = highlightPreservingAccents(copy.title, tokens).html;
-      if (stageSub) stageSub.textContent = copy.subtitle;
-      if (stageExcerpt) {
-        const bodyPreview = copy.body.slice(0, 320) + (copy.body.length > 320 ? '…' : '');
-        stageExcerpt.innerHTML = highlightPreservingAccents(bodyPreview, tokens).html;
-      }
-      if (stageCta) {
-        stageCta.hidden = false;
-        stageCta.href = item.uri;
-      }
-
       resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
-        const isSel = card.dataset.resultId === item.id;
+        const isSel = Boolean(item) && card.dataset.resultId === item?.id;
         card.classList.toggle('is-active', isSel);
         card.setAttribute('aria-selected', String(isSel));
+      });
+    };
+
+    const syncTagPills = () => {
+      const normInput = normalizeText(inputEl.value);
+      root.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((btn) => {
+        const isMatch = Boolean(normInput) && normalizeText(btn.dataset.searchTag || '') === normInput;
+        btn.setAttribute('aria-pressed', String(isMatch));
       });
     };
 
@@ -422,9 +391,9 @@ const discoverySparks = [
           ? `/search?q=${encodeURIComponent(rawQuery.trim())}`
           : '/search';
       }
+      syncTagPills();
 
       visibleItems = [];
-      const litGlyphs = new Set<number>();
 
       for (const item of catalog) {
         const card = cardsById.get(item.id);
@@ -450,14 +419,11 @@ const discoverySparks = [
           }
         }
 
-        const matchesType =
-          activeFilter === 'ALL' ||
-          (activeFilter === 'ARTS'
-            ? item.objectType === 'MUSIC_WORK' || item.objectType === 'PHOTOGRAPHY_WORK'
-            : item.objectType === activeFilter);
+        const matchesCategory =
+          activeCategory === 'ALL' || item.objectType === activeCategory;
 
-        const matchesGlyph =
-          activeGlyphFilter === null || item.symbolIndex % 20 === activeGlyphFilter;
+        const matchesYear =
+          activeYear === 'ALL' || item.year === activeYear;
 
         let matchesQuery = true;
         if (tokens.length > 0) {
@@ -477,22 +443,12 @@ const discoverySparks = [
           matchesQuery = tokens.every((tok) => hay.includes(tok));
         }
 
-        const show = matchesType && matchesGlyph && matchesQuery;
+        const show = matchesCategory && matchesYear && matchesQuery;
         card.hidden = !show;
         if (show) {
           visibleItems.push(item);
-          litGlyphs.add(item.symbolIndex % 20);
         }
       }
-
-      // Light up matching orbital symbols in the 40-symbol constellation strip
-      root.querySelectorAll<HTMLButtonElement>('[data-res-glyph]').forEach((btn) => {
-        const gIdx = Number(btn.dataset.resGlyph);
-        const lit = litGlyphs.has(gIdx);
-        btn.classList.toggle('is-lit', lit);
-        btn.classList.toggle('is-dim', !lit);
-        btn.classList.toggle('is-pinned', activeGlyphFilter === gIdx);
-      });
 
       if (countEl) {
         countEl.textContent = `${String(visibleItems.length).padStart(2, '0')}/${String(catalog.length).padStart(2, '0')}`;
@@ -503,7 +459,7 @@ const discoverySparks = [
         activeItemId = visibleItems[0]?.id ?? null;
       }
       const selected = visibleItems.find((x) => x.id === activeItemId) ?? visibleItems[0] ?? null;
-      updateStage(selected, tokens);
+      syncSelection(selected);
     };
 
     const pulseBar = () => {
@@ -514,7 +470,6 @@ const discoverySparks = [
     };
 
     inputEl.addEventListener('input', () => {
-      activeGlyphFilter = null;
       pulseBar();
       render();
     });
@@ -526,15 +481,13 @@ const discoverySparks = [
         e.preventDefault();
         const next = visibleItems[(curIdx + 1) % visibleItems.length];
         activeItemId = next.id;
-        const normQ = normalizeText(inputEl.value);
-        updateStage(next, normQ.split(/\s+/).filter(Boolean));
+        syncSelection(next);
         cardsById.get(next.id)?.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         const prev = visibleItems[(curIdx - 1 + visibleItems.length) % visibleItems.length];
         activeItemId = prev.id;
-        const normQ = normalizeText(inputEl.value);
-        updateStage(prev, normQ.split(/\s+/).filter(Boolean));
+        syncSelection(prev);
         cardsById.get(prev.id)?.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter') {
         const selected = visibleItems.find((x) => x.id === activeItemId) ?? visibleItems[0];
@@ -549,7 +502,6 @@ const discoverySparks = [
 
     clearBtn?.addEventListener('click', () => {
       inputEl.value = '';
-      activeGlyphFilter = null;
       render();
       inputEl.focus();
     });
@@ -557,32 +509,33 @@ const discoverySparks = [
     filtersEl.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-search-filter]');
       if (!btn) return;
-      activeFilter = btn.dataset.searchFilter || 'ALL';
+      activeCategory = btn.dataset.searchFilter || 'ALL';
       filtersEl.querySelectorAll<HTMLButtonElement>('[data-search-filter]').forEach((b) => {
         b.setAttribute('aria-pressed', String(b === btn));
+        b.classList.toggle('is-selected', b === btn);
       });
       render();
     });
 
-    root.querySelectorAll<HTMLButtonElement>('[data-search-spark]').forEach((sparkBtn) => {
-      sparkBtn.addEventListener('click', () => {
-        inputEl.value = sparkBtn.dataset.searchSpark || '';
-        activeFilter = 'ALL';
-        activeGlyphFilter = null;
-        filtersEl.querySelectorAll<HTMLButtonElement>('[data-search-filter]').forEach((b, idx) => {
-          b.setAttribute('aria-pressed', String(idx === 0));
-        });
+    timeEl?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('[data-search-year]');
+      if (!btn) return;
+      activeYear = btn.dataset.searchYear || 'ALL';
+      timeEl.querySelectorAll<HTMLButtonElement>('[data-search-year]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b === btn));
+        b.classList.toggle('is-selected', b === btn);
+      });
+      render();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((tagBtn) => {
+      tagBtn.addEventListener('click', () => {
+        const tag = tagBtn.dataset.searchTag || '';
+        const currentlyActive = normalizeText(inputEl.value) === normalizeText(tag);
+        inputEl.value = currentlyActive ? '' : tag;
         pulseBar();
         render();
         inputEl.focus();
-      });
-    });
-
-    root.querySelectorAll<HTMLButtonElement>('[data-res-glyph]').forEach((gBtn) => {
-      gBtn.addEventListener('click', () => {
-        const gIdx = Number(gBtn.dataset.resGlyph);
-        activeGlyphFilter = activeGlyphFilter === gIdx ? null : gIdx;
-        render();
       });
     });
 
@@ -592,8 +545,7 @@ const discoverySparks = [
         const found = visibleItems.find((x) => x.id === id);
         if (found) {
           activeItemId = found.id;
-          const normQ = normalizeText(inputEl.value);
-          updateStage(found, normQ.split(/\s+/).filter(Boolean));
+          syncSelection(found);
         }
       });
       card.addEventListener('click', () => {
@@ -617,7 +569,7 @@ const discoverySparks = [
 <style>
   .olon-search-root {
     display: grid;
-    gap: 18px;
+    gap: 24px;
   }
 
   .sr-only {
@@ -719,32 +671,6 @@ const discoverySparks = [
     flex-shrink: 0;
   }
 
-  .clear-btn,
-  .modal-chip-btn {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: var(--fg);
-    min-height: 30px;
-    padding: 0 11px;
-    font-family: var(--font-primary);
-    font-size: var(--text-xs);
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
-  }
-
-  .clear-btn:hover,
-  .modal-chip-btn:hover {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-  }
-
   .modal-actions {
     display: flex;
     align-items: center;
@@ -754,145 +680,40 @@ const discoverySparks = [
 
   .controls-band {
     display: grid;
-    gap: 10px;
+    gap: 14px;
+    padding: 18px 20px;
+    border-radius: 22px;
+    background: var(--frosted-card-bg);
+    border: 1px solid var(--frosted-card-border);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
   }
 
-  .sparks-row {
-    display: flex;
-    flex-wrap: wrap;
+  .facet-row {
+    display: grid;
+    grid-template-columns: 11.5rem 1fr;
     align-items: center;
-    gap: 8px;
+    gap: 10px 16px;
+  }
+
+  .facet-row + .facet-row {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
   }
 
   .row-caption {
     color: var(--ink-muted);
-    margin-right: 4px;
+    margin: 0;
   }
 
-  .sparks-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .spark-pill {
-    appearance: none;
-    background: var(--surface-subtle);
-    border: 1px dashed var(--border-strong);
-    color: var(--fg);
-    border-radius: 999px;
-    padding: 3px 11px;
-    font-family: var(--font-primary);
-    font-size: var(--text-sm);
-    cursor: pointer;
-    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
-  }
-
-  .spark-pill:hover {
-    background: var(--fg);
-    color: var(--bg);
-    border-style: solid;
-    border-color: var(--fg);
-  }
-
-  .filter-bar {
+  .pill-wrap {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  .filter-chip {
-    appearance: none;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    color: var(--fg);
-    font-family: var(--font-primary);
-    min-height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    font-size: var(--text-sm);
-    cursor: pointer;
-    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
-  }
-
-  .filter-chip:hover {
-    border-color: var(--fg);
-  }
-
-  .filter-chip[aria-pressed="true"] {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-  }
-
-  .resonance-strip {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 14px;
-    border-radius: 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .resonance-strip::-webkit-scrollbar {
-    display: none;
-  }
-
-  .resonance-label {
-    color: var(--ink-muted);
-    white-space: nowrap;
-  }
-
-  .resonance-glyphs {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-
-  .res-glyph-btn {
-    appearance: none;
-    width: 28px;
-    height: 28px;
-    padding: 4px;
-    border-radius: 50%;
-    border: 1px solid transparent;
-    background: transparent;
-    color: var(--fg);
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: opacity 0.25s var(--e), transform 0.25s var(--e), background-color 0.25s var(--e);
-  }
-
-  .res-glyph-btn svg {
-    width: 18px;
-    height: 18px;
-    fill: currentColor;
-  }
-
-  .res-glyph-btn.is-lit {
-    opacity: 0.92;
-  }
-
-  .res-glyph-btn.is-dim {
-    opacity: 0.14;
-  }
-
-  .res-glyph-btn.is-pinned,
-  .res-glyph-btn:hover {
-    opacity: 1;
-    transform: scale(1.16);
-    background: var(--fg);
-    color: var(--bg);
-  }
-
   .search-stage {
-    display: grid;
-    grid-template-columns: 1.25fr 0.95fr;
-    gap: 20px;
-    align-items: start;
+    display: block;
   }
 
   .results-col {
@@ -901,16 +722,16 @@ const discoverySparks = [
 
   .search-results-grid {
     display: grid;
-    gap: 12px;
+    gap: 14px;
   }
 
   .glass-result-card {
     display: grid;
-    grid-template-columns: 42px 1fr auto;
+    grid-template-columns: 44px 1fr auto;
     align-items: center;
-    gap: 14px;
-    padding: 14px 18px;
-    border-radius: 18px;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 20px;
     background: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
@@ -925,15 +746,21 @@ const discoverySparks = [
   }
 
   .glass-result-card:hover,
+  .glass-result-card.is-active,
+  .glass-result-card:hover .result-title,
+  .glass-result-card.is-active .result-title {
+    color: var(--bg);
+  }
+
+  .glass-result-card:hover,
   .glass-result-card.is-active {
     background: var(--fg);
-    color: var(--bg);
     border-color: var(--fg);
   }
 
   .result-glyph {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 1px solid var(--line);
     display: grid;
@@ -1004,99 +831,6 @@ const discoverySparks = [
     background: color-mix(in srgb, var(--bg) 25%, transparent);
   }
 
-  .preview-stage {
-    position: sticky;
-    top: 86px;
-    padding: 22px;
-    border-radius: 22px;
-    display: grid;
-    gap: 12px;
-  }
-
-  .stage-dial-wrap {
-    display: flex;
-    justify-content: center;
-    padding-block: 4px 6px;
-  }
-
-  .stage-dial {
-    position: relative;
-    width: 136px;
-    height: 136px;
-    display: grid;
-    place-items: center;
-  }
-
-  .stage-ring {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: var(--fg);
-    stroke-width: 1.1;
-    stroke-dasharray: 1 5;
-    opacity: 0.45;
-    animation: spinSlow 42s linear infinite;
-  }
-
-  .stage-ring .stage-inner {
-    stroke-width: 0.7;
-    stroke-dasharray: 2 7;
-    opacity: 0.55;
-  }
-
-  .stage-center-glyph {
-    width: 52px;
-    height: 52px;
-    fill: var(--fg);
-  }
-
-  .stage-meta {
-    color: var(--ink-muted);
-    text-align: center;
-  }
-
-  .stage-title {
-    margin: 0;
-    font-size: var(--text-xl);
-    font-weight: 700;
-    text-align: center;
-    line-height: 1.2;
-  }
-
-  .stage-sub {
-    margin: 0;
-    text-align: center;
-    color: var(--mute);
-    font-size: var(--text-sm);
-  }
-
-  .stage-excerpt {
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--surface-subtle);
-    border: 1px solid var(--line);
-    font-size: var(--text-base);
-    line-height: 1.6;
-    color: var(--ink-secondary);
-    max-height: 210px;
-    overflow-y: auto;
-  }
-
-  .stage-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 4px;
-  }
-
-  .kbd-hints {
-    color: var(--ink-muted);
-  }
-
   .search-empty {
     margin: 0;
     padding: 32px 24px;
@@ -1106,13 +840,10 @@ const discoverySparks = [
     text-align: center;
   }
 
-  @media (max-width: 900px) {
-    .search-stage {
+  @media (max-width: 780px) {
+    .facet-row {
       grid-template-columns: 1fr;
-    }
-
-    .preview-stage {
-      display: none;
+      gap: 8px;
     }
   }
 
@@ -1140,8 +871,7 @@ const discoverySparks = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .reticle-ring,
-    .stage-ring {
+    .reticle-ring {
       animation: none;
     }
   }

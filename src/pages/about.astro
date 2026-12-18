@@ -1,8 +1,8 @@
 ---
-import DoubleDiamondAbout from '../components/DoubleDiamondAbout.astro';
-import HardenedContactForm from '../components/HardenedContactForm.astro';
-import OrbitalGlyph from '../components/symbols/OrbitalGlyph.astro';
-import PhiLogo from '../components/symbols/PhiLogo.astro';
+import ContactDispatchForm from '../components/ContactDispatchForm.astro';
+import DoubleDiamondJourney from '../components/DoubleDiamondJourney.astro';
+import BrandPhiMark from '../components/symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from '../components/symbols/OrbitalSymbolIcon.astro';
 import { ABOUT_PAGE_META, DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
@@ -17,8 +17,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="about-eyebrow-row">
         <p class="mono eyebrow" data-i18n="about.eyebrow">01 / Σχετικά με εμένα · Διπλό Διαμάντι</p>
         <div class="about-emblem" aria-hidden="true">
-          <OrbitalGlyph index={12} class="emblem-glyph" />
-          <PhiLogo class="emblem-phi" />
+          <OrbitalSymbolIcon index={12} class="emblem-glyph" />
+          <BrandPhiMark class="emblem-phi" />
         </div>
       </div>
 
@@ -27,10 +27,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <p class="lead-statement" data-lang-el>{ABOUT_PAGE_META.subtitleEl}</p>
     </header>
 
-    <DoubleDiamondAbout />
+    <DoubleDiamondJourney />
 
     <section class="about-contact" id="contact" aria-label="Contact section">
-      <HardenedContactForm idPrefix="about-contact" />
+      <ContactDispatchForm idPrefix="about-contact" />
     </section>
   </article>
 </BaseLayout>

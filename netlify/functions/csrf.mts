@@ -7,6 +7,7 @@ import {
   isLocalHttpRequest,
   issueSignedCsrfToken,
   jsonResponse,
+  resolveCsrfSecret,
 } from './_shared/security.mts';
 
 export interface CsrfHandlerDeps {
@@ -24,6 +25,7 @@ function defaultGetEnv(key: string): string | undefined {
  */
 export function createCsrfHandler(deps: CsrfHandlerDeps = {}) {
   const getEnv = deps.getEnv ?? defaultGetEnv;
+  const allowRuntimeFallback = !deps.getEnv;
   const now = deps.now ?? (() => Date.now());
 
   return async (req: Request, _context?: Context): Promise<Response> => {
@@ -44,8 +46,8 @@ export function createCsrfHandler(deps: CsrfHandlerDeps = {}) {
       return jsonResponse(403, { ok: false, error: 'Origin rejected' });
     }
 
-    const csrfSecret = getEnv('CSRF_SECRET');
-    if (!csrfSecret || csrfSecret.length < 16) {
+    const csrfSecret = resolveCsrfSecret(getEnv, allowRuntimeFallback);
+    if (!csrfSecret) {
       return jsonResponse(500, { ok: false, error: 'Server CSRF configuration missing' });
     }
 

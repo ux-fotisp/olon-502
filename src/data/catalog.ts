@@ -37,8 +37,6 @@ export interface PublicationCatalogItem {
   author: BilingualText;
   edition: BilingualText;
   publisher: BilingualText;
-  isbn: string;
-  pages: number;
   symbolIndex: number;
   tags: string[];
   title: BilingualText;
@@ -105,7 +103,20 @@ export type SearchObjectType =
   | 'PUBLICATION'
   | 'MUSIC_WORK'
   | 'PHOTOGRAPHY_WORK'
+  | 'OTHER_CRAFT'
   | 'ABOUT';
+
+export interface OtherCraftWorkItem {
+  slug: string;
+  uri: string;
+  year: string;
+  symbolIndex: number;
+  title: BilingualText;
+  medium: BilingualText;
+  notes: BilingualText;
+  relatedPoemSlugs: string[];
+  relatedPublicationSlugs: string[];
+}
 
 export interface UnifiedSearchEntry {
   id: string;
@@ -686,12 +697,10 @@ export const PUBLICATION_CATALOG: PublicationCatalogItem[] = [
     uri: '/publications/fota-kamera-pame',
     year: '2017',
     kind: 'monograph',
-    kindLabel: { el: 'Δημοσίευση · Δοκίμιο', en: 'Publication · Essay' },
+    kindLabel: { el: 'Δημοσίευση', en: 'Publication' },
     author: { el: 'Φώτης Τάδε', en: 'Fotis Tade' },
     edition: { el: 'Πλήρες κείμενο · Αρχείο 2017', en: 'Unabridged text · 2017 Archive' },
     publisher: { el: 'ΩΛΟΝ · Φώτης Τάδε', en: 'ΩΛΟΝ · Fotis Tade' },
-    isbn: 'ΩΛΟΝ-2017-01',
-    pages: 1,
     symbolIndex: symbolIndexFromSlug('fota-kamera-pame'),
     tags: ['2017', 'Φώτης Τάδε', 'δημοσίευση', 'σενάριο', 'ταινία'],
     title: {
@@ -737,8 +746,6 @@ export const PUBLICATION_CATALOG: PublicationCatalogItem[] = [
     author: { el: 'Φώτης Τάδε', en: 'Fotis Tade' },
     edition: { el: 'Πλήρες κείμενο · Αρχείο 2017', en: 'Unabridged text · 2017 Archive' },
     publisher: { el: 'ΩΛΟΝ · Φώτης Τάδε', en: 'ΩΛΟΝ · Fotis Tade' },
-    isbn: 'ΩΛΟΝ-2017-02',
-    pages: 1,
     symbolIndex: symbolIndexFromSlug('gama-to-amvourgo-kai-erotepsou'),
     tags: ['2017', 'Φώτης Τάδε', 'Αμβούργο', 'G20', 'δημοσίευση'],
     title: {
@@ -1000,6 +1007,49 @@ export const PHOTOGRAPHY_CATALOG: PhotographyWorkItem[] = [
   },
 ];
 
+export const OTHER_CRAFTS_CATALOG: OtherCraftWorkItem[] = [
+  {
+    slug: 'orbital-sign-system-40',
+    uri: '/other-arts#loipa',
+    year: '2026',
+    symbolIndex: symbolIndexFromSlug('orbital-sign-system-40'),
+    title: {
+      el: 'Σύστημα 40 Τροχιακών Συμβόλων',
+      en: '40-Symbol Orbital Sign System',
+    },
+    medium: {
+      el: 'Διανυσματική χαρακτική · Αμφίδρομος δακτύλιος Φ',
+      en: 'Vector engraving · Bidirectional Φ ring notation',
+    },
+    notes: {
+      el: 'Σειρά 40 αρχειακών μοτίβων που αντιστοιχούν σε έργα, ποιήματα και χρονικές φάσεις του δωματίου 502—σχεδιασμένα για τυπογραφία και διαδραστική τροχιά.',
+      en: 'Series of 40 archival emblems indexing poems, sound works, and temporal states of Room 502—crafted for print imprints and interactive orbital rotation.',
+    },
+    relatedPoemSlugs: ['eterofotoi-ilioi', 'proi-on'],
+    relatedPublicationSlugs: ['fota-kamera-pame'],
+  },
+  {
+    slug: 'tactile-print-zines',
+    uri: '/other-arts#loipa',
+    year: '2025',
+    symbolIndex: symbolIndexFromSlug('tactile-print-zines'),
+    title: {
+      el: 'Χειροποίητες Εκδόσεις Τυπογραφίας & Zines',
+      en: 'Tactile Letterpress & Folding Zines',
+    },
+    medium: {
+      el: 'Βαμβακερό χαρτί 240gsm · Μονοχρωματική βιβλιοδεσία',
+      en: '240gsm cotton stock · Monochrome hand-folded binding',
+    },
+    notes: {
+      el: 'Μικρές περιορισμένες εκδόσεις τσέπης που μεταφέρουν στίχους, φωτογραφικές πλάκες και σημειώματα σε φυσική υφή εκτός οθόνης.',
+      en: 'Small-run tactile pocket folios carrying verse fragments, contact plates, and margin notes into physical paper outside the screen.',
+    },
+    relatedPoemSlugs: ['kirozini', 'neo-kostoumi'],
+    relatedPublicationSlugs: ['gama-to-amvourgo-kai-erotepsou'],
+  },
+];
+
 export const ESSAY_CATALOG: EssayCatalogItem[] = PUBLICATION_CATALOG.map((pub, idx) => ({
   slug: pub.slug,
   uri: `/posts/${pub.slug}`,
@@ -1103,7 +1153,7 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
       title: pub.title.en,
       subtitle: `${pub.author.en} · ${pub.year} · ${pub.kindLabel.en}`,
       body: `${pub.subtitle.en} ${pub.bodyHtml.en.replace(/<[^>]+>/g, ' ')}`,
-      tags: [pub.year, pub.author.en, 'publication', 'essay'],
+      tags: [pub.year, pub.author.en, 'publication', 'dispatch'],
     },
   }));
 
@@ -1182,12 +1232,34 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
     };
   });
 
+  const otherCraftEntries: UnifiedSearchEntry[] = OTHER_CRAFTS_CATALOG.map((oc) => ({
+    id: `craft:${oc.slug}`,
+    slug: oc.slug,
+    uri: oc.uri,
+    objectType: 'OTHER_CRAFT',
+    year: oc.year,
+    symbolIndex: oc.symbolIndex,
+    el: {
+      title: oc.title.el,
+      subtitle: oc.medium.el,
+      body: oc.notes.el,
+      tags: ['λοιπά', 'κατασκευή', 'σύμβολα', 'arts & crafts'],
+    },
+    en: {
+      title: oc.title.en,
+      subtitle: oc.medium.en,
+      body: oc.notes.en,
+      tags: ['other', 'craft', 'symbols', 'arts & crafts'],
+    },
+  }));
+
   return [
     ...poemEntries,
     ...pubEntries,
     ...musicEntries,
     ...sipnoSearchEntries,
     ...photoEntries,
+    ...otherCraftEntries,
     ABOUT_SEARCH_RECORD,
     CONTACT_SEARCH_RECORD,
   ];

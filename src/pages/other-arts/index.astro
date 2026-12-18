@@ -1,7 +1,9 @@
 ---
-import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import CraftCategoryTile from '../../components/CraftCategoryTile.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
+  OTHER_CRAFTS_CATALOG,
   getPoemFromCatalog,
   getPublicationFromCatalog,
 } from '../../data/catalog';
@@ -13,44 +15,78 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
 ---
 
 <BaseLayout
-  title="Arts & Crafts"
-  titleEl="Arts & Crafts"
-  description="Complete unabridged catalog of musical compositions and monochrome photography plates from ΩΛΟΝ 502."
+  title="Other Arts · Arts & Crafts"
+  titleEl="Άλλες Τέχνες"
+  description="Sound, Image, and Other crafts paired directly with the poems and publications of ΩΛΟΝ 502."
   pagefindIgnore={true}
 >
   <div class="site-container arts-page">
     <header class="arts-header reading-column">
-      <p class="mono eyebrow" data-i18n="otherArts.eyebrow">01 / Arts &amp; Crafts · Πλήρης Κατάλογος</p>
-      <h1 data-i18n="otherArts.title">Arts &amp; Crafts</h1>
+      <p class="mono eyebrow" data-i18n="otherArts.eyebrow">01 / Άλλες Τέχνες · Arts &amp; Crafts</p>
+      <h1 data-i18n="otherArts.title">Άλλες Τέχνες</h1>
       <p class="arts-lead" data-i18n="otherArts.subtitle">
-        Sound compositions and monochrome photographic plates paired directly with the poems and print editions of 502—presented complete on one continuous page.
+        Ήχος, Εικόνα και Λοιπές κατασκευές συνδεδεμένες άμεσα με τα ποιήματα και τις δημοσιεύσεις του 502.
       </p>
-
-      <nav class="anchor-pills" aria-label="In-page sections">
-        <a href="#music" class="glass-anchor-pill">
-          <span aria-hidden="true">#</span>
-          <span data-i18n="anchors.music">Music ({MUSIC_CATALOG.length})</span>
-        </a>
-        <a href="#photography" class="glass-anchor-pill">
-          <span aria-hidden="true">#</span>
-          <span>
-            <span data-lang-en>Photography ({sipnoArchive.photos.length})</span>
-            <span data-lang-el>Φωτογραφία ({sipnoArchive.photos.length})</span>
-          </span>
-        </a>
-        <a href="/other-arts/photography" class="glass-anchor-pill">
-          <span data-i18n="otherArts.openFullGallery">Open Full Photography Page (500px · Sipno) →</span>
-        </a>
-      </nav>
     </header>
 
-    <!-- Section 1: Complete Music Catalog -->
+    <!-- 3 Big Craft Tiles: Ήχος, Εικόνα, Λοιπά (10:16 Desktop / 4:3 Mobile) -->
+    <section class="crafts-showcase" aria-labelledby="crafts-showcase-heading">
+      <h2 id="crafts-showcase-heading" class="sr-only" data-i18n="otherArts.craftsEyebrow">
+        Τρεις Τέχνες &amp; Κατασκευές
+      </h2>
+      <div class="crafts-tiles-grid">
+        <CraftCategoryTile
+          href="#music"
+          indexLabel="01"
+          count={MUSIC_CATALOG.length}
+          glyphIndex={2}
+          bgSrc="/media/crafts/craft-ichos.svg"
+          tone="dark"
+          titleEl="Ήχος"
+          titleEn="Sound"
+          titleI18nKey="otherArts.ichosTitle"
+          subtitleEl="Συνθέσεις δωματίου, παρτιτούρες & αρμονικές σπουδές."
+          subtitleEn="Chamber compositions, scores & harmonic studies."
+          subtitleI18nKey="otherArts.ichosSubtitle"
+        />
+        <CraftCategoryTile
+          href="#photography"
+          indexLabel="02"
+          count={sipnoArchive.photos.length}
+          glyphIndex={5}
+          bgSrc="/media/crafts/craft-eikona.svg"
+          tone="light"
+          titleEl="Εικόνα"
+          titleEn="Image"
+          titleI18nKey="otherArts.eikonaTitle"
+          subtitleEl="Μονοχρωματικές πλάκες & ζωντανό αρχείο 500px."
+          subtitleEn="Monochrome plates & live 500px portfolio."
+          subtitleI18nKey="otherArts.eikonaSubtitle"
+        />
+        <CraftCategoryTile
+          href="#loipa"
+          indexLabel="03"
+          count={OTHER_CRAFTS_CATALOG.length}
+          glyphIndex={12}
+          bgSrc="/media/crafts/craft-loipa.svg"
+          tone="dark"
+          titleEl="Λοιπά"
+          titleEn="Other"
+          titleI18nKey="otherArts.loipaTitle"
+          subtitleEl="Τροχιακά σύμβολα, τυπογραφικά αντικείμενα & zines."
+          subtitleEn="Orbital symbol systems, tactile print & zines."
+          subtitleI18nKey="otherArts.loipaSubtitle"
+        />
+      </div>
+    </section>
+
+    <!-- Section 1: Ήχος / Sound -->
     <section id="music" class="arts-section" aria-labelledby="music-heading">
       <div class="section-head reading-column">
-        <span class="mono section-eyebrow" data-i18n="otherArts.musicEyebrow">01 / Sound &amp; Chamber Works</span>
-        <h2 id="music-heading" data-i18n="otherArts.musicTitle">Music</h2>
+        <span class="mono section-eyebrow" data-i18n="otherArts.musicEyebrow">01 / Ήχος &amp; Έργα Δωματίου</span>
+        <h2 id="music-heading" data-i18n="otherArts.musicTitle">Ήχος</h2>
         <p class="section-desc" data-i18n="otherArts.musicDesc">
-          Unabridged scores, instrumentation notes, movement structures, and harmonic chord previews.
+          Παρτιτούρες, ενορχήστρωση, μέρη και αρμονική προεπισκόπηση.
         </p>
       </div>
 
@@ -60,12 +96,12 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
             <div class="card-header-row">
               <div class="card-title-group">
                 <div class="glyph-badge" aria-hidden="true">
-                  <OrbitalGlyph index={work.symbolIndex} class="work-glyph" />
+                  <OrbitalSymbolIcon index={work.symbolIndex} class="work-glyph" />
                 </div>
                 <div>
                   <div class="mono meta-line">
-                    <span data-lang-en>Music 0{index + 1} · {work.year} · {work.duration}</span>
-                    <span data-lang-el>Μουσική 0{index + 1} · {work.year} · {work.duration}</span>
+                    <span data-lang-en>Sound 0{index + 1} · {work.year} · {work.duration}</span>
+                    <span data-lang-el>Ήχος 0{index + 1} · {work.year} · {work.duration}</span>
                   </div>
                   <h3>
                     <a href={work.uri}>
@@ -81,20 +117,20 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
               <div class="card-actions">
                 <button
                   type="button"
-                  class="btn tone-btn"
+                  class="btn btn--md tone-btn"
                   data-play-chord={work.frequenciesHz.join(',')}
                   data-i18n="otherArts.harmonicPreview"
                   aria-pressed="false"
                 >
-                  ▶ Harmonic preview
+                  ▶ Αρμονική προεπισκόπηση
                 </button>
-                <a href={work.uri} class="btn" data-i18n="otherArts.detail">Detail ↗</a>
+                <a href={work.uri} class="btn btn--md" data-i18n="otherArts.detail">Λεπτομέρειες ↗</a>
               </div>
             </div>
 
             <div class="music-body">
               <div class="movements-box">
-                <span class="mono box-label" data-i18n="otherArts.movements">Movements</span>
+                <span class="mono box-label" data-i18n="otherArts.movements">Μέρη</span>
                 <ol class="movements-list" data-lang-en>
                   {work.movements.en.map((m) => <li>{m}</li>)}
                 </ol>
@@ -103,7 +139,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                 </ol>
               </div>
               <div class="notes-box">
-                <span class="mono box-label" data-i18n="otherArts.compositionNotes">Composition Notes</span>
+                <span class="mono box-label" data-i18n="otherArts.compositionNotes">Σημειώσεις Σύνθεσης</span>
                 <p data-lang-en>{work.notes.en}</p>
                 <p data-lang-el>{work.notes.el}</p>
               </div>
@@ -111,12 +147,12 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
 
             {(work.relatedPoemSlugs.length > 0 || work.relatedPublicationSlugs.length > 0) && (
               <div class="cross-refs">
-                <span class="mono ref-label" data-i18n="otherArts.crossRefs">Cross-references:</span>
+                <span class="mono ref-label" data-i18n="otherArts.crossRefs">Διασυνδέσεις:</span>
                 {work.relatedPoemSlugs.map((slug) => {
                   const poem = getPoemFromCatalog(slug);
                   return (
                     poem && (
-                      <a href={poem.uri} class="ref-pill">
+                      <a href={poem.uri} class="btn btn--sm">
                         <span data-lang-en>Poem: {poem.title.en}</span>
                         <span data-lang-el>Ποίημα: {poem.title.el}</span>
                       </a>
@@ -127,9 +163,9 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                   const pub = getPublicationFromCatalog(slug);
                   return (
                     pub && (
-                      <a href={pub.uri} class="ref-pill">
+                      <a href={pub.uri} class="btn btn--sm">
                         <span data-lang-en>Publication: {pub.title.en}</span>
-                        <span data-lang-el>Έκδοση: {pub.title.el}</span>
+                        <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
                       </a>
                     )
                   );
@@ -141,23 +177,23 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
       </div>
     </section>
 
-    <!-- Section 2: Custom 500px Photography (@Sipno) Preview + Full Page CTA -->
+    <!-- Section 2: Εικόνα / Photography (@Sipno) -->
     <section id="photography" class="arts-section" aria-labelledby="photography-heading">
       <div class="section-head reading-column">
-        <span class="mono section-eyebrow" data-i18n="otherArts.photoEyebrow">02 / Archival Plates</span>
-        <h2 id="photography-heading" data-i18n="otherArts.photoTitle">Photography</h2>
+        <span class="mono section-eyebrow" data-i18n="otherArts.photoEyebrow">02 / Εικόνα &amp; Αρχειακές Πλάκες</span>
+        <h2 id="photography-heading" data-i18n="otherArts.photoTitle">Εικόνα</h2>
         <p class="section-desc" data-i18n="photography.subtitle">
-          Complete photography archive synchronized from 500px.com/p/sipno with EXIF technical metadata and full-frame inspection.
+          Πλήρης συλλογή φωτογραφιών από το προφίλ 500px.com/p/sipno με τεχνικά στοιχεία EXIF, αναζήτηση, φίλτρα κατηγορίας/κάμερας και προβολή υψηλής ανάλυσης.
         </p>
         <div class="photo-hub-cta">
-          <a href="/other-arts/photography" class="btn solid" data-i18n="otherArts.openFullGallery">
-            Open Full Photography Page (500px · Sipno) →
+          <a href="/other-arts/photography" class="btn btn--lg solid" data-i18n="otherArts.openFullGallery">
+            Άνοιγμα Πλήρους Σελίδας Φωτογραφίας (500px · Sipno) →
           </a>
           <a
             href={sipnoArchive.profile.profileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="btn"
+            class="btn btn--md"
           >
             500px.com/p/sipno ↗
           </a>
@@ -198,7 +234,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                     {plate.category ? ` · ${plate.category}` : ''}
                     {plate.location ? ` · ${plate.location}` : ''}
                   </span>
-                  <OrbitalGlyph index={(index * 3 + 5) % 20} class="small-glyph" />
+                  <OrbitalSymbolIcon index={(index * 3 + 5) % 20} class="small-glyph" />
                 </div>
 
                 <h3>
@@ -209,23 +245,91 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                 {plate.description && <p class="plate-note">{plate.description}</p>}
 
                 <div class="cross-refs">
-                  <a href={plate.uri} class="ref-pill ref-pill--strong" data-i18n="otherArts.inspectPlate">
-                    Inspect plate ↗
+                  <a href={plate.uri} class="btn btn--sm solid" data-i18n="otherArts.inspectPlate">
+                    Επιθεώρηση πλάκας ↗
                   </a>
                   <a
                     href={plate.externalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="ref-pill"
+                    class="btn btn--sm"
                     data-i18n="photography.view500px"
                   >
-                    View on 500px ↗
+                    Προβολή στο 500px ↗
                   </a>
                 </div>
               </div>
             </article>
           );
         })}
+      </div>
+    </section>
+
+    <!-- Section 3: Λοιπά / Other Crafts -->
+    <section id="loipa" class="arts-section" aria-labelledby="loipa-heading">
+      <div class="section-head reading-column">
+        <span class="mono section-eyebrow" data-i18n="otherArts.loipaEyebrow">03 / Λοιπά &amp; Υβριδικά Αντικείμενα</span>
+        <h2 id="loipa-heading" data-i18n="otherArts.loipaTitle">Λοιπά</h2>
+        <p class="section-desc" data-i18n="otherArts.loipaDesc">
+          Συστήματα συμβόλων, χειροποίητες κατασκευές, zines και διαμεσικές σημειώσεις.
+        </p>
+      </div>
+
+      <div class="works-stack">
+        {OTHER_CRAFTS_CATALOG.map((craft, index) => (
+          <article class="glass-work-card craft-card" id={`craft-${craft.slug}`}>
+            <div class="card-header-row">
+              <div class="card-title-group">
+                <div class="glyph-badge" aria-hidden="true">
+                  <OrbitalSymbolIcon index={craft.symbolIndex} class="work-glyph" />
+                </div>
+                <div>
+                  <div class="mono meta-line">
+                    <span data-lang-el>Λοιπά 0{index + 1} · {craft.year}</span>
+                    <span data-lang-en>Other 0{index + 1} · {craft.year}</span>
+                  </div>
+                  <h3>
+                    <span data-lang-el>{craft.title.el}</span>
+                    <span data-lang-en>{craft.title.en}</span>
+                  </h3>
+                  <p class="work-subtitle" data-lang-el>{craft.medium.el}</p>
+                  <p class="work-subtitle" data-lang-en>{craft.medium.en}</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="craft-notes" data-lang-el>{craft.notes.el}</p>
+            <p class="craft-notes" data-lang-en>{craft.notes.en}</p>
+
+            {(craft.relatedPoemSlugs.length > 0 || craft.relatedPublicationSlugs.length > 0) && (
+              <div class="cross-refs">
+                <span class="mono ref-label" data-i18n="otherArts.crossRefs">Διασυνδέσεις:</span>
+                {craft.relatedPoemSlugs.map((slug) => {
+                  const poem = getPoemFromCatalog(slug);
+                  return (
+                    poem && (
+                      <a href={poem.uri} class="btn btn--sm">
+                        <span data-lang-en>Poem: {poem.title.en}</span>
+                        <span data-lang-el>Ποίημα: {poem.title.el}</span>
+                      </a>
+                    )
+                  );
+                })}
+                {craft.relatedPublicationSlugs.map((slug) => {
+                  const pub = getPublicationFromCatalog(slug);
+                  return (
+                    pub && (
+                      <a href={pub.uri} class="btn btn--sm">
+                        <span data-lang-en>Publication: {pub.title.en}</span>
+                        <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
+                      </a>
+                    )
+                  );
+                })}
+              </div>
+            )}
+          </article>
+        ))}
       </div>
     </section>
   </div>
@@ -293,14 +397,26 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
 </script>
 
 <style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
   .arts-page {
     display: grid;
     gap: var(--space-7);
+    max-width: 72rem;
+    min-width: 0;
   }
 
   .arts-header {
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
     border-bottom: 1px solid var(--line);
+    min-width: 0;
   }
 
   .eyebrow,
@@ -318,23 +434,31 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
   }
 
   .arts-lead {
-    margin: 0 0 22px;
+    margin: 0;
     color: var(--mute);
     font-size: var(--text-lg);
     line-height: 1.6;
   }
 
-  .anchor-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+  /* 3 Craft Tiles Showcase (10:16 Desktop, 4:3 Mobile) */
+  .crafts-showcase {
+    min-width: 0;
+  }
+
+  .crafts-tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.6vw, 2.25rem);
+    width: 100%;
+    min-width: 0;
   }
 
   .arts-section {
     display: grid;
     gap: 28px;
-    padding-top: var(--space-4);
+    padding-top: var(--space-6);
     scroll-margin-top: 120px;
+    min-width: 0;
   }
 
   .section-head {
@@ -357,8 +481,9 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
   .photo-hub-cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: var(--space-3);
+    gap: 12px;
+    margin-top: var(--space-4);
+    align-items: center;
   }
 
   .works-stack {
@@ -367,9 +492,11 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
     max-width: var(--container-max);
     margin-inline: auto;
     width: 100%;
+    min-width: 0;
   }
 
   .glass-work-card {
+    min-width: 0;
     background: var(--frosted-card-bg);
     backdrop-filter: var(--frosted-blur);
     -webkit-backdrop-filter: var(--frosted-blur);
@@ -441,7 +568,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
   .card-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 10px;
   }
 
   .music-body {
@@ -466,7 +593,8 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
     color: var(--ink-secondary);
   }
 
-  .notes-box p {
+  .notes-box p,
+  .craft-notes {
     margin: 0;
     color: var(--ink-secondary);
     line-height: 1.68;
@@ -474,16 +602,18 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
 
   .photo-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
     max-width: var(--container-max);
     margin-inline: auto;
     width: 100%;
+    min-width: 0;
   }
 
   .photo-card {
     padding: 18px;
     gap: 16px;
+    min-width: 0;
   }
 
   .photo-frame {
@@ -552,31 +682,11 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
     color: var(--ink-muted);
   }
 
-  .ref-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface-subtle);
-    font-size: var(--text-sm);
-    text-decoration: none;
-    transition: background-color 0.25s var(--e), color 0.25s var(--e), border-color 0.25s var(--e);
-  }
-
-  .ref-pill:hover,
-  .ref-pill--strong {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-  }
-
-  .ref-pill--strong:hover {
-    background: transparent;
-    color: var(--fg);
-  }
-
   @media (max-width: 820px) {
+    .crafts-tiles-grid {
+      grid-template-columns: 1fr;
+    }
+
     .music-body,
     .photo-grid {
       grid-template-columns: 1fr;

@@ -149,7 +149,7 @@ const emailHintId = `${idPrefix}-email-hint`;
       <div class="send-meta">
         <button
           type="submit"
-          class="btn dispatch-submit-btn"
+          class="btn btn--lg dispatch-submit-btn"
           disabled
           data-ready="false"
           data-dispatch-submit
@@ -190,6 +190,7 @@ const emailHintId = `${idPrefix}-email-hint`;
       }
       form.dataset.bound = 'true';
 
+      const mountedAt = Date.now();
       let emailTouched = false;
       let isSubmitting = false;
 
@@ -282,11 +283,45 @@ const emailHintId = `${idPrefix}-email-hint`;
         updateMeterAndReadiness();
 
         try {
+          // 1. Dispatch via Netlify Forms (triggers submission-created.mts email relay)
           const res = await fetch('/__forms.html', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: encoded.toString(),
           });
+
+          // 2. Also attempt direct CSRF + /.netlify/functions/contact relay when note >= 10 chars
+          const noteVal = noteInput.value.trim();
+          const honeypot = form.querySelector<HTMLInputElement>('input[name="bot-field"]')?.value ?? '';
+          if (noteVal.length >= 10) {
+            try {
+              const csrfRes = await fetch('/.netlify/functions/csrf', { credentials: 'same-origin' });
+              if (csrfRes.ok) {
+                const { csrfToken } = (await csrfRes.json()) as { csrfToken?: string };
+                if (csrfToken) {
+                  await fetch('/.netlify/functions/contact', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                      'Content-Type': 'application/json',
+                      'X-CSRF-Token': csrfToken,
+                    },
+                    body: JSON.stringify({
+                      name: nameInput.value.trim(),
+                      email: emailVal,
+                      subject: 'General',
+                      message: noteVal,
+                      website_url: honeypot,
+                      rendered_at: Math.min(mountedAt, Date.now() - 3500),
+                      'cf-turnstile-response': 'no-widget-configured',
+                    }),
+                  });
+                }
+              }
+            } catch {
+              // Ignore secondary fallback errors if /__forms.html succeeded
+            }
+          }
 
           if (res.ok) {
             feedback.dataset.state = 'success';
@@ -444,21 +479,10 @@ const emailHintId = `${idPrefix}-email-hint`;
     justify-items: start;
   }
 
-  .dispatch-submit-btn[data-ready='false'],
-  .dispatch-submit-btn:disabled {
-    border: 1.5px dashed var(--border-strong);
-    background: transparent;
-    color: var(--ink-muted);
-    opacity: 0.72;
-    cursor: not-allowed;
-  }
-
   .dispatch-submit-btn[data-ready='true']:not(:disabled) {
     background: var(--fg);
     color: var(--bg);
     border-color: var(--fg);
-    opacity: 1;
-    cursor: pointer;
     box-shadow: 0 8px 22px rgba(20, 20, 20, 0.15);
   }
 

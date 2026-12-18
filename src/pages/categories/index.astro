@@ -1,5 +1,5 @@
 ---
-import OrbitalGlyph from '../../components/symbols/OrbitalGlyph.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import { symbolIndexFromSlug } from '../../data/orbital-symbols';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories } from '../../lib/wp/client';
@@ -43,7 +43,7 @@ const categories = await getAllCategories();
                 {cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}
               </span>
             </span>
-            <OrbitalGlyph index={symbolIndexFromSlug(cat.slug)} class="cat-glyph" />
+            <OrbitalSymbolIcon index={symbolIndexFromSlug(cat.slug)} class="cat-glyph" />
           </div>
           <h2>{cat.name}</h2>
           {cat.description && <p>{cat.description}</p>}
