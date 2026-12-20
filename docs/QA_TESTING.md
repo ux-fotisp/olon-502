@@ -67,3 +67,48 @@ Verified across all `89` built HTML files in `dist/`:
 | **Contact & Subscribe Forms** | Frozen dashed submit → unfrozen solid submit on valid RFC email + mandatory fields + `3s` dwell; Adverse-Action `REF` fallback + copy/mailto; `POST /.netlify/functions/contact` returns `200` | Full touch ergonomics & clear status feedback | PASS |
 | **EU GDPR Cookie Notice & Shadow CSP** | `#gdpr-cookie-bar` height `38px` (`<= 5%` viewport area), equal-prominence Necessary/Accept, modal + footer withdrawal; `0` `Content-Security-Policy-Report-Only` console violations | `<= 5%` viewport area (`<= 16,458 px²` on `390×844`), zero overflow | PASS |
 | **Console & Network Hygiene** | `0` console errors, `0` failed local HTTP requests | `0` console errors, `0` failed local HTTP requests | PASS |
+
+
+---
+
+## 4. Button Material, Forms and Media Checks (current release)
+
+### 4.1 Global buttons (75% neumorphism / 25% glassmorphism)
+Checked in Light and Dark at `1440×900` and `390×844` (see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) for the spec and measured contrast):
+
+| Area | Expectation | Result |
+| :--- | :--- | :--- |
+| Header pills, hero CTAs, `#loop`, footer buttons, Home `.state` buttons | Tactile raised surface, legible text in both themes, including the fixed-dark footer and the inverted `.state` panel | Pass |
+| Orbital menu | 5 nodes, close orb, hub icons, recessed `EL\|EN` and `Light\|Dark` tracks with a raised active option | Pass |
+| `/search` facet pills, `/about` Double Diamond tabs | Selected state reads as concave inset with high-contrast ink | Pass |
+| Keyboard focus | Visible outer `:focus-visible` ring outside the shadows | Pass (`#orbital-menu-trigger`) |
+| GDPR capsule | Stays ≤ 5% of viewport; Necessary and Accept have equal size | Pass by CSS cap (bar hidden after consent in the test profile) |
+| Mobile | No clipping or horizontal overflow on `/`, `/other-arts`, `/about#contact`, `/search` | Pass (0px overflow) |
+| Contrast | Text ≥ 4.5:1 and borders ≥ 3:1 for rest, pressed, CTA, disabled in both themes | Pass (computed from tokens, 3.29:1 minimum border) |
+
+### 4.2 Forms
+- `/about#contact` (`olon-contact`): frozen (`disabled`, dashed border, lock icon) → ready after valid fields plus the ≈ 3s dwell → `aria-busy` while submitting → success message and reset. In the local preview, `POST /.netlify/functions/contact` returns `200` and `POST /__forms.html` returns `200`.
+- `/` (`quiet-dispatch`): frozen → ready → `POST /__forms.html` `200` → success message and reset.
+- A stale preview process once returned `400` for `olon-contact` because it predated the emulator update. Restart the preview server (`node ./scripts/preview-dist.mjs --port 4323`) after editing it.
+
+### 4.3 `/other-arts#music` SoundCloud stack
+| Case | Expectation | Result |
+| :--- | :--- | :--- |
+| No consent | Facade above the chamber cards; no iframe; zero requests to `soundcloud.com` / `sndcdn.com`; stage height ≥ 300px | Pass (EL/EN, Light/Dark, both viewports) |
+| Facade button | Iframe appears in place without reload with the exact `src`, `height="300"`, `allow`, `loading="lazy"`, bilingual `title`; consent stored | Pass |
+| Reload with consent | Iframe loads automatically | Pass |
+| Cookie dialog | Enable → live iframe; disable + reload → facade, zero SoundCloud requests | Pass |
+| Layout | One column, no horizontal overflow, craft tiles intact, `#music` heading clear of the sticky header | Pass |
+| CSP / console | Zero parent-page CSP reports and console errors | Pass |
+
+Note: the facade button works once the page script has hydrated; a click made before that does nothing.
+
+### 4.4 Documentation canon
+`docs/` must contain exactly the seven canonical files and the repo root exactly `README.md`; no active doc may reference a retired documentation filename (the list is kept in `.agent/rules/docs-steward.md`). This is asserted by `scripts/verify-netlify-ready.mjs` (part of `npm run verify`) and by the QA audit script.
+
+### 4.5 Current automated counts
+`verify-contact-security.mjs`: 10 assertions. `npm run verify`: 89 HTML pages, 28 smoke routes, Pagefind index. QA audit: 18 checks, 214 matching i18n keys per language, 75 search items, 10 JSON-LD blocks, 86 sitemap URLs.
+
+## 5. WordPress Backend QA
+
+The headless backend was audited on 2026-12-08 (static, security and live Docker checks); results and the defects fixed are summarized in [BACKEND_ARCHITECTURE.md](./BACKEND_ARCHITECTURE.md) (section 10). Re-run with `npm run wp:verify` and `npm run wp:verify:be03` when the WordPress bundle changes.

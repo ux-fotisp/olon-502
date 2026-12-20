@@ -78,3 +78,116 @@ Designed for zero-cost production operation on Netlify Free Tier with defense-in
 | `CONTACT_RECIPIENT_EMAIL` | Server (Netlify) | Production | Locked destination inbox (`fotispastrakis@gmail.com`) |
 | `WP_GRAPHQL_ENDPOINT` | Build / SSR | Optional | Live headless WordPress GraphQL endpoint (falls back to Seed Studio if unset) |
 | `CMS_502_PREVIEW_SECRET` | SSR (`/preview`) | Optional | Shared secret for passwordless WordPress draft previews |
+
+
+---
+
+## 6. Netlify Forms & Dual Submission
+
+Two native forms are registered for Netlify's deploy-time parser in `public/__forms.html` (required because the SSR adapter would otherwise intercept `POST /`): `quiet-dispatch` (honeypot `bot-field`) and `olon-contact` (honeypot `website_url`).
+
+- **`olon-contact` (`ContactDispatchForm.astro`):** on submit the browser sends the URL-encoded payload to `POST /__forms.html` (so Netlify records the submission) **and** the JSON payload to `POST /.netlify/functions/contact` (CSRF, Turnstile, rate limit, direct mail). Security rejections from the function (`400`/`403`/`429`) are surfaced to the reader with the fallback panel; if Netlify Forms succeeded and the function returned something else (for example `202` activation pending, or no mail key), the reader sees a success message because the entry is stored in Netlify.
+- **`quiet-dispatch` (`NewsletterDispatchForm.astro`):** posts to `/__forms.html`; a secondary function relay runs when the note has at least 10 characters.
+- **`submission-created.mts`:** Netlify triggers this function for every native form entry and forwards it through `_shared/mail.mts` to the locked recipient.
+- **Local preview:** `scripts/preview-dist.mjs` emulates both forms on `POST /__forms.html` (`olon-contact`: name ≥ 2, valid email, subject, message ≥ 10, empty `website_url`; `quiet-dispatch`: name ≥ 2, valid email, note ≥ 4, empty `bot-field`). `scripts/verify-netlify-ready.mjs` asserts that `dist/__forms.html` registers both forms.
+
+Netlify Forms' free plan caps submissions per month; the function path (Resend/Brevo/FormSubmit) is the primary delivery mechanism.
+
+---
+
+## 7. System Topology & Architecture Decisions
+
+```mermaid
+flowchart LR
+  subgraph WP["Private authoring (headless WordPress, optional)"]
+    Admin["wp-admin writing studio"] --> GQL["WPGraphQL /graphql"]
+    Plugin["cms-502-core plugin"] --> GQL
+  end
+  subgraph Build["Build (Astro 5)"]
+    Client["Typed GraphQL client + Zod + Seed Studio"] --> SSG["Static HTML, RSS, sitemap, Pagefind"]
+    Mirror["SHA-256 media mirror (/_wp-media/)"] --> SSG
+  end
+  subgraph Edge["Delivery (Netlify free tier)"]
+    CDN["Edge CDN"]
+    Fn["Functions: csrf, contact, submission-created, photos-500px, SSR /preview"]
+    Forms["Netlify Forms (/__forms.html)"]
+  end
+  GQL --> Client
+  GQL --> Mirror
+  Plugin -- "shutdown build hook" --> Build
+  SSG --> CDN
+```
+
+**Publish lifecycle:** Publish in Gutenberg → plugin queues a non-blocking POST to the Netlify build hook on PHP `shutdown` (15s cooldown) → Netlify runs `npm run build` (GraphQL fetch, media mirroring to `public/_wp-media/<sha256>-<name>.<ext>`, static render, Pagefind) → atomic deploy.
+**Draft preview:** Preview in WordPress → `/preview?id=…&token=…` → SSR function queries `cms502DraftPreview(id, token)` (constant-time token check, autosave overlay) → private, `noindex` response.
+
+| ADR | Decision | Rationale |
+| :--- | :--- | :--- |
+| 001 | Astro 5 static-first + WordPress as a private studio | Readers never touch PHP/MySQL; only `/preview` and the functions run on demand |
+| 002 | Netlify Free over Vercel Hobby | Commercial use allowed, hard caps (no surprise bills), built-in forms |
+| 003 | One external WP plugin (`WPGraphQL`) + in-repo `cms-502-core` / `cms-502-headless` | No paid plugins; schema reproducible from Git |
+| 004 | PHP `shutdown` webhook instead of `WP-Cron` | Builds fire reliably even with zero traffic to WordPress |
+| 005 | Build-time media mirroring | Independent of WordPress uptime; backend hostname never leaks |
+| 006 | Token-based draft preview | No WordPress credentials stored in the frontend host |
+| 007 | CSS custom properties over utility CSS | Tokens mirror Figma variables; fast builds (see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)) |
+
+**Cost:** Netlify free tier, Pagefind (static WASM) and in-repo WPGraphQL extensions are `$0`; WordPress hosting is `$0` locally or roughly `$2.50/month` on shared PHP. See the zero-cost roadmap in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md).
+
+---
+
+## 8. WordPress Content Model
+
+All backend code is in `wordpress/` (see also `wordpress/README.md`, the bundle quickstart, which is intentionally kept next to the code).
+
+| Entity | Fields (GraphQL) | Notes |
+| :--- | :--- | :--- |
+| `post` | `readingTimeMins` (auto from word count), `isFeatured` | Prose via standard Gutenberg blocks |
+| `poem` (CPT) | `epigraph`, `compositionNote`, `audioUrl` (`.mp3`/`.m4a`), `preserveWhitespace` (default `true`), `isFeatured` | Opens in a `core/verse` block; line breaks and indents preserved |
+| `category` (shared) | `accentToken` (`neutral`/`terracotta`/`sage`/`slate`/`ink`), `totalEntriesCount` | Shared by posts and poems |
+| Home (`cms502HomePage`) | hero headline/subheadline, `whatThisIs`, `howItStarted`, CTA label/path, `extraContent`, `curatedEntries` | Falls back to featured/recent entries |
+| About (`cms502AboutPage`) | `title`, `leadStatement`, `content`, featured image, `colophonNote` | Page with slug `about` |
+
+Studio hardening: comments, pingbacks and XML-RPC disabled; admin dashboard replaced with a writing-studio widget; internal Gutenberg permalinks are rewritten to relative routes during GraphQL queries while `/wp-content/uploads/...` URLs remain intact for mirroring. Ready-to-run queries: `wordpress/graphql-queries.graphql`.
+
+---
+
+## 9. Local Run & Netlify Transfer
+
+| Mode | Command | Result |
+| :--- | :--- | :--- |
+| Smart launcher | `npm run local` | Provisions `.env` files, starts Docker WordPress if Docker is running (otherwise Seed Studio), launches Astro on `http://localhost:4321` |
+| Frontend only | `npm run local:frontend` or `npm run dev` | Seed Studio or live WordPress if reachable |
+| Production preview | `npm run build` then `npm run preview` (`node ./scripts/preview-dist.mjs --port <n>`) | Serves `dist/` with Pagefind, headers, and local emulation of the CSRF, contact, 500px and Netlify Forms endpoints |
+| Full gate | `npm run verify` | Build + Pagefind + Netlify pre-flight + 28-route smoke test |
+| Netlify runtime | `npm run netlify:dev` | Functions and headers via Netlify CLI (`http://localhost:8888`) |
+
+Draft previews can be inspected offline in dev at `/preview?demo=poem` and `/preview?demo=post`.
+
+**Deploying to Netlify** (`netlify.toml` already sets `publish = "dist"`, `command = "npm run build"`, Node 22, esbuild bundler):
+1. Import the GitHub repository (or use the Deploy button / `npm run netlify:transfer`).
+2. Add environment variables (`WP_GRAPHQL_URL` optional on first deploy; `CMS_502_PREVIEW_SECRET`; contact variables per [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md)).
+3. Enable **Forms → form detection** once, then redeploy.
+4. For WordPress: set permalinks to *Post name*, activate `WPGraphQL`, upload the zips from `npm run wp:package`, create a Netlify build hook and paste it, with the frontend URL and the matching preview secret, in **Settings → Jamstack 502**; enable *Headless Public Redirect* once hosted publicly.
+
+**WordPress operations:**
+
+| Task | Command |
+| :--- | :--- |
+| Start local studio | `cd wordpress` then `docker compose up -d` (`http://localhost:8080/wp-admin`) |
+| Package plugin/theme zips (POSIX-safe) | `npm run wp:package` |
+| Configure Settings → Jamstack 502 | `npm run wp:configure` |
+| GraphQL + preview smoke test | `npm run wp:verify` (and `npm run wp:verify:be03`) |
+| Backup (SQL, WXR, uploads) | `npm run wp:backup` |
+| Restore (optional domain rewrite) | `powershell -File ./wordpress/scripts/restore-content.ps1 -NewSiteUrl "<url>"` |
+
+Use the packager rather than `Compress-Archive`: Windows zips can contain backslash entries that Linux PHP hosts fail to unpack.
+
+---
+
+## 10. WordPress Backend QA Record (2026-12-08)
+
+The headless backend passed its local audit after five defects were fixed: stale preview secret and Docker stderr handling in `verify-graphql.ps1`; secret sync in `bootstrap-wp.sh`; UTF-16 output and container targeting in the backup/restore scripts; `xmlrpc.php` returning `200` (now `403`); permissive GraphQL CORS (now scoped with `Vary: Origin`).
+
+Verified: PHP 8.3 lint on all plugin/theme files, PowerShell AST checks on all scripts, valid `theme.json` and Compose config, `ABSPATH` guards, nonces and capability checks, `hash_equals()` on preview, POSIX-clean zips, idempotent bootstrap, all GraphQL schema checks, XML-RPC `403`, CORS scoping, permalink normalization, a live WordPress → Astro build with zero Seed fallback, and a backup/restore round trip. Not tested locally: a live Netlify build-hook delivery and the public redirect (static review only); these belong to cloud cutover.
+
+Remaining backend work (cloud host provisioning, production settings and secrets, launch content, scheduled off-site backups) is tracked in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md).

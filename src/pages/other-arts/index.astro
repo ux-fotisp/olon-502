@@ -1,5 +1,6 @@
 ---
 import CraftCategoryTile from '../../components/CraftCategoryTile.astro';
+import MusicEmbedStack from '../../components/MusicEmbedStack.astro';
 import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
@@ -89,6 +90,8 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
           Παρτιτούρες, ενορχήστρωση, μέρη και αρμονική προεπισκόπηση.
         </p>
       </div>
+
+      <MusicEmbedStack />
 
       <div class="works-stack">
         {MUSIC_CATALOG.map((work, index) => (

@@ -196,6 +196,13 @@
     "copiedDraftBtn": "✓ Copied",
     "directMailBtn": "Direct Email ↗"
   },
+  "media": {
+    "soundcloudEyebrow": "Sound Dossiers · SoundCloud",
+    "consentNotice": "This player is loaded from SoundCloud (third-party provider). No connection is made until you allow external media.",
+    "enableBtn": "Enable external media",
+    "openExternal": "Open on SoundCloud ↗",
+    "playerLoaded": "Player loaded."
+  },
   "cookies": {
     "barDesktopLabel": "Cookies: essential & optional",
     "barMobileLabel": "Cookies · GDPR",

@@ -30,7 +30,18 @@ const emailHintId = `${idPrefix}-email-hint`;
     </p>
   </header>
 
-  <form id={formId} class="contact-form-grid" novalidate data-contact-form>
+  <form
+    id={formId}
+    name="olon-contact"
+    action="/thank-you"
+    method="POST"
+    data-netlify="true"
+    netlify-honeypot="website_url"
+    class="contact-form-grid"
+    novalidate
+    data-contact-form
+  >
+    <input type="hidden" name="form-name" value="olon-contact" />
     <input type="hidden" name="rendered_at" value="" data-rendered-at />
 
     <!-- Honeypot trap for automated bots -->
@@ -518,6 +529,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         }
 
         isSubmitting = true;
+        submitBtn.setAttribute('aria-busy', 'true');
         evaluateReadiness();
         const origText = submitLabel?.textContent ?? '';
         if (submitLabel) {
@@ -525,38 +537,72 @@ const emailHintId = `${idPrefix}-email-hint`;
         }
 
         const honeypotInput = root.querySelector<HTMLInputElement>('input[name="website_url"]');
+        const nameVal = nameInput.value.trim();
+        const emailVal = emailInput.value.trim();
+        const subjectVal = subjectSelect?.value || 'General';
+        const msgVal = messageInput.value.trim();
+        const honeypotVal = honeypotInput?.value ?? '';
 
         try {
-          const res = await fetch('/.netlify/functions/contact', {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRF-Token': csrfToken,
-            },
-            body: JSON.stringify({
-              name: nameInput.value.trim(),
-              email: emailInput.value.trim(),
-              subject: subjectSelect?.value || 'General',
-              message: messageInput.value.trim(),
-              website_url: honeypotInput?.value ?? '',
-              rendered_at: Number(renderedInput.value || Date.now()),
-              'cf-turnstile-response': turnstileToken || 'no-widget-configured',
-            }),
-          });
+          // 1. Native Netlify Forms capture (`olon-contact` in public/__forms.html -> submission-created.mts)
+          let netlifyFormsOk = false;
+          try {
+            const encoded = new URLSearchParams();
+            encoded.set('form-name', 'olon-contact');
+            encoded.set('website_url', honeypotVal);
+            encoded.set('name', nameVal);
+            encoded.set('email', emailVal);
+            encoded.set('subject', subjectVal);
+            encoded.set('message', msgVal);
 
-          const body = (await res.json()) as {
-            ok?: boolean;
-            message?: { en?: string; el?: string };
-          };
+            const nfRes = await fetch('/__forms.html', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: encoded.toString(),
+            });
+            netlifyFormsOk = nfRes.ok;
+          } catch {
+            netlifyFormsOk = false;
+          }
 
-          if (res.ok && body.ok) {
+          // 2. Hardened CSRF + serverless contact endpoint (rate limit, Turnstile, direct transactional mail)
+          let contactRes: Response | null = null;
+          let body: { ok?: boolean; code?: string; message?: { en?: string; el?: string } } = {};
+          try {
+            contactRes = await fetch('/.netlify/functions/contact', {
+              method: 'POST',
+              credentials: 'same-origin',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken,
+              },
+              body: JSON.stringify({
+                name: nameVal,
+                email: emailVal,
+                subject: subjectVal,
+                message: msgVal,
+                website_url: honeypotVal,
+                rendered_at: Number(renderedInput.value || Date.now()),
+                'cf-turnstile-response': turnstileToken || 'no-widget-configured',
+              }),
+            });
+            body = (await contactRes.json().catch(() => ({}))) as typeof body;
+          } catch {
+            contactRes = null;
+          }
+
+          const securityBlocked =
+            contactRes !== null &&
+            (contactRes.status === 400 || contactRes.status === 403 || contactRes.status === 429);
+
+          if ((contactRes?.ok && body.ok) || (netlifyFormsOk && !securityBlocked)) {
             statusEl.dataset.state = 'success';
             statusEl.textContent =
-              body.message?.[lang] ||
+              (contactRes?.ok && body.message?.[lang]) ||
               (lang === 'en'
-                ? 'Your message has been delivered securely. Thank you.'
-                : 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.');
+                ? 'Your message has been delivered via Netlify Forms. Thank you.'
+                : 'Το μήνυμά σας καταχωρήθηκε με επιτυχία μέσω Netlify Forms. Ευχαριστούμε.');
+            if (adverseBox) adverseBox.hidden = true;
             form.reset();
             emailTouched = false;
             renderedInput.value = String(Date.now());
@@ -574,11 +620,13 @@ const emailHintId = `${idPrefix}-email-hint`;
                 ? 'Unable to send your message. Please check the fields and try again.'
                 : 'Δεν κατέστη δυνατή η αποστολή του μηνύματος. Ελέγξτε τα πεδία και δοκιμάστε ξανά.');
             const errRef =
-              res.status === 429
+              contactRes?.status === 429
                 ? 'RATE_LIMITED'
-                : res.status === 403
+                : contactRes?.status === 403
                   ? 'CSRF_SESSION'
-                  : 'DELIVERY_FAILED';
+                  : contactRes?.status === 400 && body.code === 'TURNSTILE_FAILED'
+                    ? 'TURNSTILE_FAILED'
+                    : 'DELIVERY_FAILED';
             showAdverseFallback(errRef);
           }
         } catch {
@@ -590,6 +638,7 @@ const emailHintId = `${idPrefix}-email-hint`;
           showAdverseFallback('NETWORK_UNAVAILABLE');
         } finally {
           isSubmitting = false;
+          submitBtn.removeAttribute('aria-busy');
           if (submitLabel && origText) {
             submitLabel.textContent = origText;
           }
@@ -774,18 +823,6 @@ const emailHintId = `${idPrefix}-email-hint`;
     align-items: center;
     gap: var(--space-4);
     padding-top: var(--space-2);
-  }
-
-  .glass-submit-btn[data-ready='true']:not(:disabled) {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-    box-shadow: 0 10px 26px rgba(20, 20, 20, 0.16);
-  }
-
-  .glass-submit-btn[data-ready='true']:hover:not(:disabled) {
-    transform: translateY(-2px);
-    opacity: 0.92;
   }
 
   .unlock-checklist {

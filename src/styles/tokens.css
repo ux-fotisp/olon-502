@@ -40,6 +40,52 @@
   --frosted-card-border: rgba(255, 255, 255, 0.65);
   --frosted-blur: blur(20px);
 
+  /* Global Button Material: 75% Neumorphism / 25% Glassmorphism (Light #E8E7E2 — WCAG AA) */
+  --btn-bg: rgba(235, 234, 229, 0.80);
+  --btn-bg-solid-fallback: #eae9e4;
+  --btn-bg-hover: rgba(243, 242, 238, 0.88);
+  --btn-bg-active: rgba(217, 216, 210, 0.90);
+  --btn-ink: #141414;
+  --btn-ink-active: #111111;
+  --btn-border: rgba(20, 20, 20, 0.50);
+  --btn-border-hover: rgba(20, 20, 20, 0.72);
+  --btn-border-active: rgba(20, 20, 20, 0.82);
+  --btn-blur: blur(6px) saturate(110%);
+  --btn-shadow-sm:
+    -3px -3px 7px rgba(255, 255, 255, 0.80),
+    3px 3px 8px rgba(20, 20, 20, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.82);
+  --btn-shadow-md:
+    -5px -5px 11px rgba(255, 255, 255, 0.82),
+    5px 5px 12px rgba(20, 20, 20, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --btn-shadow-lg:
+    -6px -6px 14px rgba(255, 255, 255, 0.85),
+    6px 6px 15px rgba(20, 20, 20, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+  --btn-shadow-hover:
+    -6px -6px 13px rgba(255, 255, 255, 0.92),
+    6px 6px 14px rgba(20, 20, 20, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --btn-shadow-inset:
+    inset 3px 3px 7px rgba(20, 20, 20, 0.20),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+  --btn-cta-bg: #1b1b19;
+  --btn-cta-bg-hover: #292926;
+  --btn-cta-ink: #f2f1ec;
+  --btn-cta-border: #141414;
+  --btn-cta-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.74),
+    5px 5px 13px rgba(20, 20, 20, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  --btn-cta-shadow-inset:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.65),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.10);
+  --btn-disabled-bg: rgba(232, 231, 226, 0.68);
+  --btn-disabled-ink: #52514d;
+  --btn-disabled-border: rgba(20, 20, 20, 0.50);
+  --btn-focus-ring: #141414;
+
   /* 2. Typography Families — Self-hosted GFS Neohellenic (Greek + Latin) */
   --font-primary: 'GFS Neohellenic', sans-serif;
   --font-display: var(--font-primary);
@@ -132,6 +178,51 @@
 
   --frosted-card-bg: rgba(28, 28, 26, 0.58);
   --frosted-card-border: rgba(232, 231, 226, 0.22);
+
+  /* Global Button Material: 75% Neumorphism / 25% Glassmorphism (Dark #141414 — Elevated #22221F, WCAG AA) */
+  --btn-bg: rgba(34, 34, 31, 0.82);
+  --btn-bg-solid-fallback: #22221f;
+  --btn-bg-hover: rgba(46, 46, 42, 0.88);
+  --btn-bg-active: rgba(15, 15, 14, 0.92);
+  --btn-ink: #f0efea;
+  --btn-ink-active: #ffffff;
+  --btn-border: rgba(232, 231, 226, 0.52);
+  --btn-border-hover: rgba(232, 231, 226, 0.72);
+  --btn-border-active: rgba(232, 231, 226, 0.84);
+  --btn-shadow-sm:
+    -3px -3px 7px rgba(255, 255, 255, 0.055),
+    3px 3px 9px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --btn-shadow-md:
+    -4px -4px 10px rgba(255, 255, 255, 0.062),
+    5px 5px 13px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --btn-shadow-lg:
+    -5px -5px 12px rgba(255, 255, 255, 0.068),
+    6px 6px 16px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --btn-shadow-hover:
+    -5px -5px 12px rgba(255, 255, 255, 0.085),
+    6px 6px 15px rgba(0, 0, 0, 0.80),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  --btn-shadow-inset:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.82),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.075);
+  --btn-cta-bg: #e8e7e2;
+  --btn-cta-bg-hover: #f5f4f0;
+  --btn-cta-ink: #141414;
+  --btn-cta-border: #ffffff;
+  --btn-cta-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.08),
+    5px 5px 14px rgba(0, 0, 0, 0.76),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --btn-cta-shadow-inset:
+    inset 3px 3px 7px rgba(20, 20, 20, 0.28),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --btn-disabled-bg: rgba(26, 26, 24, 0.78);
+  --btn-disabled-ink: #a6a59f;
+  --btn-disabled-border: rgba(232, 231, 226, 0.50);
+  --btn-focus-ring: #e8e7e2;
 
   --cat-bg: color-mix(in srgb, var(--fg) 9%, var(--bg));
   --cat-ink: var(--fg);

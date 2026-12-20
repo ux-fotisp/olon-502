@@ -6,7 +6,7 @@
  * any Netlify Free or Pro account with zero manual config fixes.
  */
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -75,8 +75,10 @@ const formsSkeletonPath = path.join(root, 'dist', '__forms.html');
 if (existsSync(formsSkeletonPath)) {
   const formsHtml = readFileSync(formsSkeletonPath, 'utf8');
   assertCheck(
-    formsHtml.includes('name="quiet-dispatch"') && formsHtml.includes('data-netlify="true"'),
-    'dist/__forms.html registers Netlify Form "quiet-dispatch" for deploy-time parser',
+    formsHtml.includes('name="quiet-dispatch"') &&
+      formsHtml.includes('name="olon-contact"') &&
+      formsHtml.includes('data-netlify="true"'),
+    'dist/__forms.html registers Netlify Forms "quiet-dispatch" and "olon-contact" for deploy-time parser',
   );
 }
 
@@ -93,6 +95,25 @@ const pluginEntry = path.join(root, 'wordpress', 'plugins', 'cms-502-core', 'cms
 const themeEntry = path.join(root, 'wordpress', 'themes', 'cms-502-headless', 'style.css');
 assertCheck(existsSync(pluginEntry), 'wordpress/plugins/cms-502-core source ready');
 assertCheck(existsSync(themeEntry), 'wordpress/themes/cms-502-headless source ready');
+
+console.log('\n==> [Docs] Documentation canon (README + 7 docs files)...');
+const canonDocs = ['BACKEND_ARCHITECTURE.md','CONTACT_FORM_SETUP.md','DESIGN_SYSTEM.md','FRONTEND_ARCHITECTURE.md','PROJECT_ROADMAP.md','QA_TESTING.md','SECURITY_GDPR.md'];
+const docsPath = path.join(root, 'docs');
+const docsNow = existsSync(docsPath) ? readdirSync(docsPath).filter((n) => n.toLowerCase().endsWith('.md')).sort() : [];
+assertCheck(
+  JSON.stringify(docsNow) === JSON.stringify([...canonDocs].sort()),
+  'Documentation canon: docs/ holds exactly the 7 canonical files',
+  docsNow.join(', '),
+);
+const retiredNames = ['DESIGN_SYSTEM_AND_FRONTEND.md','GDPR_AND_DAVE_R_FRONTEND.md','OPERATIONS_AND_SECURITY.md','FIGMA_PROJECT_SYNC.md'];
+const staleDocRefs = [];
+for (const f of ['README.md', ...canonDocs.map((n) => 'docs/' + n)]) {
+  const fp = path.join(root, f);
+  if (!existsSync(fp)) continue;
+  const text = readFileSync(fp, 'utf8');
+  for (const r of retiredNames) if (text.includes(r)) staleDocRefs.push(f + ' -> ' + r);
+}
+assertCheck(staleDocRefs.length === 0, 'Documentation canon: no references to retired doc filenames', staleDocRefs.join('; '));
 
 if (failures > 0) {
   console.error(`\nNETLIFY PRE-FLIGHT FAILED (${failures} issue(s) found).`);

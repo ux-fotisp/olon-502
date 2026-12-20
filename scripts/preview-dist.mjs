@@ -224,19 +224,30 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Local preview emulation for POST /__forms.html (Home ReaderSubscribeForm)
+  // Local preview emulation for POST /__forms.html (quiet-dispatch & olon-contact)
   if (cleanUrl === '/__forms.html' && req.method === 'POST') {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const params = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+    const formName = String(params.get('form-name') || 'quiet-dispatch').trim();
     const emailOk = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(
       String(params.get('email') || '').trim(),
     );
-    const valid =
-      String(params.get('name') || '').trim().length >= 2 &&
-      emailOk &&
-      String(params.get('note') || '').trim().length >= 4 &&
-      !String(params.get('bot-field') || '').trim();
+    let valid = false;
+    if (formName === 'olon-contact') {
+      valid =
+        String(params.get('name') || '').trim().length >= 2 &&
+        emailOk &&
+        String(params.get('subject') || '').trim().length >= 2 &&
+        String(params.get('message') || '').trim().length >= 10 &&
+        !String(params.get('website_url') || '').trim();
+    } else {
+      valid =
+        String(params.get('name') || '').trim().length >= 2 &&
+        emailOk &&
+        String(params.get('note') || '').trim().length >= 4 &&
+        !String(params.get('bot-field') || '').trim();
+    }
     res.writeHead(valid ? 200 : 400, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end(valid ? 'OK' : 'Validation Error');
     return;
@@ -252,7 +263,7 @@ const server = http.createServer(async (req, res) => {
       'X-Content-Type-Options': 'nosniff',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
       'Content-Security-Policy-Report-Only':
-        "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     });
     createReadStream(resolved).pipe(res);
     return;

@@ -256,7 +256,7 @@
     flex-shrink: 0;
   }
 
-  /* Equal prominence & visual weight for Necessary vs Accept (GDPR compliant) */
+  /* Equal prominence & visual weight for Necessary vs Accept (75%/25% hybrid, GDPR compliant) */
   .cookie-pill-btn {
     appearance: none;
     display: inline-flex;
@@ -265,9 +265,12 @@
     height: 28px;
     padding: 0 10px;
     border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: transparent;
-    color: var(--fg);
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    backdrop-filter: var(--btn-blur);
+    -webkit-backdrop-filter: var(--btn-blur);
+    box-shadow: var(--btn-shadow-sm);
+    color: var(--btn-ink);
     font-family: var(--font-primary);
     font-weight: 700;
     font-size: 0.68rem;
@@ -276,14 +279,26 @@
     text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
+    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e), box-shadow 0.2s var(--e), transform 0.16s var(--e);
   }
 
-  .cookie-pill-btn:hover,
+  .cookie-pill-btn:hover {
+    background: var(--btn-bg-hover);
+    border-color: var(--btn-border-hover);
+    box-shadow: var(--btn-shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  .cookie-pill-btn:active {
+    background: var(--btn-bg-active);
+    color: var(--btn-ink-active);
+    box-shadow: var(--btn-shadow-inset);
+    transform: translateY(1px);
+  }
+
   .cookie-pill-btn:focus-visible {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 2px;
   }
 
   .cookie-gear-btn {
@@ -294,20 +309,35 @@
     height: 28px;
     padding: 0;
     border-radius: 50%;
-    border: 1px solid var(--border-strong);
-    background: transparent;
-    color: var(--fg);
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    backdrop-filter: var(--btn-blur);
+    -webkit-backdrop-filter: var(--btn-blur);
+    box-shadow: var(--btn-shadow-sm);
+    color: var(--btn-ink);
     font-size: 0.85rem;
     line-height: 1;
     cursor: pointer;
-    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e);
+    transition: background-color 0.2s var(--e), color 0.2s var(--e), border-color 0.2s var(--e), box-shadow 0.2s var(--e), transform 0.16s var(--e);
   }
 
-  .cookie-gear-btn:hover,
+  .cookie-gear-btn:hover {
+    background: var(--btn-bg-hover);
+    border-color: var(--btn-border-hover);
+    box-shadow: var(--btn-shadow-hover);
+    transform: translateY(-1px);
+  }
+
+  .cookie-gear-btn:active {
+    background: var(--btn-bg-active);
+    color: var(--btn-ink-active);
+    box-shadow: var(--btn-shadow-inset);
+    transform: translateY(1px);
+  }
+
   .cookie-gear-btn:focus-visible {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 2px;
   }
 
   @media (max-width: 559px) {

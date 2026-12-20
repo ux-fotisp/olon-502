@@ -196,6 +196,13 @@
     "copiedDraftBtn": "✓ Αντιγράφηκε",
     "directMailBtn": "Άμεσο Email ↗"
   },
+  "media": {
+    "soundcloudEyebrow": "Ηχητικά Ντοσιέ · SoundCloud",
+    "consentNotice": "Αυτό το πρόγραμμα αναπαραγωγής φορτώνεται από το SoundCloud (τρίτος πάροχος). Δεν γίνεται καμία σύνδεση μέχρι να επιτρέψετε τα εξωτερικά πολυμέσα.",
+    "enableBtn": "Ενεργοποίηση εξωτερικών πολυμέσων",
+    "openExternal": "Άνοιγμα στο SoundCloud ↗",
+    "playerLoaded": "Το πρόγραμμα αναπαραγωγής φορτώθηκε."
+  },
   "cookies": {
     "barDesktopLabel": "Cookies: απαραίτητα & προαιρετικά",
     "barMobileLabel": "Cookies · GDPR",

@@ -1,0 +1,128 @@
+# Design System (`ΩΛΟΝ 502`)
+
+Single reference for the visual language: monochrome orbital palette, typography, spacing, the **75% neumorphism / 25% glassmorphism** button material, frosted surfaces, and the Figma mapping (`olon-502`). Route/component structure lives in [FRONTEND_ARCHITECTURE.md](./FRONTEND_ARCHITECTURE.md); security and consent behavior in [SECURITY_GDPR.md](./SECURITY_GDPR.md).
+
+All tokens are defined in `src/styles/tokens.css` and consumed through `src/styles/global.css`. Theme switches via `<html data-theme="light|dark">`, applied before first paint by an inline script in `BaseLayout.astro` and persisted in `localStorage` (`cms502-theme`).
+
+---
+
+## 1. Core Palette
+
+| Token | Light (`:root`) | Dark (`[data-theme="dark"]`) | Role |
+| :--- | :--- | :--- | :--- |
+| `--bg` | `#e8e7e2` | `#141414` | Page canvas |
+| `--fg` | `#141414` | `#e8e7e2` | Ink / strokes |
+| `--line` | `color-mix(fg 18%)` | `color-mix(fg 18%)` | Hairlines |
+| `--ink-secondary` / `--ink-muted` | `fg 88%` / `fg 74%` mixed into `bg` | `fg 88%` / `fg 78%` mixed into `bg` | Secondary and muted copy |
+| `--accent-primary` | `#8c462d` | `#d89276` | Rare emphasis (errors, hover links) |
+| `--glass-bg` / `--glass-border` / `--glass-blur` | `bg 78%` / `fg 18%` / `blur(16px)` | `bg 76%` / `fg 20%` / `blur(16px)` | Reading surfaces |
+| `--frosted-card-bg` / `--frosted-card-border` / `--frosted-blur` | `rgba(255,255,255,.42)` / `rgba(255,255,255,.65)` / `blur(20px)` | `rgba(28,28,26,.58)` / `rgba(232,231,226,.22)` / `blur(20px)` | Cards, dialogs, Double Diamond viewport |
+
+Category accents (`[data-accent="neutral|terracotta|sage|slate|ink"]`) are mirrored from the WordPress plugin and only tint category pills (`--cat-*`).
+
+## 2. Typography (`1.200` Minor Third, `18px` root)
+
+- **Family:** self-hosted `GFS Neohellenic` (`400`, `400i`, `700`, `700i`, Greek + Latin subsets) exposed as `--font-primary` (aliased to display/sans/mono/serif). No runtime font requests.
+- **Root:** `html { font-size: 18px }`; all sizes are `rem`.
+
+| Token | `rem` | px | Use |
+| :--- | :--- | :--- | :--- |
+| `--text-2xs` | `0.694` | 12.5 | `.btn--sm`, micro labels |
+| `--text-xs` / `--text-sm` | `0.833` | 15 | `.btn--md`, eyebrows, captions |
+| `--text-base` | `1` | 18 | Body |
+| `--text-verse` | `clamp(1, .94 + .35vw, 1.2)` | 18–21.6 | Poetry |
+| `--text-lg` … `--text-6xl` | `1.2, 1.44, 1.728, 2.074, 2.488, 2.986, 3.583` | 21.6 … 64.5 | `h5` … hero `h1` |
+
+Measures: `--measure-prose: 64ch`, `--measure-verse: 54ch`, `--container-max: 58rem`, `--container-wide: 1440px`.
+
+## 3. Spacing, Radii & Motion
+
+- Spacing: `--space-1 … --space-9` = `0.35, 0.65, 1, 1.4, 2.1, 3, 4.25, 6, 8.25` rem. Home below-the-fold sections use `padding-block: clamp(8rem, 13.5vw, 12rem)`; `#hero` is unchanged.
+- Radii: `--radius-sm/md/lg/pill` = `4px / 10px / 16px / 999px`; buttons use `40px`.
+- Easing: `--e: cubic-bezier(.4, 0, .2, 1)`; hero intro uses a 4-stage timeline (circles → particles → symbols → content) and is skipped under `prefers-reduced-motion`.
+
+---
+
+## 4. Button Material: 75% Neumorphism / 25% Glassmorphism
+
+Every interactive button shares one hybrid material, defined by `--btn-*` tokens (Light and Dark variants) and applied in `global.css` to `.btn`, `.figma-pill` and `.glass-anchor-pill`.
+
+- **75% neumorphic:** the surface sits close to the canvas (Dark uses an elevated `#22221F` so opposing shadows stay visible) and carries dual opposing shadows (light top-left, dark bottom-right). Depth scales with size.
+- **25% glass:** the surface is ~80% opaque (`color-mix`/`rgba`), `backdrop-filter: blur(6px) saturate(110%)`, a `1px` specular rim and an inset top highlight. A solid fallback applies where `backdrop-filter` is unsupported.
+
+### Sizes (shared geometry: `40px` radius, `GFS Neohellenic` `700`, uppercase, `0.1em` tracking)
+
+| Class | Min height | Font | Shadow token | Typical use |
+| :--- | :--- | :--- | :--- | :--- |
+| `.btn--sm` | `2rem` (36px) | `--text-2xs` | `--btn-shadow-sm` | Filter chips, facet pills, card actions, dialog controls |
+| `.btn--md` (default) | `2.444rem` (44px, equals the header pill) | `--text-xs` | `--btn-shadow-md` | Section links, header pills |
+| `.btn--lg` | `2.889rem` (52px) | `--text-sm` | `--btn-shadow-lg` | Primary CTAs, form submit |
+
+At `<= 620px` buttons wrap (`white-space: normal`) and use `2.222rem` / `2.667rem` minimums so long labels never overflow.
+
+### State matrix
+
+| State | Selector(s) | Treatment |
+| :--- | :--- | :--- |
+| Rest | `.btn` | Raised dual shadows, tinted translucent surface, `1px` border |
+| Hover | `@media (hover: hover)` | `translateY(-1px)`, brighter highlight, stronger border |
+| Pressed / selected | `:active`, `[aria-pressed="true"]`, `[aria-selected="true"]`, `[aria-expanded="true"]`, `.is-selected`, `.is-active`, `.is-current` | Concave inset shadows, `translateY(1px)`, high-contrast ink |
+| Primary / ready | `.btn--solid`, `.btn.solid`, `.btn[data-ready="true"]` | Inverted CTA extrusion (`--btn-cta-*`) |
+| Focus | `:focus-visible` | `2px solid var(--btn-focus-ring)`, offset `3px` (outside the shadows) |
+| Disabled / frozen | `:disabled`, `[aria-disabled="true"]`, `button[data-ready="false"]:disabled` | Flat, `1.5px dashed` border, muted but AA-legible ink, `opacity: 1` |
+| Loading | `[aria-busy="true"]` | Inset neutral surface, `cursor: wait` |
+
+Accessibility fallbacks: `prefers-reduced-motion` removes transitions/transforms; `prefers-reduced-transparency` drops blur for a solid surface; `forced-colors: active` uses `ButtonFace`/`ButtonText` with a plain border.
+
+### Measured contrast (composited over the canvas)
+
+| Pair | Light | Dark |
+| :--- | :--- | :--- |
+| Rest text on surface | 15.15:1 | 14.34:1 |
+| Pressed text on pressed surface | 13.48:1 | 19.18:1 |
+| CTA text on CTA body | 15.25:1 | 14.88:1 |
+| Disabled text on disabled surface | 6.42:1 | 7.13:1 |
+| Rest border vs canvas (UI, needs ≥ 3:1) | 3.29:1 | 4.78:1 |
+| Disabled border vs canvas | 3.29:1 | 4.52:1 |
+
+Calculated with the WCAG relative-luminance formula from the token values; all text pairs exceed 4.5:1 and all boundaries exceed 3:1.
+
+### Inverted surfaces
+
+Two regions keep a fixed or inverted background, so they redefine `--btn-*` locally:
+- `.orbital-footer` is always `#141414`; it uses the Dark token set in both themes.
+- Home `.state` is `var(--fg)`; it uses the Dark set in Light mode and the Light set in Dark mode.
+Contrast on these surfaces: 14.19:1 text and 4.78:1 border (footer), 15.29:1 text and 3.29:1 border (`.state` in Dark).
+
+### Exclusions
+
+Invisible hit targets (SVG `.dd-hit-node`), full-bleed card links, accordion row headers (`.row button`), the hero dial and inline text links are not pill buttons and keep their own styling.
+
+---
+
+## 5. Orbital & Surface Grammar
+
+- **Orbital menu:** 5 nodes on a `72°` pentagon (`7.75rem`, `4.85rem` on mobile), centered `Φ` hub with Search and Contact circles beneath it, top-right close orb (`3.4rem`, `2.32rem` on mobile), and a recessed `EL | EN` / `Light | Dark` track whose active option is a raised pill. Nodes, close orb and hub icons use the same `--btn-*` tokens (symmetric circular shadows).
+- **Brand symbols:** `ORBITAL_SYMBOLS` (`src/data/orbital-symbols.ts`) feed the hero rings, search results and form meter; icons render through `OrbitalSymbolIcon`.
+- **Frosted cards** (`--frosted-*`) back reading surfaces (publications, contact card, Double Diamond viewport). The Double Diamond draws its four segments with `stroke-dashoffset` over dotted hairline guides: active segments at full opacity, completed segments at `40%`.
+- **Craft tiles:** `/other-arts` tiles are `10:16` on desktop and `4:3` on mobile with monochrome SVG backdrops from `public/media/crafts/`.
+- **Embeds:** external media (SoundCloud) sit in a `--btn-*` framed stage with a consent facade; see FRONTEND_ARCHITECTURE.
+
+## 6. Figma Mapping (`olon-502`, frame `Main-Page-Rev-1`)
+
+- **File:** `olon-502` (`nZlRLM1AkE6YLpbFAZ28lR`); frame `Main-Page-Rev-1` (`104:1450`); header node `104:1451`.
+- Header: sticky, `max-width: 1440px`, `min-height: 76px`, `padding: 12px clamp(16px, 4.44vw, 64px)`, three-zone grid (`1fr auto 1fr`).
+
+| Zone | Figma | Implementation (`SiteHeader.astro`) |
+| :--- | :--- | :--- |
+| Left (home) | `38×38` orbital ring (`104:1457`) + `19×19` `Φ` (`104:1455`) | `BrandOrbitRingIcon` + `BrandPhiMark` linking to `/` |
+| Left (subpages) | Same base + `#BREAD` | Back pill (`[data-nav-back]`) + bilingual breadcrumb `<nav aria-label="Breadcrumb">` |
+| Center (`111:1296`) | Two `44px`-high, `40px`-radius icon pills, `16px` gap | Search (`/search`) and Contact (`/about#contact`) pills (`68px` wide, `52px`/`44px` on small screens) |
+| Right (`111:1289`) | `126×44` pill with `Group 55` glyph (`17.27×23.935`) + `ΜΕΝΟΥ` | `MenuHexagramIcon` + localized Menu label opening `#orbital-menu-overlay` |
+| Scroll | Sticky | Hides after scrolling down past `150vh`; reappears on scroll-up, focus, or when the menu is open |
+
+---
+
+## 7. Open Items
+
+- The Figma menu-bar spec (`104:1451`) defines geometry only (sizes, radii, glyphs). The 75/25 neumorphic material is an implementation decision not yet reflected in Figma; update the file if the design source of truth should include it.

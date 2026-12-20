@@ -2,7 +2,7 @@
 interface Props {
   href?: string;
   size?: 'sm' | 'md' | 'lg';
-  variant?: 'glass' | 'solid';
+  variant?: 'hybrid' | 'glass' | 'solid';
   type?: 'button' | 'submit' | 'reset';
   class?: string;
   id?: string;
@@ -15,7 +15,7 @@ interface Props {
 const {
   href,
   size = 'md',
-  variant = 'glass',
+  variant = 'hybrid',
   type = 'button',
   class: className,
   id,

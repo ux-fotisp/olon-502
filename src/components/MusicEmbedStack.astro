@@ -1,0 +1,197 @@
+---
+import { MUSIC_EMBEDS } from '../data/music-embeds';
+import type { MusicEmbed } from '../data/music-embeds';
+
+interface Props {
+  embeds?: MusicEmbed[];
+}
+
+const { embeds = MUSIC_EMBEDS } = Astro.props;
+---
+
+{embeds.length > 0 && (
+  <div class="embed-stack" data-embed-stack>
+    {embeds.map((embed) => (
+      <figure class="embed-frame" data-embed-frame data-embed-src={embed.playerSrc} data-embed-height={embed.height}>
+        <div class="embed-stage" style={`min-height: ${embed.height}px;`} data-embed-stage>
+          <div class="embed-facade" data-embed-facade>
+            <span class="mono embed-eyebrow" data-i18n="media.soundcloudEyebrow">Ηχητικά Ντοσιέ · SoundCloud</span>
+            <h3 class="embed-title">{embed.artist} · {embed.collectionTitle}</h3>
+            <p class="embed-notice" data-i18n="media.consentNotice">
+              Αυτό το πρόγραμμα αναπαραγωγής φορτώνεται από το SoundCloud (τρίτος πάροχος). Δεν γίνεται καμία σύνδεση μέχρι να επιτρέψετε τα εξωτερικά πολυμέσα.
+            </p>
+            <div class="embed-actions">
+              <button type="button" class="btn btn--md solid" data-embed-enable data-i18n="media.enableBtn">
+                Ενεργοποίηση εξωτερικών πολυμέσων
+              </button>
+              <a
+                class="btn btn--md"
+                href={embed.collectionUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-i18n="media.openExternal"
+              >
+                Άνοιγμα στο SoundCloud ↗
+              </a>
+            </div>
+          </div>
+        </div>
+        <figcaption class="embed-caption">
+          <a href={embed.artistUrl} target="_blank" rel="noopener noreferrer">{embed.artist}</a>
+          <span aria-hidden="true"> · </span>
+          <a href={embed.collectionUrl} target="_blank" rel="noopener noreferrer">{embed.collectionTitle}</a>
+        </figcaption>
+        <span class="sr-only" data-embed-title-en={embed.title.en} data-embed-title-el={embed.title.el}></span>
+      </figure>
+    ))}
+  </div>
+)}
+
+<script>
+  import { hasExternalConsent, saveCookieConsent } from '../lib/cookie-consent';
+
+  function loadEmbed(frame: HTMLElement) {
+    if (frame.dataset.embedLoaded === 'true') return;
+    const src = frame.dataset.embedSrc;
+    const stage = frame.querySelector<HTMLElement>('[data-embed-stage]');
+    if (!src || !stage) return;
+
+    const titleHolder = frame.querySelector<HTMLElement>('[data-embed-title-en]');
+    const isEl = document.documentElement.lang !== 'en';
+    const title =
+      (isEl ? titleHolder?.dataset.embedTitleEl : titleHolder?.dataset.embedTitleEn) ||
+      'SoundCloud player';
+
+    const iframe = document.createElement('iframe');
+    iframe.width = '100%';
+    iframe.height = frame.dataset.embedHeight || '300';
+    iframe.setAttribute('scrolling', 'no');
+    iframe.setAttribute('frameborder', 'no');
+    iframe.setAttribute('allow', 'autoplay; encrypted-media');
+    iframe.setAttribute('loading', 'lazy');
+    iframe.title = title;
+    iframe.src = src;
+    iframe.className = 'embed-iframe';
+
+    stage.replaceChildren(iframe);
+    frame.dataset.embedLoaded = 'true';
+  }
+
+  function loadAllEmbeds() {
+    document.querySelectorAll<HTMLElement>('[data-embed-frame]').forEach(loadEmbed);
+  }
+
+  function initEmbedStack() {
+    document.querySelectorAll<HTMLElement>('[data-embed-frame]').forEach((frame) => {
+      const btn = frame.querySelector<HTMLButtonElement>('[data-embed-enable]');
+      if (btn && btn.dataset.bound !== 'true') {
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          saveCookieConsent(true, 'custom');
+          loadAllEmbeds();
+        });
+      }
+    });
+
+    if (hasExternalConsent()) loadAllEmbeds();
+  }
+
+  if (!(window as unknown as { __olonEmbedBound?: boolean }).__olonEmbedBound) {
+    (window as unknown as { __olonEmbedBound?: boolean }).__olonEmbedBound = true;
+    window.addEventListener('olon:consent-change', () => {
+      if (hasExternalConsent()) loadAllEmbeds();
+    });
+  }
+
+  initEmbedStack();
+  document.addEventListener('astro:page-load', initEmbedStack);
+</script>
+
+<style>
+  .embed-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    width: 100%;
+    min-width: 0;
+    max-width: var(--container-max);
+    margin-inline: auto;
+  }
+
+  .embed-frame {
+    margin: 0;
+    min-width: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .embed-stage {
+    position: relative;
+    width: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    box-shadow: var(--btn-shadow-md);
+    display: grid;
+  }
+
+  .embed-stage :global(.embed-iframe) {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+
+  .embed-facade {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: var(--space-3);
+    padding: clamp(1.4rem, 3.5vw, 2.4rem);
+    min-width: 0;
+  }
+
+  .embed-eyebrow {
+    color: var(--ink-secondary);
+  }
+
+  .embed-title {
+    margin: 0;
+    font-family: var(--font-primary);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--fg);
+  }
+
+  .embed-notice {
+    margin: 0;
+    max-width: 52ch;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .embed-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .embed-caption {
+    font-family: var(--font-primary);
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+
+  .embed-caption a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .embed-caption a:hover {
+    color: var(--accent-primary);
+  }
+</style>

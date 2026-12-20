@@ -166,8 +166,8 @@ html.is-theme-transitioning *::after {
 }
 
 /* ==========================================================================
-   Global Menu-Bar Frosted Pill Button System (3 Proportional Sizes)
-   Matches Figma Main-Page-Rev-1 (104:1451) pill proportions & glass sheen
+   Global Button Material System — 75% Neumorphism / 25% Glassmorphism
+   3 proportional sizes (.btn--sm / .btn--md / .btn--lg) · WCAG 2.1 AA
    ========================================================================== */
 .btn,
 .figma-pill,
@@ -181,14 +181,12 @@ html.is-theme-transitioning *::after {
   padding: 0 1.25rem;
   max-width: 100%;
   border-radius: 40px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.24) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.82);
-  box-shadow:
-    0 2px 10px rgba(20, 20, 20, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.88);
-  color: var(--fg);
+  background: var(--btn-bg);
+  backdrop-filter: var(--btn-blur);
+  -webkit-backdrop-filter: var(--btn-blur);
+  border: 1px solid var(--btn-border);
+  box-shadow: var(--btn-shadow-md);
+  color: var(--btn-ink);
   text-decoration: none;
   cursor: pointer;
   flex-shrink: 0;
@@ -200,22 +198,20 @@ html.is-theme-transitioning *::after {
   text-transform: uppercase;
   white-space: nowrap;
   transition:
-    background 0.28s var(--e),
-    background-color 0.28s var(--e),
-    color 0.28s var(--e),
-    border-color 0.28s var(--e),
-    transform 0.22s var(--e),
-    box-shadow 0.28s var(--e);
+    background 0.24s var(--e),
+    background-color 0.24s var(--e),
+    color 0.24s var(--e),
+    border-color 0.24s var(--e),
+    transform 0.18s var(--e),
+    box-shadow 0.24s var(--e);
 }
 
-:root[data-theme="dark"] .btn,
-:root[data-theme="dark"] .figma-pill,
-:root[data-theme="dark"] .glass-anchor-pill {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%);
-  border-color: rgba(232, 231, 226, 0.24);
-  box-shadow:
-    0 2px 12px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .btn,
+  .figma-pill,
+  .glass-anchor-pill {
+    background: var(--btn-bg-solid-fallback);
+  }
 }
 
 /* 3 Global Size Variations */
@@ -225,6 +221,7 @@ html.is-theme-transitioning *::after {
   gap: 0.36rem;
   font-size: var(--text-2xs); /* 12.5px */
   letter-spacing: 0.08em;
+  box-shadow: var(--btn-shadow-sm);
 }
 
 .btn--md {
@@ -233,6 +230,7 @@ html.is-theme-transitioning *::after {
   gap: 0.48rem;
   font-size: var(--text-xs); /* 15px */
   letter-spacing: 0.1em;
+  box-shadow: var(--btn-shadow-md);
 }
 
 .btn--lg {
@@ -241,66 +239,110 @@ html.is-theme-transitioning *::after {
   gap: 0.62rem;
   font-size: var(--text-sm); /* 15px bold, wider tracking */
   letter-spacing: 0.11em;
+  box-shadow: var(--btn-shadow-lg);
 }
 
-.btn:hover,
-.btn:focus-visible,
+/* Hover State (pointer devices only) */
+@media (hover: hover) {
+  .btn:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover,
+  .figma-pill:not(:disabled):not([aria-disabled="true"]):hover,
+  .glass-anchor-pill:not([aria-disabled="true"]):hover {
+    background: var(--btn-bg-hover);
+    color: var(--btn-ink);
+    border-color: var(--btn-border-hover);
+    box-shadow: var(--btn-shadow-hover);
+    transform: translateY(-1px);
+  }
+}
+
+/* Active / Pressed & Selected States — Concave Inset Neumorphism */
+.btn:not(:disabled):not([aria-disabled="true"]):active,
 .btn[aria-pressed="true"],
+.btn[aria-selected="true"],
 .btn[aria-expanded="true"],
 .btn.is-selected,
 .btn.is-active,
-.figma-pill:hover,
-.figma-pill:focus-visible,
+.btn.is-current,
+.figma-pill:not(:disabled):active,
 .figma-pill.is-active,
 .figma-pill[aria-expanded="true"],
-.glass-anchor-pill:hover,
-.glass-anchor-pill:focus-visible,
+.glass-anchor-pill:active,
+.glass-anchor-pill.is-selected,
+.glass-anchor-pill.is-active {
+  background: var(--btn-bg-active);
+  color: var(--btn-ink-active);
+  border-color: var(--btn-border-active);
+  box-shadow: var(--btn-shadow-inset);
+  transform: translateY(1px);
+}
+
+/* Primary Solid / Ready CTA — High-Contrast Extruded Surface */
 .btn--solid,
-.btn.solid {
-  background: var(--fg);
-  color: var(--bg);
-  border-color: var(--fg);
-  box-shadow: 0 6px 20px rgba(20, 20, 20, 0.16);
+.btn.solid,
+.btn[data-ready="true"]:not(:disabled) {
+  background: var(--btn-cta-bg);
+  color: var(--btn-cta-ink);
+  border-color: var(--btn-cta-border);
+  box-shadow: var(--btn-cta-shadow);
+  opacity: 1;
 }
 
-.btn--solid:hover,
-.btn--solid:focus-visible,
-.btn.solid:hover,
-.btn.solid:focus-visible {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.36) 100%);
-  color: var(--fg);
-  border-color: var(--fg);
+@media (hover: hover) {
+  .btn--solid:not(:disabled):not([aria-busy="true"]):hover,
+  .btn.solid:not(:disabled):not([aria-busy="true"]):hover,
+  .btn[data-ready="true"]:not(:disabled):not([aria-busy="true"]):hover {
+    background: var(--btn-cta-bg-hover);
+    color: var(--btn-cta-ink);
+    border-color: var(--btn-cta-border);
+    box-shadow: var(--btn-cta-shadow), var(--btn-shadow-hover);
+    transform: translateY(-1px);
+  }
 }
 
-:root[data-theme="dark"] .btn--solid:hover,
-:root[data-theme="dark"] .btn--solid:focus-visible,
-:root[data-theme="dark"] .btn.solid:hover,
-:root[data-theme="dark"] .btn.solid:focus-visible {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
-  color: var(--fg);
-  border-color: var(--fg);
+.btn--solid:not(:disabled):active,
+.btn.solid:not(:disabled):active,
+.btn[data-ready="true"]:not(:disabled):active {
+  background: var(--btn-cta-bg);
+  color: var(--btn-cta-ink);
+  border-color: var(--btn-cta-border);
+  box-shadow: var(--btn-cta-shadow-inset);
+  transform: translateY(1px);
 }
 
-.btn:active,
-.figma-pill:active,
-.glass-anchor-pill:active {
-  transform: scale(0.97);
+/* Focus-Visible — Crisp Outer Ring Outside Soft Shadows */
+.btn:focus-visible,
+.figma-pill:focus-visible,
+.glass-anchor-pill:focus-visible {
+  outline: 2px solid var(--btn-focus-ring);
+  outline-offset: 3px;
+  border-radius: 40px;
 }
 
-/* Keep form submit disabled/frozen cue visually distinct */
-.btn[type="submit"]:disabled,
+/* Disabled / Frozen State — Flattened Low-Relief with WCAG AA Ink */
+.btn:disabled,
+.btn[aria-disabled="true"],
+.figma-pill:disabled,
+.figma-pill[aria-disabled="true"],
 button[data-ready="false"]:disabled {
-  background: transparent;
-  border: 1.5px dashed var(--border-strong);
-  color: var(--ink-muted);
+  background: var(--btn-disabled-bg);
+  border: 1.5px dashed var(--btn-disabled-border);
+  color: var(--btn-disabled-ink);
   box-shadow: none;
-  opacity: 0.72;
+  transform: none;
+  opacity: 1;
   cursor: not-allowed;
 }
 
-.btn[type="submit"]:disabled:hover,
-button[data-ready="false"]:disabled:hover {
+/* Loading / Submitting State — Concave Neutral Inset */
+.btn[aria-busy="true"],
+button[aria-busy="true"] {
+  background: var(--btn-bg-active);
+  color: var(--btn-ink-active);
+  border: 1px solid var(--btn-border-active);
+  box-shadow: var(--btn-shadow-inset);
   transform: none;
+  opacity: 1;
+  cursor: wait;
 }
 
 @media (max-width: 620px) {
@@ -324,6 +366,38 @@ button[data-ready="false"]:disabled:hover {
   .btn--lg {
     min-height: 2.667rem; /* 48px */
     padding: 0.56rem 1.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .figma-pill,
+  .glass-anchor-pill {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .btn,
+  .figma-pill,
+  .glass-anchor-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--btn-bg-solid-fallback);
+  }
+}
+
+@media (forced-colors: active) {
+  .btn,
+  .figma-pill,
+  .glass-anchor-pill {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+    border: 1px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
   }
 }
 

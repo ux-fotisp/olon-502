@@ -287,6 +287,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         });
 
         isSubmitting = true;
+        submitBtn.setAttribute('aria-busy', 'true');
         const origLabel = submitText?.textContent ?? '';
         if (submitText) submitText.textContent = isEl ? 'Αποστολή…' : 'Sending…';
         updateMeterAndReadiness();
@@ -367,6 +368,7 @@ const emailHintId = `${idPrefix}-email-hint`;
           }
         } finally {
           isSubmitting = false;
+          submitBtn.removeAttribute('aria-busy');
           if (submitText && origLabel) submitText.textContent = origLabel;
           updateMeterAndReadiness();
         }
@@ -501,17 +503,6 @@ const emailHintId = `${idPrefix}-email-hint`;
     display: grid;
     gap: 8px;
     justify-items: start;
-  }
-
-  .dispatch-submit-btn[data-ready='true']:not(:disabled) {
-    background: var(--fg);
-    color: var(--bg);
-    border-color: var(--fg);
-    box-shadow: 0 8px 22px rgba(20, 20, 20, 0.15);
-  }
-
-  .dispatch-submit-btn[data-ready='true']:hover:not(:disabled) {
-    opacity: 0.9;
   }
 
   .meter-status {

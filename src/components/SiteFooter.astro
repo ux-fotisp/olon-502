@@ -72,6 +72,7 @@ const year = new Date().getFullYear();
 </script>
 
 <style>
+  /* Permanent dark #141414 surface — scope WCAG AA dark-mode hybrid button tokens */
   .orbital-footer {
     position: relative;
     z-index: 1;
@@ -79,6 +80,21 @@ const year = new Date().getFullYear();
     background: #141414;
     color: #e8e7e2;
     border-top: 1px solid rgba(232, 231, 226, 0.22);
+    --btn-bg: rgba(34, 34, 31, 0.86);
+    --btn-bg-solid-fallback: #22221f;
+    --btn-bg-hover: rgba(46, 46, 42, 0.92);
+    --btn-bg-active: rgba(15, 15, 14, 0.94);
+    --btn-ink: #f0efea;
+    --btn-ink-active: #ffffff;
+    --btn-border: rgba(232, 231, 226, 0.52);
+    --btn-border-hover: rgba(232, 231, 226, 0.76);
+    --btn-border-active: rgba(232, 231, 226, 0.88);
+    --btn-shadow-sm: -3px -3px 7px rgba(255, 255, 255, 0.055), 3px 3px 9px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --btn-shadow-md: -4px -4px 10px rgba(255, 255, 255, 0.062), 5px 5px 13px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --btn-shadow-lg: -5px -5px 12px rgba(255, 255, 255, 0.068), 6px 6px 16px rgba(0, 0, 0, 0.76), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    --btn-shadow-hover: -5px -5px 12px rgba(255, 255, 255, 0.085), 6px 6px 15px rgba(0, 0, 0, 0.80), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    --btn-shadow-inset: inset 3px 3px 8px rgba(0, 0, 0, 0.82), inset -2px -2px 6px rgba(255, 255, 255, 0.075);
+    --btn-focus-ring: #e8e7e2;
   }
 
   .footer-grid {
@@ -123,20 +139,6 @@ const year = new Date().getFullYear();
   .footer-col a:not(.btn):hover {
     opacity: 1;
     text-decoration: underline;
-  }
-
-  .footer-col .btn {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
-    border-color: rgba(232, 231, 226, 0.28);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    color: #e8e7e2;
-  }
-
-  .footer-col .btn:hover,
-  .footer-col .btn:focus-visible {
-    background: #e8e7e2;
-    color: #141414;
-    border-color: #e8e7e2;
   }
 
   @media (max-width: 960px) {

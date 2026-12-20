@@ -55,3 +55,25 @@ Verified controls:
 - `<script>` HTML & `\r\nBcc:` CRLF header injection -> sanitized / rejected safely
 - 4th rapid submission from same IP within 15 minutes -> `HTTP 429` + `Retry-After`
 - Valid verified submission -> `HTTP 200` routed strictly to `fotispastrakis@gmail.com`
+
+
+## 5. Netlify Forms (native capture)
+
+The contact form is registered as the Netlify form `olon-contact` and the home dispatch as `quiet-dispatch` (both declared in `public/__forms.html`). Every valid submission is also stored by Netlify, independent of whether mail delivery is configured yet.
+
+1. Netlify UI → **Forms** → **Enable form detection** (once), then redeploy so `dist/__forms.html` is parsed.
+2. Confirm both forms appear under **Forms**; entries from `/about#contact` show as `olon-contact`.
+3. Optional: add a Netlify **form notification** (Forms → Settings & usage → Form notifications → email to the inbox) as an extra delivery path. The `submission-created` function already forwards entries through the same mail transport as the contact function.
+4. Behavior in the browser: the form posts to `/__forms.html` and to `/.netlify/functions/contact`. If the function rejects the request for security reasons (`400`/`403`/`429`) the reader sees the error and the direct-correspondence fallback; otherwise a stored Netlify entry counts as success.
+5. Local check: `npm run verify` asserts both forms are registered; `node ./scripts/preview-dist.mjs --port 4323` emulates both endpoints.
+
+## 6. Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| Function returns `500` | `CSRF_SECRET` unset on an older build | Set it (a runtime fallback exists, but a fixed secret is recommended) |
+| Entries in Netlify but no email | `MAIL_API_KEY` unset and FormSubmit not activated | Set a Resend/Brevo key, or click the one-time FormSubmit activation email |
+| Resend rejects the sender | `*.netlify.app` or unverified domain | Leave `MAIL_SENDER_EMAIL` unset (falls back to `onboarding@resend.dev`) or verify your domain |
+| Form never unlocks | Dwell time (≈ 3s) or invalid email | Wait; check the checklist hint under the button |
+| No Turnstile widget | External media not consented or site key missing | Enable consent in Cookie Settings; set `PUBLIC_TURNSTILE_SITE_KEY` |
+| `403` on submit | Origin or CSRF mismatch | Use a trusted origin (`wlon.netlify.app`, `olon-502.netlify.app`, deploy previews) and reload the page |
