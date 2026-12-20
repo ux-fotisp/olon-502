@@ -18,14 +18,14 @@
     "themeDark": "Dark"
   },
   "titles": {
-    "home": "ΩΛΟΝ 502 — Poems, Publications & Other Arts",
-    "poems": "Poems — ΩΛΟΝ 502",
-    "publications": "Publications — ΩΛΟΝ 502",
-    "otherArts": "Other Arts — ΩΛΟΝ 502",
-    "about": "About Me — ΩΛΟΝ 502",
-    "contact": "Contact — ΩΛΟΝ 502",
-    "search": "Search — ΩΛΟΝ 502",
-    "notFound": "404 — ΩΛΟΝ 502"
+    "home": "ΩΛΟΝ  — Poems, Publications & Other Arts",
+    "poems": "Poems — ΩΛΟΝ ",
+    "publications": "Publications — ΩΛΟΝ ",
+    "otherArts": "Other Arts — ΩΛΟΝ ",
+    "about": "About Me — ΩΛΟΝ ",
+    "contact": "Contact — ΩΛΟΝ ",
+    "search": "Search — ΩΛΟΝ ",
+    "notFound": "404 — ΩΛΟΝ "
   },
   "anchors": {
     "music": "Music (3)",
@@ -63,8 +63,8 @@
     "previewEmpty": "Select an item below to open it directly."
   },
   "home": {
-    "indexLabel": "01 / Orbital index · Room 502",
-    "heroSub": "A modular archive for poetry, publications, music, photography, and everything in between.",
+    "indexLabel": "01 / Orbital index · Room ",
+    "heroSub": "A modular archive connecting physical and digital existence. The mistaken Whole and the existence of nothing",
     "ctaExplore": "Explore archive ↘",
     "ctaPoems": "Enter the Poetry Room ↗",
     "scrollHint": "↓ Scroll to split the ring",
@@ -84,10 +84,10 @@
     "journalDesc": "Poems, publications, and chamber studies preserved in the archive.",
     "allPoems": "All Poems →",
     "allPublications": "All Publications →",
-    "stateEyebrow": "05 / System state · Olon 502",
+    "stateEyebrow": "05 / System state · Olon ",
     "stateTitle": "System online. Preview what happens when it isn’t.",
     "invertBtn": "Invert palette",
-    "voidBtn": "Preview 502 / Void ↗",
+    "voidBtn": "Preview  / Void ↗",
     "contactEyebrow": "06 / Contact",
     "contactTitle": "Let’s talk.",
     "contactDesc": "Send a message directly through the hardened dispatch form."
@@ -118,7 +118,7 @@
   "otherArts": {
     "eyebrow": "01 / Other Arts · Arts & Crafts",
     "title": "Other Arts",
-    "subtitle": "Sound, Image, and Other crafts paired directly with the poems and publications of 502.",
+    "subtitle": "Sound, Image, and Other crafts paired directly with the poems and publications of .",
     "craftsEyebrow": "00 / Three Crafts",
     "ichosTitle": "Sound",
     "ichosSubtitle": "Chamber compositions, scores & harmonic studies.",
@@ -212,9 +212,9 @@
     "prefsBtnAria": "Cookie preferences and details",
     "modalEyebrow": "GDPR · Privacy & Storage",
     "modalTitle": "Cookie Preferences",
-    "modalIntro": "ΩΛΟΝ 502 uses zero advertising trackers or third-party analytics. We only use strictly necessary CSRF/preference storage and, optionally, external Turnstile anti-bot verification & media.",
+    "modalIntro": "ΩΛΟΝ  uses zero advertising trackers or third-party analytics. We only use strictly necessary CSRF/preference storage and, optionally, external Turnstile anti-bot verification & media.",
     "catNecessaryTitle": "01 / Strictly Necessary (Always Active)",
-    "catNecessaryDesc": "Required for stateless CSRF security (olon_csrf), active language (olon-lang), theme (cms502-theme), and storing your consent record (olon_cookie_consent).",
+    "catNecessaryDesc": "Required for stateless CSRF security (olon_csrf), active language (olon-lang), theme (cms-theme), and storing your consent record (olon_cookie_consent).",
     "catExternalTitle": "02 / External Security & Media (Optional)",
     "catExternalDesc": "Allows loading Cloudflare Turnstile anti-bot verification on contact forms and live image refresh from the 500px CDN.",
     "alwaysActive": "Always active",
@@ -239,11 +239,11 @@
     "dispatchTitle": "02 / Dispatch",
     "systemTitle": "03 / System",
     "topBtn": "Go to top / loop ↑",
-    "voidBtn": "502 / Void",
-    "rights": "ΩΛΟΝ 502 · Bilingual static archive. Zero tracking."
+    "voidBtn": " / Void",
+    "rights": "ΩΛΟΝ  · Bilingual static archive. Zero tracking."
   },
   "void": {
-    "code": "502 / Void",
+    "code": " / Void",
     "message": "The loop is broken. Nothing is answering.",
     "restore": "Restore system"
   }
