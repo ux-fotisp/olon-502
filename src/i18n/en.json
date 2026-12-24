@@ -74,7 +74,7 @@
     "workDesc": "Poems, publications, sound works, and plates arranged as orbital dials.",
     "systemsEyebrow": "03 / Origin & Rooms matrix",
     "systemsTitle": "Two rooms, one roof.",
-    "systemsDesc": "The archive of Fotis Pastrakis: bilingual poems, unabridged publications, and sound/visual studies.",
+    "systemsDesc": "The archive of Fotios Pastrakis: bilingual poems, unabridged publications, and sound/visual studies.",
     "rowWhat": "About Me",
     "rowStarted": "How It Started",
     "rowPoetry": "The Poetry Room (54ch)",
@@ -103,7 +103,7 @@
   "publications": {
     "eyebrow": "01 / Publications & Texts",
     "title": "Publications",
-    "subtitle": "Unabridged texts and dispatches by Fotis Tade rendered complete on one page.",
+    "subtitle": "Unabridged texts and dispatches by Fotios Pastrakis rendered complete on one page.",
     "editionsEyebrow": "01 / Publications (Full Texts)",
     "editionsTitle": "Publications",
     "essaysEyebrow": "02 / Text Archive (64ch)",
@@ -171,7 +171,7 @@
     "nameLabel": "01 / Name",
     "namePlaceholder": "Your name (2–100 chars)",
     "emailLabel": "02 / Email",
-    "emailPlaceholder": "you@example.com",
+    "emailPlaceholder": "name_of_your_digital_presence@mail.com",
     "subjectLabel": "03 / Subject",
     "subjectGeneral": "General Inquiry",
     "subjectExhibition": "Exhibition",
@@ -240,7 +240,7 @@
     "systemTitle": "03 / System",
     "topBtn": "Go to top / loop ↑",
     "voidBtn": " / Void",
-    "rights": "ΩΛΟΝ  · Bilingual static archive. Zero tracking."
+    "rights": "ΩΛΟΝ © 2026 · Implemented by Fotios Pastrakis"
   },
   "void": {
     "code": " / Void",

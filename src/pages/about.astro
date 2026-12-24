@@ -3,14 +3,30 @@ import ContactDispatchForm from '../components/ContactDispatchForm.astro';
 import DoubleDiamondJourney from '../components/DoubleDiamondJourney.astro';
 import BrandPhiMark from '../components/symbols/BrandPhiMark.astro';
 import OrbitalSymbolIcon from '../components/symbols/OrbitalSymbolIcon.astro';
-import { ABOUT_PAGE_META, DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
+import { ABOUT_PAGE_META, ABOUT_SEO_META } from '../data/about-double-diamond';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `${ABOUT_PAGE_META.titleEn} — Fotios Pastrakis`,
+  description: ABOUT_SEO_META.descriptionEn,
+  inLanguage: ['el', 'en'],
+  mainEntity: {
+    '@type': 'Person',
+    name: ABOUT_SEO_META.authorEn,
+    alternateName: ABOUT_SEO_META.authorEl,
+    description: ABOUT_SEO_META.descriptionEn,
+  },
+};
 ---
 
 <BaseLayout
   title={ABOUT_PAGE_META.titleEn}
   titleEl={ABOUT_PAGE_META.titleEl}
-  description={DOUBLE_DIAMOND_PHASES[0].bodyEn}
+  description={ABOUT_SEO_META.descriptionEn}
+  keywords={ABOUT_SEO_META.tags}
+  jsonLd={aboutJsonLd}
 >
   <article class="site-container about-orbital" data-pagefind-meta="entity:About">
     <header class="about-header">

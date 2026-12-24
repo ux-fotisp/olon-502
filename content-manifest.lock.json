@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "sourceDocument": "Wlon-Content — Ingestion-Ready",
+  "author": {
+    "el": "Φώτιος Παστράκης",
+    "en": "Fotios Pastrakis"
+  },
+  "lastSyncedAt": "2026-12-24T21:53:41.029Z",
+  "entries": {
+    "about": {
+      "type": "about",
+      "status": "published",
+      "year": null,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/about/about.mdx",
+      "sha256": "7885ef282ec179ee02a599f951d8bc01752a669e4ef92933ffad6d50d4f62c9b",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "eterofotoi-ilioi": {
+      "type": "poem",
+      "status": "published",
+      "year": 2026,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/eterofotoi-ilioi.mdx",
+      "sha256": "8a0b37ca5344b112a57739fc8f146dcd01f73c42b9111884c5dca2b0543edb97",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "kirozini": {
+      "type": "poem",
+      "status": "published",
+      "year": 2018,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/kirozini.mdx",
+      "sha256": "edc20fc1d75cd3cd8591505201a24e82fbd6a462594e81038d25d1f1f27c12d1",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "neo-kostoumi": {
+      "type": "poem",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/neo-kostoumi.mdx",
+      "sha256": "35c387d52122414b613716a86a4fd08363db43c562fdbfcde690b8b5f65d0f34",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "fota-kamera-pame": {
+      "type": "publication",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/publications/fota-kamera-pame.mdx",
+      "sha256": "9febec6e28f3090dc043d595126daa11f73b4653cb8a1044602f598c0c4ce6eb",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "ta-prepei-mou-ta-den-sou": {
+      "type": "poem",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/ta-prepei-mou-ta-den-sou.mdx",
+      "sha256": "3c6249037b1fc3123401dcb611db517fc80ee62a2216d996e2bf2f4112f7f097",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "skylopnichtes": {
+      "type": "poem",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/skylopnichtes.mdx",
+      "sha256": "facd1f33d5e1ded8d9f814d08f5084458e2e9051f1f064d636e9e75b6e60e581",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "gama-to-amvourgo-kai-erotefsou": {
+      "type": "publication",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/publications/gama-to-amvourgo-kai-erotefsou.mdx",
+      "sha256": "ea9d92066206620f9dac18883c326df5f8e2a39e49e2afb2ddb0bb2c1e842c2c",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "thilia-agapis": {
+      "type": "poem",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/thilia-agapis.mdx",
+      "sha256": "80af4f39d16bfd6dd6030b93cb8c3c7af90e18a476c39e37aa155fe1dd4fc1f2",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "proi-on": {
+      "type": "poem",
+      "status": "published",
+      "year": 2017,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/proi-on.mdx",
+      "sha256": "726199efc0f9bd513c99dd908998885406fc11767cb1493a9425b9aa445c7902",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "choris-titlo": {
+      "type": "poem",
+      "status": "unpublished",
+      "year": null,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/choris-titlo.mdx",
+      "sha256": "17568e8758b64d0bae4d15b1778f2cdace3abf8c2d7c8f2470765587abc46ec0",
+      "immutableSlug": false,
+      "updatedAt": "2026-12-24T21:53:41.029Z"
+    }
+  }
+}

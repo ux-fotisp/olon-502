@@ -82,7 +82,7 @@ export const SEED_POEMS: PoemDetail[] = POEM_CATALOG.map((poem, idx) => ({
   audioUrl: null,
   preserveWhitespace: true,
   isFeatured: idx < 3,
-  authorName: 'Φώτης Τάδε',
+  authorName: 'Φώτιος Παστράκης',
   featuredImageUrl: null,
   featuredImageAlt: null,
   featuredImageCaption: null,
@@ -154,9 +154,9 @@ export const SEED_HOME_PAGE: HomePageData = {
   pageId: 1,
   title: 'Αρχική',
   heroHeadline: '502 — Ποίηση, Δημοσιεύσεις & Arts & Crafts.',
-  heroSubheadline: 'Το αρχείο του Φ (Φώτης Τάδε) για στίχους, δημοσιεύσεις και ηχητικές/εικαστικές σπουδές.',
+  heroSubheadline: 'Το αρχείο του Φ (Φώτιος Παστράκης) για στίχους, δημοσιεύσεις και ηχητικές/εικαστικές σπουδές.',
   whatThisIs:
-    '<p>502 is the modular archive of Φ (Fotis Tade): raw Greek verse, unabridged publications, and acoustic/visual Arts & Crafts studies.</p>',
+    '<p>502 is the modular archive of Φ (Fotios Pastrakis): raw Greek verse, unabridged publications, and acoustic/visual Arts & Crafts studies.</p>',
   howItStarted:
     '<p>Started in notebooks and dispatches from 2017–2018—bringing poems like Kerosene and Skylopnichtes alongside essays into one permanent orbital house.</p>',
   primaryCtaLabel: 'Είσοδος στα Ποιήματα',
@@ -168,9 +168,9 @@ export const SEED_HOME_PAGE: HomePageData = {
 export const SEED_ABOUT_PAGE: AboutPageData = {
   pageId: 2,
   title: 'About Φ',
-  leadStatement: 'The archive of Φ (Fotis Tade)—dedicated to raw verse, unabridged publications, and Arts & Crafts.',
+  leadStatement: 'The archive of Φ (Fotios Pastrakis)—dedicated to raw verse, unabridged publications, and Arts & Crafts.',
   content:
-    '<p>Olon 502 preserves Fotis Tade’s 2017–2018 poems and publications alongside chamber sound works and monochrome photography plates.</p><p>Designed as a quiet, enduring Jamstack publication powered by GFS Neohellenic typography and orbital geometry.</p>',
+    '<p>Olon 502 preserves Fotios Pastrakis’s 2017–2026 poems and publications alongside chamber sound works and monochrome photography plates.</p><p>Designed as a quiet, enduring Jamstack publication powered by GFS Neohellenic typography and orbital geometry.</p>',
   colophonNote: 'Set in GFS Neohellenic. Published headlessly via Astro, WordPress & Netlify.',
   featuredImageUrl: null,
   featuredImageAlt: null,

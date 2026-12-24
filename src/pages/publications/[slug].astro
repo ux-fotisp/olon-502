@@ -21,12 +21,35 @@ interface Props {
 }
 
 const { pub } = Astro.props;
+const pubJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: pub.title.en,
+  alternativeHeadline: pub.title.el,
+  description: pub.description.en,
+  datePublished: `${pub.year}-01-01`,
+  inLanguage: pub.hasEnglishTranslation ? ['el', 'en'] : ['el'],
+  keywords: pub.tags.join(', '),
+  author: {
+    '@type': 'Person',
+    name: 'Fotios Pastrakis',
+    alternateName: 'Φώτιος Παστράκης',
+  },
+  publisher: {
+    '@type': 'Person',
+    name: 'Fotios Pastrakis',
+    alternateName: 'Φώτιος Παστράκης',
+  },
+};
 ---
 
 <BaseLayout
   title={pub.title.en}
   titleEl={pub.title.el}
-  description={pub.synopsis.en}
+  description={pub.description.en}
+  keywords={pub.tags}
+  ogType="article"
+  jsonLd={pubJsonLd}
   pagefindIgnore={true}
 >
   <article class="site-container detail-sheet">

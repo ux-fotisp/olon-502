@@ -15,6 +15,8 @@
     "verify:local": "node ./scripts/preview-dist.mjs --smoke-test",
     "verify:netlify": "node ./scripts/verify-netlify-ready.mjs",
     "verify": "npm run build && npm run verify:netlify && npm run verify:local",
+    "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
+    "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
     "netlify:dev": "npx --yes netlify-cli dev",
     "netlify:transfer": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/deploy-netlify.ps1",
     "astro": "astro",

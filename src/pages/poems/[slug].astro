@@ -48,12 +48,17 @@ const poemJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
   genre: 'Poetry',
-  headline: poem.title,
+  headline: catalogMatch?.title.en ?? poem.title,
+  alternativeHeadline: catalogMatch?.title.el ?? poem.title,
+  description: catalogMatch?.description.en ?? poem.epigraph ?? 'Bilingual poem by Fotios Pastrakis.',
+  inLanguage: catalogMatch?.hasEnglishTranslation === false ? ['el'] : ['el', 'en'],
+  keywords: catalogMatch?.tags?.join(', ') || undefined,
   datePublished: poem.date,
   dateModified: poem.modified ?? poem.date,
   author: {
     '@type': 'Person',
-    name: poem.authorName ?? '502 Editorial',
+    name: 'Fotios Pastrakis',
+    alternateName: 'Φώτιος Παστράκης',
   },
 };
 ---
@@ -61,7 +66,8 @@ const poemJsonLd = {
 <BaseLayout
   title={catalogMatch?.title.en ?? poem.title}
   titleEl={catalogMatch?.title.el ?? poem.title}
-  description={poem.epigraph ?? `A poem from 502.`}
+  description={catalogMatch?.description.en ?? poem.epigraph ?? 'Bilingual poem by Fotios Pastrakis.'}
+  keywords={catalogMatch?.tags ?? []}
   ogType="article"
   ogImage={poem.featuredImageUrl}
   jsonLd={poemJsonLd}

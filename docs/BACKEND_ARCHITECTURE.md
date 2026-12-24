@@ -59,7 +59,7 @@ Designed for zero-cost production operation on Netlify Free Tier with defense-in
 ## 4. Headless WordPress Studio & Seed Fallback (`src/lib/wp/` & `wordpress/`)
 
 - **Live Mode:** When `WP_GRAPHQL_ENDPOINT` is reachable, `src/lib/wp/client.ts` queries `WPGraphQL`, validates payloads with `zod`, and mirrors remote media assets locally into `public/_wp-media/` with SHA-256 content hashing.
-- **Offline Seed Studio Mode:** When WordPress is offline, the client seamlessly falls back to the curated local dataset (`src/data/catalog.ts`, `src/data/poems.ts`, `src/data/about.ts`), ensuring deterministic builds and zero broken routes.
+- **Offline Seed Studio & Google Drive MDX Pipeline:** When WordPress is offline, the client seamlessly falls back to the local dataset hydrated from `src/content/{about,poems,publications}/*.mdx` (`src/content.config.ts`, `src/data/catalog.ts`, `src/data/about-double-diamond.ts`). Content is pulled deterministically from the Google Drive document `"Wlon-Content — Ingestion-Ready"` via `scripts/wlon-fetch.mjs` and `scripts/wlon-ingest.mjs` (tracked in `content-manifest.lock.json` with SHA-256 block hashes and immutable published slugs, plus `301` slug redirects in `netlify.toml` and agent automation in `.agent/plugins/wlon-ingestion/`).
 - **Draft Previews (`/preview`):** Verifies `CMS_502_PREVIEW_SECRET` using constant-time comparison before fetching unpublished WordPress revisions.
 - **WordPress Bundle (`wordpress/`):** Includes `cms-502-core` plugin, `cms-502-headless` theme, Docker Compose stack, WP-CLI configuration scripts, and backup/restore tooling.
 
@@ -78,6 +78,7 @@ Designed for zero-cost production operation on Netlify Free Tier with defense-in
 | `CONTACT_RECIPIENT_EMAIL` | Server (Netlify) | Production | Locked destination inbox (`fotispastrakis@gmail.com`) |
 | `WP_GRAPHQL_ENDPOINT` | Build / SSR | Optional | Live headless WordPress GraphQL endpoint (falls back to Seed Studio if unset) |
 | `CMS_502_PREVIEW_SECRET` | SSR (`/preview`) | Optional | Shared secret for passwordless WordPress draft previews |
+| `WLON_GDOC_ID` | Local CLI (`wlon:fetch` / `wlon:ingest`) | Optional | Google Drive file ID for `"Wlon-Content — Ingestion-Ready"` (auto-resolved via `gdrive readonly search` when omitted) |
 
 
 ---

@@ -107,7 +107,7 @@ Note: the facade button works once the page script has hydrated; a click made be
 `docs/` must contain exactly the seven canonical files and the repo root exactly `README.md`; no active doc may reference a retired documentation filename (the list is kept in `.agent/rules/docs-steward.md`). This is asserted by `scripts/verify-netlify-ready.mjs` (part of `npm run verify`) and by the QA audit script.
 
 ### 4.5 Current automated counts
-`verify-contact-security.mjs`: 10 assertions. `npm run verify`: 89 HTML pages, 28 smoke routes, Pagefind index. QA audit: 18 checks, 214 matching i18n keys per language, 75 search items, 10 JSON-LD blocks, 86 sitemap URLs.
+`verify-contact-security.mjs`: 11 assertions. `npm run verify`: 89 HTML pages, 28 smoke routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 214 matching i18n keys per language, 75 search items, 13 JSON-LD blocks, 9 RSS items, 86 sitemap URLs. WLON Google Drive ingestion (`npm run wlon:fetch` / `npm run wlon:ingest`): 11 MDX entries audited and hashed in `content-manifest.lock.json` (10 `published`, 1 `unpublished` excluded from public routes).
 
 ## 5. WordPress Backend QA
 

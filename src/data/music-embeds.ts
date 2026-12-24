@@ -29,6 +29,6 @@ export const MUSIC_EMBEDS: MusicEmbed[] = [
     collectionUrl: 'https://soundcloud.com/meizonlogos/sets/sounds-of-mine',
     playerSrc:
       'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/soundcloud%253Aplaylists%253A362696717&color=%23080404&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true',
-    height: 300,
+    height: 450,
   },
 ];

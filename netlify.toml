@@ -34,6 +34,16 @@
   to = "/about#contact"
   status = 301
 
+[[redirects]]
+  from = "/publications/gama-to-amvourgo-kai-erotepsou"
+  to = "/publications/gama-to-amvourgo-kai-erotefsou"
+  status = 301
+
+[[redirects]]
+  from = "/posts/gama-to-amvourgo-kai-erotepsou"
+  to = "/posts/gama-to-amvourgo-kai-erotefsou"
+  status = 301
+
 # Immutable edge caching for content-hashed Astro bundles and SHA-256 mirrored WordPress media
 [[headers]]
   for = "/_astro/*"

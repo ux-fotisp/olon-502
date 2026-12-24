@@ -17,6 +17,7 @@ interface Props {
   title?: string;
   titleEl?: string;
   description?: string;
+  keywords?: string[];
   ogType?: 'website' | 'article';
   ogImage?: string | null;
   noindex?: boolean;
@@ -30,6 +31,7 @@ const {
   title,
   titleEl,
   description = site.siteTagline,
+  keywords = [],
   ogType = 'website',
   ogImage = null,
   noindex = false,
@@ -59,13 +61,23 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
 
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Fotios Pastrakis (Φώτιος Παστράκης)" />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
+    <meta property="og:site_name" content={`ΩΛΟΝ ${site.siteTitle}`} />
+    <meta property="og:locale" content="el_GR" />
+    <meta property="og:locale:alternate" content="en_US" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
