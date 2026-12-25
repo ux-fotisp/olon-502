@@ -5,7 +5,7 @@
     "el": "Φώτιος Παστράκης",
     "en": "Fotios Pastrakis"
   },
-  "lastSyncedAt": "2026-12-24T21:53:41.029Z",
+  "lastSyncedAt": "2026-12-25T06:32:57.465Z",
   "entries": {
     "about": {
       "type": "about",
@@ -116,6 +116,16 @@
       "sha256": "17568e8758b64d0bae4d15b1778f2cdace3abf8c2d7c8f2470765587abc46ec0",
       "immutableSlug": false,
       "updatedAt": "2026-12-24T21:53:41.029Z"
+    },
+    "ekdidomenos": {
+      "type": "poem",
+      "status": "published",
+      "year": 2026,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/poems/ekdidomenos.mdx",
+      "sha256": "065e42818f3fcd095ae00bc141fe09aa645f27dee118f6648a0fe3f924a77b0b",
+      "immutableSlug": true,
+      "updatedAt": "2026-12-25T06:32:57.465Z"
     }
   }
 }

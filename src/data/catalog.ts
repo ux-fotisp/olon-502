@@ -237,12 +237,13 @@ function convertPublicationProseToHtml(markdown: string): string {
 
 const POEM_ORDER: Record<string, number> = {
   'eterofotoi-ilioi': 0,
-  kirozini: 1,
-  'neo-kostoumi': 2,
-  'ta-prepei-mou-ta-den-sou': 3,
-  skylopnichtes: 4,
-  'thilia-agapis': 5,
-  'proi-on': 6,
+  ekdidomenos: 1,
+  kirozini: 2,
+  'neo-kostoumi': 3,
+  'ta-prepei-mou-ta-den-sou': 4,
+  skylopnichtes: 5,
+  'thilia-agapis': 6,
+  'proi-on': 7,
 };
 
 const POEM_ENRICHMENT: Record<
