@@ -50,6 +50,9 @@ console.log('\n==> [2/4] Auditing Built Static Output (`dist/`) & Pagefind Index
 const requiredDistFiles = [
   'dist/index.html',
   'dist/about/index.html',
+  'dist/rooms/olon/index.html',
+  'dist/rooms/origin-philosophy/index.html',
+  'dist/rooms/about-me/index.html',
   'dist/posts/index.html',
   'dist/poems/index.html',
   'dist/publications/index.html',

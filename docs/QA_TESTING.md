@@ -12,7 +12,7 @@ Run all three verification layers before any production release or push:
 # 1. Hardened Contact Form Security Suite (10 attack & delivery vectors)
 node ./scripts/verify-contact-security.mjs
 
-# 2. Full Production Build + Netlify Pre-Flight + 28-Route Live HTTP Smoke Test
+# 2. Full Production Build + Netlify Pre-Flight + 31-Route Live HTTP Smoke Test
 npm run verify
 
 # 3. Local Production Preview Server (emulates dist/, Pagefind, CSRF/Contact & 500px proxy)
@@ -38,12 +38,12 @@ Executes 10 live handler assertions against `csrf.mts` and `contact.mts`:
 - Valid verified submission → `200` with bilingual `EN` & `EL` confirmation.
 
 ### 2.2 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
-1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles all `89` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
-2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages, `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
-3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **28 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, `/pagefind/pagefind.js`, plus `/non-existent-route-502` returning `404`).
+1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles all `93` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
+2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages (including `/rooms/olon`, `/rooms/origin-philosophy`, `/rooms/about-me`), `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
+3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **31 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/rooms/olon`, `/rooms/origin-philosophy`, `/rooms/about-me`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, `/pagefind/pagefind.js`, plus `/non-existent-route-502` returning `404`).
 
 ### 2.3 Content, i18n, Asset Budget & Integrity Audit
-Verified across all `89` built HTML files in `dist/`:
+Verified across all `93` built HTML files in `dist/`:
 - **i18n Parity:** Full 1:1 key parity verified between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `data-i18n*` attributes resolve in both locales.
 - **Search Index & Taxonomy Hygiene:** `dist/api/search-index.json` indexes all domain items (`POEM`, `PUBLICATION`, `MUSIC_WORK`, `PHOTOGRAPHY_WORK`, `OTHER_CRAFT`, `ABOUT`) with 100% resolvable URIs; zero `ISBN`, `σελ.`/`pp`, or `Δοκίμιο`/`Essay` markers emitted on publications/posts.
 - **Link & Asset Hygiene:** `0` broken internal links, images, CSS, or JS references; `0` secrets in `dist/_astro/`; valid JSON-LD structured data blocks, RSS `<item>` entries, and sitemap URLs.
@@ -107,7 +107,7 @@ Note: the facade button works once the page script has hydrated; a click made be
 `docs/` must contain exactly the seven canonical files and the repo root exactly `README.md`; no active doc may reference a retired documentation filename (the list is kept in `.agent/rules/docs-steward.md`). This is asserted by `scripts/verify-netlify-ready.mjs` (part of `npm run verify`) and by the QA audit script.
 
 ### 4.5 Current automated counts
-`verify-contact-security.mjs`: 11 assertions. `npm run verify`: 90 HTML pages, 28 smoke routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 214 matching i18n keys per language, 76 search items, 14 JSON-LD blocks, 10 RSS items, 87 sitemap URLs. WLON Google Drive 4-phase pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`, `npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in `content-manifest.lock.json` (11 `published` including `ekdidomenos`, 1 `unpublished` excluded from public routes).
+`verify-contact-security.mjs`: 11 assertions. `npm run verify`: 93 HTML pages, 31 smoke routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 219 matching i18n keys per language (174 distinct keys across 43 `.astro` files), 79 search items, 17 JSON-LD blocks, 10 RSS items, 90 sitemap URLs. WLON Google Drive 4-phase pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`, `npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in `content-manifest.lock.json` (11 `published` including `ekdidomenos`, 1 `unpublished` excluded from public routes).
 
 ## 5. WordPress Backend QA
 
