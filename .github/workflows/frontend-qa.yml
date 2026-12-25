@@ -1,0 +1,55 @@
+name: Frontend QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Frontend QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify contact form security
+        run: node ./scripts/verify-contact-security.mjs
+
+      - name: Verify content intake safeguards
+        run: npm run test:wlon
+
+      - name: Test failed CI triage summary
+        run: npm run test:triage
+
+      - name: Build, Netlify pre-flight, and local smoke test
+        run: npm run verify
+
+      - name: Audit built content, i18n, links, and assets
+        run: node ./scripts/run-qa-audit.mjs

@@ -6,25 +6,46 @@ This document records the automated test suites, static audits, live browser E2E
 
 ## 1. Automated Verification Commands
 
-Run all three verification layers before any production release or push:
+The GitHub Actions workflow `.github/workflows/frontend-qa.yml` runs the automated
+checks below for pull requests targeting `main` and pushes to `main`. To reproduce
+the same automated checks locally, run:
 
 ```powershell
-# 1. Hardened Contact Form Security Suite (10 attack & delivery vectors)
+# 1. Hardened Contact Form Security Suite
 node ./scripts/verify-contact-security.mjs
 
-# 2. Full Production Build + Netlify Pre-Flight + 31-Route Live HTTP Smoke Test
+# 2. Google Drive ingestion privacy and publication-boundary tests
+npm run test:wlon
+
+# 3. Failed-CI triage summary tests
+npm run test:triage
+
+# 4. Full Production Build + Netlify Pre-Flight + 31-Route Live HTTP Smoke Test
 npm run verify
 
-# 3. Local Production Preview Server (emulates dist/, Pagefind, CSRF/Contact & 500px proxy)
+# 5. Content, i18n, links, asset budgets, and documentation audit (after the build)
+node ./scripts/run-qa-audit.mjs
+```
+
+For manual browser checks against the production preview:
+
+```powershell
 node ./scripts/preview-dist.mjs --port 4323
 ```
+
+The workflow uses Node.js 22, read-only repository contents permission, and no
+deployment credentials or production secrets. Superseded runs for the same PR
+or branch are cancelled. The browser matrix in section 3 remains manual; this
+workflow does not claim visual, viewport, or interaction coverage. A live hosted
+QA run and a failure-comment test still need to confirm repository Actions
+settings after these workflows are merged.
 
 ---
 
 ## 2. Test Suites & Coverage Matrix
 
 ### 2.1 Contact Form Security Suite (`scripts/verify-contact-security.mjs`)
-Executes 10 live handler assertions against `csrf.mts` and `contact.mts`:
+Executes 11 handler assertions against `csrf.mts` and `contact.mts`:
 - `GET /.netlify/functions/csrf` returns `200` with `HttpOnly; Secure; SameSite=Strict` cookie.
 - Missing CSRF cookie/header → `403`.
 - Tampered/mismatched CSRF token → `403`.
@@ -37,12 +58,31 @@ Executes 10 live handler assertions against `csrf.mts` and `contact.mts`:
 - 4th rapid submission from same IP → `429 Too Many Requests` with `Retry-After: 900`.
 - Valid verified submission → `200` with bilingual `EN` & `EL` confirmation.
 
-### 2.2 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
+### 2.2 Google Drive Ingestion Privacy Tests (`npm run test:wlon`)
+Executes importer and Phase 0 scope tests to ensure `unpublished` entries are
+never emitted to repository MDX or the content manifest (including when
+`--all` is supplied), published entries still import, published statuses cannot
+be silently removed, and unrelated GitHub workflows are not treated as WLON
+conflicts by path alone.
+
+### 2.3 Failed-CI Triage Summary (`npm run test:triage`)
+The separate `.github/workflows/frontend-qa-triage.yml` listens only for failed
+`Frontend QA` pull-request runs. It finds the single open PR matching the run's
+exact head commit and default branch, then posts or updates one run-ID-marked
+comment with failed job/step names, known local reproduction commands, and a
+link to the full logs. It checks the most recent 100 PR comments for an existing
+marker. This bounded lookup and same-run concurrency reduce duplicates but do
+not provide an atomic upsert; an overlapping delivery or older comment outside
+the lookup window may still create a duplicate. It does not post log excerpts,
+infer root cause, rerun checks, edit code, or comment on push runs. The first
+hosted failure remains to be verified after merge.
+
+### 2.4 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
 1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles all `93` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
 2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages (including `/rooms/olon`, `/rooms/origin-philosophy`, `/rooms/about-me`), `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
 3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **31 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/rooms/olon`, `/rooms/origin-philosophy`, `/rooms/about-me`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, `/pagefind/pagefind.js`, plus `/non-existent-route-502` returning `404`).
 
-### 2.3 Content, i18n, Asset Budget & Integrity Audit
+### 2.5 Content, i18n, Asset Budget & Integrity Audit
 Verified across all `93` built HTML files in `dist/`:
 - **i18n Parity:** Full 1:1 key parity verified between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `data-i18n*` attributes resolve in both locales.
 - **Search Index & Taxonomy Hygiene:** `dist/api/search-index.json` indexes all domain items (`POEM`, `PUBLICATION`, `MUSIC_WORK`, `PHOTOGRAPHY_WORK`, `OTHER_CRAFT`, `ABOUT`) with 100% resolvable URIs; zero `ISBN`, `σελ.`/`pp`, or `Δοκίμιο`/`Essay` markers emitted on publications/posts.
@@ -104,10 +144,25 @@ Checked in Light and Dark at `1440×900` and `390×844` (see [DESIGN_SYSTEM.md](
 Note: the facade button works once the page script has hydrated; a click made before that does nothing.
 
 ### 4.4 Documentation canon
-`docs/` must contain exactly the seven canonical files and the repo root exactly `README.md`; no active doc may reference a retired documentation filename (the list is kept in `.agent/rules/docs-steward.md`). This is asserted by `scripts/verify-netlify-ready.mjs` (part of `npm run verify`) and by the QA audit script.
+`docs/` must contain exactly the seven canonical files. The repository root
+allows `README.md` for the public overview and `AGENTS.md` for always-on coding
+agent instructions; the latter is not part of the public documentation canon.
+No active document may reference a retired documentation filename (the list is
+kept in `.agent/rules/docs-steward.md`). The canonical-file checks run in
+`scripts/verify-netlify-ready.mjs` and `scripts/run-qa-audit.mjs`.
 
 ### 4.5 Current automated counts
-`verify-contact-security.mjs`: 11 assertions. `npm run verify`: 93 HTML pages, 31 smoke routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 219 matching i18n keys per language (174 distinct keys across 43 `.astro` files), 79 search items, 17 JSON-LD blocks, 10 RSS items, 90 sitemap URLs. WLON Google Drive 4-phase pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`, `npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in `content-manifest.lock.json` (11 `published` including `ekdidomenos`, 1 `unpublished` excluded from public routes).
+`verify-contact-security.mjs`: 11 assertions. `npm run test:wlon`: 7 content
+intake safety tests. `npm run test:triage`: 9 failed-run selection/comment
+tests. `npm run verify`: 93 HTML pages, 31 smoke routes, Pagefind index. QA
+audit (`scripts/run-qa-audit.mjs`): 21 checks, 219 matching i18n keys per
+language (174 distinct keys across 43 `.astro` files), 79 search items, 17
+JSON-LD blocks, 10 RSS items, 90 sitemap URLs. WLON Google Drive 4-phase
+pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`,
+`npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in
+`content-manifest.lock.json` (11 published including `ekdidomenos`, 1 legacy
+unpublished entry still tracked in Git). New unpublished entries remain in the
+Drive source and are not written into the public repository by the importer.
 
 ## 5. WordPress Backend QA
 
