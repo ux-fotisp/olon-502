@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createCsrfHandler } from '../netlify/functions/csrf.mts';
 import { createContactHandler } from '../netlify/functions/contact.mts';
 
+process.exit(1); // temporary failure to verify frontend-qa-triage
+
 let currentTime = 1_780_000_000_000;
 const MEMORY_STORE = new Map();
 const SENT_EMAILS = [];
