@@ -45,6 +45,9 @@ jobs:
       - name: Verify content intake safeguards
         run: npm run test:wlon
 
+      - name: Test failed CI triage summary
+        run: npm run test:triage
+
       - name: Build, Netlify pre-flight, and local smoke test
         run: npm run verify
 

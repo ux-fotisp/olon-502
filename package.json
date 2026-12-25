@@ -18,6 +18,7 @@
     "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
     "test:wlon": "node --test ./scripts/wlon-ingest.test.mjs ./scripts/wlon-phases.test.mjs",
+    "test:triage": "node --test ./scripts/triage-frontend-qa.test.mjs",
     "wlon:p0": "node ./scripts/wlon-phases.mjs p0",
     "wlon:p1": "node ./scripts/wlon-phases.mjs p1",
     "netlify:dev": "npx --yes netlify-cli dev",

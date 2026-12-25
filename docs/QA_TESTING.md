@@ -17,10 +17,13 @@ node ./scripts/verify-contact-security.mjs
 # 2. Google Drive ingestion privacy and publication-boundary tests
 npm run test:wlon
 
-# 3. Production Build + Netlify Pre-Flight + 28-Route Live HTTP Smoke Test
+# 3. Failed-CI triage summary tests
+npm run test:triage
+
+# 4. Production Build + Netlify Pre-Flight + 28-Route Live HTTP Smoke Test
 npm run verify
 
-# 4. Content, i18n, links, asset budgets, and documentation audit (after the build)
+# 5. Content, i18n, links, asset budgets, and documentation audit (after the build)
 node ./scripts/run-qa-audit.mjs
 ```
 
@@ -34,8 +37,8 @@ The workflow uses Node.js 22, read-only repository contents permission, and no
 deployment credentials or production secrets. Superseded runs for the same PR
 or branch are cancelled. The browser matrix in section 3 remains manual; this
 workflow does not claim visual, viewport, or interaction coverage. A live hosted
-workflow run still needs to confirm repository Actions settings after this
-workflow is pushed.
+QA run and a failure-comment test still need to confirm repository Actions
+settings after these workflows are merged.
 
 ---
 
@@ -62,12 +65,21 @@ never emitted to repository MDX or the content manifest (including when
 be silently removed, and unrelated GitHub workflows are not treated as WLON
 conflicts by path alone.
 
-### 2.3 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
+### 2.3 Failed-CI Triage Summary (`npm run test:triage`)
+The separate `.github/workflows/frontend-qa-triage.yml` listens only for failed
+`Frontend QA` pull-request runs. It finds the single open PR matching the run's
+exact head commit and default branch, then posts or updates one run-ID-marked
+comment with failed job/step names, known local reproduction commands, and a
+link to the full logs. It does not post log excerpts, infer root cause, rerun
+checks, edit code, or comment on push runs. The first hosted failure remains to
+be verified after merge.
+
+### 2.4 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
 1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles `90` static HTML pages, the `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
 2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages, `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
 3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **28 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, `/pagefind/pagefind.js`, plus `/non-existent-route-502` returning `404`).
 
-### 2.4 Content, i18n, Asset Budget & Integrity Audit
+### 2.5 Content, i18n, Asset Budget & Integrity Audit
 Verified across all `90` built HTML files in `dist/`:
 - **i18n Parity:** Full 1:1 key parity verified between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `data-i18n*` attributes resolve in both locales.
 - **Search Index & Taxonomy Hygiene:** `dist/api/search-index.json` indexes all domain items (`POEM`, `PUBLICATION`, `MUSIC_WORK`, `PHOTOGRAPHY_WORK`, `OTHER_CRAFT`, `ABOUT`) with 100% resolvable URIs; zero `ISBN`, `σελ.`/`pp`, or `Δοκίμιο`/`Essay` markers emitted on publications/posts.
@@ -133,7 +145,8 @@ Note: the facade button works once the page script has hydrated; a click made be
 
 ### 4.5 Current automated counts
 `verify-contact-security.mjs`: 11 assertions. `npm run test:wlon`: 7 content
-intake safety tests. `npm run verify`: 90 HTML pages, 28 smoke
+intake safety tests. `npm run test:triage`: 8 failed-run selection/comment
+tests. `npm run verify`: 90 HTML pages, 28 smoke
 routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 214
 matching i18n keys per language, 76 search items, 14 JSON-LD blocks, 10 RSS
 items, 87 sitemap URLs. WLON Google Drive 4-phase pipeline
