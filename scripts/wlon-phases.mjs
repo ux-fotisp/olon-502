@@ -22,6 +22,7 @@ import {
   SLUG_REGEX,
   SOURCE_DOC_TITLE,
   stripExcludedRegions,
+  unwrapGoogleRedirectUrls,
 } from './wlon-lib.mjs';
 
 const repoRoot = process.cwd();
@@ -858,8 +859,10 @@ function runP3BuildHtml(args) {
   const replacementHtml = renderNormalTextBlockHtml(p2.corrected_entry_block);
   let updated = html.slice(0, replaceStart) + replacementHtml + html.slice(closeBodyIdx);
 
-  // Google Docs table import compatibility fix for [draft_content] table
-  updated = updated.replace('<thead>', '<tbody>').replace('<tbody></tbody></tr>', '</tr>');
+  // Google Docs table import compatibility fix for [draft_content] table & strip any Google redirect URLs
+  updated = unwrapGoogleRedirectUrls(updated)
+    .replace('<thead>', '<tbody>')
+    .replace('<tbody></tbody></tr>', '</tr>');
 
   fs.writeFileSync(path.resolve(outHtmlPath), updated, 'utf8');
   console.log(`Built patched HTML: ${outHtmlPath} (${updated.length} bytes, removeOrphanedStub=${removeOrphanedStub})`);

@@ -21,6 +21,7 @@ description: >-
    - Remove forbidden `[author_el]` / `[author_en]` tags.
    - Close unclosed tags and wrap any bare/untagged translation text in `[poem_en]...[/poem_en]`, `[publication_en]...[/publication_en]`, or `[about_me_en]...[/about_me_en]`.
    - Strip Heading/bold formatting from structural `[tags]` and strip inline links from titles.
+   - Always link directly to the destination website — never allow `google.com/url?q=` redirect wrappers.
    - Move copy-paste artifacts or editorial notes into `[editorial_note]...[/editorial_note]` outside body tags.
 3. **Resolve Slug & Required Metadata:**
    - If `[slug]` is missing or collides with `existing_slugs`, propose a unique lowercase ASCII kebab-case slug derived from the primary title and flag it under `needs_confirmation[]`.

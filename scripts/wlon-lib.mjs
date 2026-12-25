@@ -141,9 +141,22 @@ export function sha256Hex(content) {
   return crypto.createHash('sha256').update(content, 'utf8').digest('hex');
 }
 
+export function unwrapGoogleRedirectUrls(input) {
+  return input.replace(
+    /https?:\/\/(?:www\.)?google\.com\/url\?(?:[^"'\s)]*?&)?q=([^"'\s&)]+)(?:&[^"'\s)]*)?/gi,
+    (_match, encodedTarget) => {
+      try {
+        return decodeURIComponent(encodedTarget);
+      } catch {
+        return encodedTarget;
+      }
+    },
+  );
+}
+
 export function extractEntryBlocks(txtRaw, mdRaw = '') {
-  const cleanTxt = stripExcludedRegions(txtRaw);
-  const cleanMd = mdRaw ? stripExcludedRegions(mdRaw) : '';
+  const cleanTxt = stripExcludedRegions(unwrapGoogleRedirectUrls(txtRaw));
+  const cleanMd = mdRaw ? stripExcludedRegions(unwrapGoogleRedirectUrls(mdRaw)) : '';
 
   const txtRegex = /\[entry\]([\s\S]*?)\[\/entry\]/g;
   const mdRegex = /\\?\[entry\\?\]([\s\S]*?)\\?\[\/entry\\?\]/g;
@@ -179,7 +192,7 @@ export function extractEntryBlocks(txtRaw, mdRaw = '') {
 }
 
 function unescapeGoogleMarkdown(md) {
-  return md
+  return unwrapGoogleRedirectUrls(md)
     .replace(/[ \t]+$/gm, '')
     .replace(/\\([[\]_*|!#-])/g, '$1')
     .replace(/https\\:\/\//g, 'https://')
