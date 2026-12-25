@@ -96,7 +96,7 @@ const themeEntry = path.join(root, 'wordpress', 'themes', 'cms-502-headless', 's
 assertCheck(existsSync(pluginEntry), 'wordpress/plugins/cms-502-core source ready');
 assertCheck(existsSync(themeEntry), 'wordpress/themes/cms-502-headless source ready');
 
-console.log('\n==> [Docs] Documentation canon (README + 7 docs files)...');
+console.log('\n==> [Docs] Documentation canon (README + AGENTS.md + 7 docs files)...');
 const canonDocs = ['BACKEND_ARCHITECTURE.md','CONTACT_FORM_SETUP.md','DESIGN_SYSTEM.md','FRONTEND_ARCHITECTURE.md','PROJECT_ROADMAP.md','QA_TESTING.md','SECURITY_GDPR.md'];
 const docsPath = path.join(root, 'docs');
 const docsNow = existsSync(docsPath) ? readdirSync(docsPath).filter((n) => n.toLowerCase().endsWith('.md')).sort() : [];
@@ -107,7 +107,7 @@ assertCheck(
 );
 const retiredNames = ['DESIGN_SYSTEM_AND_FRONTEND.md','GDPR_AND_DAVE_R_FRONTEND.md','OPERATIONS_AND_SECURITY.md','FIGMA_PROJECT_SYNC.md'];
 const staleDocRefs = [];
-for (const f of ['README.md', ...canonDocs.map((n) => 'docs/' + n)]) {
+for (const f of ['README.md', 'AGENTS.md', ...canonDocs.map((n) => 'docs/' + n)]) {
   const fp = path.join(root, f);
   if (!existsSync(fp)) continue;
   const text = readFileSync(fp, 'utf8');

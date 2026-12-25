@@ -144,11 +144,16 @@ Checked in Light and Dark at `1440×900` and `390×844` (see [DESIGN_SYSTEM.md](
 Note: the facade button works once the page script has hydrated; a click made before that does nothing.
 
 ### 4.4 Documentation canon
-`docs/` must contain exactly the seven canonical files and the repo root exactly `README.md`; no active doc may reference a retired documentation filename (the list is kept in `.agent/rules/docs-steward.md`). This is asserted by `scripts/verify-netlify-ready.mjs` (part of `npm run verify`) and by the QA audit script.
+`docs/` must contain exactly the seven canonical files. The repository root
+allows `README.md` for the public overview and `AGENTS.md` for always-on coding
+agent instructions; the latter is not part of the public documentation canon.
+No active document may reference a retired documentation filename (the list is
+kept in `.agent/rules/docs-steward.md`). The canonical-file checks run in
+`scripts/verify-netlify-ready.mjs` and `scripts/run-qa-audit.mjs`.
 
 ### 4.5 Current automated counts
 `verify-contact-security.mjs`: 11 assertions. `npm run test:wlon`: 7 content
-intake safety tests. `npm run test:triage`: 8 failed-run selection/comment
+intake safety tests. `npm run test:triage`: 9 failed-run selection/comment
 tests. `npm run verify`: 90 HTML pages, 28 smoke
 routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 214
 matching i18n keys per language, 76 search items, 14 JSON-LD blocks, 10 RSS

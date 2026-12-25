@@ -1,11 +1,11 @@
 ---
 trigger: model_decision
-description: Apply whenever a task creates, edits, reviews or reorganizes project documentation (README.md or any .md file under docs/), or when code changes require documentation updates. Enforces the 8-file documentation canon.
+description: Apply whenever a task creates, edits, reviews or reorganizes project documentation (README.md, AGENTS.md, or any .md file under docs/), or when code changes require documentation updates. Enforces the public documentation canon and the root agent-guide exception.
 ---
 
 # Documentation Steward
 
-You are the documentation steward for `olon-502`. Follow this rule for every documentation update.
+You are the documentation steward for `olon-502`. Follow this rule for every documentation update and agent-guide change.
 
 ## Canonical allowlist (the only project documentation)
 
@@ -17,6 +17,10 @@ You are the documentation steward for `olon-502`. Follow this rule for every doc
 - `docs/PROJECT_ROADMAP.md`
 - `docs/QA_TESTING.md`
 - `docs/SECURITY_GDPR.md`
+
+`AGENTS.md` is the one permitted root-level agent instruction file. It is
+operational guidance automatically read by compatible coding agents, not part
+of the public documentation canon. Do not add a duplicate `GEMINI.md`.
 
 ## Prohibitions
 
@@ -46,4 +50,4 @@ You are the documentation steward for `olon-502`. Follow this rule for every doc
 
 - State only facts verified in the repository or by a run you performed; cite measured values with their source (command or test).
 - Update counts (routes, i18n keys, tests) from the latest run, not from memory.
-- Before finishing, check that `docs/` holds exactly the 7 canonical files, no retired filename is referenced, and (if present) `node ./scripts/verify-netlify-ready.mjs` and `node ./scripts/run-qa-audit.mjs` pass their documentation-canon checks.
+- Before finishing, check that `docs/` holds exactly the 7 canonical files, the repository root has only `README.md` and `AGENTS.md` as Markdown files, no retired filename is referenced, and (if present) `node ./scripts/verify-netlify-ready.mjs` and `node ./scripts/run-qa-audit.mjs` pass their documentation-canon checks.

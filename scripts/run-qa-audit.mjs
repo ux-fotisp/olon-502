@@ -273,7 +273,7 @@ check(
 
 
 console.log('\n======================================================');
-console.log('PHASE 3: DOCUMENTATION CANON (README + 7 docs files)');
+console.log('PHASE 3: DOCUMENTATION CANON (README + AGENTS.md + 7 docs files)');
 console.log('======================================================');
 
 const CANON_DOCS = [
@@ -305,9 +305,13 @@ check(
 );
 
 const rootMd = readdirSync(root).filter((n) => n.toLowerCase().endsWith('.md')).sort();
-check(JSON.stringify(rootMd) === JSON.stringify(['README.md']), 'Repository root contains only README.md as markdown', rootMd.join(', '));
+check(
+  JSON.stringify(rootMd) === JSON.stringify(['AGENTS.md', 'README.md']),
+  'Repository root contains only README.md and AGENTS.md as markdown',
+  rootMd.join(', '),
+);
 
-const activeDocs = [path.join(root, 'README.md'), ...CANON_DOCS.map((n) => path.join(docsDir, n))].filter((p) => existsSync(p));
+const activeDocs = [path.join(root, 'README.md'), path.join(root, 'AGENTS.md'), ...CANON_DOCS.map((n) => path.join(docsDir, n))].filter((p) => existsSync(p));
 const staleRefs = [];
 for (const file of activeDocs) {
   const text = readFileSync(file, 'utf8');
