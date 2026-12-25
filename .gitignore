@@ -21,3 +21,6 @@ wordpress/backups/
 # OS / Editor files
 .DS_Store
 Thumbs.db
+
+# WLON 4-phase ingestion handoff state (ephemeral JSON artifacts)
+.agent/state/

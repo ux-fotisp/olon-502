@@ -17,6 +17,8 @@
     "verify": "npm run build && npm run verify:netlify && npm run verify:local",
     "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
+    "wlon:p0": "node ./scripts/wlon-phases.mjs p0",
+    "wlon:p1": "node ./scripts/wlon-phases.mjs p1",
     "netlify:dev": "npx --yes netlify-cli dev",
     "netlify:transfer": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/deploy-netlify.ps1",
     "astro": "astro",
