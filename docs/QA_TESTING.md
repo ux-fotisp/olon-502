@@ -6,25 +6,43 @@ This document records the automated test suites, static audits, live browser E2E
 
 ## 1. Automated Verification Commands
 
-Run all three verification layers before any production release or push:
+The GitHub Actions workflow `.github/workflows/frontend-qa.yml` runs the automated
+checks below for pull requests targeting `main` and pushes to `main`. To reproduce
+the same automated checks locally, run:
 
 ```powershell
-# 1. Hardened Contact Form Security Suite (10 attack & delivery vectors)
+# 1. Hardened Contact Form Security Suite
 node ./scripts/verify-contact-security.mjs
 
-# 2. Full Production Build + Netlify Pre-Flight + 28-Route Live HTTP Smoke Test
+# 2. Google Drive ingestion privacy and publication-boundary tests
+npm run test:wlon
+
+# 3. Production Build + Netlify Pre-Flight + 28-Route Live HTTP Smoke Test
 npm run verify
 
-# 3. Local Production Preview Server (emulates dist/, Pagefind, CSRF/Contact & 500px proxy)
+# 4. Content, i18n, links, asset budgets, and documentation audit (after the build)
+node ./scripts/run-qa-audit.mjs
+```
+
+For manual browser checks against the production preview:
+
+```powershell
 node ./scripts/preview-dist.mjs --port 4323
 ```
+
+The workflow uses Node.js 22, read-only repository contents permission, and no
+deployment credentials or production secrets. Superseded runs for the same PR
+or branch are cancelled. The browser matrix in section 3 remains manual; this
+workflow does not claim visual, viewport, or interaction coverage. A live hosted
+workflow run still needs to confirm repository Actions settings after this
+workflow is pushed.
 
 ---
 
 ## 2. Test Suites & Coverage Matrix
 
 ### 2.1 Contact Form Security Suite (`scripts/verify-contact-security.mjs`)
-Executes 10 live handler assertions against `csrf.mts` and `contact.mts`:
+Executes 11 handler assertions against `csrf.mts` and `contact.mts`:
 - `GET /.netlify/functions/csrf` returns `200` with `HttpOnly; Secure; SameSite=Strict` cookie.
 - Missing CSRF cookie/header → `403`.
 - Tampered/mismatched CSRF token → `403`.
@@ -37,13 +55,20 @@ Executes 10 live handler assertions against `csrf.mts` and `contact.mts`:
 - 4th rapid submission from same IP → `429 Too Many Requests` with `Retry-After: 900`.
 - Valid verified submission → `200` with bilingual `EN` & `EL` confirmation.
 
-### 2.2 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
-1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles all `89` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
+### 2.2 Google Drive Ingestion Privacy Tests (`npm run test:wlon`)
+Executes importer and Phase 0 scope tests to ensure `unpublished` entries are
+never emitted to repository MDX or the content manifest (including when
+`--all` is supplied), published entries still import, published statuses cannot
+be silently removed, and unrelated GitHub workflows are not treated as WLON
+conflicts by path alone.
+
+### 2.3 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
+1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles `90` static HTML pages, the `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
 2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages, `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
 3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **28 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, `/pagefind/pagefind.js`, plus `/non-existent-route-502` returning `404`).
 
-### 2.3 Content, i18n, Asset Budget & Integrity Audit
-Verified across all `89` built HTML files in `dist/`:
+### 2.4 Content, i18n, Asset Budget & Integrity Audit
+Verified across all `90` built HTML files in `dist/`:
 - **i18n Parity:** Full 1:1 key parity verified between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `data-i18n*` attributes resolve in both locales.
 - **Search Index & Taxonomy Hygiene:** `dist/api/search-index.json` indexes all domain items (`POEM`, `PUBLICATION`, `MUSIC_WORK`, `PHOTOGRAPHY_WORK`, `OTHER_CRAFT`, `ABOUT`) with 100% resolvable URIs; zero `ISBN`, `σελ.`/`pp`, or `Δοκίμιο`/`Essay` markers emitted on publications/posts.
 - **Link & Asset Hygiene:** `0` broken internal links, images, CSS, or JS references; `0` secrets in `dist/_astro/`; valid JSON-LD structured data blocks, RSS `<item>` entries, and sitemap URLs.
@@ -107,7 +132,16 @@ Note: the facade button works once the page script has hydrated; a click made be
 `docs/` must contain exactly the seven canonical files and the repo root exactly `README.md`; no active doc may reference a retired documentation filename (the list is kept in `.agent/rules/docs-steward.md`). This is asserted by `scripts/verify-netlify-ready.mjs` (part of `npm run verify`) and by the QA audit script.
 
 ### 4.5 Current automated counts
-`verify-contact-security.mjs`: 11 assertions. `npm run verify`: 90 HTML pages, 28 smoke routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 214 matching i18n keys per language, 76 search items, 14 JSON-LD blocks, 10 RSS items, 87 sitemap URLs. WLON Google Drive 4-phase pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`, `npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in `content-manifest.lock.json` (11 `published` including `ekdidomenos`, 1 `unpublished` excluded from public routes).
+`verify-contact-security.mjs`: 11 assertions. `npm run test:wlon`: 7 content
+intake safety tests. `npm run verify`: 90 HTML pages, 28 smoke
+routes, Pagefind index. QA audit (`scripts/run-qa-audit.mjs`): 21 checks, 214
+matching i18n keys per language, 76 search items, 14 JSON-LD blocks, 10 RSS
+items, 87 sitemap URLs. WLON Google Drive 4-phase pipeline
+(`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`,
+`npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in
+`content-manifest.lock.json` (11 published including `ekdidomenos`, 1 legacy
+unpublished entry still tracked in Git). New unpublished entries remain in the
+Drive source and are not written into the public repository by the importer.
 
 ## 5. WordPress Backend QA
 

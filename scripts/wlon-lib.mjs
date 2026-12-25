@@ -22,6 +22,12 @@ export const SOURCE_DOC_TITLE = 'Wlon-Content — Ingestion-Ready';
 export const ALLOWED_TYPES = new Set(['about', 'poem', 'publication']);
 export const ALLOWED_STATUSES = new Set(['published', 'unpublished', 'draft_ignore']);
 export const SLUG_REGEX = /^[a-z0-9-]+$/;
+export const WLON_SCOPE_KEYWORD_REGEX =
+  /Wlon-Content|olon-502|\[entry\]|schema_rules|document-auditor|wlon-ingestion|wlon-p[0-3]/i;
+
+export function isWlonScopeSignal(filePath, content = '') {
+  return /(wlon|olon|document-auditor)/i.test(filePath) || WLON_SCOPE_KEYWORD_REGEX.test(content);
+}
 
 export const KNOWN_STRUCTURAL_TAGS = new Set([
   'entry',

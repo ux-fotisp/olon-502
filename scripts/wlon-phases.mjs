@@ -18,11 +18,13 @@ import {
   AUTHOR_EL,
   AUTHOR_EN,
   KNOWN_STRUCTURAL_TAGS,
+  isWlonScopeSignal,
   normalizeNewlines,
   SLUG_REGEX,
   SOURCE_DOC_TITLE,
   stripExcludedRegions,
   unwrapGoogleRedirectUrls,
+  WLON_SCOPE_KEYWORD_REGEX,
 } from './wlon-lib.mjs';
 
 const repoRoot = process.cwd();
@@ -39,11 +41,12 @@ const CANONICAL_REPO_PATHS = new Set([
   'scripts/wlon-lib.mjs',
   'scripts/wlon-fetch.mjs',
   'scripts/wlon-ingest.mjs',
+  'scripts/wlon-ingest.test.mjs',
   'scripts/wlon-phases.mjs',
+  'scripts/wlon-phases.test.mjs',
   'src/lib/wlon-mdx.ts',
 ]);
 
-const KEYWORD_REGEX = /Wlon-Content|olon-502|\[entry\]|schema_rules|document-auditor|wlon-ingestion|wlon-p[0-3]/i;
 const PATH_NAME_REGEX = /(agent|skill|workflow|wlon|olon|ingest|document-auditor)/i;
 
 function readArgValue(args, flag) {
@@ -83,7 +86,7 @@ function walkFilesRecursive(dir, maxDepth = 5, curDepth = 0) {
 function matchKeywordsInFile(filePath) {
   try {
     const text = fs.readFileSync(filePath, 'utf8');
-    const re = new RegExp(KEYWORD_REGEX.source, 'gi');
+    const re = new RegExp(WLON_SCOPE_KEYWORD_REGEX.source, 'gi');
     const found = new Set();
     let m;
     while ((m = re.exec(text)) !== null) {
@@ -399,7 +402,23 @@ function runP0() {
         });
         for (const file of treeOut.split(/\r?\n/).filter(Boolean)) {
           if (CANONICAL_REPO_PATHS.has(file)) continue;
-          if (PATH_NAME_REGEX.test(file) && (file.startsWith('.agent') || file.startsWith('.claude') || file.startsWith('.cursor') || file.startsWith('.github') || /SKILL\.md$|AGENTS\.md$|wlon/i.test(file))) {
+          const isInstructionPath =
+            PATH_NAME_REGEX.test(file) &&
+            (file.startsWith('.agent') ||
+              file.startsWith('.claude') ||
+              file.startsWith('.cursor') ||
+              file.startsWith('.github') ||
+              /SKILL\.md$|AGENTS\.md$|wlon/i.test(file));
+          if (!isInstructionPath) continue;
+
+          const content = isWlonScopeSignal(file)
+            ? ''
+            : execFileSync('git', ['show', `${b}:${file}`], {
+                cwd: repoRoot,
+                encoding: 'utf8',
+                maxBuffer: 4 * 1024 * 1024,
+              });
+          if (isWlonScopeSignal(file, content)) {
             githubMatches.push({
               source: 'GitHub Remote Branch',
               branch: b,
@@ -425,14 +444,29 @@ function runP0() {
       const prs = JSON.parse(prOut || '[]');
       openPullRequests = Array.isArray(prs) ? prs : [];
       for (const pr of openPullRequests) {
-        const touching = (pr.files || [])
+        const candidatePaths = (pr.files || [])
           .map((f) => f.path)
           .filter((p) => p && PATH_NAME_REGEX.test(p));
-        if (touching.length > 0) {
+        if (candidatePaths.length === 0) continue;
+
+        let diff = '';
+        try {
+          diff = execFileSync('gh', ['pr', 'diff', String(pr.number)], {
+            cwd: repoRoot,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'pipe'],
+            maxBuffer: 8 * 1024 * 1024,
+          });
+        } catch {
+          // Explicitly WLON-scoped paths are still detected if diff retrieval fails.
+        }
+
+        const touching = candidatePaths.filter((p) => isWlonScopeSignal(p));
+        if (touching.length > 0 || isWlonScopeSignal('', diff)) {
           githubMatches.push({
             source: 'GitHub Open PR',
             branch: pr.headRefName || `PR#${pr.number}`,
-            path: touching.join(', '),
+            path: touching.length > 0 ? touching.join(', ') : 'WLON-scoped content in PR diff',
             conflictReason: `Open PR #${pr.number} (${pr.title}) modifies agent/WLON files.`,
             proposedAction: 'Review/merge or close before Phase 1',
           });

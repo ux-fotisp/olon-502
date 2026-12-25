@@ -52,25 +52,39 @@ const seenSlugs = new Set();
 const parsed = blocks.map((b) => parseAndAuditEntry(b, seenSlugs, lockManifest));
 
 const activeEntries = parsed.filter((e) => !e.skippedDraft);
+const publishedEntries = activeEntries.filter((e) => e.status === 'published');
+const unpublishedEntries = activeEntries.filter((e) => e.status === 'unpublished');
 const skippedDrafts = parsed.filter((e) => e.skippedDraft);
 const immutabilityViolations = overrideImmutable
   ? []
   : checkMissingImmutablePublishedSlugs(parsed, lockManifest);
+const publishedStatusViolations = parsed
+  .filter(
+    (entry) =>
+      lockManifest.entries?.[entry.slug]?.status === 'published' &&
+      entry.status !== 'published',
+  )
+  .map(
+    (entry) =>
+      `Published slug "${entry.slug}" changed from published to "${entry.status}". Removing public content requires a separately reviewed unpublish change.`,
+  );
 
 const totalBlocking =
   immutabilityViolations.length +
+  publishedStatusViolations.length +
   activeEntries.reduce((acc, e) => acc + e.blockingIssues.length, 0);
 
 if (totalBlocking > 0) {
   console.error('[WLON INGEST ABORTED] Blocking schema or immutability violations detected:');
   for (const v of immutabilityViolations) console.error(`  - ${v}`);
+  for (const v of publishedStatusViolations) console.error(`  - ${v}`);
   for (const e of activeEntries) {
     for (const b of e.blockingIssues) console.error(`  - [${e.slug}] ${b}`);
   }
   process.exit(1);
 }
 
-const unconfirmedOptional = activeEntries.filter((e) => e.optionalChecks.length > 0);
+const unconfirmedOptional = publishedEntries.filter((e) => e.optionalChecks.length > 0);
 if (unconfirmedOptional.length > 0 && !allowBlankOptional) {
   console.error(
     '[WLON INGEST PAUSED] Entries contain blank optional fields requiring human confirmation (re-run with --allow-blank-optional once confirmed):',
@@ -82,15 +96,17 @@ if (unconfirmedOptional.length > 0 && !allowBlankOptional) {
 }
 
 const toEmit = forceAll
-  ? activeEntries
-  : activeEntries.filter((entry) => {
+  ? publishedEntries
+  : publishedEntries.filter((entry) => {
       const prev = lockManifest.entries?.[entry.slug];
       const relOut = path.join('src', 'content', collectionDirForType(entry.type), `${entry.slug}.mdx`);
       return !prev || prev.sha256 !== entry.hash || !fs.existsSync(path.join(repoRoot, relOut));
     });
 
 if (toEmit.length === 0) {
-  console.log('No new or modified [entry] blocks detected');
+  console.log(
+    `No new or modified published [entry] blocks detected. Skipped unpublished entries: ${unpublishedEntries.length}; they remain in Google Drive and are not written to the public repository.`,
+  );
   process.exit(0);
 }
 
@@ -137,4 +153,5 @@ fs.writeFileSync(lockPath, `${JSON.stringify(updatedManifest, null, 2)}\n`, 'utf
 console.log(`Emitted ${emittedSlugs.length} MDX file(s):`);
 for (const s of emittedSlugs) console.log(`  + ${s}`);
 console.log(`Skipped draft_ignore blocks: ${skippedDrafts.length}`);
+console.log(`Skipped unpublished entries: ${unpublishedEntries.length}`);
 console.log(`Updated lockfile: content-manifest.lock.json`);

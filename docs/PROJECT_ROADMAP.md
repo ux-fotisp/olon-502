@@ -173,7 +173,7 @@ flowchart LR
 
 ### 5.1 Completed Baseline (Chunks 2, 6 & Local/Netlify Chunks A–D)
 
-- [x] **Production Build & Netlify Pre-Flight Gate (`npm run verify`):** Automated pipeline executing `astro build` → `pagefind --site dist` → `verify:netlify` (`scripts/verify-netlify-ready.mjs` 17-point Netlify readiness audit) → `verify:local` (`scripts/preview-dist.mjs --smoke-test` 14-route live HTTP smoke test).
+- [x] **Production Build & Netlify Pre-Flight Gate (`npm run verify`):** Pipeline executes `astro build` → `pagefind --site dist` → `verify:netlify` (`scripts/verify-netlify-ready.mjs`) → `verify:local` (`scripts/preview-dist.mjs --smoke-test`, 28 live HTTP routes). The current QA audit also verifies 90 built HTML pages and passes 21 content, i18n, asset, and documentation checks.
 - [x] **Local Launcher & Fallback Verification (`npm run local`):** PowerShell 5.1 `scripts/start-local.ps1` verified for automatic `.env` / `wordpress/.env` provisioning, Docker detection, and seamless **Seed Studio** startup when Docker is stopped.
 - [x] **Backend GraphQL & Lint Suite (`npm run wp:verify`):** Implemented `wordpress/scripts/verify-graphql.ps1` covering `php -l` syntax checks and 10 live `/graphql` queries plus preview secret rejection tests.
 
@@ -190,6 +190,7 @@ flowchart LR
 ### 5.3 Post-`v1.0` Backlog
 
 * **`QA-06` — Backup & Disaster-Recovery Restore Drill:** Execute a timed end-to-end recovery rehearsal using `npm run wp:backup` and `wordpress/scripts/restore-content.ps1 -NewSiteUrl` between local Docker and cloud WordPress, verifying zero content, meta, or media loss.
+* **`QA-07` — Hosted Frontend CI Failure Triage:** `.github/workflows/frontend-qa.yml` now defines read-only pull-request and default-branch checks for the contact security suite, Drive-ingestion privacy tests, `npm run verify`, and the built-site QA audit. Its first hosted run and repository Actions settings still need confirmation. A failure-only Copilot Automation that comments on the affected PR is not provisioned; first verify the live Automation trigger, Actions-log/PR grants, triggering-PR write scope, and safe comment deduplication. Measure maintainer-confirmed diagnosis time and corrected/noisy comments before considering a separate proposal-only feedback reviewer. The documented desktop/mobile browser matrix remains manual.
 
 ---
 
@@ -265,6 +266,7 @@ To guarantee a hard **`$0.00/month`** ceiling on the backend with zero overage r
 | Item | Status | Notes |
 | :--- | :--- | :--- |
 | Two more SoundCloud embeds in `/other-arts#music` | Planned | Append two objects to `MUSIC_EMBEDS` in `src/data/music-embeds.ts`; no template or CSS work. Needs the player URLs and attribution links. |
+| Google Drive content intake and publication boundary | Guard implemented; workflow improvements remain | Human-started exports keep Drive as the source; importer emits only `published` entries, and published content reaches the site through a reviewed pull request. Stable entry IDs, TXT/Markdown alignment, batch auditing, atomic/recoverable staging, Drive revision preconditions, catalog enrichment and legacy-draft remediation remain open. No live Drive revision behavior or write access was verified. |
 | Promote `Content-Security-Policy-Report-Only` to enforcing | Planned (pre-launch) | Watch production reports first; the policy is in `netlify.toml` (see [SECURITY_GDPR.md](./SECURITY_GDPR.md)). |
 | Netlify environment variables for contact delivery | Needs live account access | `MAIL_API_KEY` (or the one-time FormSubmit activation), `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`, `CSRF_SECRET`. The Netlify tooling used during development was read-only. See [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md). |
 | Figma sync of the 75/25 button material | Open | The Figma frame defines geometry only; see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). |

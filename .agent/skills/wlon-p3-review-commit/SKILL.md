@@ -32,7 +32,9 @@ description: >-
      ```powershell
      node ./scripts/wlon-phases.mjs p3-verify --from-txt "$scratch\wlon_after.txt" --from-md "$scratch\wlon_after.md"
      ```
-   - If the user also wants the repo synced & deployed: run `node ./scripts/wlon-ingest.mjs --from-txt "$scratch\wlon_after.txt" --from-md "$scratch\wlon_after.md" --allow-blank-optional`, `npm run verify`, `node ./scripts/run-qa-audit.mjs`, and push to `origin/main`.
+   - Unpublished entries must remain in Google Drive; `npm run wlon:ingest` writes only `published` entries, and `--all` does not bypass that boundary. Never manually copy unpublished content into public repository files.
+   - If the user also wants the repo synced: run `npm run wlon:ingest -- --from-txt "$scratch\wlon_after.txt" --from-md "$scratch\wlon_after.md" --allow-blank-optional`, `npm run test:wlon`, `npm run verify`, and `node ./scripts/run-qa-audit.mjs`. Review the diff, create a branch, and open a pull request; do not push content changes directly to `main`. Deployment occurs only after the normal reviewed merge/deploy process.
+   - The existing `choris-titlo.mdx` unpublished entry is a legacy tracked file. Do not delete it or rewrite Git history as part of routine ingestion; any remediation requires a separately approved decision.
    - Remove temporary `.agent/state/wlon-p1-audit.json` and `.agent/state/wlon-p2-candidate.json` once confirmed complete.
 
 ## Validation Checkpoint 3
