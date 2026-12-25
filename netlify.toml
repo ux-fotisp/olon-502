@@ -44,6 +44,21 @@
   to = "/posts/gama-to-amvourgo-kai-erotefsou"
   status = 301
 
+[[redirects]]
+  from = "/rooms/about-me"
+  to = "/about"
+  status = 301
+
+[[redirects]]
+  from = "/rooms/olon"
+  to = "/about/olon"
+  status = 301
+
+[[redirects]]
+  from = "/rooms/origin-philosophy"
+  to = "/about/origin-philosophy"
+  status = 301
+
 # Immutable edge caching for content-hashed Astro bundles and SHA-256 mirrored WordPress media
 [[headers]]
   for = "/_astro/*"

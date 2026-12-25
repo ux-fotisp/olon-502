@@ -2,11 +2,15 @@
 import BrandPhiMark from '../../components/symbols/BrandPhiMark.astro';
 import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
 import { CANONICAL_AUTHOR } from '../../data/catalog';
-import { ORIGIN_ROOMS, type OriginRoomItem } from '../../data/origin-rooms';
+import {
+  ORIGIN_ROOM_SUBPAGES,
+  ORIGIN_ROOMS,
+  type OriginRoomItem,
+} from '../../data/origin-rooms';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export function getStaticPaths() {
-  return ORIGIN_ROOMS.map((room) => ({
+  return ORIGIN_ROOM_SUBPAGES.map((room) => ({
     params: { slug: room.slug },
     props: { room },
   }));
@@ -63,25 +67,7 @@ const roomJsonLd = {
       <p class="lead-subtitle" data-lang-el>{room.subtitle.el}</p>
     </header>
 
-    <section class:list={['lead-card', { 'lead-card--portrait': room.showPortrait }]} aria-label="Overview">
-      {room.showPortrait && (
-        <div class="portrait-medallion" aria-hidden="true">
-          <svg class="portrait-ring" viewBox="0 0 200 200">
-            <circle cx="100" cy="100" r="97" />
-          </svg>
-          <div class="portrait-frame">
-            <img
-              src="/media/about/fotis-portrait.png"
-              alt="Fotios Pastrakis (Φώτης)"
-              width="328"
-              height="328"
-              loading="eager"
-              decoding="async"
-            />
-          </div>
-        </div>
-      )}
-
+    <section class="lead-card" aria-label="Overview">
       <div class="editorial-prose lead-prose">
         <p data-lang-en>{room.summary.en}</p>
         <p data-lang-el>{room.summary.el}</p>
@@ -256,49 +242,6 @@ const roomJsonLd = {
     -webkit-backdrop-filter: var(--frosted-blur);
     border: 1px solid var(--frosted-card-border);
     box-shadow: var(--shadow-card);
-  }
-
-  .lead-card--portrait {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    gap: clamp(1.5rem, 4vw, 2.75rem);
-    align-items: center;
-  }
-
-  .portrait-medallion {
-    position: relative;
-    width: 200px;
-    aspect-ratio: 1;
-    margin-inline: auto;
-  }
-
-  .portrait-ring {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: var(--fg);
-    stroke-width: 1;
-    stroke-dasharray: 0.1 6;
-    stroke-linecap: round;
-    opacity: 0.75;
-  }
-
-  .portrait-frame {
-    position: absolute;
-    inset: 9%;
-    border-radius: 50%;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    background: var(--bg);
-  }
-
-  .portrait-frame img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
   }
 
   .lead-prose {
@@ -511,12 +454,6 @@ const roomJsonLd = {
   }
 
   @media (max-width: 820px) {
-    .lead-card--portrait {
-      grid-template-columns: 1fr;
-      justify-items: center;
-      text-align: center;
-    }
-
     .specimens-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -526,14 +463,6 @@ const roomJsonLd = {
     .specimens-grid,
     .sibling-grid {
       grid-template-columns: 1fr;
-    }
-
-    .lead-card--portrait {
-      text-align: left;
-    }
-
-    .portrait-medallion {
-      width: 170px;
     }
   }
 </style>

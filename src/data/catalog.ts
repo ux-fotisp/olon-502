@@ -1,6 +1,6 @@
 import { parseWlonMdx, type WlonMdxRecord } from '../lib/wlon-mdx';
 import { ABOUT_PAGE_META, ABOUT_SEO_META, DOUBLE_DIAMOND_PHASES } from './about-double-diamond';
-import { ORIGIN_ROOMS } from './origin-rooms';
+import { ORIGIN_ROOM_SUBPAGES } from './origin-rooms';
 import { symbolIndexFromSlug } from './orbital-symbols';
 import sipnoSnapshot from './sipno-500px-snapshot.json' with { type: 'json' };
 
@@ -1008,7 +1008,7 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
     },
   }));
 
-  const roomEntries: UnifiedSearchEntry[] = ORIGIN_ROOMS.map((room) => ({
+  const roomEntries: UnifiedSearchEntry[] = ORIGIN_ROOM_SUBPAGES.map((room) => ({
     id: `room:${room.slug}`,
     slug: room.slug,
     uri: room.uri,
