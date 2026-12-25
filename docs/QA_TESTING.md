@@ -70,9 +70,12 @@ The separate `.github/workflows/frontend-qa-triage.yml` listens only for failed
 `Frontend QA` pull-request runs. It finds the single open PR matching the run's
 exact head commit and default branch, then posts or updates one run-ID-marked
 comment with failed job/step names, known local reproduction commands, and a
-link to the full logs. It does not post log excerpts, infer root cause, rerun
-checks, edit code, or comment on push runs. The first hosted failure remains to
-be verified after merge.
+link to the full logs. It checks the most recent 100 PR comments for an existing
+marker. This bounded lookup and same-run concurrency reduce duplicates but do
+not provide an atomic upsert; an overlapping delivery or older comment outside
+the lookup window may still create a duplicate. It does not post log excerpts,
+infer root cause, rerun checks, edit code, or comment on push runs. The first
+hosted failure remains to be verified after merge.
 
 ### 2.4 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
 1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles `90` static HTML pages, the `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
