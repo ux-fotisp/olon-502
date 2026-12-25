@@ -1,5 +1,6 @@
 import { parseWlonMdx, type WlonMdxRecord } from '../lib/wlon-mdx';
 import { ABOUT_PAGE_META, ABOUT_SEO_META, DOUBLE_DIAMOND_PHASES } from './about-double-diamond';
+import { ORIGIN_ROOMS } from './origin-rooms';
 import { symbolIndexFromSlug } from './orbital-symbols';
 import sipnoSnapshot from './sipno-500px-snapshot.json' with { type: 'json' };
 
@@ -1007,6 +1008,33 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
     },
   }));
 
+  const roomEntries: UnifiedSearchEntry[] = ORIGIN_ROOMS.map((room) => ({
+    id: `room:${room.slug}`,
+    slug: room.slug,
+    uri: room.uri,
+    objectType: 'ABOUT',
+    year: '2026',
+    symbolIndex: room.symbolIndex,
+    el: {
+      title: room.title.el,
+      subtitle: room.subtitle.el,
+      body: [
+        room.summary.el,
+        ...room.sections.flatMap((s) => [s.heading.el, ...s.paragraphs.map((p) => p.el)]),
+      ].join(' '),
+      tags: Array.from(new Set([...room.tags, 'μήτρα δωματίων', 'ωλον', CANONICAL_AUTHOR.el])),
+    },
+    en: {
+      title: room.title.en,
+      subtitle: room.subtitle.en,
+      body: [
+        room.summary.en,
+        ...room.sections.flatMap((s) => [s.heading.en, ...s.paragraphs.map((p) => p.en)]),
+      ].join(' '),
+      tags: Array.from(new Set([...room.tags, 'rooms matrix', 'olon', CANONICAL_AUTHOR.en])),
+    },
+  }));
+
   return [
     ...poemEntries,
     ...pubEntries,
@@ -1014,6 +1042,7 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
     ...sipnoSearchEntries,
     ...photoEntries,
     ...otherCraftEntries,
+    ...roomEntries,
     ABOUT_SEARCH_RECORD,
     CONTACT_SEARCH_RECORD,
   ];

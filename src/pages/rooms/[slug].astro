@@ -1,0 +1,539 @@
+---
+import BrandPhiMark from '../../components/symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
+import { CANONICAL_AUTHOR } from '../../data/catalog';
+import { ORIGIN_ROOMS, type OriginRoomItem } from '../../data/origin-rooms';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return ORIGIN_ROOMS.map((room) => ({
+    params: { slug: room.slug },
+    props: { room },
+  }));
+}
+
+interface Props {
+  room: OriginRoomItem;
+}
+
+const { room } = Astro.props;
+const siblingRooms = ORIGIN_ROOMS.filter((item) => item.slug !== room.slug);
+
+const roomJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: `${room.title.en} — ΩΛΟΝ 502`,
+  description: room.summary.en,
+  inLanguage: ['en', 'el'],
+  author: {
+    '@type': 'Person',
+    name: CANONICAL_AUTHOR.en,
+    alternateName: CANONICAL_AUTHOR.el,
+  },
+  url: new URL(room.uri, Astro.site ?? Astro.url.origin).toString(),
+};
+---
+
+<BaseLayout
+  title={room.title.en}
+  titleEl={room.title.el}
+  description={room.summary.en}
+  keywords={room.tags}
+  jsonLd={roomJsonLd}
+>
+  <article class="site-container room-dossier" data-pagefind-meta="entity:About">
+    <header class="dossier-header">
+      <div class="eyebrow-row">
+        <p class="mono eyebrow">
+          <span data-lang-en>{room.indexLabel} / Origin &amp; Rooms Matrix</span>
+          <span data-lang-el>{room.indexLabel} / Μήτρα Δωματίων &amp; Καταβολών</span>
+        </p>
+        <div class="dossier-emblem" aria-hidden="true">
+          <OrbitalSymbolIcon index={room.symbolIndex} class="emblem-glyph" />
+          <BrandPhiMark class="emblem-phi" />
+        </div>
+      </div>
+
+      <h1>
+        <span data-lang-en>{room.title.en}</span>
+        <span data-lang-el>{room.title.el}</span>
+      </h1>
+
+      <p class="lead-subtitle" data-lang-en>{room.subtitle.en}</p>
+      <p class="lead-subtitle" data-lang-el>{room.subtitle.el}</p>
+    </header>
+
+    <section class:list={['lead-card', { 'lead-card--portrait': room.showPortrait }]} aria-label="Overview">
+      {room.showPortrait && (
+        <div class="portrait-medallion" aria-hidden="true">
+          <svg class="portrait-ring" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="97" />
+          </svg>
+          <div class="portrait-frame">
+            <img
+              src="/media/about/fotis-portrait.png"
+              alt="Fotios Pastrakis (Φώτης)"
+              width="328"
+              height="328"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </div>
+      )}
+
+      <div class="editorial-prose lead-prose">
+        <p data-lang-en>{room.summary.en}</p>
+        <p data-lang-el>{room.summary.el}</p>
+      </div>
+    </section>
+
+    <div class="chapters-stack">
+      {room.sections.map((chapter) => (
+        <section class="chapter-block reading-column">
+          <div class="chapter-head">
+            <div class="chapter-icon" aria-hidden="true">
+              <OrbitalSymbolIcon index={chapter.symbolIndex} />
+            </div>
+            <div>
+              <div class="mono chapter-eyebrow">
+                <span data-lang-en>{chapter.eyebrow.en}</span>
+                <span data-lang-el>{chapter.eyebrow.el}</span>
+              </div>
+              <h2>
+                <span data-lang-en>{chapter.heading.en}</span>
+                <span data-lang-el>{chapter.heading.el}</span>
+              </h2>
+            </div>
+          </div>
+
+          <div class="editorial-prose chapter-prose">
+            {chapter.paragraphs.map((para) => (
+              <>
+                <p data-lang-en>{para.en}</p>
+                <p data-lang-el>{para.el}</p>
+              </>
+            ))}
+          </div>
+
+          {chapter.links && chapter.links.length > 0 && (
+            <div class="chapter-links">
+              {chapter.links.map((link) => (
+                <a href={link.href} class="btn btn--sm">
+                  <span data-lang-en>{link.label.en}</span>
+                  <span data-lang-el>{link.label.el}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+
+    {room.symbolSpecimens && room.symbolSpecimens.length > 0 && (
+      <section class="specimens-section" aria-labelledby="specimens-heading">
+        <div class="mono specimens-eyebrow" id="specimens-heading" data-i18n="rooms.specimensEyebrow">
+          Symbolic Ring Specimens
+        </div>
+        <div class="specimens-grid">
+          {room.symbolSpecimens.map((spec) => (
+            <article class="specimen-card">
+              <div class="specimen-medallion" aria-hidden="true">
+                <OrbitalSymbolIcon index={spec.symbolIndex} />
+              </div>
+              <h3>
+                <span data-lang-en>{spec.title.en}</span>
+                <span data-lang-el>{spec.title.el}</span>
+              </h3>
+              <p data-lang-en>{spec.annotation.en}</p>
+              <p data-lang-el>{spec.annotation.el}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <nav class="matrix-switcher" aria-label="Origin and Rooms Matrix Navigation">
+      <div class="switcher-head">
+        <span class="mono switcher-eyebrow" data-i18n="rooms.otherRoomsEyebrow">
+          03 / Continue Across the Matrix
+        </span>
+        <a href="/#systems" class="btn btn--md" data-i18n="rooms.backToMatrix">
+          ← Back to Origin &amp; Rooms Matrix
+        </a>
+      </div>
+
+      <div class="sibling-grid">
+        {siblingRooms.map((item) => (
+          <a href={item.uri} class="sibling-card">
+            <div class="sibling-top">
+              <OrbitalSymbolIcon index={item.symbolIndex} class="sibling-glyph" />
+              <span class="mono">{item.indexLabel}</span>
+            </div>
+            <h3>
+              <span data-lang-en>{item.title.en}</span>
+              <span data-lang-el>{item.title.el}</span>
+            </h3>
+            <p data-lang-en>{item.subtitle.en}</p>
+            <p data-lang-el>{item.subtitle.el}</p>
+            <span class="btn btn--sm sibling-cta" data-i18n="rooms.openRoom">Open dossier ↗</span>
+          </a>
+        ))}
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .room-dossier {
+    max-width: 62rem;
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .dossier-header {
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .dossier-emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-subtle);
+  }
+
+  .dossier-emblem :global(.emblem-glyph) {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: currentColor;
+  }
+
+  .dossier-emblem :global(.emblem-phi) {
+    width: 1.05rem;
+    height: 1.15rem;
+    fill: currentColor;
+    opacity: 0.78;
+  }
+
+  h1 {
+    margin: 0 0 var(--space-2);
+    font-weight: 700;
+    font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
+    line-height: 1.06;
+  }
+
+  .lead-subtitle {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--mute);
+    max-width: 56ch;
+  }
+
+  .lead-card {
+    padding: clamp(1.75rem, 4vw, 2.75rem);
+    border-radius: 32px;
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .lead-card--portrait {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: clamp(1.5rem, 4vw, 2.75rem);
+    align-items: center;
+  }
+
+  .portrait-medallion {
+    position: relative;
+    width: 200px;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .portrait-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    stroke-dasharray: 0.1 6;
+    stroke-linecap: round;
+    opacity: 0.75;
+  }
+
+  .portrait-frame {
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .portrait-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .lead-prose {
+    font-size: var(--text-lg);
+    line-height: 1.72;
+  }
+
+  .lead-prose p {
+    margin: 0;
+  }
+
+  .chapters-stack {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .chapter-block {
+    margin-inline: 0;
+    max-width: 100%;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .chapter-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .chapter-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+
+  .chapter-icon :global(svg) {
+    width: 1.55rem;
+    height: 1.55rem;
+    fill: currentColor;
+  }
+
+  .chapter-eyebrow {
+    color: var(--ink-muted);
+    margin-bottom: 0.25rem;
+  }
+
+  .chapter-head h2 {
+    margin: 0;
+    font-size: clamp(var(--text-xl), 3vw, var(--text-2xl));
+    line-height: 1.18;
+  }
+
+  .chapter-prose {
+    max-width: var(--measure-prose);
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .chapter-prose p {
+    margin: 0;
+  }
+
+  .chapter-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding-top: 0.35rem;
+  }
+
+  .specimens-section {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .specimens-eyebrow {
+    color: var(--ink-muted);
+  }
+
+  .specimens-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .specimen-card {
+    padding: 1.5rem;
+    border-radius: 24px;
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  .specimen-medallion {
+    width: 2.85rem;
+    height: 2.85rem;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    display: grid;
+    place-items: center;
+  }
+
+  .specimen-medallion :global(svg) {
+    width: 1.65rem;
+    height: 1.65rem;
+    fill: currentColor;
+  }
+
+  .specimen-card h3 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+  }
+
+  .specimen-card p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--mute);
+  }
+
+  .matrix-switcher {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .switcher-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .switcher-eyebrow {
+    color: var(--ink-muted);
+  }
+
+  .sibling-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .sibling-card {
+    padding: 1.65rem;
+    border-radius: 28px;
+    border: 1px solid var(--line);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    text-decoration: none;
+    color: var(--fg);
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+    transition: border-color 0.25s var(--e), background-color 0.25s var(--e), transform 0.25s var(--e);
+  }
+
+  .sibling-card:hover {
+    border-color: var(--fg);
+    color: var(--fg);
+    transform: translateY(-2px);
+  }
+
+  .sibling-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sibling-top :global(.sibling-glyph) {
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: currentColor;
+  }
+
+  .sibling-card h3 {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+
+  .sibling-card p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--mute);
+  }
+
+  .sibling-cta {
+    justify-self: start;
+    margin-top: 0.45rem;
+  }
+
+  @media (max-width: 820px) {
+    .lead-card--portrait {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .specimens-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 620px) {
+    .specimens-grid,
+    .sibling-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lead-card--portrait {
+      text-align: left;
+    }
+
+    .portrait-medallion {
+      width: 170px;
+    }
+  }
+</style>

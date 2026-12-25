@@ -89,9 +89,10 @@ Calculated with the WCAG relative-luminance formula from the token values; all t
 
 ### Inverted surfaces
 
-Two regions keep a fixed or inverted background, so they redefine `--btn-*` locally:
+Three regions keep a fixed or inverted background, so they redefine `--btn-*` locally:
 - `.orbital-footer` is always `#141414`; it uses the Dark token set in both themes.
 - Home `.state` is `var(--fg)`; it uses the Dark set in Light mode and the Light set in Dark mode.
+- Home Section 03 active matrix card (`.row.on`) is `#282828` in Light mode and `#e8e7e2` in Dark mode; it scopes the matching opposing `--btn-*` set so its `.row-cta` button stays WCAG AA compliant (`.row.on a:not(.btn)` prevents overriding button ink).
 Contrast on these surfaces: 14.19:1 text and 4.78:1 border (footer), 15.29:1 text and 3.29:1 border (`.state` in Dark).
 
 ### Exclusions

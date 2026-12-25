@@ -160,6 +160,18 @@ if (!isHome) {
       labelEl: 'Σχετικά με εμένα',
       labelEn: 'About Me',
     });
+  } else if (s0 === 'rooms') {
+    parentHref = '/#systems';
+    trail.push({
+      href: '/#systems',
+      i18nKey: 'nav.roomsMatrix',
+      labelEl: 'Μήτρα Δωματίων',
+      labelEn: 'Rooms Matrix',
+    });
+    trail.push({
+      labelEl: pageTitleEl || s1,
+      labelEn: pageTitleEn || s1,
+    });
   } else {
     parentHref = '/';
     trail.push({

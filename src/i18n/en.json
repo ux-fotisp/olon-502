@@ -14,6 +14,7 @@
     "music": "Music",
     "posts": "Posts",
     "categories": "Archive Years",
+    "roomsMatrix": "Rooms Matrix",
     "themeLight": "Light",
     "themeDark": "Dark"
   },
@@ -73,8 +74,8 @@
     "workTitle": "Selected work.",
     "workDesc": "Poems, publications, sound works, and plates arranged as orbital dials.",
     "systemsEyebrow": "03 / Origin & Rooms matrix",
-    "systemsTitle": "Two rooms, one roof.",
-    "systemsDesc": "The archive of Fotios Pastrakis: bilingual poems, unabridged publications, and sound/visual studies.",
+    "systemsTitle": "About me",
+    "systemsDesc": "An archive of sound, written, and visual.",
     "rowWhat": "About Me",
     "rowStarted": "How It Started",
     "rowPoetry": "The Poetry Room (54ch)",
@@ -163,6 +164,12 @@
     "correspondenceCaption": "Protected delivery via CSRF cookie, Cloudflare Turnstile, and server-side rate limiting.",
     "prevPhase": "Previous phase",
     "nextPhase": "Next phase"
+  },
+  "rooms": {
+    "backToMatrix": "← Back to Origin & Rooms Matrix",
+    "otherRoomsEyebrow": "03 / Continue Across the Matrix",
+    "specimensEyebrow": "Symbolic Ring Specimens",
+    "openRoom": "Open dossier ↗"
   },
   "contact": {
     "eyebrow": "02 / Hardened Dispatch",
