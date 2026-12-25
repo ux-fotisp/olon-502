@@ -119,6 +119,7 @@ export function exportGdocBuffers(repoRoot) {
 export function normalizeNewlines(input) {
   return input
     .replace(/^\uFEFF/, '')
+    .replace(/\u00A0/g, ' ')
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n');
 }
