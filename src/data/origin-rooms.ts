@@ -26,14 +26,13 @@ export interface SymbolSpecimen {
 
 export interface OriginRoomItem {
   slug: 'olon' | 'origin-philosophy' | 'about-me';
-  uri: '/rooms/olon' | '/rooms/origin-philosophy' | '/rooms/about-me';
+  uri: '/about/olon' | '/about/origin-philosophy' | '/about';
   indexLabel: '03.1' | '03.2' | '03.3';
   symbolIndex: number;
   title: BilingualText;
   subtitle: BilingualText;
   summary: BilingualText;
   ctaLabel: BilingualText;
-  showPortrait?: boolean;
   sections: OriginRoomChapter[];
   symbolSpecimens?: SymbolSpecimen[];
   tags: string[];
@@ -42,7 +41,7 @@ export interface OriginRoomItem {
 export const ORIGIN_ROOMS: OriginRoomItem[] = [
   {
     slug: 'olon',
-    uri: '/rooms/olon',
+    uri: '/about/olon',
     indexLabel: '03.1',
     symbolIndex: 4,
     title: {
@@ -155,7 +154,7 @@ export const ORIGIN_ROOMS: OriginRoomItem[] = [
   },
   {
     slug: 'origin-philosophy',
-    uri: '/rooms/origin-philosophy',
+    uri: '/about/origin-philosophy',
     indexLabel: '03.2',
     symbolIndex: 11,
     title: {
@@ -304,10 +303,9 @@ export const ORIGIN_ROOMS: OriginRoomItem[] = [
   },
   {
     slug: 'about-me',
-    uri: '/rooms/about-me',
+    uri: '/about',
     indexLabel: '03.3',
     symbolIndex: 10,
-    showPortrait: true,
     title: {
       en: 'About me',
       el: 'Σχετικά με εμένα',
@@ -324,102 +322,14 @@ export const ORIGIN_ROOMS: OriginRoomItem[] = [
       en: 'Read Full Portrait ↗',
       el: 'Πλήρες Πορτρέτο ↗',
     },
-    sections: [
-      {
-        eyebrow: {
-          en: '01 / Roots',
-          el: '01 / Ρίζες',
-        },
-        heading: {
-          en: 'On the Borderline of Analog to Digital',
-          el: 'Στο Μεταίχμιο από την Αναλογική στην Ψηφιακή Εποχή',
-        },
-        symbolIndex: 10,
-        paragraphs: [
-          {
-            en: 'Raised in Thessaloniki as another 90s kid who barely touched analog yet lived inside the digital, I remember when a single CD changed three or four hands and an intact street poster felt worth keeping on your wall. Long before putting names on disciplines, there were foggy mornings across Kastoria’s frozen lake, raw stillness framed through a lens, and dusty boom-bap drums chopped by hand.',
-            el: 'Μεγαλωμένος στη Θεσσαλονίκη ως ακόμη ένα παιδί των 90s που μόλις και μετά βίας άγγιξε το αναλογικό μα έζησε μέσα στο ψηφιακό, θυμάμαι την εποχή που ένα CD άλλαζε τρία και τέσσερα χέρια και μια άθικτη αφίσα στον δρόμο άξιζε να κρεμαστεί στον τοίχο. Πολύ πριν μπουν ετικέτες στα πεδία, υπήρχαν τα ομιχλώδη πρωινά πάνω στην παγωμένη λίμνη της Καστοριάς, η ωμή ακινησία μέσα από τον φακό και τα σκονισμένα boom-bap τύμπανα κομμένα στο χέρι.',
-          },
-        ],
-      },
-      {
-        eyebrow: {
-          en: '02 / Disciplines',
-          el: '02 / Τέχνες & Ένστικτα',
-        },
-        heading: {
-          en: 'Four Crafts, Four Stubborn Instincts',
-          el: 'Τέσσερις Τέχνες, Τέσσερα Πεισματάρικα Ένστικτα',
-        },
-        symbolIndex: 12,
-        paragraphs: [
-          {
-            en: 'None of these practices ever replaced the previous one; each survived as a working instinct inside everything built here. The photographer waits for shadow and symmetry inside chaos. The lyricist weighs every single syllable and pause against silence. The producer trusts patience, looping, and pocket. The UX designer and HCI researcher wage a quiet war on cognitive noise until only what holds tension remains.',
-            el: 'Καμία από αυτές τις πρακτικές δεν αντικατέστησε την προηγούμενη· καθεμία επιβίωσε ως ενεργό ένστικτο σε ό,τι χτίζεται εδώ. Ο φωτογράφος περιμένει τη σκιά και τη συμμετρία μέσα στο χάος. Ο στιχουργός ζυγίζει κάθε συλλαβή και παύση απέναντι στη σιωπή. Ο παραγωγός εμπιστεύεται την υπομονή, τη λούπα και το pocket. Ο UX designer και ερευνητής HCI διεξάγει έναν ήσυχο πόλεμο ενάντια στον γνωστικό θόρυβο ώσπου να μείνει μόνο ό,τι κρατά ένταση.',
-          },
-        ],
-        links: [
-          {
-            href: '/other-arts/photography',
-            label: { en: 'Photography (@Sipno) ↗', el: 'Φωτογραφία (@Sipno) ↗' },
-          },
-          {
-            href: '/poems',
-            label: { en: 'Poetry Room ↗', el: 'Ποιητικό Δωμάτιο ↗' },
-          },
-          {
-            href: '/other-arts#music',
-            label: { en: 'Sound & Beats ↗', el: 'Ήχος & Ρυθμοί ↗' },
-          },
-          {
-            href: '/publications',
-            label: { en: 'Publications ↗', el: 'Δημοσιεύσεις ↗' },
-          },
-        ],
-      },
-      {
-        eyebrow: {
-          en: '03 / Present Form',
-          el: '03 / Τρέχουσα Μορφή',
-        },
-        heading: {
-          en: 'Monochromatic Neumorphism & Correspondence',
-          el: 'Μονοχρωματικός Νεομορφισμός & Αλληλογραφία',
-        },
-        symbolIndex: 15,
-        paragraphs: [
-          {
-            en: 'Today, those fragments lock into monochromatic neumorphism and restrained glass through this digital presence. Read the full four-phase Double Diamond biography—Origins, Method, Friction, and Synthesis—or write directly via the hardened correspondence room.',
-            el: 'Σήμερα, αυτά τα θραύσματα κλειδώνουν σε μονοχρωματικό νεομορφισμό και διακριτικό γυαλί μέσα από αυτή την ψηφιακή παρουσία. Διαβάστε την πλήρη βιογραφία τεσσάρων φάσεων στο Διπλό Διαμάντι — Αφετηρίες, Μέθοδος, Τριβή και Σύνθεση — ή επικοινωνήστε απευθείας μέσα από την ασφαλή φόρμα αλληλογραφίας.',
-          },
-        ],
-        links: [
-          {
-            href: '/about',
-            label: { en: 'Double Diamond /about ↗', el: 'Διπλό Διαμάντι /about ↗' },
-          },
-          {
-            href: '/about#contact',
-            label: { en: 'Write a Message ↗', el: 'Στείλτε Μήνυμα ↗' },
-          },
-        ],
-      },
-    ],
-    tags: [
-      'fotis',
-      'about me',
-      'φώτης',
-      'boom-bap',
-      'ux designer',
-      'hci researcher',
-      'thessaloniki',
-      'kastoria',
-      'monochromatic neomorphism',
-      ROOM_AUTHOR.en,
-      ROOM_AUTHOR.el,
-    ],
+    sections: [],
+    tags: [],
   },
 ];
+
+export const ORIGIN_ROOM_SUBPAGES: OriginRoomItem[] = ORIGIN_ROOMS.filter((room) =>
+  room.uri.startsWith('/about/'),
+);
 
 export function getOriginRoomBySlug(slug: string): OriginRoomItem | undefined {
   return ORIGIN_ROOMS.find((room) => room.slug === slug);
