@@ -1,20 +1,28 @@
 ---
 // Discreet EU GDPR & ePrivacy floating capsule (<= 5% viewport area) + granular Preferences modal
+import { translations, type Locale } from '../i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'el' } = Astro.props;
+const t = translations[locale];
 ---
 
 <aside
   id="gdpr-cookie-bar"
   class="gdpr-bar"
   role="region"
-  aria-label="Ειδοποίηση cookies και απορρήτου GDPR"
+  aria-label={t.cookies.barAria}
   data-i18n-aria="cookies.barAria"
   hidden
 >
   <span class="gdpr-label gdpr-label--desktop" data-i18n="cookies.barDesktopLabel">
-    Cookies: απαραίτητα &amp; προαιρετικά
+    {t.cookies.barDesktopLabel}
   </span>
   <span class="gdpr-label gdpr-label--mobile" data-i18n="cookies.barMobileLabel">
-    Cookies · GDPR
+    {t.cookies.barMobileLabel}
   </span>
 
   <div class="gdpr-actions">
@@ -24,7 +32,7 @@
       data-cookie-necessary
       data-i18n="cookies.necessaryBtn"
     >
-      Απαραίτητα
+      {t.cookies.necessaryBtn}
     </button>
     <button
       type="button"
@@ -32,13 +40,13 @@
       data-cookie-accept
       data-i18n="cookies.acceptAllBtn"
     >
-      Αποδοχή
+      {t.cookies.acceptAllBtn}
     </button>
     <button
       type="button"
       class="cookie-gear-btn"
       data-cookie-prefs
-      aria-label="Ρυθμίσεις και λεπτομέρειες cookies"
+      aria-label={t.cookies.prefsBtnAria}
       data-i18n-aria="cookies.prefsBtnAria"
     >
       ⚙
@@ -55,17 +63,17 @@
     <header class="gdpr-modal-head">
       <div>
         <p class="mono gdpr-eyebrow" data-i18n="cookies.modalEyebrow">
-          GDPR · Απόρρητο &amp; Αποθήκευση
+          {t.cookies.modalEyebrow}
         </p>
         <h2 id="gdpr-modal-title" class="gdpr-modal-title" data-i18n="cookies.modalTitle">
-          Προτιμήσεις Cookies
+          {t.cookies.modalTitle}
         </h2>
       </div>
       <button
         type="button"
         class="btn btn--sm gdpr-close-btn"
         data-cookie-modal-close
-        aria-label="Κλείσιμο ρυθμίσεων cookies"
+        aria-label={t.cookies.closeModalAria}
         data-i18n-aria="cookies.closeModalAria"
       >
         ✕
@@ -73,49 +81,49 @@
     </header>
 
     <p class="gdpr-modal-intro" data-i18n="cookies.modalIntro">
-      Το ΩΛΟΝ 502 δεν χρησιμοποιεί διαφημιστικούς ιχνηλάτες ή analytics τρίτων. Χρησιμοποιούμε μόνο απολύτως απαραίτητη τοπική αποθήκευση/CSRF και, προαιρετικά, εξωτερική προστασία Turnstile &amp; πολυμέσα.
+      {t.cookies.modalIntro}
     </p>
 
     <div class="gdpr-categories">
       <div class="gdpr-cat">
         <div class="gdpr-cat-head">
           <span class="mono gdpr-cat-title" data-i18n="cookies.catNecessaryTitle">
-            01 / Απολύτως Απαραίτητα (Πάντα Ενεργά)
+            {t.cookies.catNecessaryTitle}
           </span>
           <label class="gdpr-switch gdpr-switch--locked">
             <input type="checkbox" checked disabled />
-            <span class="mono" data-i18n="cookies.alwaysActive">Απαραίτητο</span>
+            <span class="mono" data-i18n="cookies.alwaysActive">{t.cookies.alwaysActive}</span>
           </label>
         </div>
         <p class="gdpr-cat-desc" data-i18n="cookies.catNecessaryDesc">
-          Απαιτούνται για την προστασία CSRF (olon_csrf), τη γλώσσα (olon-lang), το θέμα (cms502-theme) και την αποθήκευση της επιλογής σας (olon_cookie_consent).
+          {t.cookies.catNecessaryDesc}
         </p>
       </div>
 
       <div class="gdpr-cat">
         <div class="gdpr-cat-head">
           <label for="gdpr-external-toggle" class="mono gdpr-cat-title" data-i18n="cookies.catExternalTitle">
-            02 / Εξωτερική Επαλήθευση &amp; Πολυμέσα (Προαιρετικά)
+            {t.cookies.catExternalTitle}
           </label>
           <label class="gdpr-switch">
             <input id="gdpr-external-toggle" type="checkbox" data-cookie-external-input />
           </label>
         </div>
         <p class="gdpr-cat-desc" data-i18n="cookies.catExternalDesc">
-          Επιτρέπει τη φόρτωση του Cloudflare Turnstile στις φόρμες επικοινωνίας και τη ζωντανή ανανέωση εικόνων από το CDN του 500px.
+          {t.cookies.catExternalDesc}
         </p>
       </div>
     </div>
 
     <footer class="gdpr-modal-footer">
       <button type="button" class="btn btn--sm" data-cookie-modal-necessary data-i18n="cookies.rejectOptionalBtn">
-        Μόνο απαραίτητα
+        {t.cookies.rejectOptionalBtn}
       </button>
       <button type="button" class="btn btn--sm" data-cookie-modal-save data-i18n="cookies.savePrefsBtn">
-        Αποθήκευση επιλογών
+        {t.cookies.savePrefsBtn}
       </button>
       <button type="button" class="btn btn--sm" data-cookie-modal-accept data-i18n="cookies.acceptAllModalBtn">
-        Αποδοχή όλων
+        {t.cookies.acceptAllModalBtn}
       </button>
     </footer>
   </div>

@@ -9,6 +9,7 @@ const C = ORBITAL_CENTER;
   title="Page Not Found"
   titleEl="Η σελίδα δεν βρέθηκε"
   description="The requested page could not be found in 502."
+  descriptionEl="Η σελίδα που ζητήσατε δεν βρέθηκε στο αρχείο ΩΛΟΝ 502."
   noindex={true}
   pagefindIgnore={true}
 >
@@ -50,20 +51,22 @@ const C = ORBITAL_CENTER;
         </svg>
       </div>
 
-      <p class="mono eyebrow" data-i18n="void.code">404 / Void</p>
-      <h1 data-lang-en>404 — This page is not in the archive.</h1>
-      <h1 data-lang-el>404 — Αυτή η σελίδα δεν υπάρχει στο αρχείο.</h1>
-      <p class="void-copy" data-lang-en>
+      <p class="mono eyebrow" data-i18n="void.code">404 / Κενό</p>
+      <h1>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>404 — This page is not in the archive.</span>
+        <span data-lang-el>404 — Αυτή η σελίδα δεν υπάρχει στο αρχείο.</span>
+      </h1>
+      <p class="void-copy" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
         The link may have moved, or the draft has not been published yet.
       </p>
       <p class="void-copy" data-lang-el>
         Ο σύνδεσμος μπορεί να μετακινήθηκε ή το προσχέδιο να μην έχει δημοσιευτεί ακόμη.
       </p>
       <div class="recovery-links">
-        <a class="btn btn--lg solid" href="/" data-i18n="nav.home">Home</a>
-        <a class="btn btn--md" href="/poems" data-i18n="nav.poems">Poems</a>
-        <a class="btn btn--md" href="/publications" data-i18n="nav.publications">Publications</a>
-        <a class="btn btn--md" href="/search" data-i18n="nav.search">Search</a>
+        <a class="btn btn--lg solid" href="/" data-i18n="nav.home">Αρχική</a>
+        <a class="btn btn--md" href="/poems" data-i18n="nav.poems">Ποιήματα</a>
+        <a class="btn btn--md" href="/publications" data-i18n="nav.publications">Δημοσιεύσεις</a>
+        <a class="btn btn--md" href="/search" data-i18n="nav.search">Αναζήτηση</a>
       </div>
     </section>
   </div>

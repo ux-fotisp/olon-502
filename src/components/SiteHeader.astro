@@ -1,4 +1,5 @@
 ---
+import { translations, type Locale } from '../i18n';
 import type { SiteOverview } from '../lib/wp/types';
 import BrandOrbitRingIcon from './symbols/BrandOrbitRingIcon.astro';
 import BrandPhiMark from './symbols/BrandPhiMark.astro';
@@ -9,25 +10,40 @@ interface Props {
   currentPath: string;
   pageTitleEn?: string;
   pageTitleEl?: string;
+  locale?: Locale;
 }
 
-const { currentPath, pageTitleEn, pageTitleEl } = Astro.props;
-const cleanPath = currentPath.replace(/\/+$/, '') || '/';
+const { currentPath, pageTitleEn, pageTitleEl, locale = 'el' } = Astro.props;
+const t = translations[locale];
+const rawCleanPath = currentPath.replace(/\/+$/, '') || '/';
+const isEn = locale === 'en' || rawCleanPath === '/en' || rawCleanPath.startsWith('/en/');
+const cleanPath = isEn ? rawCleanPath.replace(/^\/en(?=\/|$)/, '') || '/' : rawCleanPath;
 const isHome = cleanPath === '/';
 const segments = cleanPath.split('/').filter(Boolean);
+const homeHref = isEn ? '/en' : '/';
+const contactHref = isEn ? '/en/about#contact' : '/about#contact';
 
 interface BreadcrumbNode {
   href?: string;
+  localeHrefEl?: string;
+  localeHrefEn?: string;
   i18nKey?: string;
   labelEl: string;
   labelEn: string;
 }
 
 const trail: BreadcrumbNode[] = [];
-let parentHref = '/';
+let parentHref = homeHref;
 
 if (!isHome) {
-  trail.push({ href: '/', i18nKey: 'nav.home', labelEl: 'Αρχική', labelEn: 'Home' });
+  trail.push({
+    href: homeHref,
+    localeHrefEl: !isEn ? '/' : undefined,
+    localeHrefEn: !isEn ? '/en' : undefined,
+    i18nKey: 'nav.home',
+    labelEl: 'Αρχική',
+    labelEn: 'Home',
+  });
 
   const s0 = segments[0] ?? '';
   const s1 = segments[1] ?? '';
@@ -57,7 +73,7 @@ if (!isHome) {
     });
   } else if (s0 === 'other-arts') {
     if (segments.length === 1) {
-      parentHref = '/';
+      parentHref = homeHref;
       trail.push({
         i18nKey: 'nav.otherArts',
         labelEl: 'Άλλες Τέχνες',
@@ -147,7 +163,7 @@ if (!isHome) {
       labelEn: pageTitleEn || (segments.length === 1 ? 'Archive Years' : s1),
     });
   } else if (s0 === 'search') {
-    parentHref = '/';
+    parentHref = homeHref;
     trail.push({
       i18nKey: 'nav.search',
       labelEl: 'Αναζήτηση',
@@ -155,9 +171,11 @@ if (!isHome) {
     });
   } else if (s0 === 'about') {
     if (s1) {
-      parentHref = '/about';
+      parentHref = isEn ? '/en/about' : '/about';
       trail.push({
-        href: '/about',
+        href: isEn ? '/en/about' : '/about',
+        localeHrefEl: !isEn ? '/about' : undefined,
+        localeHrefEn: !isEn ? '/en/about' : undefined,
         i18nKey: 'nav.about',
         labelEl: 'Σχετικά με εμένα',
         labelEn: 'About Me',
@@ -167,7 +185,7 @@ if (!isHome) {
         labelEn: pageTitleEn || s1,
       });
     } else {
-      parentHref = '/';
+      parentHref = homeHref;
       trail.push({
         i18nKey: 'nav.about',
         labelEl: 'Σχετικά με εμένα',
@@ -175,7 +193,7 @@ if (!isHome) {
       });
     }
   } else {
-    parentHref = '/';
+    parentHref = homeHref;
     trail.push({
       labelEl: pageTitleEl || s0 || 'Σελίδα',
       labelEn: pageTitleEn || s0 || 'Page',
@@ -189,9 +207,11 @@ if (!isHome) {
     <!-- Left Zone: Figma 38x38 Orbital Φ Emblem (+ #BREAD Back & Breadcrumbs on subpages) -->
     <div class="nav-left-zone">
       <a
-        href="/"
+        href={homeHref}
+        data-locale-href-el={!isEn ? '/' : undefined}
+        data-locale-href-en={!isEn ? '/en' : undefined}
         class="brand-orbital-mark"
-        aria-label="Αρχική"
+        aria-label={t.nav.home}
         data-i18n-aria="nav.home"
         aria-current={isHome ? 'page' : undefined}
       >
@@ -206,7 +226,7 @@ if (!isHome) {
             class="nav-back-btn btn btn--sm"
             data-nav-back
             data-fallback-href={parentHref}
-            aria-label="Πίσω"
+            aria-label={t.nav.back}
             data-i18n-aria="nav.back"
           >
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -219,7 +239,7 @@ if (!isHome) {
                 stroke-linejoin="round"
               />
             </svg>
-            <span class="back-text" data-i18n="nav.back">Πίσω</span>
+            <span class="back-text" data-i18n="nav.back">{t.nav.back}</span>
           </a>
 
           <nav class="nav-breadcrumbs" aria-label="Breadcrumb">
@@ -232,24 +252,33 @@ if (!isHome) {
                       <span class="crumb-sep" aria-hidden="true">/</span>
                     )}
                     {node.href && !isLast ? (
-                      <a href={node.href} class="crumb-link">
+                      <a
+                        href={node.href}
+                        data-locale-href-el={node.localeHrefEl}
+                        data-locale-href-en={node.localeHrefEn}
+                        class="crumb-link"
+                      >
                         {node.i18nKey ? (
-                          <span data-i18n={node.i18nKey}>{node.labelEl}</span>
+                          <span data-i18n={node.i18nKey}>{isEn ? node.labelEn : node.labelEl}</span>
+                        ) : isEn ? (
+                          <span>{node.labelEn}</span>
                         ) : (
                           <>
                             <span data-lang-el>{node.labelEl}</span>
-                            <span data-lang-en>{node.labelEn}</span>
+                            <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{node.labelEn}</span>
                           </>
                         )}
                       </a>
                     ) : (
                       <span class="crumb-current" aria-current="page">
                         {node.i18nKey ? (
-                          <span data-i18n={node.i18nKey}>{node.labelEl}</span>
+                          <span data-i18n={node.i18nKey}>{isEn ? node.labelEn : node.labelEl}</span>
+                        ) : isEn ? (
+                          <span>{node.labelEn}</span>
                         ) : (
                           <>
                             <span data-lang-el>{node.labelEl}</span>
-                            <span data-lang-en>{node.labelEn}</span>
+                            <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{node.labelEn}</span>
                           </>
                         )}
                       </span>
@@ -269,8 +298,8 @@ if (!isHome) {
         href="/search"
         class:list={['figma-pill figma-pill--symbol btn--md', { 'is-active': cleanPath === '/search' }]}
         data-i18n-aria="nav.search"
-        aria-label="Αναζήτηση"
-        title="Search"
+        aria-label={t.nav.search}
+        title={isEn ? 'Search' : 'Αναζήτηση'}
         aria-current={cleanPath === '/search' ? 'page' : undefined}
       >
         <svg viewBox="0 0 24 24" class="symbol-svg" aria-hidden="true">
@@ -280,11 +309,13 @@ if (!isHome) {
       </a>
 
       <a
-        href="/about#contact"
+        href={contactHref}
+        data-locale-href-el={!isEn ? '/about#contact' : undefined}
+        data-locale-href-en={!isEn ? '/en/about#contact' : undefined}
         class="figma-pill figma-pill--symbol btn--md"
         data-i18n-aria="nav.contact"
-        aria-label="Επικοινωνία"
-        title="Contact"
+        aria-label={t.nav.contact}
+        title={isEn ? 'Contact' : 'Επικοινωνία'}
       >
         <svg viewBox="0 0 24 24" class="symbol-svg" aria-hidden="true">
           <rect x="3.5" y="5.5" width="17" height="13" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -309,10 +340,10 @@ if (!isHome) {
         data-open-radial
         aria-expanded="false"
         aria-controls="orbital-menu-overlay"
-        aria-label="Open Orbital Menu"
+        aria-label={isEn ? 'Open Orbital Menu' : 'Άνοιγμα μενού πλοήγησης'}
       >
         <MenuHexagramIcon class="menu-glyph-svg" />
-        <span class="orbital-menu-label" data-i18n="nav.menuTrigger">Μενού</span>
+        <span class="orbital-menu-label" data-i18n="nav.menuTrigger">{t.nav.menuTrigger}</span>
       </button>
     </div>
   </div>

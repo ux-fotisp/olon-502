@@ -1,0 +1,139 @@
+---
+import ContactDispatchForm from '../ContactDispatchForm.astro';
+import DoubleDiamondJourney from '../DoubleDiamondJourney.astro';
+import BrandPhiMark from '../symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
+import { ABOUT_PAGE_META, ABOUT_SEO_META } from '../../data/about-double-diamond';
+import { translations, type Locale } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const t = translations[locale];
+
+const aboutJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: isEn
+    ? `${ABOUT_PAGE_META.titleEn} — Fotios Pastrakis`
+    : `${ABOUT_PAGE_META.titleEl} — Φώτιος Παστράκης`,
+  description: isEn ? ABOUT_SEO_META.descriptionEn : ABOUT_SEO_META.descriptionEl,
+  inLanguage: locale,
+  mainEntity: {
+    '@type': 'Person',
+    name: ABOUT_SEO_META.authorEn,
+    alternateName: ABOUT_SEO_META.authorEl,
+    description: isEn ? ABOUT_SEO_META.descriptionEn : ABOUT_SEO_META.descriptionEl,
+  },
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title={ABOUT_PAGE_META.titleEn}
+  titleEl={ABOUT_PAGE_META.titleEl}
+  description={ABOUT_SEO_META.descriptionEn}
+  descriptionEl={ABOUT_SEO_META.descriptionEl}
+  alternates={{ el: '/about', en: '/en/about', xDefault: '/about' }}
+  keywords={ABOUT_SEO_META.tags}
+  jsonLd={aboutJsonLd}
+>
+  <article class="site-container about-orbital" data-pagefind-meta="entity:About">
+    <header class="about-header">
+      <div class="about-eyebrow-row">
+        <p class="mono eyebrow" data-i18n="about.eyebrow">{t.about.eyebrow}</p>
+        <div class="about-emblem" aria-hidden="true">
+          <OrbitalSymbolIcon index={12} class="emblem-glyph" />
+          <BrandPhiMark class="emblem-phi" />
+        </div>
+      </div>
+
+      <h1 data-i18n="about.title">{isEn ? ABOUT_PAGE_META.titleEn : ABOUT_PAGE_META.titleEl}</h1>
+      <p class="lead-statement">{isEn ? ABOUT_PAGE_META.subtitleEn : ABOUT_PAGE_META.subtitleEl}</p>
+    </header>
+
+    <DoubleDiamondJourney locale={locale} />
+
+    <section class="about-contact" id="contact" aria-label={isEn ? 'Contact section' : 'Ενότητα επικοινωνίας'}>
+      <ContactDispatchForm idPrefix="about-contact" locale={locale} />
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .about-orbital {
+    max-width: 62rem;
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .about-header {
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .about-eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-3);
+  }
+
+  .eyebrow {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .about-emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-subtle);
+  }
+
+  .about-emblem :global(.emblem-glyph) {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: currentColor;
+    transition: rotate 0.6s var(--e);
+  }
+
+  .about-emblem:hover :global(.emblem-glyph) {
+    rotate: 90deg;
+  }
+
+  .about-emblem :global(.emblem-phi) {
+    width: 1.05rem;
+    height: 1.15rem;
+    fill: currentColor;
+    opacity: 0.78;
+  }
+
+  h1 {
+    margin: 0 0 var(--space-2);
+    font-weight: 400;
+    font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
+    line-height: 1.06;
+  }
+
+  .lead-statement {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--mute);
+  }
+
+  .about-contact {
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 6rem;
+  }
+</style>

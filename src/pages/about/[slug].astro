@@ -41,7 +41,8 @@ const roomJsonLd = {
 <BaseLayout
   title={room.title.en}
   titleEl={room.title.el}
-  description={room.summary.en}
+  description={room.subtitle.en}
+  descriptionEl={room.subtitle.el}
   keywords={room.tags}
   jsonLd={roomJsonLd}
 >
@@ -49,7 +50,7 @@ const roomJsonLd = {
     <header class="dossier-header">
       <div class="eyebrow-row">
         <p class="mono eyebrow">
-          <span data-lang-en>{room.indexLabel} / Origin &amp; Rooms Matrix</span>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.indexLabel} / Origin &amp; Rooms Matrix</span>
           <span data-lang-el>{room.indexLabel} / Μήτρα Δωματίων &amp; Καταβολών</span>
         </p>
         <div class="dossier-emblem" aria-hidden="true">
@@ -59,17 +60,17 @@ const roomJsonLd = {
       </div>
 
       <h1>
-        <span data-lang-en>{room.title.en}</span>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.title.en}</span>
         <span data-lang-el>{room.title.el}</span>
       </h1>
 
-      <p class="lead-subtitle" data-lang-en>{room.subtitle.en}</p>
+      <p class="lead-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.subtitle.en}</p>
       <p class="lead-subtitle" data-lang-el>{room.subtitle.el}</p>
     </header>
 
     <section class="lead-card" aria-label="Overview">
       <div class="editorial-prose lead-prose">
-        <p data-lang-en>{room.summary.en}</p>
+        <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.summary.en}</p>
         <p data-lang-el>{room.summary.el}</p>
       </div>
     </section>
@@ -83,11 +84,11 @@ const roomJsonLd = {
             </div>
             <div>
               <div class="mono chapter-eyebrow">
-                <span data-lang-en>{chapter.eyebrow.en}</span>
+                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{chapter.eyebrow.en}</span>
                 <span data-lang-el>{chapter.eyebrow.el}</span>
               </div>
               <h2>
-                <span data-lang-en>{chapter.heading.en}</span>
+                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{chapter.heading.en}</span>
                 <span data-lang-el>{chapter.heading.el}</span>
               </h2>
             </div>
@@ -96,7 +97,7 @@ const roomJsonLd = {
           <div class="editorial-prose chapter-prose">
             {chapter.paragraphs.map((para) => (
               <>
-                <p data-lang-en>{para.en}</p>
+                <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{para.en}</p>
                 <p data-lang-el>{para.el}</p>
               </>
             ))}
@@ -106,7 +107,7 @@ const roomJsonLd = {
             <div class="chapter-links">
               {chapter.links.map((link) => (
                 <a href={link.href} class="btn btn--sm">
-                  <span data-lang-en>{link.label.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{link.label.en}</span>
                   <span data-lang-el>{link.label.el}</span>
                 </a>
               ))}
@@ -119,7 +120,7 @@ const roomJsonLd = {
     {room.symbolSpecimens && room.symbolSpecimens.length > 0 && (
       <section class="specimens-section" aria-labelledby="specimens-heading">
         <div class="mono specimens-eyebrow" id="specimens-heading" data-i18n="rooms.specimensEyebrow">
-          Symbolic Ring Specimens
+          Δείγματα Συμβόλων Τροχιάς
         </div>
         <div class="specimens-grid">
           {room.symbolSpecimens.map((spec) => (
@@ -128,10 +129,10 @@ const roomJsonLd = {
                 <OrbitalSymbolIcon index={spec.symbolIndex} />
               </div>
               <h3>
-                <span data-lang-en>{spec.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{spec.title.en}</span>
                 <span data-lang-el>{spec.title.el}</span>
               </h3>
-              <p data-lang-en>{spec.annotation.en}</p>
+              <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{spec.annotation.en}</p>
               <p data-lang-el>{spec.annotation.el}</p>
             </article>
           ))}
@@ -142,10 +143,10 @@ const roomJsonLd = {
     <nav class="matrix-switcher" aria-label="Origin and Rooms Matrix Navigation">
       <div class="switcher-head">
         <span class="mono switcher-eyebrow" data-i18n="rooms.otherRoomsEyebrow">
-          03 / Continue Across the Matrix
+          03 / Συνέχεια στη Μήτρα Δωματίων
         </span>
         <a href="/#systems" class="btn btn--md" data-i18n="rooms.backToMatrix">
-          ← Back to Origin &amp; Rooms Matrix
+          ← Επιστροφή στη Μήτρα Δωματίων
         </a>
       </div>
 
@@ -157,12 +158,12 @@ const roomJsonLd = {
               <span class="mono">{item.indexLabel}</span>
             </div>
             <h3>
-              <span data-lang-en>{item.title.en}</span>
+              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{item.title.en}</span>
               <span data-lang-el>{item.title.el}</span>
             </h3>
-            <p data-lang-en>{item.subtitle.en}</p>
+            <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{item.subtitle.en}</p>
             <p data-lang-el>{item.subtitle.el}</p>
-            <span class="btn btn--sm sibling-cta" data-i18n="rooms.openRoom">Open dossier ↗</span>
+            <span class="btn btn--sm sibling-cta" data-i18n="rooms.openRoom">Άνοιγμα ενότητας ↗</span>
           </a>
         ))}
       </div>

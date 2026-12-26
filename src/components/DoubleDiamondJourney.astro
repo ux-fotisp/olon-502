@@ -1,7 +1,15 @@
 ---
 import { DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
+import { translations, type Locale } from '../i18n';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'el' } = Astro.props;
+const t = translations[locale];
+const isEn = locale === 'en';
 const glyphIndices = [10, 11, 4, 12];
 
 const desktopSegments = [
@@ -19,7 +27,7 @@ const mobileSegments = [
 ];
 ---
 
-<section class="dd-root" data-double-diamond aria-label="Double Diamond Narrative">
+<section class="dd-root" data-double-diamond aria-label={isEn ? 'Double Diamond Narrative' : 'Αφήγηση Διπλού Διαμαντιού'}>
   <!-- Interactive Landscape Double Diamond SVG (Desktop & Tablet >= 768px) -->
   <div class="dd-diagram-wrap">
     <svg
@@ -28,8 +36,14 @@ const mobileSegments = [
       role="img"
       aria-labelledby="dd-desktop-title dd-desktop-desc"
     >
-      <title id="dd-desktop-title">ΩΛΟΝ 502 — Landscape Double Diamond Method</title>
-      <desc id="dd-desktop-desc">Four sequential stages across two linked diamonds: I. Origins diverge from a single point, II. Method converges to central focus, III. Friction diverges into exploration, and IV. Synthesis converges into finished form.</desc>
+      <title id="dd-desktop-title">
+        {isEn ? 'ΩΛΟΝ 502 — Landscape Double Diamond Method' : 'ΩΛΟΝ 502 — Οριζόντιο Διπλό Διαμάντι'}
+      </title>
+      <desc id="dd-desktop-desc">
+        {isEn
+          ? 'Four sequential stages across two linked diamonds: I. Origins diverge from a single point, II. Method converges to central focus, III. Friction diverges into exploration, and IV. Synthesis converges into finished form.'
+          : 'Τέσσερις διαδοχικές φάσεις σε δύο συνδεδεμένα διαμάντια: Ι. Αφετηρίες, ΙΙ. Μέθοδος, ΙΙΙ. Τριβή και IV. Σύνθεση.'}
+      </desc>
       <!-- Concentric dotted orbital halos centered on both diamond cores -->
       <g class="dd-halos" aria-hidden="true">
         <circle cx="280" cy="180" r="78" />
@@ -93,8 +107,14 @@ const mobileSegments = [
       role="img"
       aria-labelledby="dd-mobile-title dd-mobile-desc"
     >
-      <title id="dd-mobile-title">ΩΛΟΝ 502 — Double Diamond Method</title>
-      <desc id="dd-mobile-desc">Vertical four-stage progression: I. Origins, II. Method, III. Friction, and IV. Synthesis.</desc>
+      <title id="dd-mobile-title">
+        {isEn ? 'ΩΛΟΝ 502 — Double Diamond Method' : 'ΩΛΟΝ 502 — Διπλό Διαμάντι'}
+      </title>
+      <desc id="dd-mobile-desc">
+        {isEn
+          ? 'Vertical four-stage progression: I. Origins, II. Method, III. Friction, and IV. Synthesis.'
+          : 'Κατακόρυφη πορεία τεσσάρων φάσεων: Ι. Αφετηρίες, ΙΙ. Μέθοδος, ΙΙΙ. Τριβή και IV. Σύνθεση.'}
+      </desc>
       <g class="dd-halos" aria-hidden="true">
         <circle cx="180" cy="164" r="68" />
         <circle cx="180" cy="164" r="122" />
@@ -144,7 +164,7 @@ const mobileSegments = [
 
   <!-- Phase Selector Pills (`role="tablist"`) -->
   <div class="dd-controls-row">
-    <div class="dd-tablist" role="tablist" aria-label="Double Diamond Phases">
+    <div class="dd-tablist" role="tablist" aria-label={isEn ? 'Double Diamond Phases' : 'Φάσεις Διπλού Διαμαντιού'}>
       {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
         <button
           type="button"
@@ -159,10 +179,7 @@ const mobileSegments = [
           <span class="dd-tab-glyph" aria-hidden="true">
             <OrbitalSymbolIcon index={glyphIndices[i]} />
           </span>
-          <span class="dd-tab-label">
-            <span data-lang-en>{phase.labelEn}</span>
-            <span data-lang-el>{phase.labelEl}</span>
-          </span>
+          <span class="dd-tab-label">{isEn ? phase.labelEn : phase.labelEl}</span>
         </button>
       ))}
     </div>
@@ -173,7 +190,7 @@ const mobileSegments = [
         class="dd-arrow-btn btn btn--md"
         data-dd-prev
         data-i18n-aria="about.prevPhase"
-        aria-label="Previous phase"
+        aria-label={t.about.prevPhase}
       >
         <span aria-hidden="true">&larr;</span>
       </button>
@@ -183,7 +200,7 @@ const mobileSegments = [
         class="dd-arrow-btn btn btn--md"
         data-dd-next
         data-i18n-aria="about.nextPhase"
-        aria-label="Next phase"
+        aria-label={t.about.nextPhase}
       >
         <span aria-hidden="true">&rarr;</span>
       </button>
@@ -203,19 +220,14 @@ const mobileSegments = [
         >
           <div class="dd-card-top">
             <span class="mono dd-mode-badge">
-              <span data-lang-en>{phase.romanEn} &middot; {phase.modeEn}</span>
-              <span data-lang-el>{phase.romanEl} &middot; {phase.modeEl}</span>
+              {isEn ? `${phase.romanEn} · ${phase.modeEn}` : `${phase.romanEl} · ${phase.modeEl}`}
             </span>
             <OrbitalSymbolIcon index={glyphIndices[i]} class="dd-panel-glyph" />
           </div>
 
-          <h2 class="dd-card-heading">
-            <span data-lang-en>{phase.headingEn}</span>
-            <span data-lang-el>{phase.headingEl}</span>
-          </h2>
+          <h2 class="dd-card-heading">{isEn ? phase.headingEn : phase.headingEl}</h2>
 
-          <p class="dd-card-body" data-lang-en>{phase.bodyEn}</p>
-          <p class="dd-card-body" data-lang-el>{phase.bodyEl}</p>
+          <p class="dd-card-body">{isEn ? phase.bodyEn : phase.bodyEl}</p>
         </article>
       ))}
     </div>

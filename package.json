@@ -14,6 +14,7 @@
     "preview": "node ./scripts/preview-dist.mjs",
     "verify:local": "node ./scripts/preview-dist.mjs --smoke-test",
     "verify:netlify": "node ./scripts/verify-netlify-ready.mjs",
+    "verify:seo": "node ./scripts/verify-seo.mjs",
     "verify": "npm run build && npm run verify:netlify && npm run verify:local",
     "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",

@@ -13,14 +13,24 @@ import SystemVoidModal from '../components/SystemVoidModal.astro';
 import { getSiteOverview } from '../lib/wp/client';
 import '../styles/global.css';
 
+interface AlternateLinks {
+  el: string;
+  en?: string;
+  xDefault?: string;
+}
+
 interface Props {
+  locale?: 'el' | 'en';
   title?: string;
   titleEl?: string;
   description?: string;
+  descriptionEl?: string;
+  alternates?: AlternateLinks;
   keywords?: string[];
   ogType?: 'website' | 'article';
   ogImage?: string | null;
   noindex?: boolean;
+  nofollow?: boolean;
   pagefindIgnore?: boolean;
   flushMain?: boolean;
   jsonLd?: Record<string, unknown> | null;
@@ -28,30 +38,61 @@ interface Props {
 
 const site = await getSiteOverview();
 const {
+  locale = 'el',
   title,
   titleEl,
-  description = site.siteTagline,
+  description,
+  descriptionEl,
+  alternates,
   keywords = [],
   ogType = 'website',
   ogImage = null,
   noindex = false,
+  nofollow = true,
   pagefindIgnore = false,
   flushMain = false,
   jsonLd = null,
 } = Astro.props;
 
-const fullTitle = title ? `${title} — ΩΛΟΝ ${site.siteTitle}` : `ΩΛΟΝ ${site.siteTitle} — ${site.siteTagline}`;
-const fullTitleEl = titleEl ? `${titleEl} — ΩΛΟΝ ${site.siteTitle}` : `ΩΛΟΝ ${site.siteTitle} — Ποιήματα, Εκδόσεις & Άλλες Τέχνες`;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
+const baseOrigin = Astro.site ?? Astro.url.origin;
+function resolveCanonicalUrl(pathname: string): string {
+  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/';
+  return new URL(clean, baseOrigin).toString();
+}
+
+const fullTitleEn = title
+  ? `${title} — ΩΛΟΝ ${site.siteTitle}`
+  : `ΩΛΟΝ ${site.siteTitle} — Poems, Publications & Other Arts`;
+const fullTitleEl = titleEl
+  ? `${titleEl} — ΩΛΟΝ ${site.siteTitle}`
+  : title
+    ? `${title} — ΩΛΟΝ ${site.siteTitle}`
+    : `ΩΛΟΝ ${site.siteTitle} — Ποιήματα, Εκδόσεις & Άλλες Τέχνες`;
+const activeTitle = locale === 'en' ? fullTitleEn : fullTitleEl;
+const activeDescription =
+  locale === 'en'
+    ? description ?? descriptionEl ?? 'Poems, Publications & Other Arts from Room 502.'
+    : descriptionEl ?? description ?? site.siteTagline;
+const canonicalUrl = resolveCanonicalUrl(Astro.url.pathname);
+const hasEnglishPair = Boolean(alternates?.en);
+const routeLocale = locale === 'en' ? 'en' : hasEnglishPair ? 'el' : undefined;
+const robotsDirective = noindex ? `noindex, ${nofollow === false ? 'follow' : 'nofollow'}` : null;
 ---
 
 <!doctype html>
-<html lang="el" data-title-en={fullTitle} data-title-el={fullTitleEl}>
+<html lang={locale} data-route-locale={routeLocale} data-title-en={fullTitleEn} data-title-el={fullTitleEl}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonicalUrl} />
+    {alternates?.en && (
+      <>
+        <link rel="alternate" hreflang="el" href={resolveCanonicalUrl(alternates.el)} />
+        <link rel="alternate" hreflang="en" href={resolveCanonicalUrl(alternates.en)} />
+        <link rel="alternate" hreflang="x-default" href={resolveCanonicalUrl(alternates.xDefault ?? alternates.el)} />
+      </>
+    )}
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -59,24 +100,26 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
       href="/rss.xml"
     />
 
-    <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <title>{activeTitle}</title>
+    <meta name="description" content={activeDescription} />
     <meta name="author" content="Fotios Pastrakis (Φώτιος Παστράκης)" />
     {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {robotsDirective && <meta name="robots" content={robotsDirective} />}
 
     <meta property="og:site_name" content={`ΩΛΟΝ ${site.siteTitle}`} />
-    <meta property="og:locale" content="el_GR" />
-    <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'el_GR'} />
+    {alternates?.en && (
+      <meta property="og:locale:alternate" content={locale === 'en' ? 'el_GR' : 'en_US'} />
+    )}
+    <meta property="og:title" content={activeTitle} />
+    <meta property="og:description" content={activeDescription} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
     {ogImage && <meta property="og:image" content={ogImage} />}
 
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
-    <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:title" content={activeTitle} />
+    <meta name="twitter:description" content={activeDescription} />
     {ogImage && <meta name="twitter:image" content={ogImage} />}
 
     {jsonLd && (
@@ -98,11 +141,17 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
           var theme = savedTheme || (prefersDark ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
 
-          var urlLang = null;
-          try {
-            urlLang = new URLSearchParams(window.location.search).get('lang');
-          } catch (_) {}
-          var lang = urlLang === 'en' || urlLang === 'el' ? urlLang : savedLang === 'en' ? 'en' : 'el';
+          var fixedLocale = document.documentElement.getAttribute('data-route-locale');
+          var lang;
+          if (fixedLocale === 'en' || fixedLocale === 'el') {
+            lang = fixedLocale;
+          } else {
+            var urlLang = null;
+            try {
+              urlLang = new URLSearchParams(window.location.search).get('lang');
+            } catch (_) {}
+            lang = urlLang === 'en' || urlLang === 'el' ? urlLang : savedLang === 'en' ? 'en' : 'el';
+          }
           document.documentElement.lang = lang;
           document.documentElement.setAttribute('data-lang', lang);
 
@@ -116,7 +165,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
           // Arm 4-stage home intro timeline before first paint so Φ never flashes unpositioned
           var cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
           var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          if (cleanPath === '/' && !rm && window.scrollY <= 120) {
+          if ((cleanPath === '/' || cleanPath === '/en') && !rm && window.scrollY <= 120) {
             document.documentElement.classList.add('is-home-intro');
           } else {
             document.documentElement.classList.remove('is-home-intro');
@@ -136,6 +185,7 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
       currentPath={Astro.url.pathname}
       pageTitleEn={title}
       pageTitleEl={titleEl}
+      locale={locale}
     />
     <main
       id="main-content"
@@ -144,16 +194,58 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin)
     >
       <slot />
     </main>
-    <SiteFooter site={site} />
-    <OrbitalMenuModal currentPath={Astro.url.pathname} />
-    <SystemVoidModal />
-    <GdprCookieNotice />
+    <SiteFooter site={site} locale={locale} />
+    <OrbitalMenuModal
+      currentPath={Astro.url.pathname}
+      locale={locale}
+      alternateUrls={alternates?.en ? { el: alternates.el, en: alternates.en } : undefined}
+    />
+    <SystemVoidModal locale={locale} />
+    <GdprCookieNotice locale={locale} />
 
     <script>
-      import { applyLocale, getActiveLocale } from '../i18n';
+      import { applyLocale, getActiveLocale, LOCALE_STORAGE_KEY } from '../i18n';
+
+      declare global {
+        interface Window {
+          __olonArchiveHandoffBound?: boolean;
+        }
+      }
 
       function syncLocaleOnNavigation() {
         applyLocale(getActiveLocale(), false);
+      }
+
+      if (!window.__olonArchiveHandoffBound) {
+        window.__olonArchiveHandoffBound = true;
+        document.addEventListener(
+          'click',
+          (event) => {
+            if (document.documentElement.getAttribute('data-route-locale') !== 'en') return;
+            const target = event.target as HTMLElement | null;
+            const anchor = target?.closest<HTMLAnchorElement>('a[href]');
+            if (!anchor || anchor.hasAttribute('data-set-lang')) return;
+            if (anchor.target && anchor.target !== '_self') return;
+            const rawHref = anchor.getAttribute('href') || '';
+            if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('mailto:') || rawHref.startsWith('tel:')) return;
+            let url: URL;
+            try {
+              url = new URL(anchor.href, window.location.origin);
+            } catch {
+              return;
+            }
+            if (url.origin !== window.location.origin) return;
+            const p = url.pathname.replace(/\/+$/, '') || '/';
+            if (p !== '/en' && !p.startsWith('/en/')) {
+              try {
+                localStorage.setItem(LOCALE_STORAGE_KEY, 'en');
+              } catch {
+                // Ignore storage restrictions
+              }
+            }
+          },
+          { capture: true },
+        );
       }
 
       syncLocaleOnNavigation();

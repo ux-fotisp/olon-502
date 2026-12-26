@@ -2,7 +2,7 @@
 import CategoryBadgePill from '../../components/CategoryBadgePill.astro';
 import { getEssayFromCatalog } from '../../data/catalog';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAllPosts } from '../../lib/wp/client';
+import { getAllPosts, getSiteOverview } from '../../lib/wp/client';
 import { formatEditorialDate } from '../../lib/wp/format';
 import type { PostDetail } from '../../lib/wp/types';
 
@@ -25,6 +25,8 @@ interface Props {
 }
 
 const { post, newerPost, olderPost } = Astro.props;
+const site = await getSiteOverview();
+const isSeedDuplicate = site.source === 'seed';
 const catalogMatch = getEssayFromCatalog(post.slug);
 const newerMatch = newerPost ? getEssayFromCatalog(newerPost.slug) : undefined;
 const olderMatch = olderPost ? getEssayFromCatalog(olderPost.slug) : undefined;
@@ -48,6 +50,9 @@ const postJsonLd = {
   title={catalogMatch?.title.en ?? post.title}
   titleEl={catalogMatch?.title.el ?? post.title}
   description={catalogMatch?.excerpt.en ?? post.excerpt ?? `Archive dispatch from ΩΛΟΝ 502.`}
+  descriptionEl={catalogMatch?.excerpt.el ?? post.excerpt ?? `Κείμενο από το αρχείο ΩΛΟΝ 502.`}
+  noindex={isSeedDuplicate}
+  nofollow={false}
   ogType="article"
   ogImage={post.featuredImageUrl}
   jsonLd={postJsonLd}
@@ -56,7 +61,7 @@ const postJsonLd = {
     <header class="post-header reading-column">
       <div class="back-row">
         <a href="/publications" class="back-link">
-          <span data-lang-en>&larr; Publications &amp; Ledger</span>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&larr; Publications &amp; Ledger</span>
           <span data-lang-el>&larr; Δημοσιεύσεις</span>
         </a>
       </div>
@@ -64,18 +69,18 @@ const postJsonLd = {
       <div class="post-meta">
         <time datetime={post.date}>{publishedDate}</time>
         <span aria-hidden="true">&middot;</span>
-        <span data-lang-en>{post.readingTimeMins} min read</span>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{post.readingTimeMins} min read</span>
         <span data-lang-el>{post.readingTimeMins} λεπτά ανάγνωσης</span>
       </div>
 
       <h1 class="post-title">
-        <span data-lang-en>{catalogMatch?.title.en ?? post.title}</span>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch?.title.en ?? post.title}</span>
         <span data-lang-el>{catalogMatch?.title.el ?? post.title}</span>
       </h1>
 
       {(catalogMatch?.excerpt || post.excerpt) && (
         <>
-          <p class="post-standfirst" data-lang-en>{catalogMatch?.excerpt.en ?? post.excerpt}</p>
+          <p class="post-standfirst" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch?.excerpt.en ?? post.excerpt}</p>
           <p class="post-standfirst" data-lang-el>{catalogMatch?.excerpt.el ?? post.excerpt}</p>
         </>
       )}
@@ -107,9 +112,9 @@ const postJsonLd = {
         <div class="adjacent-cell">
           {olderPost && (
             <a href={`/posts/${olderPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en>&larr; Earlier Text</span>
+              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&larr; Earlier Text</span>
               <span class="adjacent-dir" data-lang-el>&larr; Παλαιότερο Κείμενο</span>
-              <span class="adjacent-title" data-lang-en>{olderMatch?.title.en ?? olderPost.title}</span>
+              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{olderMatch?.title.en ?? olderPost.title}</span>
               <span class="adjacent-title" data-lang-el>{olderMatch?.title.el ?? olderPost.title}</span>
             </a>
           )}
@@ -117,9 +122,9 @@ const postJsonLd = {
         <div class="adjacent-cell adjacent-cell--right">
           {newerPost && (
             <a href={`/posts/${newerPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en>Newer Text &rarr;</span>
+              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Newer Text &rarr;</span>
               <span class="adjacent-dir" data-lang-el>Νεότερο Κείμενο &rarr;</span>
-              <span class="adjacent-title" data-lang-en>{newerMatch?.title.en ?? newerPost.title}</span>
+              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{newerMatch?.title.en ?? newerPost.title}</span>
               <span class="adjacent-title" data-lang-el>{newerMatch?.title.el ?? newerPost.title}</span>
             </a>
           )}

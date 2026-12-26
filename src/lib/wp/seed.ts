@@ -176,6 +176,12 @@ export const SEED_ABOUT_PAGE: AboutPageData = {
   featuredImageAlt: null,
 };
 
+export const SEED_HOME_EN = {
+  heroHeadline: '502 — Poetry, Publications & Arts & Crafts.',
+  heroSubheadline:
+    'Modular archive of Fotios Pastrakis for bilingual poetry, unabridged publications, chamber sound, and monochrome photography.',
+} as const;
+
 export const SEED_SITE_OVERVIEW: SiteOverview = {
   siteTitle: '502',
   siteTagline: 'Ποιήματα, Δημοσιεύσεις & Arts & Crafts',

@@ -19,20 +19,21 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
   title="Poems"
   titleEl="Ποιήματα"
   description="Poetry with preserved stanza spacing, lineation, and optional spoken-word readings."
+  descriptionEl="Ποίηση του Φωτίου Παστράκη με αυστηρή διατήρηση στροφών, στίξης, μέτρου και προαιρετικής απαγγελίας."
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header verse-column">
-      <p class="mono eyebrow" data-i18n="poems.eyebrow">01 / Poetry Room</p>
-      <h1 data-i18n="poems.title">Poems</h1>
+      <p class="mono eyebrow" data-i18n="poems.eyebrow">01 / Ποιητικό Δωμάτιο</p>
+      <h1 data-i18n="poems.title">Ποιήματα</h1>
       <p class="archive-subtitle" data-i18n="poems.subtitle">
-        Stanzas, late-hour lines, and fragments kept whole.
+        Στροφές, στίχοι και θραύσματα σε ελληνικά και αγγλικά με πλήρη διατήρηση στίξης.
       </p>
 
       {poemCategories.length > 0 && (
         <div class="filter-bar" role="toolbar" aria-label="Filter poems by category">
           <button type="button" class="btn btn--sm filter-chip is-selected" data-filter-poem-cat="all" data-i18n="filters.all">
-            All
+            Όλα
           </button>
           {poemCategories.map((cat) => {
             const matchPoem = POEM_CATALOG.find((p) => p.categorySlug === cat.slug);
@@ -43,7 +44,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
                 data-filter-poem-cat={cat.slug}
                 data-accent={cat.accentToken}
               >
-                <span data-lang-en>{cat.name}</span>
+                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{cat.name}</span>
                 <span data-lang-el>{matchPoem?.category.el ?? cat.name}</span>
               </button>
             );
@@ -68,26 +69,26 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
 
               <div class="entry-content">
                 <div class="entry-meta-top mono">
-                  <span data-lang-en>{bi?.category.en ?? 'Poem'} · {bi?.compositionNote.en ?? ''}</span>
+                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{bi?.category.en ?? 'Poem'} · {bi?.compositionNote.en ?? ''}</span>
                   <span data-lang-el>{bi?.category.el ?? 'Ποίημα'} · {bi?.compositionNote.el ?? ''}</span>
                 </div>
 
                 <h2 class="entry-title">
                   <a href={entry.uri}>
-                    <span data-lang-en>{bi?.title.en ?? entry.title}</span>
+                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{bi?.title.en ?? entry.title}</span>
                     <span data-lang-el>{bi?.title.el ?? entry.title}</span>
                   </a>
                 </h2>
 
                 {bi?.epigraph && (
                   <>
-                    <p class="entry-epigraph" data-lang-en>&ldquo;{bi.epigraph.en}&rdquo;</p>
+                    <p class="entry-epigraph" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&ldquo;{bi.epigraph.en}&rdquo;</p>
                     <p class="entry-epigraph" data-lang-el>&ldquo;{bi.epigraph.el}&rdquo;</p>
                   </>
                 )}
 
                 {(bi || entry.summary) && (
-                  <p class="entry-summary" data-lang-en>
+                  <p class="entry-summary" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
                     {bi ? `${bi.verse.en.split('\n').slice(0, 2).join(' / ')}…` : entry.summary}
                   </p>
                 )}
@@ -98,7 +99,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
                 )}
 
                 <a href={entry.uri} class="btn btn--md read-link" data-i18n="poems.readPoem">
-                  Read poem ↗
+                  Ανάγνωση ποιήματος ↗
                 </a>
               </div>
             </div>

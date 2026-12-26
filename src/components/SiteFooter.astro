@@ -1,13 +1,19 @@
 ---
+import { translations, type Locale } from '../i18n';
 import type { SiteOverview } from '../lib/wp/types';
 import BrandPhiMark from './symbols/BrandPhiMark.astro';
 
 interface Props {
   site: SiteOverview;
+  locale?: Locale;
 }
 
-const { site } = Astro.props;
-const year = new Date().getFullYear();
+const { site, locale = 'el' } = Astro.props;
+const t = translations[locale];
+const isEn = locale === 'en';
+const homeHref = isEn ? '/en' : '/';
+const aboutHref = isEn ? '/en/about' : '/about';
+const contactHref = isEn ? '/en/about#contact' : '/about#contact';
 ---
 
 <footer class="orbital-footer">
@@ -15,42 +21,64 @@ const year = new Date().getFullYear();
     <div class="footer-col">
       <BrandPhiMark class="footer-phi" />
       <b>ΩΛΟΝ · {site.siteTitle}</b>
-      <span class="footer-desc" data-lang-en>
-        Poems, Publications &amp; Other Arts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
-      </span>
-      <span class="footer-desc" data-lang-el>
-        Ποιήματα, Δημοσιεύσεις &amp; Άλλες Τέχνες. {site.publishedPostsCount} δημοσιεύσεις &amp; {site.publishedPoemsCount} ποιήματα.
-      </span>
+      {isEn ? (
+        <span class="footer-desc">
+          Poems, Publications &amp; Other Arts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
+        </span>
+      ) : (
+        <>
+          <span class="footer-desc" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
+            Poems, Publications &amp; Other Arts. {site.publishedPostsCount} publications &amp; {site.publishedPoemsCount} poems.
+          </span>
+          <span class="footer-desc" data-lang-el>
+            Ποιήματα, Δημοσιεύσεις &amp; Άλλες Τέχνες. {site.publishedPostsCount} δημοσιεύσεις &amp; {site.publishedPoemsCount} ποιήματα.
+          </span>
+        </>
+      )}
       <span class="mono footer-copy" data-i18n="footer.rights">
-        &copy; {year} ΩΛΟΝ {site.siteTitle}. Δίγλωσσο στατικό αρχείο.
+        {t.footer.rights}
       </span>
     </div>
 
     <div class="footer-col">
-      <span class="mono" data-i18n="footer.indexTitle">01 / Ευρετήριο</span>
-      <a href="/" data-i18n="nav.home">Αρχική</a>
-      <a href="/poems" data-i18n="nav.poems">Ποιήματα</a>
-      <a href="/publications" data-i18n="nav.publications">Δημοσιεύσεις</a>
-      <a href="/other-arts" data-i18n="nav.otherArts">Άλλες Τέχνες</a>
-      <a href="/about" data-i18n="nav.about">Σχετικά με εμένα</a>
-      <a href="/search" data-i18n="nav.search">Αναζήτηση</a>
+      <span class="mono" data-i18n="footer.indexTitle">{t.footer.indexTitle}</span>
+      <a
+        href={homeHref}
+        data-locale-href-el={!isEn ? '/' : undefined}
+        data-locale-href-en={!isEn ? '/en' : undefined}
+        data-i18n="nav.home"
+      >{t.nav.home}</a>
+      <a href="/poems" data-i18n="nav.poems">{t.nav.poems}</a>
+      <a href="/publications" data-i18n="nav.publications">{t.nav.publications}</a>
+      <a href="/other-arts" data-i18n="nav.otherArts">{t.nav.otherArts}</a>
+      <a
+        href={aboutHref}
+        data-locale-href-el={!isEn ? '/about' : undefined}
+        data-locale-href-en={!isEn ? '/en/about' : undefined}
+        data-i18n="nav.about"
+      >{t.nav.about}</a>
+      <a href="/search" data-i18n="nav.search">{t.nav.search}</a>
     </div>
 
     <div class="footer-col">
-      <span class="mono" data-i18n="footer.dispatchTitle">02 / Αλληλογραφία</span>
-      <a href="/about#contact" data-i18n="home.contactEyebrow">Επικοινωνία</a>
+      <span class="mono" data-i18n="footer.dispatchTitle">{t.footer.dispatchTitle}</span>
+      <a
+        href={contactHref}
+        data-locale-href-el={!isEn ? '/about#contact' : undefined}
+        data-locale-href-en={!isEn ? '/en/about#contact' : undefined}
+        data-i18n="home.contactEyebrow"
+      >{t.home.contactEyebrow}</a>
       <a href="/rss.xml">RSS</a>
-      <a href="/categories" data-lang-en>Archive Years</a>
-      <a href="/categories" data-lang-el>Χρονολογίες</a>
+      <a href="/categories" data-i18n="nav.categories">{t.nav.categories}</a>
     </div>
 
     <div class="footer-col">
-      <span class="mono" data-i18n="footer.systemTitle">03 / Σύστημα</span>
-      <a class="btn btn--md" href="#main-content" data-i18n="footer.topBtn">Επιστροφή στην κορυφή ↑</a>
-      <button type="button" class="btn btn--md" data-open-radial data-i18n="nav.menuTrigger">Μενού</button>
-      <button type="button" class="btn btn--md" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">Αντιστροφή παλέτας</button>
-      <button type="button" class="btn btn--md" data-open-void data-i18n="footer.voidBtn">502 / Κενό</button>
-      <button type="button" class="btn btn--sm" data-open-cookie-settings data-i18n="cookies.footerManage">Ρυθμίσεις Cookies</button>
+      <span class="mono" data-i18n="footer.systemTitle">{t.footer.systemTitle}</span>
+      <a class="btn btn--md" href="#main-content" data-i18n="footer.topBtn">{t.footer.topBtn}</a>
+      <button type="button" class="btn btn--md" data-open-radial data-i18n="nav.menuTrigger">{t.nav.menuTrigger}</button>
+      <button type="button" class="btn btn--md" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">{t.home.invertBtn}</button>
+      <button type="button" class="btn btn--md" data-open-void data-i18n="footer.voidBtn">{t.footer.voidBtn}</button>
+      <button type="button" class="btn btn--sm" data-open-cookie-settings data-i18n="cookies.footerManage">{t.cookies.footerManage}</button>
     </div>
   </div>
 </footer>

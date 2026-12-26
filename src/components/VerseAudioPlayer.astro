@@ -7,13 +7,16 @@ interface Props {
 const { audioUrl, poemTitle } = Astro.props;
 ---
 
-<aside class="audio-reading" aria-label={`Spoken-word reading of ${poemTitle}`}>
+<aside class="audio-reading" aria-label={`Ηχητική απαγγελία: ${poemTitle}`}>
   <div class="audio-header">
     <span class="audio-dot" aria-hidden="true"></span>
-    <span class="audio-label">Spoken-word reading</span>
+    <span class="audio-label">
+      <span data-lang-el>Ηχητική απαγγελία</span>
+      <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Spoken-word reading</span>
+    </span>
   </div>
   <audio controls preload="metadata" src={audioUrl} class="audio-control">
-    Your browser does not support the audio element.
+    Ο περιηγητής σας δεν υποστηρίζει την αναπαραγωγή ήχου.
   </audio>
 </aside>
 
