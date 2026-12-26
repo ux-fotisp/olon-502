@@ -1,11 +1,18 @@
 ---
 import { LOGO_PATH, ORBITAL_CENTER, ORBITAL_SYMBOLS } from '../data/orbital-symbols';
+import { translations, type Locale } from '../i18n';
 
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'el' } = Astro.props;
+const t = translations[locale];
 const C = ORBITAL_CENTER;
 const cardinalAngles = [0, 90, 180, 270];
 ---
 
-<dialog id="void" class="void-dialog" aria-label="502 Void system preview">
+<dialog id="void" class="void-dialog" aria-label={locale === 'en' ? '502 Void system preview' : 'Προεπισκόπηση 502 / Κενό'}>
   <div class="void">
     <div class="ring" id="rV" aria-hidden="true">
       <svg viewBox="0 0 2687 2687">
@@ -75,9 +82,9 @@ const cardinalAngles = [0, 90, 180, 270];
       </svg>
     </div>
 
-    <div class="mono" data-i18n="void.code">502 / Void</div>
-    <strong data-i18n="void.message">The loop is broken. Nothing is answering.</strong>
-    <button type="button" class="btn btn--lg solid" data-close-void data-i18n="void.restore">Restore system</button>
+    <div class="mono" data-i18n="void.code">{t.void.code}</div>
+    <strong data-i18n="void.message">{t.void.message}</strong>
+    <button type="button" class="btn btn--lg solid" data-close-void data-i18n="void.restore">{t.void.restore}</button>
   </div>
 </dialog>
 

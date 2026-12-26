@@ -11,17 +11,18 @@ const categories = await getAllCategories();
   title="Categories"
   titleEl="Θεματικές Κατηγορίες"
   description="Thematic threads shared across prose posts and poems."
+  descriptionEl="Θεματικές ενότητες και χρονολογίες που συνδέουν πεζά κείμενα και ποιήματα."
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header reading-column">
-      <p class="mono eyebrow" data-lang-en>01 / Shared Themes</p>
+      <p class="mono eyebrow" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>01 / Shared Themes</p>
       <p class="mono eyebrow" data-lang-el>01 / Κοινές Θεματικές</p>
       <h1>
-        <span data-lang-en>Categories</span>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Categories</span>
         <span data-lang-el>Κατηγορίες</span>
       </h1>
-      <p class="archive-subtitle" data-lang-en>
+      <p class="archive-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
         Themes and moods connecting both prose posts and poems.
       </p>
       <p class="archive-subtitle" data-lang-el>
@@ -40,7 +41,8 @@ const categories = await getAllCategories();
             <span class="card-badge">
               <span class="accent-swatch" aria-hidden="true"></span>
               <span class="mono entry-count">
-                {cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}
+                <span data-lang-el>{cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'εγγραφή' : 'εγγραφές'}</span>
+                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}</span>
               </span>
             </span>
             <OrbitalSymbolIcon index={symbolIndexFromSlug(cat.slug)} class="cat-glyph" />

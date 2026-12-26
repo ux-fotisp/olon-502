@@ -1,12 +1,14 @@
 ---
 import ArchiveEntryCard from '../../components/ArchiveEntryCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getAllCategories, getUnifiedEntries } from '../../lib/wp/client';
+import { getAllCategories, getSiteOverview, getUnifiedEntries } from '../../lib/wp/client';
 
-const [posts, allCategories] = await Promise.all([
+const [posts, allCategories, site] = await Promise.all([
   getUnifiedEntries({ entityType: 'post', limit: 100 }),
   getAllCategories(),
+  getSiteOverview(),
 ]);
+const isSeedDuplicate = site.source === 'seed';
 
 const activeCategorySlugs = new Set(posts.flatMap((p) => p.categories.map((c) => c.slug)));
 const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slug));
@@ -16,23 +18,26 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
   title="Archive Texts"
   titleEl="Κείμενα & Δημοσιεύσεις"
   description="Texts, dispatches, and unhurried prose."
+  descriptionEl="Κείμενα, σημειώσεις περιθωρίου και δημοσιεύσεις από το αρχείο ΩΛΟΝ 502."
+  noindex={isSeedDuplicate}
+  nofollow={false}
   pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header reading-column">
-      <p class="mono eyebrow" data-lang-en>01 / Prose Archive</p>
+      <p class="mono eyebrow" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>01 / Prose Archive</p>
       <p class="mono eyebrow" data-lang-el>01 / Αρχείο Πεζού Λόγου</p>
       <h1>
-        <span data-lang-en>Archive Texts</span>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Archive Texts</span>
         <span data-lang-el>Κείμενα &amp; Δημοσιεύσεις</span>
       </h1>
-      <p class="archive-subtitle" data-lang-en>Dispatches, notebook margins, and quiet observations.</p>
+      <p class="archive-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Dispatches, notebook margins, and quiet observations.</p>
       <p class="archive-subtitle" data-lang-el>Κείμενα, σημειώσεις περιθωρίου και ήρεμοι στοχασμοί.</p>
 
       {postCategories.length > 0 && (
         <div class="filter-bar" role="toolbar" aria-label="Filter posts by category">
           <button type="button" class="btn btn--sm filter-chip is-selected" data-filter-cat="all">
-            <span data-lang-en>All</span>
+            <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>All</span>
             <span data-lang-el>Όλα</span>
             <span class="chip-count">{posts.length}</span>
           </button>
@@ -52,7 +57,7 @@ const postCategories = allCategories.filter((c) => activeCategorySlugs.has(c.slu
 
     <section class="entries-list reading-column" id="posts-archive-list" aria-label="Published posts">
       {posts.length === 0 ? (
-        <p class="empty-state">No prose posts have been published yet.</p>
+        <p class="empty-state">Δεν έχουν δημοσιευτεί ακόμη πεζά κείμενα.</p>
       ) : (
         posts.map((entry) => <ArchiveEntryCard entry={entry} showEntityBadge={false} />)
       )}

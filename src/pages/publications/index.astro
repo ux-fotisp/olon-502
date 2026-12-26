@@ -13,6 +13,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   title="Publications"
   titleEl="Δημοσιεύσεις"
   description="Unabridged publications and dispatches by Fotios Pastrakis rendered complete on one page."
+  descriptionEl="Αυτούσια κείμενα και δημοσιεύσεις του Φωτίου Παστράκη παρουσιασμένα ολόκληρα σε μία σελίδα."
   pagefindIgnore={true}
 >
   <div class="site-container pubs-page">
@@ -26,11 +27,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       <nav class="anchor-pills" aria-label="In-page sections">
         <a href="#editions" class="glass-anchor-pill btn--md">
           <span aria-hidden="true">#</span>
-          <span data-i18n="anchors.editions">Editions ({PUBLICATION_CATALOG.length})</span>
+          <span data-i18n="anchors.editions">Δημοσιεύσεις ({PUBLICATION_CATALOG.length})</span>
         </a>
         <a href="#essays" class="glass-anchor-pill btn--md">
           <span aria-hidden="true">#</span>
-          <span data-i18n="anchors.essays">Texts ({ESSAY_CATALOG.length})</span>
+          <span data-i18n="anchors.essays">Αρχείο Κειμένων ({ESSAY_CATALOG.length})</span>
         </a>
       </nav>
     </header>
@@ -52,16 +53,16 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 </div>
                 <div>
                   <div class="mono meta-line">
-                    <span data-lang-en>{pub.kindLabel.en} · {pub.year}</span>
+                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.kindLabel.en} · {pub.year}</span>
                     <span data-lang-el>{pub.kindLabel.el} · {pub.year}</span>
                   </div>
                   <h3>
                     <a href={pub.uri}>
-                      <span data-lang-en>{pub.title.en}</span>
+                      <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.title.en}</span>
                       <span data-lang-el>{pub.title.el}</span>
                     </a>
                   </h3>
-                  <p class="pub-sub" data-lang-en>{pub.subtitle.en}</p>
+                  <p class="pub-sub" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.subtitle.en}</p>
                   <p class="pub-sub" data-lang-el>{pub.subtitle.el}</p>
                 </div>
               </div>
@@ -69,23 +70,25 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
             </div>
 
             <div class="pub-body-full">
-              <div class="editorial-prose" data-lang-en set:html={pub.bodyHtml.en} />
+              <div class="editorial-prose" data-lang-en lang="en" data-nosnippet data-pagefind-ignore set:html={pub.bodyHtml.en} />
               <div class="editorial-prose" data-lang-el set:html={pub.bodyHtml.el} />
             </div>
 
             <div class="pub-grid">
               <div>
                 <span class="mono box-label" data-i18n="publications.synopsis">Πλήρες Κείμενο &amp; Σημειώσεις</span>
-                <p class="pub-notes" data-lang-en>{pub.editorialNotes.en}</p>
+                <p class="pub-notes" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.editorialNotes.en}</p>
                 <p class="pub-notes" data-lang-el>{pub.editorialNotes.el}</p>
-                <p class="pub-meta-small" data-lang-en>{pub.author.en} · {pub.publisher.en} — {pub.edition.en}</p>
+                <p class="pub-meta-small" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.author.en} · {pub.publisher.en} — {pub.edition.en}</p>
                 <p class="pub-meta-small" data-lang-el>{pub.author.el} · {pub.publisher.el} — {pub.edition.el}</p>
               </div>
               <div>
                 <span class="mono box-label" data-i18n="publications.contents">Ενότητες</span>
-                <ul class="contents-list" data-lang-en>
-                  {pub.contents.en.map((c) => <li>{c}</li>)}
-                </ul>
+                <div data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
+                  <ul class="contents-list">
+                    {pub.contents.en.map((c) => <li>{c}</li>)}
+                  </ul>
+                </div>
                 <ul class="contents-list" data-lang-el>
                   {pub.contents.el.map((c) => <li>{c}</li>)}
                 </ul>
@@ -98,7 +101,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 return (
                   poem && (
                     <a href={poem.uri} class="btn btn--sm">
-                      <span data-lang-en>Poem: {poem.title.en}</span>
+                      <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
                       <span data-lang-el>Ποίημα: {poem.title.el}</span>
                     </a>
                   )
@@ -109,7 +112,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 return (
                   m && (
                     <a href={m.uri} class="btn btn--sm">
-                      <span data-lang-en>Music: {m.title.en}</span>
+                      <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Music: {m.title.en}</span>
                       <span data-lang-el>Μουσική: {m.title.el}</span>
                     </a>
                   )
@@ -138,22 +141,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
                 </div>
                 <div>
                   <div class="mono meta-line">
-                    <span data-lang-en>{essay.category.en} · {essay.year} · {essay.readingTimeMins} min read</span>
+                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{essay.category.en} · {essay.year} · {essay.readingTimeMins} min read</span>
                     <span data-lang-el>{essay.category.el} · {essay.year} · {essay.readingTimeMins} λεπτά</span>
                   </div>
                   <h3>
                     <a href={essay.uri}>
-                      <span data-lang-en>{essay.title.en}</span>
+                      <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{essay.title.en}</span>
                       <span data-lang-el>{essay.title.el}</span>
                     </a>
                   </h3>
-                  <p class="pub-sub" data-lang-en>{essay.excerpt.en}</p>
+                  <p class="pub-sub" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{essay.excerpt.en}</p>
                   <p class="pub-sub" data-lang-el>{essay.excerpt.el}</p>
                 </div>
               </div>
               <a href={essay.uri} class="btn btn--md" data-i18n="publications.readEssay">Ανάγνωση κειμένου ↗</a>
             </div>
-            <p class="pub-copy" data-lang-en>{essay.body.en}</p>
+            <p class="pub-copy" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{essay.body.en}</p>
             <p class="pub-copy" data-lang-el>{essay.body.el}</p>
           </article>
         ))}

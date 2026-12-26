@@ -10,10 +10,11 @@ export const GET: APIRoute = async (context) => {
 
   return rss({
     title: `${site.siteTitle} — ${site.siteTagline}`,
-    description: 'Prose posts and poems from 502.',
+    description: 'Πεζά κείμενα, δημοσιεύσεις και ποιήματα από το αρχείο ΩΛΟΝ 502.',
     site: context.site ?? 'http://localhost:4321',
+    customData: '<language>el</language>',
     items: entries.map((entry) => ({
-      title: entry.entityType === 'poem' ? `${entry.title} (Poem)` : entry.title,
+      title: entry.entityType === 'poem' ? `${entry.title} (Ποίημα)` : entry.title,
       pubDate: new Date(entry.date),
       description: entry.epigraph ?? entry.summary ?? '',
       link: entry.uri,

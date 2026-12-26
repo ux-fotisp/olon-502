@@ -78,6 +78,7 @@ if (props.kind === 'sipno') {
     title={`${props.sipnoPhoto.title} — Photography`}
     titleEl={`${props.sipnoPhoto.title} — Φωτογραφία`}
     description={props.sipnoPhoto.description || `${props.sipnoPhoto.title} by ${props.sipnoProfile.displayName} (@${props.sipnoProfile.username}) on 500px.`}
+    descriptionEl={props.sipnoPhoto.description || `${props.sipnoPhoto.title} — Φωτογραφία του ${props.sipnoProfile.displayName} (@${props.sipnoProfile.username}) στο 500px.`}
     ogImage={props.sipnoPhoto.urls.large}
     pagefindIgnore={true}
   >
@@ -85,7 +86,7 @@ if (props.kind === 'sipno') {
       <header class="detail-header reading-column">
         <div class="back-row">
           <a href="/other-arts/photography" class="back-link" data-i18n="otherArts.backPhoto">
-            &larr; Back to Photography
+            &larr; Επιστροφή στις Φωτογραφίες
           </a>
         </div>
 
@@ -149,10 +150,10 @@ if (props.kind === 'sipno') {
             class="btn btn--md solid"
             data-i18n="photography.view500px"
           >
-            View on 500px ↗
+            Προβολή στο 500px ↗
           </a>
           <a href="/other-arts/photography" class="btn btn--md" data-i18n="otherArts.backPhoto">
-            &larr; Back to Photography
+            &larr; Επιστροφή στις Φωτογραφίες
           </a>
         </div>
       </section>
@@ -271,27 +272,28 @@ if (props.kind === 'sipno') {
     title={props.plate.title.en}
     titleEl={props.plate.title.el}
     description={props.plate.plateNote.en}
+    descriptionEl={props.plate.plateNote.el}
     pagefindIgnore={true}
   >
     <article class="site-container detail-sheet">
       <header class="detail-header reading-column">
         <div class="back-row">
           <a href="/other-arts#photography" class="back-link" data-i18n="otherArts.backPhoto">
-            &larr; Back to Photography
+            &larr; Επιστροφή στις Φωτογραφίες
           </a>
         </div>
 
         <div class="glyph-pill">
           <OrbitalSymbolIcon index={props.plate.symbolIndex} class="detail-glyph" />
-          <span class="mono" data-lang-en>{props.plate.year} · {props.plate.location.en}</span>
+          <span class="mono" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.year} · {props.plate.location.en}</span>
           <span class="mono" data-lang-el>{props.plate.year} · {props.plate.location.el}</span>
         </div>
 
         <h1>
-          <span data-lang-en>{props.plate.title.en}</span>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.title.en}</span>
           <span data-lang-el>{props.plate.title.el}</span>
         </h1>
-        <p class="detail-subtitle" data-lang-en>{props.plate.medium.en} · {props.plate.cameraSpec}</p>
+        <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.medium.en} · {props.plate.cameraSpec}</p>
         <p class="detail-subtitle" data-lang-el>{props.plate.medium.el} · {props.plate.cameraSpec}</p>
       </header>
 
@@ -299,26 +301,28 @@ if (props.kind === 'sipno') {
         <div class="plate-aspect">
           <img
             src={props.plate.imageUrl}
-            alt={props.plate.title.en}
+            alt={props.plate.title.el}
             width={props.plate.width}
             height={props.plate.height}
             loading="lazy"
             decoding="async"
           />
         </div>
-        <figcaption data-lang-en>{props.plate.plateNote.en}</figcaption>
-        <figcaption data-lang-el>{props.plate.plateNote.el}</figcaption>
+        <figcaption>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.plateNote.en}</span>
+          <span data-lang-el>{props.plate.plateNote.el}</span>
+        </figcaption>
       </figure>
 
       <section class="reading-column detail-refs">
-        <span class="mono ref-heading" data-i18n="poems.connectedWorks">Connected Works</span>
+        <span class="mono ref-heading" data-i18n="poems.connectedWorks">Συνδεδεμένα Έργα</span>
         <div class="ref-pills">
           {props.plate.relatedPoemSlugs.map((slug) => {
             const poem = getPoemFromCatalog(slug);
             return (
               poem && (
                 <a href={poem.uri} class="glass-anchor-pill btn--sm">
-                  <span data-lang-en>Poem: {poem.title.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
                   <span data-lang-el>Ποίημα: {poem.title.el}</span>
                 </a>
               )
@@ -329,7 +333,7 @@ if (props.kind === 'sipno') {
             return (
               m && (
                 <a href={m.uri} class="glass-anchor-pill btn--sm">
-                  <span data-lang-en>Music: {m.title.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Music: {m.title.en}</span>
                   <span data-lang-el>Μουσική: {m.title.el}</span>
                 </a>
               )
@@ -340,7 +344,7 @@ if (props.kind === 'sipno') {
             return (
               pub && (
                 <a href={pub.uri} class="glass-anchor-pill btn--sm">
-                  <span data-lang-en>Publication: {pub.title.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Publication: {pub.title.en}</span>
                   <span data-lang-el>Έκδοση: {pub.title.el}</span>
                 </a>
               )

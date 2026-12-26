@@ -1,9 +1,13 @@
 ---
+import { translations, type Locale } from '../i18n';
+
 interface Props {
   idPrefix?: string;
+  locale?: Locale;
 }
 
-const { idPrefix = 'olon-contact' } = Astro.props;
+const { idPrefix = 'olon-contact', locale = 'el' } = Astro.props;
+const t = translations[locale];
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 const formId = `${idPrefix}-form`;
 const nameId = `${idPrefix}-name`;
@@ -23,10 +27,10 @@ const emailHintId = `${idPrefix}-email-hint`;
   data-turnstile-sitekey={turnstileSiteKey}
 >
   <header class="contact-card-head">
-    <p class="mono contact-eyebrow" data-i18n="contact.eyebrow">02 / Προστατευμένη Αλληλογραφία</p>
-    <h2 class="contact-heading" data-i18n="about.correspondenceTitle">Στείλτε Μήνυμα</h2>
+    <p class="mono contact-eyebrow" data-i18n="contact.eyebrow">{t.contact.eyebrow}</p>
+    <h2 class="contact-heading" data-i18n="about.correspondenceTitle">{t.about.correspondenceTitle}</h2>
     <p class="contact-subtitle" data-i18n="contact.subtitle">
-      Κάθε μήνυμα περνά από έλεγχο CSRF, επαλήθευση Turnstile και διακομιστή αποστολής χωρίς έκθεση κλειδιών.
+      {t.contact.subtitle}
     </p>
   </header>
 
@@ -60,7 +64,7 @@ const emailHintId = `${idPrefix}-email-hint`;
     <div class="field-row field-row--two">
       <div class="field-group">
         <label class="mono field-label" for={nameId}>
-          <span data-i18n="contact.nameLabel">01 / Ονοματεπώνυμο</span>
+          <span data-i18n="contact.nameLabel">{t.contact.nameLabel}</span>
           <span class="req-star" aria-hidden="true">*</span>
         </label>
         <input
@@ -72,7 +76,7 @@ const emailHintId = `${idPrefix}-email-hint`;
           maxlength="100"
           autocomplete="name"
           data-i18n-placeholder="contact.namePlaceholder"
-          placeholder="Το όνομά σας (2–100 χαρακτήρες)"
+          placeholder={t.contact.namePlaceholder}
           class="glass-input"
         />
       </div>
@@ -80,7 +84,7 @@ const emailHintId = `${idPrefix}-email-hint`;
       <div class="field-group">
         <div class="label-split">
           <label class="mono field-label" for={emailId}>
-            <span data-i18n="contact.emailLabel">02 / Email</span>
+            <span data-i18n="contact.emailLabel">{t.contact.emailLabel}</span>
             <span class="req-star" aria-hidden="true">*</span>
           </label>
           <span class="mono email-badge" data-email-badge aria-live="polite"></span>
@@ -94,32 +98,32 @@ const emailHintId = `${idPrefix}-email-hint`;
           autocomplete="email"
           aria-describedby={emailHintId}
           data-i18n-placeholder="contact.emailPlaceholder"
-          placeholder="you@example.com"
+          placeholder={t.contact.emailPlaceholder}
           class="glass-input"
         />
         <p id={emailHintId} class="field-error-hint" data-email-feedback hidden data-i18n="contact.emailInvalid">
-          Εισαγάγετε έγκυρη διεύθυνση email (π.χ. name@domain.gr).
+          {t.contact.emailInvalid}
         </p>
       </div>
     </div>
 
     <div class="field-group">
       <label class="mono field-label" for={subjectId}>
-        <span data-i18n="contact.subjectLabel">03 / Θέμα</span>
+        <span data-i18n="contact.subjectLabel">{t.contact.subjectLabel}</span>
         <span class="req-star" aria-hidden="true">*</span>
       </label>
       <select id={subjectId} name="subject" required class="glass-input glass-select">
-        <option value="General" selected data-i18n="contact.subjectGeneral">Γενικό Μήνυμα</option>
-        <option value="Exhibition" data-i18n="contact.subjectExhibition">Έκθεση / Παρουσίαση</option>
-        <option value="Licensing" data-i18n="contact.subjectLicensing">Αδειοδότηση / Άδεια Χρήσης</option>
-        <option value="Collaboration" data-i18n="contact.subjectCollaboration">Συνεργασία</option>
+        <option value="General" selected data-i18n="contact.subjectGeneral">{t.contact.subjectGeneral}</option>
+        <option value="Exhibition" data-i18n="contact.subjectExhibition">{t.contact.subjectExhibition}</option>
+        <option value="Licensing" data-i18n="contact.subjectLicensing">{t.contact.subjectLicensing}</option>
+        <option value="Collaboration" data-i18n="contact.subjectCollaboration">{t.contact.subjectCollaboration}</option>
       </select>
     </div>
 
     <div class="field-group">
       <div class="label-split">
         <label class="mono field-label" for={messageId}>
-          <span data-i18n="contact.messageLabel">04 / Μήνυμα</span>
+          <span data-i18n="contact.messageLabel">{t.contact.messageLabel}</span>
           <span class="req-star" aria-hidden="true">*</span>
         </label>
         <span class="mono char-counter" data-char-counter>0 / 2500 (min 10)</span>
@@ -132,7 +136,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         minlength="10"
         maxlength="2500"
         data-i18n-placeholder="contact.messagePlaceholder"
-        placeholder="Γράψτε το μήνυμά σας (10–2500 χαρακτήρες)…"
+        placeholder={t.contact.messagePlaceholder}
         class="glass-input glass-textarea"
       ></textarea>
     </div>
@@ -148,21 +152,27 @@ const emailHintId = `${idPrefix}-email-hint`;
         ></div>
         <div class="turnstile-consent-box" data-turnstile-consent-box hidden>
           <p class="mono turnstile-hint" data-i18n="contact.turnstileConsentNeeded">
-            Το Turnstile είναι απενεργοποιημένο βάσει επιλογής cookies. Ενεργοποιήστε το ή χρησιμοποιήστε την άμεση αποστολή παρακάτω.
+            {t.contact.turnstileConsentNeeded}
           </p>
           <button type="button" class="btn btn--sm" data-enable-turnstile data-i18n="contact.enableTurnstileBtn">
-            Ενεργοποίηση Turnstile
+            {t.contact.enableTurnstileBtn}
           </button>
         </div>
         <p class="mono turnstile-hint" data-turnstile-hint data-i18n="contact.turnstileWait">
-          Ολοκληρώστε την επαλήθευση ανθρώπου παραπάνω για να ενεργοποιηθεί η αποστολή.
+          {t.contact.turnstileWait}
         </p>
       </div>
     )}
 
     <p class="form-privacy-note">
-      <span data-lang-el>Τα στοιχεία σας χρησιμοποιούνται αποκλειστικά για απάντηση στο μήνυμά σας. Δείτε την <a href="/privacy">Πολιτική Απορρήτου</a>.</span>
-      <span data-lang-en>Your details are used solely to reply to your message. See our <a href="/privacy">Privacy Policy</a>.</span>
+      {locale === 'en' ? (
+        <span>Your details are used solely to reply to your message. See our <a href="/privacy">Privacy Policy</a>.</span>
+      ) : (
+        <>
+          <span data-lang-el>Τα στοιχεία σας χρησιμοποιούνται αποκλειστικά για απάντηση στο μήνυμά σας. Δείτε την <a href="/privacy">Πολιτική Απορρήτου</a>.</span>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Your details are used solely to reply to your message. See our <a href="/privacy">Privacy Policy</a>.</span>
+        </>
+      )}
     </p>
 
     <div class="submit-row">
@@ -175,11 +185,11 @@ const emailHintId = `${idPrefix}-email-hint`;
         data-submit-btn
       >
         <span class="submit-lock-icon" aria-hidden="true" data-submit-icon>🔒</span>
-        <span data-submit-label data-i18n="contact.submit">Αποστολή μηνύματος ↗</span>
+        <span data-submit-label data-i18n="contact.submit">{t.contact.submit}</span>
       </button>
 
       <p id={unlockId} class="mono unlock-checklist" data-unlock-status aria-live="polite" data-i18n="contact.unlockChecklist">
-        Συμπληρώστε τα υποχρεωτικά πεδία (*) και έγκυρο email για ενεργοποίηση.
+        {t.contact.unlockChecklist}
       </p>
     </div>
 
@@ -193,18 +203,18 @@ const emailHintId = `${idPrefix}-email-hint`;
 
     <div class="adverse-fallback glass-surface" data-adverse-fallback hidden>
       <div class="adverse-head">
-        <strong class="adverse-title" data-i18n="contact.fallbackTitle">Εναλλακτική Άμεση Επικοινωνία</strong>
+        <strong class="adverse-title" data-i18n="contact.fallbackTitle">{t.contact.fallbackTitle}</strong>
         <span class="mono adverse-ref" data-adverse-ref>REF: FALLBACK</span>
       </div>
       <p class="adverse-desc" data-i18n="contact.fallbackDesc">
-        Αν το πρόγραμμα περιήγησης μπλοκάρει την επαλήθευση ή υπάρξει περιορισμός, μπορείτε να αντιγράψετε το μήνυμά σας ή να το στείλετε απευθείας με email.
+        {t.contact.fallbackDesc}
       </p>
       <div class="adverse-actions">
         <button type="button" class="btn btn--sm" data-copy-draft data-i18n="contact.copyDraftBtn">
-          Αντιγραφή μηνύματος
+          {t.contact.copyDraftBtn}
         </button>
         <a class="btn btn--sm" data-direct-mailto href="mailto:fotispastrakis@gmail.com" data-i18n="contact.directMailBtn">
-          Άμεσο Email ↗
+          {t.contact.directMailBtn}
         </a>
       </div>
     </div>

@@ -4,6 +4,7 @@ import {
   POEM_CATALOG,
   PUBLICATION_CATALOG,
 } from '../data/catalog';
+import { translations, type Locale } from '../i18n';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
 export interface LedgerRow {
@@ -17,10 +18,13 @@ export interface LedgerRow {
 
 interface Props {
   sectionId?: string;
+  locale?: Locale;
+  monolingual?: boolean;
   rows?: LedgerRow[];
 }
 
-const { sectionId = 'journal', rows } = Astro.props;
+const { sectionId = 'journal', locale = 'el', monolingual = false, rows } = Astro.props;
+const t = translations[locale];
 
 const defaultRows: LedgerRow[] = [
   ...POEM_CATALOG.slice(0, 3).map((p) => ({
@@ -64,14 +68,14 @@ const ledgerRows = rows ?? defaultRows;
   <div class="wrap">
     <div class="head">
       <div>
-        <div class="mono" data-i18n="home.journalEyebrow">04 / Archive ledger</div>
-        <h2 id={`${sectionId}-heading`} data-i18n="home.journalTitle">Journal &amp; verse.</h2>
+        <div class="mono" data-i18n="home.journalEyebrow">{t.home.journalEyebrow}</div>
+        <h2 id={`${sectionId}-heading`} data-i18n="home.journalTitle">{t.home.journalTitle}</h2>
       </div>
       <div class="ledger-links">
-        <p data-i18n="home.journalDesc">Poems, publications, and chamber studies preserved in the archive.</p>
+        <p data-i18n="home.journalDesc">{t.home.journalDesc}</p>
         <div class="ledger-nav mono">
-          <a href="/poems" class="btn btn--sm" data-i18n="home.allPoems">All Poems →</a>
-          <a href="/publications" class="btn btn--sm" data-i18n="home.allPublications">All Publications →</a>
+          <a href="/poems" class="btn btn--sm" data-i18n="home.allPoems">{t.home.allPoems}</a>
+          <a href="/publications" class="btn btn--sm" data-i18n="home.allPublications">{t.home.allPublications}</a>
         </div>
       </div>
     </div>
@@ -81,12 +85,21 @@ const ledgerRows = rows ?? defaultRows;
         <a class="j" href={entry.uri}>
           <time class="mono">{entry.date}</time>
           <OrbitalSymbolIcon index={entry.symbolIndex} />
-          <b>
-            <span data-lang-en>{entry.title.en}</span>
-            <span data-lang-el>{entry.title.el}</span>
-          </b>
-          <span class="mono rd" data-lang-en>{entry.badgeEn}</span>
-          <span class="mono rd" data-lang-el>{entry.badgeEl}</span>
+          {monolingual ? (
+            <>
+              <b>{locale === 'en' ? entry.title.en : entry.title.el}</b>
+              <span class="mono rd">{locale === 'en' ? entry.badgeEn : entry.badgeEl}</span>
+            </>
+          ) : (
+            <>
+              <b>
+                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{entry.title.en}</span>
+                <span data-lang-el>{entry.title.el}</span>
+              </b>
+              <span class="mono rd" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{entry.badgeEn}</span>
+              <span class="mono rd" data-lang-el>{entry.badgeEl}</span>
+            </>
+          )}
           <span class="go" aria-hidden="true">↗</span>
         </a>
       ))}

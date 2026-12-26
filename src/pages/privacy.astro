@@ -6,6 +6,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   title="Privacy Policy"
   titleEl="Πολιτική Απορρήτου"
   description="How ΩΛΟΝ 502 processes personal data, enforces zero-tracking privacy by default, and supports your rights under EU GDPR and Greek law."
+  descriptionEl="Πώς το ΩΛΟΝ 502 επεξεργάζεται προσωπικά δεδομένα, εφαρμόζει μηδενική ιχνηλάτηση εξ ορισμού και προστατεύει τα δικαιώματά σας βάσει ΓΚΠΔ."
+  noindex={true}
   pagefindIgnore={true}
 >
   <article class="site-container legal-doc">
@@ -244,7 +246,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       </div>
 
       <!-- ==================== ENGLISH (en) ==================== -->
-      <div class="editorial-prose legal-prose" data-lang-en>
+      <div class="editorial-prose legal-prose" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
         <p class="mono legal-eyebrow">GDPR · Law 4624/2019 · Law 3471/2006</p>
         <h1 class="legal-title">Privacy Policy</h1>
         <p class="legal-updated"><strong>Last updated:</strong> 26 December 2026</p>

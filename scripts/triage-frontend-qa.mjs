@@ -9,6 +9,7 @@ const REPRODUCTION_COMMANDS = new Map([
   ['Verify content intake safeguards', 'npm run test:wlon'],
   ['Test failed CI triage summary', 'npm run test:triage'],
   ['Build, Netlify pre-flight, and local smoke test', 'npm run verify'],
+  ['Verify SEO gates and bilingual parity', 'npm run verify:seo'],
   ['Audit built content, i18n, links, and assets', 'node ./scripts/run-qa-audit.mjs'],
 ]);
 

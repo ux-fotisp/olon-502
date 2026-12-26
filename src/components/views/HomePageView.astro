@@ -1,0 +1,1020 @@
+---
+import ArchiveLedgerSection from '../ArchiveLedgerSection.astro';
+import NewsletterDispatchForm from '../NewsletterDispatchForm.astro';
+import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
+import {
+  MUSIC_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  POEM_CATALOG,
+  PUBLICATION_CATALOG,
+} from '../../data/catalog';
+import { ORIGIN_ROOMS } from '../../data/origin-rooms';
+import { translations, type Locale } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getHomePage, getSiteOverview } from '../../lib/wp/client';
+import { SEED_HOME_EN, SEED_HOME_PAGE } from '../../lib/wp/seed';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const t = translations[locale];
+
+const [home, site] = await Promise.all([getHomePage(), getSiteOverview()]);
+
+const primaryCtaPath = home.primaryCtaPath || '/poems';
+
+const dialWorks = [
+  ...POEM_CATALOG.slice(0, 2).map((p, idx) => ({
+    uri: p.uri,
+    entityKey: 'poem' as const,
+    symbolIndex: p.symbolIndex,
+    title: p.title,
+    blurb: p.epigraph ?? p.compositionNote,
+    metaEn: `0${idx + 1} / Poem / ${p.category.en}`,
+    metaEl: `0${idx + 1} / Ποίημα / ${p.category.el}`,
+  })),
+  ...PUBLICATION_CATALOG.slice(0, 2).map((pub, idx) => ({
+    uri: pub.uri,
+    entityKey: 'publication' as const,
+    symbolIndex: pub.symbolIndex,
+    title: pub.title,
+    blurb: pub.subtitle,
+    metaEn: `0${idx + 3} / Publication / ${pub.kindLabel.en}`,
+    metaEl: `0${idx + 3} / Δημοσίευση / ${pub.kindLabel.el}`,
+  })),
+  {
+    uri: MUSIC_CATALOG[0].uri,
+    entityKey: 'music' as const,
+    symbolIndex: MUSIC_CATALOG[0].symbolIndex,
+    title: MUSIC_CATALOG[0].title,
+    blurb: MUSIC_CATALOG[0].instrumentation,
+    metaEn: `05 / Music / ${MUSIC_CATALOG[0].duration}`,
+    metaEl: `05 / Μουσική / ${MUSIC_CATALOG[0].duration}`,
+  },
+  {
+    uri: PHOTOGRAPHY_CATALOG[0].uri,
+    entityKey: 'photography' as const,
+    symbolIndex: PHOTOGRAPHY_CATALOG[0].symbolIndex,
+    title: PHOTOGRAPHY_CATALOG[0].title,
+    blurb: PHOTOGRAPHY_CATALOG[0].location,
+    metaEn: `06 / Photography / ${PHOTOGRAPHY_CATALOG[0].year}`,
+    metaEl: `06 / Φωτογραφία / ${PHOTOGRAPHY_CATALOG[0].year}`,
+  },
+];
+
+const hasGreek = (val: string | null | undefined) =>
+  Boolean(val && /[\u0370-\u03FF\u1F00-\u1FFF]/.test(val));
+
+const enHeroHeadline =
+  site.source === 'seed' ||
+  home.heroHeadline === SEED_HOME_PAGE.heroHeadline ||
+  hasGreek(home.heroHeadline)
+    ? SEED_HOME_EN.heroHeadline
+    : home.heroHeadline;
+
+const activeDescriptionEn = SEED_HOME_EN.heroSubheadline;
+const activeDescriptionEl = home.heroSubheadline ?? site.siteTagline;
+
+const homeUrl = new URL(isEn ? '/en' : '/', Astro.site ?? Astro.url.origin).toString();
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: site.siteTitle,
+  description: isEn ? activeDescriptionEn : activeDescriptionEl,
+  inLanguage: locale,
+  url: homeUrl,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  title="Home"
+  titleEl="Αρχική"
+  description={activeDescriptionEn}
+  descriptionEl={activeDescriptionEl}
+  alternates={{ el: '/', en: '/en', xDefault: '/' }}
+  pagefindIgnore={true}
+  flushMain={true}
+  jsonLd={homeJsonLd}
+>
+  <!-- 01 / Orbital Hero -->
+  <header id="hero" data-home-slot="hero">
+    <div class="core">
+      <div class="mono">
+        <span data-i18n="home.indexLabel">{t.home.indexLabel}</span>
+        <button type="button" class="btn btn--sm loop mono" id="loop">[loop_active ❚❚]</button>
+      </div>
+      <h1>
+        <span class="hero-greek">
+          {isEn ? (
+            <>
+              The Whole<br />and the Nothing
+            </>
+          ) : (
+            <>
+              Το Ώλον<br />και το τίποτα
+            </>
+          )}
+        </span>
+        <span class="hero-wp-headline">
+          {isEn ? enHeroHeadline : '502 — Ποίηση, Δημοσιεύσεις & Arts & Crafts του Φ.'}
+        </span>
+      </h1>
+      <p class="hero-sub" data-i18n="home.heroSub">
+        {t.home.heroSub}
+      </p>
+      <div class="ctas">
+        <a class="btn btn--lg solid" href="#work" data-i18n="home.ctaExplore">{t.home.ctaExplore}</a>
+        <a class="btn btn--lg" href={primaryCtaPath} data-i18n="home.ctaPoems">{t.home.ctaPoems}</a>
+      </div>
+    </div>
+    <div class="hint mono">
+      <span data-i18n="home.scrollHint">{t.home.scrollHint}</span>
+      <span id="read" data-i18n="home.dragHint">{t.home.dragHint}</span>
+    </div>
+  </header>
+
+  <!-- 02 / Query Loop — Circular Orbital Dials -->
+  <section class="s" id="work" data-home-slot="curated-entries" aria-labelledby="work-heading">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <div class="mono" data-i18n="home.workEyebrow">{t.home.workEyebrow}</div>
+          <h2 id="work-heading" data-i18n="home.workTitle">{t.home.workTitle}</h2>
+        </div>
+        <p data-i18n="home.workDesc">{t.home.workDesc}</p>
+      </div>
+
+      <div class="filters" id="filters" role="toolbar" aria-label={isEn ? 'Filter orbital work dials' : 'Φιλτράρισμα τροχιακών δίσκων έργων'}>
+        <button type="button" class="btn btn--sm chip" data-filter="all" data-i18n="filters.all" aria-pressed="true">{t.filters.all}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="poem" data-i18n="filters.poem" aria-pressed="false">{t.filters.poem}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="publication" data-i18n="filters.publication" aria-pressed="false">{t.filters.publication}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="music" data-i18n="filters.music" aria-pressed="false">{t.filters.music}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="photography" data-i18n="filters.photography" aria-pressed="false">{t.filters.photography}</button>
+      </div>
+
+      <div class="grid" id="grid">
+        {dialWorks.map((item) => (
+          <article class="work" data-entity-type={item.entityKey}>
+            <a href={item.uri} class="dial" aria-label={isEn ? item.title.en : item.title.el}>
+              <svg class="d" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="98" />
+              </svg>
+              <div class="sat" aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5].map((j) => (
+                  <span class="sat-arm" style={`transform: rotate(${j * 60}deg)`}>
+                    <span class="sat-pos">
+                      <span class="sat-glyph">
+                        <OrbitalSymbolIcon index={(item.symbolIndex + j * 3 + 1) % 20} />
+                      </span>
+                    </span>
+                  </span>
+                ))}
+              </div>
+              <OrbitalSymbolIcon index={item.symbolIndex} class="g" />
+            </a>
+            <h3>
+              <a href={item.uri}>{isEn ? item.title.en : item.title.el}</a>
+            </h3>
+            <p>{isEn ? item.blurb.en : item.blurb.el}</p>
+            <div class="mono">{isEn ? item.metaEn : item.metaEl}</div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 / Origin & Rooms Matrix — 3-Node Portrait Orbital Wheel -->
+  <section class="s" id="systems" data-home-slot="origin-story" aria-labelledby="systems-heading">
+    <div class="wrap">
+      <div class="cap">
+        <div class="matrix-col-left">
+          <div class="wheel" data-wheel-root>
+            <div class="wheel-portrait" aria-hidden="true">
+              <img
+                src="/media/about/fotis-portrait.png"
+                alt={isEn ? 'Fotios Pastrakis (Fotis)' : 'Φώτιος Παστράκης (Φώτης)'}
+                width="328"
+                height="328"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="spin" id="spin">
+              <svg class="d" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="98" />
+              </svg>
+              {ORIGIN_ROOMS.map((room, i) => {
+                const a = (i * (360 / ORIGIN_ROOMS.length) * Math.PI) / 180;
+                const left = `${(50 + 39 * Math.sin(a) - 11).toFixed(2)}%`;
+                const top = `${(50 - 39 * Math.cos(a) - 11).toFixed(2)}%`;
+                return (
+                  <button
+                    type="button"
+                    class:list={['node', { on: i === 0 }]}
+                    data-wheel-node={i}
+                    aria-label={isEn ? room.title.en : room.title.el}
+                    aria-pressed={i === 0 ? 'true' : 'false'}
+                    style={`left:${left};top:${top};`}
+                  >
+                    <OrbitalSymbolIcon index={room.symbolIndex} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div class="matrix-meta">
+            <h2 id="systems-heading" class="matrix-heading" data-i18n="home.systemsTitle">{t.home.systemsTitle}</h2>
+            <div class="mono matrix-eyebrow" data-i18n="home.systemsEyebrow">{t.home.systemsEyebrow}</div>
+            <p class="cap-lead matrix-lead" data-i18n="home.systemsDesc">
+              {t.home.systemsDesc}
+            </p>
+          </div>
+        </div>
+
+        <div id="rows" class="rows-col">
+          {ORIGIN_ROOMS.map((room, i) => {
+            const roomHref = isEn && room.uri === '/about' ? '/en/about' : room.uri;
+            return (
+              <div
+                class:list={['row', { on: i === 0 }]}
+                data-wheel-row={i}
+                data-home-slot={i === 0 ? 'what-this-is' : i === 1 ? 'how-it-started' : 'about-me-matrix'}
+              >
+                <button
+                  type="button"
+                  id={`matrix-trigger-${i}`}
+                  aria-expanded={i === 0 ? 'true' : 'false'}
+                  aria-controls={`matrix-panel-${i}`}
+                >
+                  <OrbitalSymbolIcon index={room.symbolIndex} />
+                  <span>{isEn ? room.title.en : room.title.el}</span>
+                </button>
+                <div
+                  class="b"
+                  id={`matrix-panel-${i}`}
+                  role="region"
+                  aria-labelledby={`matrix-trigger-${i}`}
+                >
+                  <div>
+                    <p>{isEn ? room.summary.en : room.summary.el}</p>
+                    <div class="row-cta-wrap">
+                      <a href={roomHref} class="btn btn--sm row-cta">
+                        <span>{isEn ? room.ctaLabel.en : room.ctaLabel.el}</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 / Archive Ledger -->
+  <ArchiveLedgerSection sectionId="journal" locale={locale} monolingual={true} />
+
+  <!-- 05 / System State -->
+  <section class="s" aria-label={isEn ? 'System state controls' : 'Έλεγχος κατάστασης συστήματος'}>
+    <div class="wrap">
+      <div class="state">
+        <div>
+          <div class="mono" data-i18n="home.stateEyebrow">{t.home.stateEyebrow}</div>
+          <strong data-i18n="home.stateTitle">{t.home.stateTitle}</strong>
+        </div>
+        <div class="ctas">
+          <button type="button" class="btn btn--md" id="inv" data-theme-toggle data-i18n="home.invertBtn" aria-pressed="false">
+            {t.home.invertBtn}
+          </button>
+          <button type="button" class="btn btn--md" id="v502" data-open-void data-i18n="home.voidBtn">
+            {t.home.voidBtn}
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 / Quiet Dispatch -->
+  <section class="s" id="contact" data-home-slot="subscribe" aria-labelledby="contact-heading">
+    <div class="wrap cap">
+      <div>
+        <div class="mono" data-i18n="home.contactEyebrow">{t.home.contactEyebrow}</div>
+        <h2 id="contact-heading" data-i18n="home.contactTitle">{t.home.contactTitle}</h2>
+        <p class="cap-lead" data-i18n="home.contactDesc">
+          {t.home.contactDesc}
+        </p>
+      </div>
+      <NewsletterDispatchForm idPrefix="home" locale={locale} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  function initHomeInteractions() {
+    const filtersEl = document.getElementById('filters');
+    const gridEl = document.getElementById('grid');
+    if (filtersEl && gridEl && filtersEl.dataset.bound !== 'true') {
+      filtersEl.dataset.bound = 'true';
+      const chips = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.chip'));
+      const works = Array.from(gridEl.querySelectorAll<HTMLElement>('.work'));
+
+      filtersEl.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        const btn = target?.closest<HTMLButtonElement>('.chip');
+        if (!btn) return;
+
+        const filter = btn.dataset.filter || 'all';
+        chips.forEach((c) => {
+          const active = c === btn;
+          c.setAttribute('aria-pressed', String(active));
+          c.classList.toggle('is-selected', active);
+        });
+
+        works.forEach((work) => {
+          work.classList.toggle('off', filter !== 'all' && work.dataset.entityType !== filter);
+        });
+      });
+    }
+
+    const spin = document.getElementById('spin');
+    const rowsContainer = document.getElementById('rows');
+    if (spin && rowsContainer && spin.dataset.bound !== 'true') {
+      spin.dataset.bound = 'true';
+      const nodes = Array.from(spin.querySelectorAll<HTMLButtonElement>('[data-wheel-node]'));
+      const rows = Array.from(rowsContainer.querySelectorAll<HTMLElement>('[data-wheel-row]'));
+
+      let turn = 0;
+      let cur = 0;
+      const count = nodes.length || 3;
+      const stepDeg = 360 / count;
+
+      const pick = (i: number) => {
+        let d = ((cur - i) % count + count) % count;
+        if (d === count - 1) d = -1;
+        turn += d * stepDeg;
+        cur = i;
+
+        spin.style.rotate = `${turn + 90}deg`;
+        nodes.forEach((n, j) => {
+          n.classList.toggle('on', j === i);
+          n.setAttribute('aria-pressed', String(j === i));
+          n.style.rotate = `${-turn - 90}deg`;
+        });
+        rows.forEach((r, j) => {
+          const active = j === i;
+          r.classList.toggle('on', active);
+          const btn = r.querySelector('button');
+          btn?.setAttribute('aria-expanded', String(active));
+        });
+      };
+
+      nodes.forEach((node, i) => node.addEventListener('click', () => pick(i)));
+      rows.forEach((row, i) => row.querySelector('button')?.addEventListener('click', () => pick(i)));
+
+      pick(0);
+    }
+  }
+
+  initHomeInteractions();
+  document.addEventListener('astro:page-load', initHomeInteractions);
+</script>
+
+<style>
+  #hero {
+    min-height: max(620px, calc(100svh - 68px));
+    display: grid;
+    place-items: center;
+    text-align: center;
+    position: relative;
+    touch-action: pan-y;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    padding-inline: 16px;
+    overflow: hidden;
+  }
+
+  #hero.drag {
+    cursor: grabbing;
+  }
+
+  .core {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    width: min(calc(var(--R, 900px) * 0.52), 100%);
+    min-width: min(290px, 88vw);
+  }
+
+  .core h1 {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+
+  .hero-greek {
+    display: block;
+    font-family: var(--font-primary);
+    font-weight: 400;
+    font-size: clamp(var(--text-4xl), calc(var(--R, 900px) * 0.068), var(--text-6xl));
+    line-height: 0.98;
+    max-width: 100%;
+  }
+
+  .hero-wp-headline {
+    display: block;
+    font-weight: 700;
+    font-size: clamp(var(--text-base), calc(var(--R, 900px) * 0.02), var(--text-lg));
+    line-height: 1.25;
+    max-width: 30ch;
+    margin-inline: auto;
+  }
+
+  .hero-sub {
+    margin: 0;
+    max-width: 36ch;
+    color: var(--mute);
+    font-size: clamp(var(--text-sm), calc(var(--R, 900px) * 0.017), var(--text-base));
+  }
+
+  .ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .loop {
+    margin-top: 2px;
+  }
+
+  .hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 max(16px, 4.4vw);
+    pointer-events: none;
+  }
+
+  /* Expanded Below-the-Fold Negative Space */
+  section.s {
+    padding-block: clamp(8rem, 13.5vw, 12rem);
+    border-top: 1px solid var(--line);
+  }
+
+  section.s h2 {
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: clamp(var(--text-2xl), 4.6vw, var(--text-4xl));
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin: var(--space-2) 0 0;
+    text-wrap: balance;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .head p {
+    margin: 0;
+    max-width: 36ch;
+    color: var(--mute);
+  }
+
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 3.25rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5.5rem 3.25rem;
+    margin-top: 5rem;
+  }
+
+  .work {
+    text-align: center;
+    transition: opacity 0.4s var(--e), scale 0.4s var(--e);
+  }
+
+  .work.off {
+    opacity: 0.14;
+    scale: 0.93;
+  }
+
+  .dial {
+    position: relative;
+    width: min(100%, 290px);
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    color: var(--fg);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.45s var(--e), color 0.45s var(--e), border-color 0.45s var(--e);
+    perspective: 600px;
+  }
+
+  .dial .d {
+    position: absolute;
+    inset: 11%;
+    width: 78%;
+    height: 78%;
+    transition: rotate 1.2s var(--e);
+  }
+
+  .dial .d circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 7;
+  }
+
+  .sat {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    rotate: -90deg;
+    transition: opacity 0.45s var(--e), rotate 1.2s var(--e);
+  }
+
+  .sat-arm {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .sat-pos {
+    position: absolute;
+    left: 50%;
+    top: 11%;
+  }
+
+  .sat-glyph {
+    position: absolute;
+    left: -13px;
+    top: -13px;
+    width: 26px;
+    height: 26px;
+    display: block;
+  }
+
+  .sat-glyph :global(svg) {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .dial > :global(.g) {
+    width: 31%;
+    height: 31%;
+    fill: currentColor;
+    transition: rotate 0.8s var(--e);
+  }
+
+  .work:hover .dial,
+  .work:focus-within .dial {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .work:hover .d,
+  .work:focus-within .d {
+    rotate: 60deg;
+  }
+
+  .work:hover .sat,
+  .work:focus-within .sat {
+    opacity: 1;
+    rotate: 30deg;
+  }
+
+  .work:hover .dial > :global(.g),
+  .work:focus-within .dial > :global(.g) {
+    rotate: 45deg;
+  }
+
+  .work h3 {
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: var(--text-xl);
+    line-height: 1.24;
+    margin: var(--space-5) 0 var(--space-2);
+  }
+
+  .work h3 a {
+    text-decoration: none;
+  }
+
+  .work h3 a:hover {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+
+  .work p {
+    margin: 0 auto 12px;
+    max-width: 30ch;
+    color: var(--mute);
+    font-size: var(--text-sm);
+  }
+
+  .cap {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(3.75rem, 7.5vw, 6.75rem);
+    align-items: center;
+  }
+
+  .cap-lead {
+    color: var(--mute);
+    max-width: 42ch;
+    margin-top: 16px;
+  }
+
+  .matrix-col-left {
+    display: grid;
+    justify-items: start;
+    gap: 1.4rem;
+  }
+
+  .matrix-meta {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 30rem;
+  }
+
+  .matrix-heading {
+    margin: 0;
+    font-size: clamp(var(--text-3xl), 4.6vw, var(--text-5xl));
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+  }
+
+  .matrix-eyebrow {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.1em;
+  }
+
+  .matrix-lead {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .wheel {
+    position: relative;
+    width: min(100%, 420px);
+    aspect-ratio: 1;
+    margin: 0;
+  }
+
+  .wheel-portrait {
+    position: absolute;
+    inset: 11%;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    pointer-events: none;
+    z-index: 1;
+    background: var(--bg);
+  }
+
+  .wheel-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(0.7) contrast(1.1);
+  }
+
+  .wheel .spin {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    z-index: 2;
+    pointer-events: none;
+    transition: rotate 0.9s var(--e);
+  }
+
+  .wheel .spin > svg.d {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .wheel .spin > svg.d circle {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 5;
+  }
+
+  .node {
+    position: absolute;
+    width: 22%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    backdrop-filter: var(--btn-blur);
+    -webkit-backdrop-filter: var(--btn-blur);
+    box-shadow: var(--btn-shadow-sm);
+    color: var(--btn-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    pointer-events: auto;
+    padding: 0;
+    transition:
+      rotate 0.9s var(--e),
+      background-color 0.45s var(--e),
+      color 0.45s var(--e),
+      border-color 0.45s var(--e),
+      box-shadow 0.3s var(--e);
+  }
+
+  .node :global(svg) {
+    width: 58%;
+    height: 58%;
+    fill: currentColor;
+  }
+
+  .node.on {
+    background: #282828;
+    color: #e8e7e2;
+    border-color: #282828;
+    box-shadow: var(--btn-cta-shadow);
+  }
+
+  :global(:root[data-theme="dark"]) .node.on {
+    background: #e8e7e2;
+    color: #141414;
+    border-color: #ffffff;
+  }
+
+  .rows-col {
+    min-width: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .row {
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--bg) 62%, rgba(255, 255, 255, 0.48));
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-radius: 36px;
+    transition: background-color 0.45s var(--e), color 0.45s var(--e), border-color 0.45s var(--e);
+  }
+
+  :global(:root[data-theme="dark"]) .row {
+    background: var(--glass-bg);
+  }
+
+  .row button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: none;
+    border: 0;
+    padding: 20px 26px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: clamp(var(--text-lg), 2.1vw, var(--text-xl));
+    color: inherit;
+    border-radius: 36px;
+  }
+
+  .row button :global(svg) {
+    width: 36px;
+    height: 36px;
+    fill: currentColor;
+    flex: none;
+    transition: rotate 0.45s var(--e);
+  }
+
+  .row:hover button :global(svg),
+  .row.on button :global(svg) {
+    rotate: 90deg;
+  }
+
+  .row .b {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.45s var(--e), visibility 0.45s;
+  }
+
+  .row .b > div {
+    overflow: hidden;
+  }
+
+  .row .b p,
+  .row .b .row-prose {
+    margin: 0;
+    padding: 0 28px 18px 80px;
+    color: inherit;
+    font-family: var(--font-primary);
+    font-size: var(--text-base);
+    line-height: 1.64;
+  }
+
+  .row-cta-wrap {
+    padding: 0 28px 26px 80px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  /* Active matrix panel: inverted surface with opposing WCAG AA button tokens */
+  .row.on {
+    background: #282828;
+    color: #e8e7e2;
+    border-color: transparent;
+    --btn-bg: rgba(34, 34, 31, 0.86);
+    --btn-bg-solid-fallback: #22221f;
+    --btn-bg-hover: rgba(46, 46, 42, 0.92);
+    --btn-bg-active: rgba(15, 15, 14, 0.94);
+    --btn-ink: #f0efea;
+    --btn-ink-active: #ffffff;
+    --btn-border: rgba(232, 231, 226, 0.52);
+    --btn-border-hover: rgba(232, 231, 226, 0.76);
+    --btn-border-active: rgba(232, 231, 226, 0.88);
+    --btn-shadow-sm: -3px -3px 7px rgba(255, 255, 255, 0.055), 3px 3px 9px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    --btn-shadow-md: -4px -4px 10px rgba(255, 255, 255, 0.062), 5px 5px 13px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --btn-shadow-hover: -5px -5px 12px rgba(255, 255, 255, 0.085), 6px 6px 15px rgba(0, 0, 0, 0.80), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    --btn-shadow-inset: inset 3px 3px 8px rgba(0, 0, 0, 0.82), inset -2px -2px 6px rgba(255, 255, 255, 0.075);
+    --btn-focus-ring: #e8e7e2;
+  }
+
+  :global(:root[data-theme="dark"]) .row.on {
+    background: #e8e7e2;
+    color: #141414;
+    border-color: transparent;
+    --btn-bg: rgba(235, 234, 229, 0.84);
+    --btn-bg-solid-fallback: #eae9e4;
+    --btn-bg-hover: rgba(243, 242, 238, 0.92);
+    --btn-bg-active: rgba(217, 216, 210, 0.94);
+    --btn-ink: #141414;
+    --btn-ink-active: #111111;
+    --btn-border: rgba(20, 20, 20, 0.50);
+    --btn-border-hover: rgba(20, 20, 20, 0.74);
+    --btn-border-active: rgba(20, 20, 20, 0.84);
+    --btn-shadow-sm: -3px -3px 7px rgba(255, 255, 255, 0.80), 3px 3px 8px rgba(20, 20, 20, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.82);
+    --btn-shadow-md: -5px -5px 11px rgba(255, 255, 255, 0.82), 5px 5px 12px rgba(20, 20, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --btn-shadow-hover: -6px -6px 13px rgba(255, 255, 255, 0.92), 6px 6px 14px rgba(20, 20, 20, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --btn-shadow-inset: inset 3px 3px 7px rgba(20, 20, 20, 0.20), inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+    --btn-focus-ring: #141414;
+  }
+
+  .row.on .b {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .row.on button:focus-visible {
+    outline-color: #e8e7e2;
+  }
+
+  :global(:root[data-theme="dark"]) .row.on button:focus-visible {
+    outline-color: #141414;
+  }
+
+  .row.on a:not(.btn) {
+    color: var(--bg);
+  }
+
+  /* Inverted panel: dark #141414 in Light mode, light #E8E7E2 in Dark mode — scope opposing WCAG AA button tokens */
+  .state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+    background: var(--fg);
+    color: var(--bg);
+    border-radius: 999px;
+    padding: clamp(2.1rem, 4vw, 3rem) clamp(2.1rem, 4.5vw, 3.75rem);
+    transition: background-color 0.45s var(--e), color 0.45s var(--e);
+    --btn-bg: rgba(34, 34, 31, 0.86);
+    --btn-bg-solid-fallback: #22221f;
+    --btn-bg-hover: rgba(46, 46, 42, 0.92);
+    --btn-bg-active: rgba(15, 15, 14, 0.94);
+    --btn-ink: #f0efea;
+    --btn-ink-active: #ffffff;
+    --btn-border: rgba(232, 231, 226, 0.52);
+    --btn-border-hover: rgba(232, 231, 226, 0.76);
+    --btn-border-active: rgba(232, 231, 226, 0.88);
+    --btn-shadow-md: -4px -4px 10px rgba(255, 255, 255, 0.062), 5px 5px 13px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --btn-shadow-hover: -5px -5px 12px rgba(255, 255, 255, 0.085), 6px 6px 15px rgba(0, 0, 0, 0.80), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    --btn-shadow-inset: inset 3px 3px 8px rgba(0, 0, 0, 0.82), inset -2px -2px 6px rgba(255, 255, 255, 0.075);
+    --btn-focus-ring: #e8e7e2;
+  }
+
+  :global(:root[data-theme="dark"]) .state {
+    --btn-bg: rgba(235, 234, 229, 0.84);
+    --btn-bg-solid-fallback: #eae9e4;
+    --btn-bg-hover: rgba(243, 242, 238, 0.92);
+    --btn-bg-active: rgba(217, 216, 210, 0.94);
+    --btn-ink: #141414;
+    --btn-ink-active: #111111;
+    --btn-border: rgba(20, 20, 20, 0.50);
+    --btn-border-hover: rgba(20, 20, 20, 0.74);
+    --btn-border-active: rgba(20, 20, 20, 0.84);
+    --btn-shadow-md: -5px -5px 11px rgba(255, 255, 255, 0.82), 5px 5px 12px rgba(20, 20, 20, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --btn-shadow-hover: -6px -6px 13px rgba(255, 255, 255, 0.92), 6px 6px 14px rgba(20, 20, 20, 0.20), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    --btn-shadow-inset: inset 3px 3px 7px rgba(20, 20, 20, 0.20), inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+    --btn-focus-ring: #141414;
+  }
+
+  .state strong {
+    font-size: clamp(var(--text-lg), 2vw, var(--text-xl));
+  }
+
+  @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cap {
+      grid-template-columns: 1fr;
+    }
+
+    .matrix-col-left {
+      justify-items: center;
+      text-align: center;
+    }
+
+    .matrix-meta {
+      justify-items: center;
+    }
+
+    .wheel {
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 3.75rem;
+      margin-top: 3.5rem;
+    }
+
+    .hint {
+      display: none;
+    }
+
+    .state {
+      border-radius: 32px;
+      padding: 2rem 1.75rem;
+    }
+
+    section.s {
+      padding-block: 6.25rem;
+    }
+
+    .row button {
+      padding: 18px 18px;
+    }
+
+    .row .b p,
+    .row .b .row-prose {
+      padding: 0 18px 16px 20px;
+    }
+
+    .row-cta-wrap {
+      padding: 0 18px 22px 20px;
+    }
+  }
+</style>

@@ -20,8 +20,10 @@ const rawAboutFiles = import.meta.glob('../content/about/*.mdx', {
   eager: true,
 }) as Record<string, string>;
 
-const rawAboutMdx = Object.values(rawAboutFiles)[0] ?? null;
-const parsedAbout = rawAboutMdx ? parseWlonMdx(rawAboutMdx) : null;
+const parsedAbout =
+  Object.values(rawAboutFiles)
+    .map((raw) => parseWlonMdx(raw))
+    .find((rec) => rec.status === 'published') ?? null;
 
 function splitTitleAndSubtitle(full: string, fallbackTitle: string, fallbackSub: string) {
   const m = full.match(/^([^(]+)\(([^)]+)\)\s*$/);

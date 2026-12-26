@@ -110,6 +110,7 @@ const refreshHref = Astro.url.pathname + Astro.url.search;
 
 <BaseLayout
   title={preview?.title ? `[Preview] ${preview.title}` : 'Draft Preview'}
+  titleEl={preview?.title ? `[Προεπισκόπηση] ${preview.title}` : 'Προεπισκόπηση Προσχεδίου'}
   noindex={true}
   pagefindIgnore={true}
 >

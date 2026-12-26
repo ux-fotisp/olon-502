@@ -1,24 +1,51 @@
 ---
+import { translations, type Locale } from '../i18n';
 import BrandPhiMark from './symbols/BrandPhiMark.astro';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
-interface Props {
-  currentPath?: string;
+interface AlternateUrls {
+  el: string;
+  en?: string;
 }
 
-const { currentPath = '/' } = Astro.props;
+interface Props {
+  currentPath?: string;
+  locale?: Locale;
+  alternateUrls?: AlternateUrls;
+}
+
+const { currentPath = '/', locale = 'el', alternateUrls } = Astro.props;
+const t = translations[locale];
+const isEn = locale === 'en';
+const homeHref = isEn ? '/en' : '/';
+const aboutHref = isEn ? '/en/about' : '/about';
+const contactHref = isEn ? '/en/about#contact' : '/about#contact';
 
 const nodes = [
-  { label: 'Αρχική', i18nKey: 'nav.home', href: '/', glyph: 0 },
-  { label: 'Ποιήματα', i18nKey: 'nav.poems', href: '/poems', glyph: 11 },
-  { label: 'Δημοσιεύσεις', i18nKey: 'nav.publications', href: '/publications', glyph: 8 },
-  { label: 'Άλλες Τέχνες', i18nKey: 'nav.otherArts', href: '/other-arts', glyph: 10 },
-  { label: 'Σχετικά με εμένα', i18nKey: 'nav.about', href: '/about', glyph: 12 },
+  {
+    label: t.nav.home,
+    i18nKey: 'nav.home',
+    href: homeHref,
+    localeHrefEl: !isEn ? '/' : undefined,
+    localeHrefEn: !isEn ? '/en' : undefined,
+    glyph: 0,
+  },
+  { label: t.nav.poems, i18nKey: 'nav.poems', href: '/poems', glyph: 11 },
+  { label: t.nav.publications, i18nKey: 'nav.publications', href: '/publications', glyph: 8 },
+  { label: t.nav.otherArts, i18nKey: 'nav.otherArts', href: '/other-arts', glyph: 10 },
+  {
+    label: t.nav.about,
+    i18nKey: 'nav.about',
+    href: aboutHref,
+    localeHrefEl: !isEn ? '/about' : undefined,
+    localeHrefEn: !isEn ? '/en/about' : undefined,
+    glyph: 12,
+  },
 ];
 
 function isNodeActive(href: string, path: string): boolean {
   const clean = path.replace(/\/+$/, '') || '/';
-  if (href === '/') return clean === '/';
+  if (href === '/' || href === '/en') return clean === href;
   return clean === href || clean.startsWith(`${href}/`);
 }
 
@@ -29,8 +56,10 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
 <dialog
   id="orbital-menu-overlay"
   class="orbital-dialog"
-  aria-label="Orbital Navigation Overlay"
+  aria-label={isEn ? 'Orbital Navigation Overlay' : 'Κυκλικό μενού πλοήγησης'}
   aria-modal="true"
+  data-alt-el={alternateUrls?.el}
+  data-alt-en={alternateUrls?.en}
 >
   <div class="overlay-stage">
     <nav class="radial" id="radial" aria-label="Primary">
@@ -52,6 +81,8 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
           return (
             <a
               href={node.href}
+              data-locale-href-el={node.localeHrefEl}
+              data-locale-href-en={node.localeHrefEn}
               class:list={['radial-node', { 'is-current': active }]}
               data-radial-link
               data-radial-index={indexLabel}
@@ -70,7 +101,7 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
         type="button"
         class="radial-close-orb"
         id="radial-close"
-        aria-label="Κλείσιμο"
+        aria-label={t.nav.menuClose}
         data-i18n-aria="nav.menuClose"
       >
         <span class="close-overlap-halo" aria-hidden="true"></span>
@@ -81,7 +112,14 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
 
       <!-- Central Φ hub with icon-only Search & Contact symbols directly beneath Φ -->
       <div class="radial-center-hub">
-        <a href="/" class="center-phi-link" data-radial-link aria-label="ΩΛΟΝ Home">
+        <a
+          href={homeHref}
+          data-locale-href-el={!isEn ? '/' : undefined}
+          data-locale-href-en={!isEn ? '/en' : undefined}
+          class="center-phi-link"
+          data-radial-link
+          aria-label={isEn ? 'ΩΛΟΝ Home' : 'ΩΛΟΝ Αρχική'}
+        >
           <BrandPhiMark class="center-phi" />
         </a>
         <span class="mono radial-readout" id="radial-readout" aria-live="polite">ΩΛΟΝ · 502</span>
@@ -92,9 +130,9 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
             class:list={['hub-action-icon glass-surface', { 'is-current': searchActive }]}
             data-radial-link
             data-radial-index="06"
-            aria-label="Αναζήτηση"
+            aria-label={t.nav.search}
             data-i18n-aria="nav.search"
-            title="Αναζήτηση / Search"
+            title={isEn ? 'Search' : 'Αναζήτηση'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -103,13 +141,15 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
           </a>
 
           <a
-            href="/about#contact"
+            href={contactHref}
+            data-locale-href-el={!isEn ? '/about#contact' : undefined}
+            data-locale-href-en={!isEn ? '/en/about#contact' : undefined}
             class:list={['hub-action-icon glass-surface', { 'is-current': contactActive }]}
             data-radial-link
             data-radial-index="07"
-            aria-label="Επικοινωνία"
+            aria-label={t.nav.contact}
             data-i18n-aria="nav.contact"
-            title="Επικοινωνία / Contact"
+            title={isEn ? 'Contact' : 'Επικοινωνία'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3" y="5.5" width="18" height="13" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8" />
@@ -124,9 +164,9 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
       <div class="lang-switch glass-surface" role="group" aria-label="Language switcher">
         <button
           type="button"
-          class="lang-btn is-active"
+          class:list={['lang-btn', { 'is-active': !isEn }]}
           data-set-lang="el"
-          aria-pressed="true"
+          aria-pressed={!isEn ? 'true' : 'false'}
           aria-label="Ελληνικά"
         >
           EL
@@ -134,9 +174,9 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
         <span class="lang-sep" aria-hidden="true">/</span>
         <button
           type="button"
-          class="lang-btn"
+          class:list={['lang-btn', { 'is-active': isEn }]}
           data-set-lang="en"
-          aria-pressed="false"
+          aria-pressed={isEn ? 'true' : 'false'}
           aria-label="English"
         >
           EN
@@ -152,7 +192,7 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
           aria-label="Light mode"
         >
           <span aria-hidden="true">☀</span>
-          <span data-i18n="nav.themeLight">Φως</span>
+          <span data-i18n="nav.themeLight">{t.nav.themeLight}</span>
         </button>
         <span class="lang-sep" aria-hidden="true">/</span>
         <button
@@ -163,7 +203,7 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
           aria-label="Dark mode"
         >
           <span aria-hidden="true">☾</span>
-          <span data-i18n="nav.themeDark">Σκοτάδι</span>
+          <span data-i18n="nav.themeDark">{t.nav.themeDark}</span>
         </button>
       </div>
     </div>
@@ -171,7 +211,8 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
 </dialog>
 
 <script>
-  import { applyLocale } from '../i18n';
+  import { navigate } from 'astro:transitions/client';
+  import { applyLocale, LOCALE_STORAGE_KEY } from '../i18n';
   import { setOlonTheme, syncThemeButtons } from '../lib/theme-transition';
 
   declare global {
@@ -292,6 +333,22 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
       dialog.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.setLang === 'en' ? 'en' : 'el';
+          try {
+            localStorage.setItem(LOCALE_STORAGE_KEY, target);
+          } catch {
+            // Ignore storage restrictions
+          }
+          const altUrl = target === 'en' ? dialog.dataset.altEn : dialog.dataset.altEl;
+          if (altUrl) {
+            const cleanTarget = altUrl.replace(/\/+$/, '') || '/';
+            const cleanCurrent = window.location.pathname.replace(/\/+$/, '') || '/';
+            if (cleanTarget !== cleanCurrent) {
+              dialog.close();
+              syncExpanded(false);
+              void navigate(altUrl);
+              return;
+            }
+          }
           applyLocale(target, true);
         });
       });

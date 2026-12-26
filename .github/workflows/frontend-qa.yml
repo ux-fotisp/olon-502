@@ -51,5 +51,8 @@ jobs:
       - name: Build, Netlify pre-flight, and local smoke test
         run: npm run verify
 
+      - name: Verify SEO gates and bilingual parity
+        run: npm run verify:seo
+
       - name: Audit built content, i18n, links, and assets
         run: node ./scripts/run-qa-audit.mjs

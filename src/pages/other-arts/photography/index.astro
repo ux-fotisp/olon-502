@@ -27,6 +27,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
   title={`Photography · ${profile.displayName} (@${profile.username})`}
   titleEl={`Φωτογραφία · ${profile.displayName} (@${profile.username})`}
   description={profile.about || `Photography portfolio of @${profile.username} synchronized from 500px with full EXIF details.`}
+  descriptionEl={`Συλλογή φωτογραφιών του ${profile.displayName} (@${profile.username}) από το 500px με τεχνικά στοιχεία EXIF και φίλτρα αναζήτησης.`}
 >
   <div class="site-container photo-page" data-sipno-gallery-root>
     <header class="profile-masthead frosted-panel">
@@ -48,7 +49,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
               02 / Ζωντανή Συλλογή 500px · @Sipno
             </p>
             <h1>
-              <span data-lang-en>Photography — {profile.displayName}</span>
+              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Photography — {profile.displayName}</span>
               <span data-lang-el>Φωτογραφία — {profile.displayName}</span>
             </h1>
             <p class="profile-meta mono">
@@ -105,7 +106,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 
       <div class="chip-scroll" role="toolbar" aria-label="Filter by 500px category">
         <button type="button" class="btn btn--sm filter-chip is-selected" data-cat-filter="all" aria-pressed="true">
-          <span data-lang-en>All ({photos.length})</span>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>All ({photos.length})</span>
           <span data-lang-el>Όλες ({photos.length})</span>
         </button>
         {topCategories.map(([cat, count]) => (

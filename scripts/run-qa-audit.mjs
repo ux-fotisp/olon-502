@@ -182,7 +182,9 @@ for (const file of htmlFiles) {
     if (navMatch) {
       const orbitNodes = [...navMatch[1].matchAll(/class="[^"]*\bradial-node\b[^"]*"/g)];
       const hasSearchBelowPhi = navMatch[1].includes('href="/search"');
-      const hasContactBelowPhi = navMatch[1].includes('href="/about#contact"');
+      const hasContactBelowPhi =
+        navMatch[1].includes('href="/about#contact"') ||
+        navMatch[1].includes('href="/en/about#contact"');
       if (orbitNodes.length !== 5 || !hasSearchBelowPhi || !hasContactBelowPhi) {
         navViolations.push(
           `${relFile}: orbitNodes=${orbitNodes.length}, search=${hasSearchBelowPhi}, contact=${hasContactBelowPhi}`,
@@ -207,7 +209,7 @@ check(rssXml.includes('<rss') && rssItems >= 6, 'dist/rss.xml valid with items',
 const sitemapIndex = readFileSync(path.join(distDir, 'sitemap-index.xml'), 'utf8');
 const sitemap0Path = path.join(distDir, 'sitemap-0.xml');
 const sitemap0 = existsSync(sitemap0Path) ? readFileSync(sitemap0Path, 'utf8') : '';
-const requiredSitemapRoutes = ['/poems', '/publications', '/other-arts', '/about', '/contact', '/search'];
+const requiredSitemapRoutes = ['/en', '/en/about', '/poems', '/publications', '/other-arts', '/about', '/search'];
 const missingFromSitemap = requiredSitemapRoutes.filter((r) => !sitemap0.includes(r));
 check(
   sitemapIndex.includes('<sitemapindex') && missingFromSitemap.length === 0,

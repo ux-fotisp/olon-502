@@ -1,5 +1,6 @@
 ---
 import { ORBITAL_SYMBOLS } from '../data/orbital-symbols';
+import { translations, type Locale } from '../i18n';
 
 interface Props {
   heading?: string;
@@ -9,6 +10,7 @@ interface Props {
   eyebrow?: string;
   eyebrowEl?: string;
   idPrefix?: string;
+  locale?: Locale;
 }
 
 const {
@@ -19,8 +21,10 @@ const {
   eyebrow,
   eyebrowEl,
   idPrefix = 'dispatch',
+  locale = 'el',
 } = Astro.props;
 
+const t = translations[locale];
 const formId = `${idPrefix}-quiet-dispatch-form`;
 const feedbackId = `${idPrefix}-dispatch-feedback`;
 const meterId = `${idPrefix}-meter`;
@@ -36,19 +40,19 @@ const emailHintId = `${idPrefix}-email-hint`;
     <div class="dispatch-head">
       {eyebrow && (
         <>
-          <div class="mono" data-lang-en>{eyebrow}</div>
+          <div class="mono" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{eyebrow}</div>
           <div class="mono" data-lang-el>{eyebrowEl ?? eyebrow}</div>
         </>
       )}
       {heading && (
-        <>
-          <h2 class="dispatch-heading" data-lang-en>{heading}</h2>
-          <h2 class="dispatch-heading" data-lang-el>{headingEl ?? heading}</h2>
-        </>
+        <h2 class="dispatch-heading">
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{heading}</span>
+          <span data-lang-el>{headingEl ?? heading}</span>
+        </h2>
       )}
       {caption && (
         <>
-          <p class="dispatch-caption" data-lang-en>{caption}</p>
+          <p class="dispatch-caption" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{caption}</p>
           <p class="dispatch-caption" data-lang-el>{captionEl ?? caption}</p>
         </>
       )}
@@ -76,7 +80,7 @@ const emailHintId = `${idPrefix}-email-hint`;
 
     <label for={nameId}>
       <span class="mono">
-        <span data-i18n="form.nameLabel">01 / Όνομα</span>
+        <span data-i18n="form.nameLabel">{t.form.nameLabel}</span>
         <span class="req-star" aria-hidden="true">*</span>
       </span>
       <input
@@ -85,7 +89,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         name="name"
         required
         minlength="2"
-        placeholder="Your name"
+        placeholder={t.form.namePlaceholder}
         data-i18n-placeholder="form.namePlaceholder"
         autocomplete="name"
         data-meter-input="short"
@@ -95,7 +99,7 @@ const emailHintId = `${idPrefix}-email-hint`;
     <label for={emailId}>
       <span class="mono email-label-row">
         <span>
-          <span data-i18n="form.emailLabel">02 / Email</span>
+          <span data-i18n="form.emailLabel">{t.form.emailLabel}</span>
           <span class="req-star" aria-hidden="true">*</span>
         </span>
         <span class="email-badge" data-dispatch-email-badge></span>
@@ -106,19 +110,19 @@ const emailHintId = `${idPrefix}-email-hint`;
         name="email"
         required
         aria-describedby={emailHintId}
-        placeholder="you@example.com"
+        placeholder={t.form.emailPlaceholder}
         data-i18n-placeholder="form.emailPlaceholder"
         autocomplete="email"
         data-meter-input="short"
       />
       <span id={emailHintId} class="dispatch-error-hint" data-dispatch-email-hint hidden data-i18n="contact.emailInvalid">
-        Εισαγάγετε έγκυρη διεύθυνση email (π.χ. name@domain.gr).
+        {t.contact.emailInvalid}
       </span>
     </label>
 
     <label for={noteId}>
       <span class="mono">
-        <span data-i18n="form.noteLabel">03 / Μήνυμα ή Πρόταση</span>
+        <span data-i18n="form.noteLabel">{t.form.noteLabel}</span>
         <span class="req-star" aria-hidden="true">*</span>
       </span>
       <input
@@ -127,7 +131,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         name="note"
         required
         minlength="4"
-        placeholder="What are you working on or reading?"
+        placeholder={t.form.notePlaceholder}
         data-i18n-placeholder="form.notePlaceholder"
         data-meter-input="long"
       />
@@ -155,20 +159,26 @@ const emailHintId = `${idPrefix}-email-hint`;
           data-dispatch-submit
         >
           <span aria-hidden="true" data-dispatch-lock>🔒</span>
-          <span data-i18n="form.submit" data-dispatch-submit-text>Send dispatch ↗</span>
+          <span data-i18n="form.submit" data-dispatch-submit-text>{t.form.submit}</span>
         </button>
-        <p class="mono meter-status" id={countId} data-meter-status>[00/40 symbols lit]</p>
+        <p class="mono meter-status" id={countId} data-meter-status>[00/40]</p>
         <p class="form-privacy-note">
-          <span data-lang-el>Το email σας χρησιμοποιείται μόνο για ενημερώσεις του αρχείου ΩΛΟΝ 502. Μπορείτε να διαγραφείτε οποτεδήποτε (<a href="/privacy">Πολιτική Απορρήτου</a>).</span>
-          <span data-lang-en>Your email is used solely for ΩΛΟΝ 502 archive updates. Unsubscribe at any time (<a href="/privacy">Privacy Policy</a>).</span>
+          {locale === 'en' ? (
+            <span>Your email is used solely for ΩΛΟΝ 502 archive updates. Unsubscribe at any time (<a href="/privacy">Privacy Policy</a>).</span>
+          ) : (
+            <>
+              <span data-lang-el>Το email σας χρησιμοποιείται μόνο για ενημερώσεις του αρχείου ΩΛΟΝ 502. Μπορείτε να διαγραφείτε οποτεδήποτε (<a href="/privacy">Πολιτική Απορρήτου</a>).</span>
+              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Your email is used solely for ΩΛΟΝ 502 archive updates. Unsubscribe at any time (<a href="/privacy">Privacy Policy</a>).</span>
+            </>
+          )}
         </p>
         <p class="mono form-feedback" id={feedbackId} data-dispatch-feedback data-i18n="form.metaTag" role="status" aria-live="polite">
-          [Ασφαλής Αλληλογραφία · ΩΛΟΝ]
+          {t.form.metaTag}
         </p>
         <p class="dispatch-fallback" data-dispatch-fallback hidden>
           <span class="mono" data-dispatch-ref>REF: DISPATCH_UNAVAILABLE</span>
           <a class="btn btn--sm" data-dispatch-mailto href="mailto:fotispastrakis@gmail.com" data-i18n="contact.directMailBtn">
-            Άμεσο Email ↗
+            {t.contact.directMailBtn}
           </a>
         </p>
       </div>

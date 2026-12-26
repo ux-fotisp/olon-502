@@ -67,6 +67,7 @@ const poemJsonLd = {
   title={catalogMatch?.title.en ?? poem.title}
   titleEl={catalogMatch?.title.el ?? poem.title}
   description={catalogMatch?.description.en ?? poem.epigraph ?? 'Bilingual poem by Fotios Pastrakis.'}
+  descriptionEl={catalogMatch?.description.el ?? poem.epigraph ?? 'Ποίημα του Φωτίου Παστράκη στο αρχείο ΩΛΟΝ 502.'}
   keywords={catalogMatch?.tags ?? []}
   ogType="article"
   ogImage={poem.featuredImageUrl}
@@ -75,17 +76,17 @@ const poemJsonLd = {
   <article class="site-container poem-sheet" data-pagefind-meta="entity:Poem">
     <header class="poem-header verse-column">
       <div class="back-row">
-        <a href="/poems" class="back-link" data-i18n="poems.backAll">&larr; All Poems</a>
+        <a href="/poems" class="back-link" data-i18n="poems.backAll">&larr; Όλα τα Ποιήματα</a>
       </div>
 
       <h1 class="poem-title">
-        <span data-lang-en>{catalogMatch?.title.en ?? poem.title}</span>
+        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch?.title.en ?? poem.title}</span>
         <span data-lang-el>{catalogMatch?.title.el ?? poem.title}</span>
       </h1>
 
       {(catalogMatch?.epigraph || poem.epigraph) && (
         <>
-          <p class="poem-epigraph" data-lang-en>{catalogMatch?.epigraph?.en ?? poem.epigraph}</p>
+          <p class="poem-epigraph" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch?.epigraph?.en ?? poem.epigraph}</p>
           <p class="poem-epigraph" data-lang-el>{catalogMatch?.epigraph?.el ?? poem.epigraph}</p>
         </>
       )}
@@ -109,35 +110,34 @@ const poemJsonLd = {
     )}
 
     {catalogMatch ? (
-      <div class="verse-canvas verse-column poem-stanzas" data-lang-en data-preserve-whitespace="true">
-        {catalogMatch.hasEnglishTranslation === false ? (
-          <>
-            <p class="translation-forthcoming mono">English translation forthcoming · Original Greek text below</p>
-            <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
-          </>
-        ) : (
-          <pre class="wp-block-verse">{catalogMatch.verse.en}</pre>
-        )}
-      </div>
+      <>
+        <div class="verse-canvas verse-column poem-stanzas" data-lang-en lang="en" data-nosnippet data-pagefind-ignore data-preserve-whitespace="true">
+          {catalogMatch.hasEnglishTranslation === false ? (
+            <>
+              <p class="translation-forthcoming mono">English translation forthcoming · Original Greek text below</p>
+              <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
+            </>
+          ) : (
+            <pre class="wp-block-verse">{catalogMatch.verse.en}</pre>
+          )}
+        </div>
+
+        <div class="verse-canvas verse-column poem-stanzas" data-lang-el data-preserve-whitespace="true">
+          <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
+        </div>
+      </>
     ) : (
       <div
         class="verse-canvas verse-column poem-stanzas"
-        data-lang-en
         data-preserve-whitespace={poem.preserveWhitespace ? 'true' : 'false'}
         set:html={poem.content}
       />
     )}
 
-    {catalogMatch && (
-      <div class="verse-canvas verse-column poem-stanzas" data-lang-el data-preserve-whitespace="true">
-        <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
-      </div>
-    )}
-
     {catalogMatch?.externalUrl && catalogMatch?.externalLabel && (
       <div class="verse-column external-credit">
         <a href={catalogMatch.externalUrl} target="_blank" rel="noopener noreferrer" class="glass-anchor-pill btn--sm">
-          <span data-lang-en>{catalogMatch.externalLabel.en}</span>
+          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch.externalLabel.en}</span>
           <span data-lang-el>{catalogMatch.externalLabel.el}</span>
         </a>
       </div>
@@ -147,7 +147,7 @@ const poemJsonLd = {
       <div class="colophon-line">
         {catalogMatch ? (
           <>
-            <span class="composition-note" data-lang-en>&mdash; {catalogMatch.compositionNote.en}</span>
+            <span class="composition-note" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&mdash; {catalogMatch.compositionNote.en}</span>
             <span class="composition-note" data-lang-el>&mdash; {catalogMatch.compositionNote.el}</span>
           </>
         ) : poem.compositionNote ? (
@@ -168,23 +168,23 @@ const poemJsonLd = {
 
     {(relatedMusic.length > 0 || relatedPubs.length > 0 || relatedPhotos.length > 0) && (
       <section class="poem-cross-refs verse-column" aria-label="Connected works">
-        <span class="mono ref-label" data-i18n="poems.connectedWorks">Connected Works</span>
+        <span class="mono ref-label" data-i18n="poems.connectedWorks">Συνδεδεμένα Έργα</span>
         <div class="ref-pills">
           {relatedMusic.map((m) => (
             <a href={m.uri} class="glass-anchor-pill btn--sm">
-              <span data-lang-en>Music: {m.title.en}</span>
+              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Music: {m.title.en}</span>
               <span data-lang-el>Μουσική: {m.title.el}</span>
             </a>
           ))}
           {relatedPubs.map((pub) => (
             <a href={pub.uri} class="glass-anchor-pill btn--sm">
-              <span data-lang-en>Publication: {pub.title.en}</span>
+              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Publication: {pub.title.en}</span>
               <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
             </a>
           ))}
           {relatedPhotos.map((ph) => (
             <a href={ph.uri} class="glass-anchor-pill btn--sm">
-              <span data-lang-en>Photo: {ph.title.en}</span>
+              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Photo: {ph.title.en}</span>
               <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
             </a>
           ))}
@@ -197,9 +197,9 @@ const poemJsonLd = {
         <div class="adjacent-cell">
           {olderPoem && (
             <a href={`/poems/${olderPoem.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en>&larr; Earlier Poem</span>
+              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&larr; Earlier Poem</span>
               <span class="adjacent-dir" data-lang-el>&larr; Προηγούμενο Ποίημα</span>
-              <span class="adjacent-title" data-lang-en>{getPoemFromCatalog(olderPoem.slug)?.title.en ?? olderPoem.title}</span>
+              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{getPoemFromCatalog(olderPoem.slug)?.title.en ?? olderPoem.title}</span>
               <span class="adjacent-title" data-lang-el>{getPoemFromCatalog(olderPoem.slug)?.title.el ?? olderPoem.title}</span>
             </a>
           )}
@@ -207,9 +207,9 @@ const poemJsonLd = {
         <div class="adjacent-cell adjacent-cell--right">
           {newerPoem && (
             <a href={`/poems/${newerPoem.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en>Newer Poem &rarr;</span>
+              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Newer Poem &rarr;</span>
               <span class="adjacent-dir" data-lang-el>Νεότερο Ποίημα &rarr;</span>
-              <span class="adjacent-title" data-lang-en>{getPoemFromCatalog(newerPoem.slug)?.title.en ?? newerPoem.title}</span>
+              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{getPoemFromCatalog(newerPoem.slug)?.title.en ?? newerPoem.title}</span>
               <span class="adjacent-title" data-lang-el>{getPoemFromCatalog(newerPoem.slug)?.title.el ?? newerPoem.title}</span>
             </a>
           )}
