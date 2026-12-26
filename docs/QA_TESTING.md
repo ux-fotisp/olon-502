@@ -144,7 +144,7 @@ Checked in Light and Dark at `1440×900` and `390×844` (see [DESIGN_SYSTEM.md](
 Note: the facade button works once the page script has hydrated; a click made before that does nothing.
 
 ### 4.4 Documentation canon
-`docs/` must contain exactly the seven canonical files. The repository root
+`docs/` must contain exactly the nine canonical files. The repository root
 allows `README.md` for the public overview and `AGENTS.md` for always-on coding
 agent instructions; the latter is not part of the public documentation canon.
 No active document may reference a retired documentation filename (the list is

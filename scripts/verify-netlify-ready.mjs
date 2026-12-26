@@ -98,13 +98,13 @@ const themeEntry = path.join(root, 'wordpress', 'themes', 'cms-502-headless', 's
 assertCheck(existsSync(pluginEntry), 'wordpress/plugins/cms-502-core source ready');
 assertCheck(existsSync(themeEntry), 'wordpress/themes/cms-502-headless source ready');
 
-console.log('\n==> [Docs] Documentation canon (README + AGENTS.md + 7 docs files)...');
-const canonDocs = ['BACKEND_ARCHITECTURE.md','CONTACT_FORM_SETUP.md','DESIGN_SYSTEM.md','FRONTEND_ARCHITECTURE.md','PROJECT_ROADMAP.md','QA_TESTING.md','SECURITY_GDPR.md'];
+console.log('\n==> [Docs] Documentation canon (README + AGENTS.md + 9 docs files)...');
+const canonDocs = ['ATOMIC_CATALOG.md','BACKEND_ARCHITECTURE.md','CONTACT_FORM_SETUP.md','DESIGN_SYSTEM.md','FEATURE_MAP.md','FRONTEND_ARCHITECTURE.md','PROJECT_ROADMAP.md','QA_TESTING.md','SECURITY_GDPR.md'];
 const docsPath = path.join(root, 'docs');
 const docsNow = existsSync(docsPath) ? readdirSync(docsPath).filter((n) => n.toLowerCase().endsWith('.md')).sort() : [];
 assertCheck(
   JSON.stringify(docsNow) === JSON.stringify([...canonDocs].sort()),
-  'Documentation canon: docs/ holds exactly the 7 canonical files',
+  'Documentation canon: docs/ holds exactly the 9 canonical files',
   docsNow.join(', '),
 );
 const retiredNames = ['DESIGN_SYSTEM_AND_FRONTEND.md','GDPR_AND_DAVE_R_FRONTEND.md','OPERATIONS_AND_SECURITY.md','FIGMA_PROJECT_SYNC.md'];
