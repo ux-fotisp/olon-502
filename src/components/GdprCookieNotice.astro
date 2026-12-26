@@ -115,6 +115,13 @@ const t = translations[locale];
       </div>
     </div>
 
+    <p class="gdpr-policy-links">
+      <span data-i18n="cookies.policyLinksPrefix">{t.cookies.policyLinksPrefix}</span>{' '}
+      <a href="/privacy" data-cookie-policy-link data-i18n="cookies.privacyLink">{t.cookies.privacyLink}</a>
+      <span aria-hidden="true"> · </span>
+      <a href="/cookies" data-cookie-policy-link data-i18n="cookies.cookiesLink">{t.cookies.cookiesLink}</a>
+    </p>
+
     <footer class="gdpr-modal-footer">
       <button type="button" class="btn btn--sm" data-cookie-modal-necessary data-i18n="cookies.rejectOptionalBtn">
         {t.cookies.rejectOptionalBtn}
@@ -193,6 +200,12 @@ const t = translations[locale];
         saveCookieConsent(true, 'all');
         bar.hidden = true;
         dialog.close();
+      });
+
+      dialog.querySelectorAll('[data-cookie-policy-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          dialog.close();
+        });
       });
 
       dialog.addEventListener('click', (event) => {
@@ -469,6 +482,19 @@ const t = translations[locale];
   .gdpr-switch--locked {
     opacity: 0.78;
     cursor: default;
+  }
+
+  .gdpr-policy-links {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .gdpr-policy-links a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .gdpr-modal-footer {

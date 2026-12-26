@@ -195,6 +195,8 @@ const unpairedFiles = [
   ...walkFiles(path.join(distDir, 'categories'), (n) => n === 'index.html').map(relFromDist),
   ...walkFiles(path.join(distDir, 'posts'), (n) => n === 'index.html').map(relFromDist),
   'search/index.html',
+  'privacy/index.html',
+  'cookies/index.html',
 ];
 const unpairedViolations = [];
 for (const rel of unpairedFiles) {
@@ -212,7 +214,7 @@ check(
 );
 
 console.log('\n==> Gate D: Dual-DOM Quarantine ([data-lang-en])');
-const quarantineFiles = [...poemDetails, ...pubDetails];
+const quarantineFiles = [...poemDetails, ...pubDetails, 'privacy/index.html', 'cookies/index.html'];
 const quarantineExtra = [
   'poems/index.html',
   'publications/index.html',
@@ -267,7 +269,7 @@ check(missingRequired.length === 0, 'Gate E sitemap includes required routes', m
 
 const sipnoSnap = JSON.parse(readFileSync(path.join(root, 'src', 'data', 'sipno-500px-snapshot.json'), 'utf8'));
 const sipnoUris = (sipnoSnap.photos ?? []).map((p) => String(p.uri || '').replace(/\/+$/, ''));
-const mustExclude = ['/contact', '/preview', '/thank-you', '/404', '/posts'];
+const mustExclude = ['/contact', '/preview', '/thank-you', '/404', '/posts', '/privacy', '/cookies'];
 const badIncluded = [
   ...mustExclude.filter((p) => sitemapPaths.has(p)),
   ...[...sitemapPaths].filter((p) => p.startsWith('/posts/')),

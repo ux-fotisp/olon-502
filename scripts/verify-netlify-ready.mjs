@@ -52,6 +52,8 @@ const requiredDistFiles = [
   'dist/about/index.html',
   'dist/about/olon/index.html',
   'dist/about/origin-philosophy/index.html',
+  'dist/privacy/index.html',
+  'dist/cookies/index.html',
   'dist/posts/index.html',
   'dist/poems/index.html',
   'dist/publications/index.html',

@@ -64,7 +64,9 @@ export default defineConfig({
           p.startsWith('/preview/') ||
           p === '/thank-you' ||
           p === '/404' ||
-          p === '/contact'
+          p === '/contact' ||
+          p === '/privacy' ||
+          p === '/cookies'
         ) {
           return false;
         }

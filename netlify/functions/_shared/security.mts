@@ -1,9 +1,10 @@
 import crypto from 'node:crypto';
 
-export const PRODUCTION_ORIGIN = 'https://wlon.netlify.app';
+export const PRODUCTION_ORIGIN = 'https://olon.fotisp.gr';
+export const NETLIFY_PRODUCTION_ORIGIN = 'https://wlon.netlify.app';
 export const SECONDARY_PRODUCTION_ORIGIN = 'https://olon-502.netlify.app';
-export const CSRF_COOKIE_PROD = '__Host-wlon_csrf';
-export const CSRF_COOKIE_LOCAL = 'wlon_csrf';
+export const CSRF_COOKIE_PROD = '__Host-olon_csrf';
+export const CSRF_COOKIE_LOCAL = 'olon_csrf';
 
 export const FUNCTION_SECURITY_HEADERS: Record<string, string> = {
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains; preload',
@@ -37,6 +38,7 @@ function isKnownNetlifyDeployOrigin(origin: string): boolean {
     if (u.protocol !== 'https:') return false;
     return (
       u.origin === PRODUCTION_ORIGIN ||
+      u.origin === NETLIFY_PRODUCTION_ORIGIN ||
       u.origin === SECONDARY_PRODUCTION_ORIGIN ||
       /^[a-z0-9-]+--(?:wlon|olon-502)\.netlify\.app$/i.test(u.hostname)
     );

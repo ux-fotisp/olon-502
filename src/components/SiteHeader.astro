@@ -192,6 +192,20 @@ if (!isHome) {
         labelEn: 'About Me',
       });
     }
+  } else if (s0 === 'privacy') {
+    parentHref = homeHref;
+    trail.push({
+      i18nKey: 'nav.privacy',
+      labelEl: 'Πολιτική Απορρήτου',
+      labelEn: 'Privacy Policy',
+    });
+  } else if (s0 === 'cookies') {
+    parentHref = homeHref;
+    trail.push({
+      i18nKey: 'nav.cookies',
+      labelEl: 'Πολιτική Cookies',
+      labelEn: 'Cookie Policy',
+    });
   } else {
     parentHref = homeHref;
     trail.push({

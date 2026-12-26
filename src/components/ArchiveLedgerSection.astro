@@ -7,16 +7,26 @@ import {
 import { translations, type Locale } from '../i18n';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
+export interface LedgerRow {
+  uri: string;
+  date: string;
+  symbolIndex: number;
+  title: { en: string; el: string };
+  badgeEn: string;
+  badgeEl: string;
+}
+
 interface Props {
   sectionId?: string;
   locale?: Locale;
   monolingual?: boolean;
+  rows?: LedgerRow[];
 }
 
-const { sectionId = 'journal', locale = 'el', monolingual = false } = Astro.props;
+const { sectionId = 'journal', locale = 'el', monolingual = false, rows } = Astro.props;
 const t = translations[locale];
 
-const ledgerRows = [
+const defaultRows: LedgerRow[] = [
   ...POEM_CATALOG.slice(0, 3).map((p) => ({
     uri: p.uri,
     date: `${p.year}.12.06`,
@@ -33,15 +43,21 @@ const ledgerRows = [
     badgeEn: pub.kindLabel.en,
     badgeEl: pub.kindLabel.el,
   })),
-  {
-    uri: MUSIC_CATALOG[0].uri,
-    date: `${MUSIC_CATALOG[0].year}.10.14`,
-    symbolIndex: MUSIC_CATALOG[0].symbolIndex,
-    title: MUSIC_CATALOG[0].title,
-    badgeEn: MUSIC_CATALOG[0].duration,
-    badgeEl: MUSIC_CATALOG[0].duration,
-  },
+  ...(MUSIC_CATALOG.length > 0
+    ? [
+        {
+          uri: MUSIC_CATALOG[0].uri,
+          date: `${MUSIC_CATALOG[0].year}.10.14`,
+          symbolIndex: MUSIC_CATALOG[0].symbolIndex,
+          title: MUSIC_CATALOG[0].title,
+          badgeEn: MUSIC_CATALOG[0].duration,
+          badgeEl: MUSIC_CATALOG[0].duration,
+        },
+      ]
+    : []),
 ];
+
+const ledgerRows = rows ?? defaultRows;
 ---
 
 <section

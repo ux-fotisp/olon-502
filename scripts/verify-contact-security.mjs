@@ -8,7 +8,7 @@ const SENT_EMAILS = [];
 
 const ENV = {
   CSRF_SECRET: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
-  ALLOWED_ORIGIN: 'https://wlon.netlify.app',
+  ALLOWED_ORIGIN: 'https://olon.fotisp.gr',
   ALLOW_LOCALHOST: 'false',
   TURNSTILE_SECRET_KEY: 'test-turnstile-secret',
   MAIL_API_KEY: 'xkeysib-test-key-000000',
@@ -35,16 +35,16 @@ const deps = {
 const handleCsrf = createCsrfHandler({ getEnv: deps.getEnv, now: deps.now });
 const handleContact = createContactHandler(deps);
 
-async function mintCsrf(origin = 'https://wlon.netlify.app') {
+async function mintCsrf(origin = 'https://olon.fotisp.gr') {
   const res = await handleCsrf(
-    new Request('https://wlon.netlify.app/.netlify/functions/csrf', {
+    new Request('https://olon.fotisp.gr/.netlify/functions/csrf', {
       method: 'GET',
       headers: { Origin: origin },
     }),
   );
   assert.equal(res.status, 200);
   const setCookie = res.headers.get('set-cookie') || '';
-  assert.match(setCookie, /__Host-wlon_csrf=[^;]+; HttpOnly; Secure; SameSite=Strict; Path=\//);
+  assert.match(setCookie, /__Host-olon_csrf=[^;]+; HttpOnly; Secure; SameSite=Strict; Path=\//);
   const body = await res.json();
   const cookiePair = setCookie.split(';')[0];
   return { csrfToken: body.csrfToken, cookiePair };
@@ -52,7 +52,7 @@ async function mintCsrf(origin = 'https://wlon.netlify.app') {
 
 function makeContactRequest({
   ip = '203.0.113.10',
-  origin = 'https://wlon.netlify.app',
+  origin = 'https://olon.fotisp.gr',
   cookiePair = '',
   csrfHeader = '',
   body = {},
@@ -65,7 +65,7 @@ function makeContactRequest({
   if (cookiePair) headers.Cookie = cookiePair;
   if (csrfHeader) headers['X-CSRF-Token'] = csrfHeader;
 
-  return new Request('https://wlon.netlify.app/.netlify/functions/contact', {
+  return new Request('https://olon.fotisp.gr/.netlify/functions/contact', {
     method: 'POST',
     headers,
     body: JSON.stringify(body),

@@ -135,6 +135,11 @@
   --radius-sm: 4px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-card-sm: 14px;
+  --radius-card-md: 22px;
+  --radius-card-lg: 28px;
+  --radius-card-xl: 32px;
+  --radius-btn: 40px;
   --radius-pill: 999px;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 

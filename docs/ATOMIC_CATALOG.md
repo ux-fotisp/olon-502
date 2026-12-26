@@ -32,7 +32,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | **Type Scale (`1.200` Minor Third, `18px` root)** | `--type-scale-ratio`, `--text-2xs`, `--text-xs`, `--text-sm`, `--text-base`, `--text-verse`, `--text-lg`..`--text-6xl` | `1.2`, `0.694rem` (`12.5px`) → `3.583rem` (`64.5px`) | Same |
 | **Measures & Containers** | `--measure-prose`, `--measure-verse`, `--container-max`, `--container-narrow`, `--container-wide` | `64ch`, `54ch`, `58rem`, `44rem`, `1440px` | Same |
 | **Spacing** | `--space-1`..`--space-9` | `0.35, 0.65, 1, 1.4, 2.1, 3, 4.25, 6, 8.25` rem | Same |
-| **Radii** | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-pill` | `4px`, `10px`, `16px`, `999px` | Same |
+| **Radii** | `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-card-sm`, `--radius-card-md`, `--radius-card-lg`, `--radius-card-xl`, `--radius-btn`, `--radius-pill` | `4px`, `10px`, `16px`, `14px`, `22px`, `28px`, `32px`, `40px`, `999px` | Same |
 | **Motion** | `--e`, `--ease-calm` | `cubic-bezier(0.4, 0, 0.2, 1)`, `cubic-bezier(0.22, 1, 0.36, 1)` | Same |
 
 ### 1.2 Raw Hardcoded Value Audit (`[OBSERVED]`)
@@ -47,8 +47,8 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `src/components/GdprCookieNotice.astro` | `rgba(20,20,20,.12/.45/.22)` | **Minor shadow/backdrop literals** (surface uses `--frosted-card-*`). |
 | `src/components/ArchiveSearchModal.astro` | `rgba(0, 0, 0, 0.22)` | **Minor shadow literal**. |
 | `src/pages/other-arts/photography/index.astro` | `rgba(255, 255, 255, 0.25)`, `rgba(14, 14, 14, 0.72)` | **Minor skeleton/overlay literals**. |
-| `src/pages/preview.astro` | `#1c1b19`, `#faf8f5`, `#ffffff`, `#d6d1c7`, `#bdb7ad`, `rgba(255,255,255,.12)` | **Legacy palette drift** — still carries pre-orbital warm-paper colors instead of `--bg` / `--fg`. |
-| Across multiple `.astro` files | `border-radius`: `14px`, `18px`, `20px`, `22px`, `24px`, `26px`, `28px`, `32px`, `36px`, `40px` | **Missing radius scale tokens** — `src/styles/tokens.css` defines only `4px`, `10px`, `16px`, `999px`; card/panel/pill radii (`22px`–`40px`) are hardcoded per component. |
+| `src/pages/preview.astro` | `#141414`, `#e8e7e2`, `rgba(232,231,226,.14/.78/.84)` | **Updated to monochrome orbital palette** (legacy warm-paper hexes `#faf8f5`, `#1c1b19`, `#d6d1c7`, `#bdb7ad` removed). |
+| Across multiple `.astro` files | `border-radius`: `14px`–`40px` literals | **Tokens added** in `src/styles/tokens.css` (`--radius-card-sm/md/lg/xl`, `--radius-btn`); existing component stylesheets can migrate incrementally. |
 
 **Portrait treatment (`[OBSERVED]`):** `src/pages/index.astro` (`.wheel-portrait img`) and global safety rule `src/styles/global.css` (`img[src="/media/about/fotis-portrait.png"]`) both enforce `filter: grayscale(0.7) contrast(1.1);`.
 
@@ -56,7 +56,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 
 ## 2. Atomic Inventory Table
 
-**Totals (`[OBSERVED]`):** `23` reusable Astro files (`5` Atoms, `3` Molecules, `14` Organisms, `1` Template) + `20` Astro Page/Endpoint files (`18` `.astro` pages + `2` `.ts` endpoints; note `src/pages/api/search-index.json.ts` brings total route files under `src/pages/` to `21`).
+**Totals (`[OBSERVED]`):** `23` reusable Astro files (`5` Atoms, `3` Molecules, `14` Organisms, `1` Template) + `22` Astro Page/Endpoint files (`20` `.astro` pages including `/privacy` and `/cookies` + `3` `.ts` endpoints = `23` route files under `src/pages/`).
 
 ### 2.1 Components & Layout Template (`src/components/`, `src/layouts/`)
 
@@ -67,11 +67,11 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `BrandPhiMark` | `src/components/symbols/BrandPhiMark.astro` | `Atom` | `Core` | Brand `Φ` emblem SVG (`LOGO_PATH`) with optional accessible `label` | `OrbitalMenuModal`, `SiteFooter`, `SiteHeader`, `src/pages/about/[slug].astro`, `src/pages/about.astro`, `src/pages/contact.astro` | `OK` |
 | `MenuTriggerGlyph` | `src/components/symbols/MenuHexagramIcon.astro` | `Atom` | `Core` | Decorative `Group 55` menu button glyph (`17.27×23.935`, `currentColor`) | `SiteHeader` | `RENAME PROPOSED` |
 | `OrbitalSymbolIcon` | `src/components/symbols/OrbitalSymbolIcon.astro` | `Atom` | `Core` | Renders any indexed symbol (`0..39`) from `ORBITAL_SYMBOLS` rotated upright at `144×144` `viewBox` | `ArchiveEntryCard`, `ArchiveLedgerSection`, `ArchiveSearchPanel`, `CraftCategoryTile`, `DoubleDiamondJourney`, `OrbitalMenuModal`, `about.astro`, `about/[slug].astro`, `categories/index.astro`, `contact.astro`, `index.astro`, `other-arts/index.astro`, `other-arts/music/[slug].astro`, `other-arts/photography/index.astro`, `other-arts/photography/[slug].astro`, `poems/index.astro`, `publications/index.astro`, `publications/[slug].astro` | `OK` |
-| `CategoryTagLink` | `src/components/CategoryBadgePill.astro` | `Molecule` | `Recipe` *(layer violation — see §2.3)* | Navigable `/categories/[slug]` pill tinted by `[data-accent]` with optional item count | `ArchiveEntryCard`, `poems/[slug].astro`, `posts/[slug].astro`, `preview.astro` | `RENAME PROPOSED` |
+| `CategoryTagLink` | `src/components/CategoryBadgePill.astro` | `Molecule` | `Recipe` | Navigable `/categories/[slug]` pill tinted by `[data-accent]` with optional item count (imports `AccentToken` from `src/types/design-tokens.ts` — layer violation resolved) | `ArchiveEntryCard`, `poems/[slug].astro`, `posts/[slug].astro`, `preview.astro` | `RENAME PROPOSED` |
 | `CraftCategoryTile` | `src/components/CraftCategoryTile.astro` | `Molecule` | `Recipe` | Full-bleed `10:16` desktop / `4:3` mobile craft portal card with SVG backdrop, scrim, index pill, glyph orb, title, subtitle, and CTA | `src/pages/other-arts/index.astro` | `OK` |
 | `VerseAudioPlayer` | `src/components/VerseAudioPlayer.astro` | `Molecule` | `Recipe` | Styled HTML5 `<audio controls preload="metadata">` spoken-word reading block with title aria-label | `poems/[slug].astro`, `preview.astro` | `OK` |
 | `ArchiveEntryCard` | `src/components/ArchiveEntryCard.astro` | `Organism` | `Recipe` | Bilingual/editorial archive card for `post` or `poem` `EntrySummary` with glyph, metadata, epigraph, summary, categories, and composition note | `categories/[slug].astro`, `posts/index.astro` | `OK` |
-| `ArchiveLedgerSection` | `src/components/ArchiveLedgerSection.astro` | `Organism` | `Smart` *(layer violation — see §2.3)* | Cross-domain `04 / Archive ledger` section rolling up recent poems, publications, and 1 chamber music item | `index.astro`, `search.astro` | `OK` |
+| `ArchiveLedgerSection` | `src/components/ArchiveLedgerSection.astro` | `Organism` | `Smart` | Cross-domain `04 / Archive ledger` section accepting optional `rows?: LedgerRow[]` prop with safe default catalog rollup (`MUSIC_CATALOG.length > 0` guarded) | `index.astro`, `search.astro` | `OK` |
 | `ArchiveSearchPanel` | `src/components/ArchiveSearchPanel.astro` | `Organism` | `Smart` | Unified archive search input, Greek NFD diacritic-insensitive matcher, Tags/Categories/Time facet pills, live count, and result list | `ArchiveSearchModal`, `search.astro` | `OK` |
 | `ArchiveSearchModal` | `src/components/ArchiveSearchModal.astro` | `Organism` | `Smart` | `<dialog>` wrapper for `ArchiveSearchPanel` with `/` shortcut and `olon:open-search` event | *(0 consumers — orphaned)* | `OK` |
 | `ContactDispatchForm` | `src/components/ContactDispatchForm.astro` | `Organism` | `Smart` | Hardened contact form with CSRF cookie fetch, consent-gated Turnstile (`6s` watchdog), `~3s` dwell timer, frozen/unfrozen submit, and `REF:` copy/`mailto:` fallback | `about.astro`, `contact.astro` | `OK` |
@@ -110,6 +110,8 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `ThankYouPage` | `src/pages/thank-you.astro` | `Page` | `Core` | Non-JS Netlify Forms redirect destination | `OK` |
 | `NotFoundPage` | `src/pages/404.astro` | `Page` | `Snowflake` | Branded 404 screen with orbital ring SVG | `OK` |
 | `DraftPreviewPage` | `src/pages/preview.astro` | `Page` | `Smart` | On-demand SSR WordPress draft preview (`prerender = false`) | `OK` |
+| `PrivacyPolicyPage` | `src/pages/privacy.astro` | `Page` | `Core` | Bilingual GDPR / Greek Law 4624/2019 & 3471/2006 Privacy Policy (`pagefindIgnore={true}`) with `[data-open-cookie-settings]` trigger | `OK` |
+| `CookiePolicyPage` | `src/pages/cookies.astro` | `Page` | `Core` | Bilingual ePrivacy Cookie & Storage Policy (`pagefindIgnore={true}`) with `[data-open-cookie-settings]` trigger | `OK` |
 | `SearchIndexEndpoint` | `src/pages/api/search-index.json.ts` | `Page` *(Endpoint)* | `Smart` | Emits JSON array of `78` `UnifiedSearchEntry` records | `OK` |
 | `RssEndpoint` | `src/pages/rss.xml.ts` | `Page` *(Endpoint)* | `Smart` | Generates `/rss.xml` feed | `OK` |
 | `RobotsEndpoint` | `src/pages/robots.txt.ts` | `Page` *(Endpoint)* | `Smart` | Context-aware `robots.txt` (`Disallow: /` on previews) | `OK` |
@@ -118,8 +120,8 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 
 | # | Component | Layer | Violation | Recommended Fix (`[PROPOSED]`) |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `CategoryBadgePill.astro` (`CategoryTagLink`) | `Recipe` (`Molecule`) | Imports `type AccentToken` from `src/lib/wp/types.ts` (service/CMS schema layer) instead of a UI/token type module. | Move `AccentToken` union to `src/types/design-tokens.ts` and re-export from `src/lib/wp/types.ts`. |
-| 2 | `ArchiveLedgerSection.astro` | `Smart` (`Organism`) | Hard-imports `POEM_CATALOG`, `PUBLICATION_CATALOG`, and `MUSIC_CATALOG` directly instead of accepting `rows` via props (prevents reuse as a pure `Recipe` and accesses `MUSIC_CATALOG[0]` unguarded). | Pass `ledgerRows` as a prop from `index.astro` / `search.astro` and guard empty arrays. |
+| 1 | `CategoryBadgePill.astro` (`CategoryTagLink`) | `Recipe` (`Molecule`) | **Resolved:** extracted `AccentToken` to `src/types/design-tokens.ts` and re-exported from `src/lib/wp/types.ts`. | Done |
+| 2 | `ArchiveLedgerSection.astro` | `Smart` (`Organism`) | **Resolved:** accepts optional `rows?: LedgerRow[]` prop and guards `MUSIC_CATALOG.length > 0`. | Done |
 | 3 | `PillButton.astro` (`ActionButton`) | `Core` (`Atom`) | Has `0` consumers; every caller applies `.btn` / `.figma-pill` / `.glass-anchor-pill` directly on raw `<a>`/`<button>` tags, and `GdprCookieNotice.astro` defines a parallel `.cookie-pill-btn`. | Either adopt `PillButton` incrementally across new/edited components or formally document CSS `.btn` as the primitive Atom. |
 | 4 | `ArchiveSearchModal.astro` | `Smart` (`Organism`) | Exists with `0` consumers in `src/`. | Either mount in `BaseLayout.astro` (restoring `/` shortcut) or retire cleanly after approval. |
 
@@ -260,7 +262,7 @@ id: category-tag-link
 canonical_name: CategoryTagLink
 observed_path: src/components/CategoryBadgePill.astro
 atomic_level: Molecule
-system_layer: Recipe # layer violation: imports AccentToken from src/lib/wp/types.ts
+system_layer: Recipe
 purpose: Navigable pill linking to /categories/[slug] tinted with one of 5 semantic accent themes.
 props:
   name: string (required)
@@ -336,7 +338,7 @@ accessibility:
   - <aside> carries aria-label="Spoken-word reading of {poemTitle}"
   - Decorative indicator dot has aria-hidden="true"
   - Fallback text inside <audio>
-  - Note: header label "Spoken-word reading" is currently English-only (missing Greek data-i18n)
+  - Localized via data-i18n="poems.spokenWordReading" ("Ηχητική ανάγνωση" / "Spoken-word reading")
 responsive:
   - 100% fluid width, fixed 36px control height
 ```
