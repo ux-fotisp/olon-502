@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { ACCENT_TOKENS, type AccentToken } from '../../types/design-tokens';
+
+export type { AccentToken };
 
 export const AccentTokenSchema = z
-  .enum(['neutral', 'terracotta', 'sage', 'slate', 'ink'])
+  .enum(ACCENT_TOKENS)
   .catch('neutral');
-
-export type AccentToken = z.infer<typeof AccentTokenSchema>;
 
 export const CategorySummarySchema = z.object({
   name: z.string(),

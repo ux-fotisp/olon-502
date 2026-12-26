@@ -129,6 +129,16 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       )}
     </section>
 
+    <!-- Consent bar for external 500px CDN media -->
+    <div class="consent-500px-bar frosted-panel" data-500px-consent-bar>
+      <p class="mono consent-500px-note" data-i18n="media.fiveHundredPxNotice">
+        Οι φωτογραφίες του @Sipno φορτώνονται από το CDN του 500px (τρίτος πάροχος). Δεν γίνεται καμία σύνδεση μέχρι να δώσετε συγκατάθεση.
+      </p>
+      <button type="button" class="btn btn--sm solid" data-enable-500px data-i18n="media.enable500pxBtn">
+        Ενεργοποίηση φωτογραφιών 500px
+      </button>
+    </div>
+
     <!-- Photography Gallery Grid -->
     <section class="sipno-grid" id="sipno-grid" aria-label="500px Photography Gallery">
       {photos.map((photo, idx) => {
@@ -177,7 +187,8 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
             >
               <div class="thumb-frame is-loading" style={ratioStyle}>
                 <img
-                  src={photo.urls.small}
+                  src="/media/photography/plate-fallback.svg"
+                  data-500px-src={photo.urls.small}
                   data-500px-id={photo.id}
                   data-500px-size="small"
                   alt={photo.title}
@@ -272,6 +283,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 </BaseLayout>
 
 <script>
+  import { hasExternalConsent, saveCookieConsent } from '../../../lib/cookie-consent';
   import type { SipnoPhotoItem } from '../../../lib/fivehundredpx';
 
   let liveArchivePromise: Promise<{ photos: SipnoPhotoItem[] } | null> | null = null;
@@ -330,10 +342,12 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       }
     });
 
-    // Clear loading skeleton when each image decodes + deduplicated refresh / plate fallback (DAVE+R B-B3)
+    // Gate 500px CDN image loading & refresh behind explicit external media consent
     const imgs = Array.from(root.querySelectorAll<HTMLImageElement>('img[data-500px-id]'));
+    const consentBars = Array.from(root.querySelectorAll<HTMLElement>('[data-500px-consent-bar]'));
     let refreshPromise: Promise<void> | null = null;
     const triggerRefresh = () => {
+      if (!hasExternalConsent()) return Promise.resolve();
       if (!refreshPromise) {
         refreshPromise = (async () => {
           const fresh = await fetchFresh500px();
@@ -344,7 +358,10 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
             const size = (img.dataset['500pxSize'] as keyof SipnoPhotoItem['urls']) || 'small';
             const match = id ? freshById.get(id) : undefined;
             if (match?.urls?.[size]) {
-              img.src = match.urls[size];
+              img.dataset['500pxSrc'] = match.urls[size];
+              if (hasExternalConsent()) {
+                img.src = match.urls[size];
+              }
               photoMap.set(match.id, match);
             }
           });
@@ -353,35 +370,63 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       return refreshPromise;
     };
 
-    let needsRefresh = false;
-    imgs.forEach((img) => {
-      if (isUrlNearExpiry(img.src)) needsRefresh = true;
-      const frame = img.closest('.thumb-frame');
-      if (img.complete && img.naturalWidth > 0) {
-        frame?.classList.remove('is-loading');
-      } else {
-        img.addEventListener('load', () => frame?.classList.remove('is-loading'), { once: true });
-        img.addEventListener('error', () => {
+    const apply500pxConsent = () => {
+      const allowed = hasExternalConsent();
+      consentBars.forEach((bar) => {
+        bar.hidden = allowed;
+      });
+      let needsRefresh = false;
+      imgs.forEach((img) => {
+        const frame = img.closest('.thumb-frame');
+        const targetSrc = img.dataset['500pxSrc'];
+        if (!allowed) {
+          img.src = '/media/photography/plate-fallback.svg';
           frame?.classList.remove('is-loading');
-          if (img.dataset.fallbackApplied === 'true') return;
-          if (img.dataset.retried !== 'true') {
-            img.dataset.retried = 'true';
-            void triggerRefresh().then(() => {
-              if (!img.complete || img.naturalWidth === 0) {
-                img.dataset.fallbackApplied = 'true';
-                img.src = '/media/photography/plate-fallback.svg';
-              }
-            });
-          } else {
-            img.dataset.fallbackApplied = 'true';
-            img.src = '/media/photography/plate-fallback.svg';
-          }
-        });
+          return;
+        }
+        if (targetSrc && img.getAttribute('src') !== targetSrc) {
+          img.src = targetSrc;
+        }
+        if (targetSrc && isUrlNearExpiry(targetSrc)) needsRefresh = true;
+        if (img.complete && img.naturalWidth > 0) {
+          frame?.classList.remove('is-loading');
+        }
+      });
+      if (allowed && needsRefresh) {
+        void triggerRefresh();
       }
+    };
+
+    imgs.forEach((img) => {
+      const frame = img.closest('.thumb-frame');
+      img.addEventListener('load', () => frame?.classList.remove('is-loading'));
+      img.addEventListener('error', () => {
+        frame?.classList.remove('is-loading');
+        if (!hasExternalConsent() || img.dataset.fallbackApplied === 'true') return;
+        if (img.dataset.retried !== 'true') {
+          img.dataset.retried = 'true';
+          void triggerRefresh().then(() => {
+            if (!img.complete || img.naturalWidth === 0) {
+              img.dataset.fallbackApplied = 'true';
+              img.src = '/media/photography/plate-fallback.svg';
+            }
+          });
+        } else {
+          img.dataset.fallbackApplied = 'true';
+          img.src = '/media/photography/plate-fallback.svg';
+        }
+      });
     });
-    if (needsRefresh) {
-      void triggerRefresh();
-    }
+
+    root.querySelectorAll<HTMLButtonElement>('[data-enable-500px]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        saveCookieConsent(true, 'custom');
+        apply500pxConsent();
+      });
+    });
+
+    apply500pxConsent();
+    window.addEventListener('olon:consent-change', apply500pxConsent);
 
     let activeCategory = 'all';
     let activeCamera = 'all';

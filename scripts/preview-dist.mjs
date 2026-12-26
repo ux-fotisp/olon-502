@@ -100,7 +100,7 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
-      'Set-Cookie': `wlon_csrf=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600`,
+      'Set-Cookie': `olon_csrf=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600`,
     });
     res.end(JSON.stringify({ csrfToken: token, issuedAt: Date.now() }));
     return;
@@ -321,6 +321,8 @@ if (isSmokeTest) {
       { path: '/about', expectStatus: 200, expectMatch: 'Σχετικά με εμένα' },
       { path: '/about/olon', expectStatus: 200, expectMatch: 'The Room Ώλον (olon)' },
       { path: '/about/origin-philosophy', expectStatus: 200, expectMatch: 'Origin / Philosophy' },
+      { path: '/privacy', expectStatus: 200, expectMatch: 'Πολιτική Απορρήτου' },
+      { path: '/cookies', expectStatus: 200, expectMatch: 'Πολιτική Cookies' },
       { path: '/rss.xml', expectStatus: 200, expectMatch: '<rss' },
       { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
       { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },

@@ -15,6 +15,8 @@
     "posts": "Posts",
     "categories": "Archive Years",
     "roomsMatrix": "Rooms Matrix",
+    "privacy": "Privacy Policy",
+    "cookies": "Cookie Policy",
     "themeLight": "Light",
     "themeDark": "Dark"
   },
@@ -99,7 +101,8 @@
     "subtitle": "Stanzas, lines, and fragments in Greek and English with preserved lineation.",
     "backAll": "← All Poems",
     "readPoem": "Read poem ↗",
-    "connectedWorks": "Connected Works"
+    "connectedWorks": "Connected Works",
+    "spokenWordReading": "Spoken-word reading"
   },
   "publications": {
     "eyebrow": "01 / Publications & Texts",
@@ -208,7 +211,9 @@
     "consentNotice": "This player is loaded from SoundCloud (third-party provider). No connection is made until you allow external media.",
     "enableBtn": "Enable external media",
     "openExternal": "Open on SoundCloud ↗",
-    "playerLoaded": "Player loaded."
+    "playerLoaded": "Player loaded.",
+    "fiveHundredPxNotice": "@Sipno photographs load from the 500px CDN (third-party provider). No connection is made until you grant consent.",
+    "enable500pxBtn": "Enable 500px photographs"
   },
   "cookies": {
     "barDesktopLabel": "Cookies: essential & optional",
@@ -219,11 +224,14 @@
     "prefsBtnAria": "Cookie preferences and details",
     "modalEyebrow": "GDPR · Privacy & Storage",
     "modalTitle": "Cookie Preferences",
-    "modalIntro": "ΩΛΟΝ  uses zero advertising trackers or third-party analytics. We only use strictly necessary CSRF/preference storage and, optionally, external Turnstile anti-bot verification & media.",
+    "modalIntro": "ΩΛΟΝ 502 uses zero advertising trackers or third-party analytics. We only use strictly necessary CSRF/preference storage and, optionally, external Turnstile anti-bot verification & media.",
     "catNecessaryTitle": "01 / Strictly Necessary (Always Active)",
-    "catNecessaryDesc": "Required for stateless CSRF security (olon_csrf), active language (olon-lang), theme (cms-theme), and storing your consent record (olon_cookie_consent).",
+    "catNecessaryDesc": "Required for stateless CSRF security (__Host-olon_csrf / olon_csrf), active language (olon-lang), theme (cms502-theme), and storing your consent record (olon_cookie_consent).",
     "catExternalTitle": "02 / External Security & Media (Optional)",
-    "catExternalDesc": "Allows loading Cloudflare Turnstile anti-bot verification on contact forms and live image refresh from the 500px CDN.",
+    "catExternalDesc": "Allows loading Cloudflare Turnstile on contact forms, the embedded SoundCloud audio player, and live image refresh from the 500px CDN.",
+    "policyLinksPrefix": "Full details:",
+    "privacyLink": "Privacy Policy",
+    "cookiesLink": "Cookie Policy",
     "alwaysActive": "Always active",
     "savePrefsBtn": "Save selection",
     "rejectOptionalBtn": "Necessary only",
@@ -247,6 +255,8 @@
     "systemTitle": "03 / System",
     "topBtn": "Go to top / loop ↑",
     "voidBtn": " / Void",
+    "privacyPolicy": "Privacy Policy",
+    "cookiePolicy": "Cookie Policy",
     "rights": "ΩΛΟΝ © 2026 · Implemented by Fotios Pastrakis"
   },
   "void": {

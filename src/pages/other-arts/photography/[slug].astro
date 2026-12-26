@@ -105,10 +105,20 @@ if (props.kind === 'sipno') {
         )}
       </header>
 
+      <div class="consent-500px-bar reading-column glass-surface" data-500px-consent-bar>
+        <p class="mono consent-500px-note" data-i18n="media.fiveHundredPxNotice">
+          Οι φωτογραφίες του @Sipno φορτώνονται από το CDN του 500px (τρίτος πάροχος). Δεν γίνεται καμία σύνδεση μέχρι να δώσετε συγκατάθεση.
+        </p>
+        <button type="button" class="btn btn--sm solid" data-enable-500px data-i18n="media.enable500pxBtn">
+          Ενεργοποίηση φωτογραφιών 500px
+        </button>
+      </div>
+
       <figure class="reading-column plate-figure glass-surface">
         <div class="plate-aspect" style={`aspect-ratio: ${props.sipnoPhoto.width} / ${props.sipnoPhoto.height};`}>
           <img
-            src={props.sipnoPhoto.urls.large}
+            src="/media/photography/plate-fallback.svg"
+            data-500px-src={props.sipnoPhoto.urls.large}
             data-500px-id={props.sipnoPhoto.id}
             data-500px-size="large"
             alt={props.sipnoPhoto.title}
@@ -170,16 +180,20 @@ if (props.kind === 'sipno') {
     </article>
 
     <script>
+      import { hasExternalConsent, saveCookieConsent } from '../../../lib/cookie-consent';
       import type { SipnoPhotoItem } from '../../../lib/fivehundredpx';
 
       function initSipnoDetailRefresh() {
-        const img = document.querySelector<HTMLImageElement>('[data-sipno-detail-root] img[data-500px-id]');
-        if (!img) return;
+        const root = document.querySelector<HTMLElement>('[data-sipno-detail-root]');
+        const img = root?.querySelector<HTMLImageElement>('img[data-500px-id]');
+        if (!root || !img) return;
         const id = img.dataset['500pxId'];
         if (!id) return;
 
+        const consentBars = Array.from(root.querySelectorAll<HTMLElement>('[data-500px-consent-bar]'));
+
         const doRefresh = async () => {
-          if (img.dataset.fallbackApplied === 'true') return;
+          if (!hasExternalConsent() || img.dataset.fallbackApplied === 'true') return;
           if (img.dataset.retried === 'true') {
             img.dataset.fallbackApplied = 'true';
             img.src = '/media/photography/plate-fallback.svg';
@@ -192,7 +206,10 @@ if (props.kind === 'sipno') {
               const data = (await res.json()) as { photos?: SipnoPhotoItem[] };
               const match = data.photos?.find((p) => p.id === id);
               if (match?.urls?.large) {
-                img.src = match.urls.large;
+                img.dataset['500pxSrc'] = match.urls.large;
+                if (hasExternalConsent()) {
+                  img.src = match.urls.large;
+                }
                 return;
               }
             }
@@ -203,16 +220,46 @@ if (props.kind === 'sipno') {
           img.src = '/media/photography/plate-fallback.svg';
         };
 
-        try {
-          const u = new URL(img.src);
-          const exp = Number(u.searchParams.get('expiry'));
-          if (Number.isFinite(exp) && exp - Math.floor(Date.now() / 1000) < 600) {
-            void doRefresh();
+        const applyConsent = () => {
+          const allowed = hasExternalConsent();
+          consentBars.forEach((bar) => {
+            bar.hidden = allowed;
+          });
+          if (!allowed) {
+            img.src = '/media/photography/plate-fallback.svg';
+            return;
           }
-        } catch {
-          // Ignore invalid URL
-        }
-        img.addEventListener('error', () => void doRefresh());
+          const targetSrc = img.dataset['500pxSrc'];
+          if (targetSrc && img.getAttribute('src') !== targetSrc) {
+            img.src = targetSrc;
+          }
+          if (targetSrc) {
+            try {
+              const u = new URL(targetSrc);
+              const exp = Number(u.searchParams.get('expiry'));
+              if (Number.isFinite(exp) && exp - Math.floor(Date.now() / 1000) < 600) {
+                void doRefresh();
+              }
+            } catch {
+              // Ignore invalid URL
+            }
+          }
+        };
+
+        root.querySelectorAll<HTMLButtonElement>('[data-enable-500px]').forEach((btn) => {
+          if (btn.dataset.consentBound === 'true') return;
+          btn.dataset.consentBound = 'true';
+          btn.addEventListener('click', () => {
+            saveCookieConsent(true, 'custom');
+            applyConsent();
+          });
+        });
+
+        applyConsent();
+        window.addEventListener('olon:consent-change', applyConsent);
+        img.addEventListener('error', () => {
+          if (hasExternalConsent()) void doRefresh();
+        });
       }
 
       initSipnoDetailRefresh();

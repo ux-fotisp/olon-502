@@ -6,13 +6,23 @@ import {
 } from '../data/catalog';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
-interface Props {
-  sectionId?: string;
+export interface LedgerRow {
+  uri: string;
+  date: string;
+  symbolIndex: number;
+  title: { en: string; el: string };
+  badgeEn: string;
+  badgeEl: string;
 }
 
-const { sectionId = 'journal' } = Astro.props;
+interface Props {
+  sectionId?: string;
+  rows?: LedgerRow[];
+}
 
-const ledgerRows = [
+const { sectionId = 'journal', rows } = Astro.props;
+
+const defaultRows: LedgerRow[] = [
   ...POEM_CATALOG.slice(0, 3).map((p) => ({
     uri: p.uri,
     date: `${p.year}.12.06`,
@@ -29,15 +39,21 @@ const ledgerRows = [
     badgeEn: pub.kindLabel.en,
     badgeEl: pub.kindLabel.el,
   })),
-  {
-    uri: MUSIC_CATALOG[0].uri,
-    date: `${MUSIC_CATALOG[0].year}.10.14`,
-    symbolIndex: MUSIC_CATALOG[0].symbolIndex,
-    title: MUSIC_CATALOG[0].title,
-    badgeEn: MUSIC_CATALOG[0].duration,
-    badgeEl: MUSIC_CATALOG[0].duration,
-  },
+  ...(MUSIC_CATALOG.length > 0
+    ? [
+        {
+          uri: MUSIC_CATALOG[0].uri,
+          date: `${MUSIC_CATALOG[0].year}.10.14`,
+          symbolIndex: MUSIC_CATALOG[0].symbolIndex,
+          title: MUSIC_CATALOG[0].title,
+          badgeEn: MUSIC_CATALOG[0].duration,
+          badgeEl: MUSIC_CATALOG[0].duration,
+        },
+      ]
+    : []),
 ];
+
+const ledgerRows = rows ?? defaultRows;
 ---
 
 <section
