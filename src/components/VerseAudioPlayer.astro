@@ -10,7 +10,7 @@ const { audioUrl, poemTitle } = Astro.props;
 <aside class="audio-reading" aria-label={`Spoken-word reading of ${poemTitle}`}>
   <div class="audio-header">
     <span class="audio-dot" aria-hidden="true"></span>
-    <span class="audio-label">Spoken-word reading</span>
+    <span class="audio-label" data-i18n="poems.spokenWordReading">Ηχητική ανάγνωση</span>
   </div>
   <audio controls preload="metadata" src={audioUrl} class="audio-control">
     Your browser does not support the audio element.

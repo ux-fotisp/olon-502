@@ -88,7 +88,7 @@
           </label>
         </div>
         <p class="gdpr-cat-desc" data-i18n="cookies.catNecessaryDesc">
-          Απαιτούνται για την προστασία CSRF (olon_csrf), τη γλώσσα (olon-lang), το θέμα (cms502-theme) και την αποθήκευση της επιλογής σας (olon_cookie_consent).
+          Απαιτούνται για την προστασία CSRF (__Host-olon_csrf / olon_csrf), τη γλώσσα (olon-lang), το θέμα (cms502-theme) και την αποθήκευση της επιλογής σας (olon_cookie_consent).
         </p>
       </div>
 
@@ -102,10 +102,17 @@
           </label>
         </div>
         <p class="gdpr-cat-desc" data-i18n="cookies.catExternalDesc">
-          Επιτρέπει τη φόρτωση του Cloudflare Turnstile στις φόρμες επικοινωνίας και τη ζωντανή ανανέωση εικόνων από το CDN του 500px.
+          Επιτρέπει τη φόρτωση του Cloudflare Turnstile στις φόρμες επικοινωνίας, του ενσωματωμένου player του SoundCloud και της ζωντανής ανανέωσης εικόνων από το CDN του 500px.
         </p>
       </div>
     </div>
+
+    <p class="gdpr-policy-links">
+      <span data-i18n="cookies.policyLinksPrefix">Αναλυτικά:</span>{' '}
+      <a href="/privacy" data-cookie-policy-link data-i18n="cookies.privacyLink">Πολιτική Απορρήτου</a>
+      <span aria-hidden="true"> · </span>
+      <a href="/cookies" data-cookie-policy-link data-i18n="cookies.cookiesLink">Πολιτική Cookies</a>
+    </p>
 
     <footer class="gdpr-modal-footer">
       <button type="button" class="btn btn--sm" data-cookie-modal-necessary data-i18n="cookies.rejectOptionalBtn">
@@ -185,6 +192,12 @@
         saveCookieConsent(true, 'all');
         bar.hidden = true;
         dialog.close();
+      });
+
+      dialog.querySelectorAll('[data-cookie-policy-link]').forEach((link) => {
+        link.addEventListener('click', () => {
+          dialog.close();
+        });
       });
 
       dialog.addEventListener('click', (event) => {
@@ -461,6 +474,19 @@
   .gdpr-switch--locked {
     opacity: 0.78;
     cursor: default;
+  }
+
+  .gdpr-policy-links {
+    margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+
+  .gdpr-policy-links a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .gdpr-modal-footer {

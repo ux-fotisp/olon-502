@@ -1,0 +1,242 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Cookie & Storage Policy"
+  titleEl="Πολιτική Cookies & Αποθήκευσης"
+  description="Detailed inventory of strictly necessary browser storage and optional consent-gated third-party services used on ΩΛΟΝ 502."
+  pagefindIgnore={true}
+>
+  <article class="site-container legal-doc">
+    <div class="legal-panel glass-surface reading-column">
+      <!-- ==================== GREEK (el) ==================== -->
+      <div class="editorial-prose legal-prose" data-lang-el>
+        <p class="mono legal-eyebrow">ePrivacy · Ν. 3471/2006 · ΓΚΠΔ</p>
+        <h1 class="legal-title">Πολιτική Cookies &amp; Αποθήκευσης</h1>
+        <p class="legal-updated"><strong>Τελευταία ενημέρωση:</strong> 26 Δεκεμβρίου 2026</p>
+
+        <p>
+          Η παρούσα Πολιτική εξηγεί με σαφήνεια ποιες τεχνολογίες αποθήκευσης (cookies και <code>localStorage</code>) χρησιμοποιεί ο ιστότοπος <strong>ΩΛΟΝ 502</strong> (<a href="https://olon.fotisp.gr">https://olon.fotisp.gr</a>) σύμφωνα με το Άρθρο 4(5) του <strong>Ν. 3471/2006</strong> (Οδηγία ePrivacy 2002/58/ΕΚ) και τον <strong>ΓΚΠΔ (ΕΕ 2016/679)</strong>.
+        </p>
+
+        <h2>1. Μηδενική Ιχνηλάτηση εξ Ορισμού</h2>
+        <p>
+          Δεν χρησιμοποιούμε διαφημιστικά cookies, cookies επαναστόχευσης (retargeting), pixels κοινωνικών δικτύων ή εργαλεία στατιστικής ανάλυσης τρίτων (όπως Google Analytics). Κάθε εξωτερική υπηρεσία παραμένει μπλοκαρισμένη έως ότου δώσετε ρητή συγκατάθεση.
+        </p>
+
+        <h2>2. Απολύτως Απαραίτητη Αποθήκευση Πρώτου Μέρους</h2>
+        <p>Οι παρακάτω εγγραφές είναι τεχνικά αναγκαίες για την ασφάλεια και τη βασική λειτουργία του Ιστοτόπου και εξαιρούνται από την απαίτηση προηγούμενης συγκατάθεσης:</p>
+        <div class="legal-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Όνομα</th>
+                <th>Μηχανισμός</th>
+                <th>Σκοπός</th>
+                <th>Διάρκεια</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>olon_cookie_consent</code></td>
+                <td><code>localStorage</code> &amp; cookie <code>SameSite=Lax</code></td>
+                <td>Καταγράφει την επιλογή συγκατάθεσής σας (<code>necessary</code>, <code>all</code>, <code>custom</code>, χρονοσφραγίδα).</td>
+                <td>180 ημέρες</td>
+              </tr>
+              <tr>
+                <td><code>__Host-olon_csrf</code> (ή <code>olon_csrf</code> τοπικά)</td>
+                <td>Cookie <code>HttpOnly; Secure; SameSite=Strict</code></td>
+                <td>Κρυπτογραφικό token προστασίας από επιθέσεις CSRF στη φόρμα επικοινωνίας.</td>
+                <td>1 ώρα / Συνεδρία</td>
+              </tr>
+              <tr>
+                <td><code>olon-lang</code></td>
+                <td><code>localStorage</code></td>
+                <td>Διατηρεί την επιλεγμένη γλώσσα διεπαφής (<code>el</code> / <code>en</code>).</td>
+                <td>Έως διαγραφή</td>
+              </tr>
+              <tr>
+                <td><code>cms502-theme</code></td>
+                <td><code>localStorage</code></td>
+                <td>Διατηρεί την επιλεγμένη παλέτα (Light / Dark).</td>
+                <td>Έως διαγραφή</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. Προαιρετικές Εξωτερικές Υπηρεσίες (Κατόπιν Συγκατάθεσης)</h2>
+        <p>Ενεργοποιούνται αποκλειστικά αν επιλέξετε «Αποδοχή» ή ενεργοποιήσετε την κατηγορία <strong>02 / Εξωτερική Επαλήθευση &amp; Πολυμέσα</strong>:</p>
+        <ul>
+          <li><strong>Cloudflare Turnstile (<code>challenges.cloudflare.com</code>):</strong> Προστασία κατά αυτοματοποιημένων bots στη φόρμα επικοινωνίας.</li>
+          <li><strong>SoundCloud (<code>w.soundcloud.com</code>):</strong> Ενσωματωμένο πρόγραμμα αναπαραγωγής ήχου στη σελίδα <code>/other-arts#music</code>.</li>
+          <li><strong>500px (<code>500px.com</code>, <code>*.500px.cloud</code>, <code>api-neo.500px.com</code>):</strong> Προβολή και ζωντανή ανανέωση φωτογραφικού αρχείου <code>@Sipno</code>. Χωρίς συγκατάθεση εμφανίζεται τοπική εναλλακτική πλάκα χωρίς εξωτερικές συνδέσεις.</li>
+        </ul>
+
+        <h2>4. Τροποποίηση ή Ανάκληση Συγκατάθεσης</h2>
+        <p>Μπορείτε να αλλάξετε ή να ανακαλέσετε την επιλογή σας οποιαδήποτε στιγμή μέσω του παρακάτω κουμπιού ή του συνδέσμου «Ρυθμίσεις Cookies» στο υποσέλιδο κάθε σελίδας:</p>
+        <p class="legal-cta-row">
+          <button type="button" class="btn btn--md" data-open-cookie-settings>Άνοιγμα Ρυθμίσεων Cookies</button>
+        </p>
+
+        <h2>5. Έλεγχος μέσω Φυλλομετρητή &amp; Επικοινωνία</h2>
+        <p>
+          Μπορείτε επιπλέον να διαγράψετε ή να μπλοκάρετε cookies και <code>localStorage</code> μέσα από τις ρυθμίσεις του φυλλομετρητή σας. Για οποιοδήποτε ερώτημα ή άσκηση δικαιωμάτων ανατρέξτε στην <a href="/privacy">Πολιτική Απορρήτου</a> ή επικοινωνήστε στο <a href="mailto:fotispastrakis@gmail.com">fotispastrakis@gmail.com</a>.
+        </p>
+      </div>
+
+      <!-- ==================== ENGLISH (en) ==================== -->
+      <div class="editorial-prose legal-prose" data-lang-en>
+        <p class="mono legal-eyebrow">ePrivacy · Law 3471/2006 · GDPR</p>
+        <h1 class="legal-title">Cookie &amp; Storage Policy</h1>
+        <p class="legal-updated"><strong>Last updated:</strong> 26 December 2026</p>
+
+        <p>
+          This policy explains which storage technologies (cookies and <code>localStorage</code>) are used by <strong>ΩΛΟΝ 502</strong> (<a href="https://olon.fotisp.gr">https://olon.fotisp.gr</a>) in compliance with Article 4(5) of <strong>Greek Law 3471/2006</strong> (Directive 2002/58/EC — ePrivacy) and the <strong>EU GDPR (2016/679)</strong>.
+        </p>
+
+        <h2>1. Zero Tracking by Default</h2>
+        <p>
+          We deploy no advertising cookies, retargeting pixels, social-media trackers, or third-party analytics (such as Google Analytics). All external services remain blocked until you give explicit prior consent.
+        </p>
+
+        <h2>2. Strictly Necessary First-Party Storage</h2>
+        <p>These entries are technically essential for security and core UI preferences and are exempt from prior consent:</p>
+        <div class="legal-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Mechanism</th>
+                <th>Purpose</th>
+                <th>Retention</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>olon_cookie_consent</code></td>
+                <td><code>localStorage</code> &amp; <code>SameSite=Lax</code> cookie</td>
+                <td>Stores your consent choice (<code>necessary</code>, <code>all</code>, <code>custom</code>, timestamp).</td>
+                <td>180 days</td>
+              </tr>
+              <tr>
+                <td><code>__Host-olon_csrf</code> (or <code>olon_csrf</code> locally)</td>
+                <td><code>HttpOnly; Secure; SameSite=Strict</code> cookie</td>
+                <td>Signed cryptographic token protecting the contact form against CSRF.</td>
+                <td>1 hour / Session</td>
+              </tr>
+              <tr>
+                <td><code>olon-lang</code></td>
+                <td><code>localStorage</code></td>
+                <td>Remembers your selected interface language (<code>el</code> / <code>en</code>).</td>
+                <td>Until cleared</td>
+              </tr>
+              <tr>
+                <td><code>cms502-theme</code></td>
+                <td><code>localStorage</code></td>
+                <td>Remembers your selected theme (Light / Dark).</td>
+                <td>Until cleared</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>3. Optional External Services (Consent-Gated)</h2>
+        <p>Activated strictly if you click "Accept" or enable category <strong>02 / External Security &amp; Media</strong>:</p>
+        <ul>
+          <li><strong>Cloudflare Turnstile (<code>challenges.cloudflare.com</code>):</strong> Anti-bot verification on contact forms.</li>
+          <li><strong>SoundCloud (<code>w.soundcloud.com</code>):</strong> Embedded audio player on <code>/other-arts#music</code>.</li>
+          <li><strong>500px (<code>500px.com</code>, <code>*.500px.cloud</code>, <code>api-neo.500px.com</code>):</strong> Display and live refresh of the <code>@Sipno</code> photography archive. Without consent, a local fallback plate renders with zero external requests.</li>
+        </ul>
+
+        <h2>4. Changing or Withdrawing Consent</h2>
+        <p>You may modify or withdraw your choice at any time using the button below or the "Cookie Settings" button in the footer of every page:</p>
+        <p class="legal-cta-row">
+          <button type="button" class="btn btn--md" data-open-cookie-settings>Open Cookie Settings</button>
+        </p>
+
+        <h2>5. Browser Controls &amp; Contact</h2>
+        <p>
+          You can also clear or restrict cookies and <code>localStorage</code> via your browser settings. For full data protection details and your GDPR rights, visit our <a href="/privacy">Privacy Policy</a> or email <a href="mailto:fotispastrakis@gmail.com">fotispastrakis@gmail.com</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-doc {
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .legal-panel {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius-card-lg);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .legal-eyebrow {
+    margin: 0 0 var(--space-2);
+    color: var(--ink-muted);
+  }
+
+  .legal-title {
+    margin: 0 0 var(--space-2);
+    font-size: clamp(var(--text-3xl), 4.8vw, var(--text-5xl));
+    line-height: 1.08;
+  }
+
+  .legal-updated {
+    margin: 0 0 var(--space-5);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .legal-prose :global(h2) {
+    font-weight: 700;
+    margin-top: 2.2em;
+    padding-top: 1em;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .legal-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-block: var(--space-4);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-md);
+  }
+
+  .legal-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .legal-table-wrap th,
+  .legal-table-wrap td {
+    padding: 0.7rem 0.85rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .legal-table-wrap th {
+    font-weight: 700;
+    background: var(--surface-subtle);
+  }
+
+  .legal-table-wrap tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .legal-cta-row {
+    margin-top: var(--space-4);
+  }
+</style>

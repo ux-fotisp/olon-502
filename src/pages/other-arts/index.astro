@@ -203,6 +203,15 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
         </div>
       </div>
 
+      <div class="consent-500px-bar glass-surface" data-500px-consent-bar>
+        <p class="mono consent-500px-note" data-i18n="media.fiveHundredPxNotice">
+          Οι φωτογραφίες του @Sipno φορτώνονται από το CDN του 500px (τρίτος πάροχος). Δεν γίνεται καμία σύνδεση μέχρι να δώσετε συγκατάθεση.
+        </p>
+        <button type="button" class="btn btn--sm solid" data-enable-500px data-i18n="media.enable500pxBtn">
+          Ενεργοποίηση φωτογραφιών 500px
+        </button>
+      </div>
+
       <div class="photo-grid">
         {featuredPhotos.map((plate, index) => {
           const exifSummary = [
@@ -219,7 +228,8 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
             <article class="glass-work-card photo-card" id={`photo-${plate.slug}`}>
               <a href={plate.uri} class="photo-frame" style={`aspect-ratio: ${plate.width} / ${plate.height};`}>
                 <img
-                  src={plate.urls.small}
+                  src="/media/photography/plate-fallback.svg"
+                  data-500px-src={plate.urls.small}
                   data-500px-id={plate.id}
                   data-500px-size="small"
                   alt={plate.title}
@@ -339,6 +349,41 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
 </BaseLayout>
 
 <script>
+  import { hasExternalConsent, saveCookieConsent } from '../../lib/cookie-consent';
+
+  function sync500pxFeaturedConsent() {
+    const allowed = hasExternalConsent();
+    document.querySelectorAll<HTMLElement>('[data-500px-consent-bar]').forEach((bar) => {
+      bar.hidden = allowed;
+    });
+    document.querySelectorAll<HTMLImageElement>('img[data-500px-src]').forEach((img) => {
+      const targetSrc = img.dataset['500pxSrc'];
+      if (allowed && targetSrc) {
+        if (img.getAttribute('src') !== targetSrc) {
+          img.src = targetSrc;
+        }
+      } else if (!allowed && img.getAttribute('src') !== '/media/photography/plate-fallback.svg') {
+        img.src = '/media/photography/plate-fallback.svg';
+      }
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-enable-500px]').forEach((btn) => {
+      if (btn.dataset.consentBound === 'true') return;
+      btn.dataset.consentBound = 'true';
+      btn.addEventListener('click', () => {
+        saveCookieConsent(true, 'custom');
+        sync500pxFeaturedConsent();
+      });
+    });
+  }
+
+  if (!(window as unknown as { __olon500pxFeaturedBound?: boolean }).__olon500pxFeaturedBound) {
+    (window as unknown as { __olon500pxFeaturedBound?: boolean }).__olon500pxFeaturedBound = true;
+    window.addEventListener('olon:consent-change', sync500pxFeaturedConsent);
+  }
+
+  sync500pxFeaturedConsent();
+  document.addEventListener('astro:page-load', sync500pxFeaturedConsent);
+
   function initChordPreviews() {
     let audioCtx: AudioContext | null = null;
 

@@ -38,7 +38,7 @@ Measures: `--measure-prose: 64ch`, `--measure-verse: 54ch`, `--container-max: 58
 ## 3. Spacing, Radii & Motion
 
 - Spacing: `--space-1 … --space-9` = `0.35, 0.65, 1, 1.4, 2.1, 3, 4.25, 6, 8.25` rem. Home below-the-fold sections use `padding-block: clamp(8rem, 13.5vw, 12rem)`; `#hero` is unchanged.
-- Radii: `--radius-sm/md/lg/pill` = `4px / 10px / 16px / 999px`; buttons use `40px`.
+- Radii: `--radius-sm/md/lg/pill` = `4px / 10px / 16px / 999px`; card/button radii `--radius-card-sm/md/lg/xl` = `14px / 22px / 28px / 32px` and `--radius-btn` = `40px`.
 - Easing: `--e: cubic-bezier(.4, 0, .2, 1)`; hero intro uses a 4-stage timeline (circles → particles → symbols → content) and is skipped under `prefers-reduced-motion`.
 
 ---

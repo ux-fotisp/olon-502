@@ -23,16 +23,19 @@ Implemented in `src/components/GdprCookieNotice.astro` and `src/lib/cookie-conse
 | Key / cookie | Category | Purpose | Retention | Gate |
 | :--- | :--- | :--- | :--- | :--- |
 | `olon_cookie_consent` (`localStorage` + `SameSite=Lax` cookie) | Necessary | Stores `{ v: 1, mode, necessary: true, external, updatedAt }` | 180 days | Written on explicit choice |
-| `olon_csrf` | Necessary | `HttpOnly; Secure; SameSite=Strict` signed CSRF token for the contact function | Session | Needed to submit the contact form |
+| `__Host-olon_csrf` (`olon_csrf` on `localhost`) | Necessary | `HttpOnly; Secure; SameSite=Strict` signed CSRF token for the contact function (`Max-Age=3600`) | 1 hour / Session | Needed to submit the contact form |
 | `olon-lang`, `cms502-theme` | Necessary (UI preference) | Locale and theme | Persistent (`localStorage`) | Local only |
 | Cloudflare Turnstile (`challenges.cloudflare.com`) | External media/security | Anti-bot widget on contact form | Third party | Loaded only if `hasExternalConsent()` |
 | SoundCloud player (`w.soundcloud.com`) | External media | Embedded audio in `/other-arts#music` | Third party | Iframe created only if `hasExternalConsent()` |
+| 500px photography CDN/API (`*.500px.cloud`, `*.500px.org`, `api-neo.500px.com`) | External media | `@Sipno` photographs on `/other-arts`, `/other-arts/photography`, and `/other-arts/photography/[slug]` | Third party | Images & refresh loaded only if `hasExternalConsent()` (otherwise `plate-fallback.svg`) |
 
 `saveCookieConsent()` dispatches `olon:consent-change`; consumers (contact form, `MusicEmbedStack`) react without a page reload. The site runs no advertising or analytics trackers.
 
 ### 1.4 Gated third-party content
 - **Turnstile:** without consent the form shows an inline "Enable Turnstile" action plus the direct-correspondence fallback (`REF: CONSENT_NECESSARY_ONLY`).
 - **SoundCloud:** `MusicEmbedStack.astro` ships only a facade (artist, collection, consent notice, enable button, link to SoundCloud). The static HTML contains no iframe. Enabling media (facade button or cookie dialog) creates the iframe in place; revoking consent and reloading restores the facade with zero SoundCloud requests (verified in browser).
+- **500px:** `/other-arts#photography`, `/other-arts/photography`, and `/other-arts/photography/[slug]` ship `plate-fallback.svg` with `[data-500px-consent-bar]` and hold CDN URLs in `data-500px-src`; external loads and `/.netlify/functions/photos-500px` refresh execute only when `hasExternalConsent()` is `true`.
+- **Legal pages & notices:** Bilingual `/privacy` and `/cookies` pages (`pagefindIgnore={true}`) document `https://olon.fotisp.gr`, `fotispastrakis@gmail.com`, Google Gmail + transactional relay, and browser storage, linked from `SiteFooter.astro`, `GdprCookieNotice.astro`, and inline Art. 13 notices in `ContactDispatchForm.astro` and `NewsletterDispatchForm.astro`.
 
 ---
 
