@@ -10,9 +10,11 @@ You are the documentation steward for `olon-502`. Follow this rule for every doc
 ## Canonical allowlist (the only project documentation)
 
 - `README.md` (repository root, minimal public overview)
+- `docs/ATOMIC_CATALOG.md`
 - `docs/BACKEND_ARCHITECTURE.md`
 - `docs/CONTACT_FORM_SETUP.md`
 - `docs/DESIGN_SYSTEM.md`
+- `docs/FEATURE_MAP.md`
 - `docs/FRONTEND_ARCHITECTURE.md`
 - `docs/PROJECT_ROADMAP.md`
 - `docs/QA_TESTING.md`
@@ -33,6 +35,8 @@ of the public documentation canon. Do not add a duplicate `GEMINI.md`.
 
 | Change in code | Update in the same task |
 | :--- | :--- |
+| New/changed product feature, route-to-component mapping, resilience state, or proposed feature gap | `docs/FEATURE_MAP.md` |
+| Component inventory, Atomic Design classification, layer dependency, token audit, YAML contract, or rename proposal | `docs/ATOMIC_CATALOG.md` |
 | `src/styles/tokens.css`, `global.css`, `ui/PillButton.astro`, any button, color, type or spacing change | `docs/DESIGN_SYSTEM.md` (and `docs/QA_TESTING.md` if verification changes) |
 | New or renamed component, route, page, i18n namespace, embed data (`src/data/*`) | `docs/FRONTEND_ARCHITECTURE.md` |
 | `netlify/functions/*`, `netlify.toml` build/redirect settings, WordPress bundle, deployment or local-run steps, Netlify Forms registration | `docs/BACKEND_ARCHITECTURE.md` |
@@ -50,4 +54,4 @@ of the public documentation canon. Do not add a duplicate `GEMINI.md`.
 
 - State only facts verified in the repository or by a run you performed; cite measured values with their source (command or test).
 - Update counts (routes, i18n keys, tests) from the latest run, not from memory.
-- Before finishing, check that `docs/` holds exactly the 7 canonical files, the repository root has only `README.md` and `AGENTS.md` as Markdown files, no retired filename is referenced, and (if present) `node ./scripts/verify-netlify-ready.mjs` and `node ./scripts/run-qa-audit.mjs` pass their documentation-canon checks.
+- Before finishing, check that `docs/` holds exactly the 9 canonical files, the repository root has only `README.md` and `AGENTS.md` as Markdown files, no retired filename is referenced, and (if present) `node ./scripts/verify-netlify-ready.mjs` and `node ./scripts/run-qa-audit.mjs` pass their documentation-canon checks.

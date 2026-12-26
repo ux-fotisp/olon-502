@@ -107,6 +107,7 @@ Invisible hit targets (SVG `.dd-hit-node`), full-bleed card links, accordion row
 - **Brand symbols:** `ORBITAL_SYMBOLS` (`src/data/orbital-symbols.ts`) feed the hero rings, search results and form meter; icons render through `OrbitalSymbolIcon`.
 - **Frosted cards** (`--frosted-*`) back reading surfaces (publications, contact card, Double Diamond viewport). The Double Diamond draws its four segments with `stroke-dashoffset` over dotted hairline guides: active segments at full opacity, completed segments at `40%`.
 - **Craft tiles:** `/other-arts` tiles are `10:16` on desktop and `4:3` on mobile with monochrome SVG backdrops from `public/media/crafts/`.
+- **Portrait treatment:** `/media/about/fotis-portrait.png` applies `filter: grayscale(0.7) contrast(1.1);` wherever rendered (both scoped inside `.wheel-portrait img` in `src/pages/index.astro` and globally via `img[src="/media/about/fotis-portrait.png"]` in `src/styles/global.css`).
 - **Embeds:** external media (SoundCloud) sit in a `--btn-*` framed stage with a consent facade; see FRONTEND_ARCHITECTURE.
 
 ## 6. Figma Mapping (`olon-502`, frame `Main-Page-Rev-1`)

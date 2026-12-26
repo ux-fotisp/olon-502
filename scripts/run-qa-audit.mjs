@@ -273,13 +273,15 @@ check(
 
 
 console.log('\n======================================================');
-console.log('PHASE 3: DOCUMENTATION CANON (README + AGENTS.md + 7 docs files)');
+console.log('PHASE 3: DOCUMENTATION CANON (README + AGENTS.md + 9 docs files)');
 console.log('======================================================');
 
 const CANON_DOCS = [
+  'ATOMIC_CATALOG.md',
   'BACKEND_ARCHITECTURE.md',
   'CONTACT_FORM_SETUP.md',
   'DESIGN_SYSTEM.md',
+  'FEATURE_MAP.md',
   'FRONTEND_ARCHITECTURE.md',
   'PROJECT_ROADMAP.md',
   'QA_TESTING.md',
@@ -300,7 +302,7 @@ const docsFound = existsSync(docsDir)
   : [];
 check(
   JSON.stringify(docsFound) === JSON.stringify([...CANON_DOCS].sort()),
-  'docs/ contains exactly the 7 canonical .md files',
+  'docs/ contains exactly the 9 canonical .md files',
   docsFound.join(', '),
 );
 

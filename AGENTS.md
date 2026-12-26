@@ -16,7 +16,7 @@ WordPress writing studio.
 - `netlify/` and `netlify.toml`: serverless functions and deployment settings.
 - `wordpress/`: portable headless WordPress bundle; see its local `README.md`.
 - `scripts/`: build checks, QA, and Google Drive content-intake tooling.
-- `docs/`: seven canonical technical documents; use the README index to choose
+- `docs/`: nine canonical technical documents; use the README index to choose
   the right one.
 - `.agent/skills/`: detailed WLON ingestion phase procedures and handoffs.
 
