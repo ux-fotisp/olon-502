@@ -61,6 +61,7 @@ test('only one open PR with the exact failing SHA and default branch is eligible
 
 test('known failed checks include local reproduction commands', () => {
   assert.equal(localCommandForStep('Verify content intake safeguards'), 'npm run test:wlon');
+  assert.equal(localCommandForStep('Test Greek search folding'), 'npm run test:search');
   assert.equal(localCommandForStep('Verify SEO gates and bilingual parity'), 'npm run verify:seo');
   assert.equal(localCommandForStep('Unknown step'), null);
 });

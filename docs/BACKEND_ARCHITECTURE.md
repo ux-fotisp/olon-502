@@ -7,7 +7,7 @@ This document details the serverless backend, security controls, third-party dat
 ## 1. Runtime & Serverless Topology
 
 The site deploys to **Netlify** as a hybrid static + serverless application (`@astrojs/netlify`):
-- **Static Edge CDN (`dist/`):** Serves all `89` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, `/api/search-index.json`, and Pagefind WASM indexes at zero compute cost.
+- **Static Edge CDN (`dist/`):** Serves all `96` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, and the lazy-loaded unified `/api/search-index.json` index at zero compute cost (Pagefind retired).
 - **Netlify Functions (`netlify/functions/`):**
   1. `GET /.netlify/functions/csrf` (`netlify/functions/csrf.mts`) — Issues signed double-submit CSRF tokens (`resolveCsrfSecret` in `_shared/security.mts`).
   2. `POST /.netlify/functions/contact` (`netlify/functions/contact.mts`) — Hardened, rate-limited contact form delivery to `fotispastrakis@gmail.com` via `_shared/mail.mts`.
@@ -105,7 +105,7 @@ flowchart LR
     Plugin["cms-502-core plugin"] --> GQL
   end
   subgraph Build["Build (Astro 5)"]
-    Client["Typed GraphQL client + Zod + Seed Studio"] --> SSG["Static HTML, RSS, sitemap, Pagefind"]
+    Client["Typed GraphQL client + Zod + Seed Studio"] --> SSG["Static HTML, RSS, sitemap, /api/search-index.json"]
     Mirror["SHA-256 media mirror (/_wp-media/)"] --> SSG
   end
   subgraph Edge["Delivery (Netlify free tier)"]
@@ -119,7 +119,7 @@ flowchart LR
   SSG --> CDN
 ```
 
-**Publish lifecycle:** Publish in Gutenberg → plugin queues a non-blocking POST to the Netlify build hook on PHP `shutdown` (15s cooldown) → Netlify runs `npm run build` (GraphQL fetch, media mirroring to `public/_wp-media/<sha256>-<name>.<ext>`, static render, Pagefind) → atomic deploy.
+**Publish lifecycle:** Publish in Gutenberg → plugin queues a non-blocking POST to the Netlify build hook on PHP `shutdown` (15s cooldown) → Netlify runs `npm run build` (GraphQL fetch, media mirroring to `public/_wp-media/<sha256>-<name>.<ext>`, static render, `/api/search-index.json`) → atomic deploy.
 **Draft preview:** Preview in WordPress → `/preview?id=…&token=…` → SSR function queries `cms502DraftPreview(id, token)` (constant-time token check, autosave overlay) → private, `noindex` response.
 
 | ADR | Decision | Rationale |
@@ -132,7 +132,7 @@ flowchart LR
 | 006 | Token-based draft preview | No WordPress credentials stored in the frontend host |
 | 007 | CSS custom properties over utility CSS | Tokens mirror Figma variables; fast builds (see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)) |
 
-**Cost:** Netlify free tier, Pagefind (static WASM) and in-repo WPGraphQL extensions are `$0`; WordPress hosting is `$0` locally or roughly `$2.50/month` on shared PHP. See the zero-cost roadmap in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md).
+**Cost:** Netlify free tier, static `/api/search-index.json` client search and in-repo WPGraphQL extensions are `$0`; WordPress hosting is `$0` locally or roughly `$2.50/month` on shared PHP. See the zero-cost roadmap in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md).
 
 ---
 
@@ -158,8 +158,8 @@ Studio hardening: comments, pingbacks and XML-RPC disabled; admin dashboard repl
 | :--- | :--- | :--- |
 | Smart launcher | `npm run local` | Provisions `.env` files, starts Docker WordPress if Docker is running (otherwise Seed Studio), launches Astro on `http://localhost:4321` |
 | Frontend only | `npm run local:frontend` or `npm run dev` | Seed Studio or live WordPress if reachable |
-| Production preview | `npm run build` then `npm run preview` (`node ./scripts/preview-dist.mjs --port <n>`) | Serves `dist/` with Pagefind, headers, and local emulation of the CSRF, contact, 500px and Netlify Forms endpoints |
-| Full gate | `npm run verify` | Build + Pagefind + Netlify pre-flight + 28-route smoke test |
+| Production preview | `npm run build` then `npm run preview` (`node ./scripts/preview-dist.mjs --port <n>`) | Serves `dist/` with `/api/search-index.json`, headers, and local emulation of the CSRF, contact, 500px and Netlify Forms endpoints |
+| Full gate | `npm run verify` | Build + Netlify pre-flight + 31-route smoke test |
 | Netlify runtime | `npm run netlify:dev` | Functions and headers via Netlify CLI (`http://localhost:8888`) |
 
 Draft previews can be inspected offline in dev at `/preview?demo=poem` and `/preview?demo=post`.

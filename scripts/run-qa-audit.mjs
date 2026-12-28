@@ -6,6 +6,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
@@ -143,9 +144,19 @@ let jsonLdCount = 0;
 const navViolations = [];
 let hasPopupMenuCount = 0;
 
+const pagefindAttrRefs = [];
+const inlineSearchPayloadRefs = [];
+
 for (const file of htmlFiles) {
   const relFile = path.relative(distDir, file);
   const html = readFileSync(file, 'utf8');
+
+  if (/\bdata-pagefind/i.test(html)) {
+    pagefindAttrRefs.push(relFile);
+  }
+  if (/data-search-payload/i.test(html)) {
+    inlineSearchPayloadRefs.push(relFile);
+  }
 
   // Check internal href/src starting with "/" (skip root-only form actions if exact '/')
   const urlMatches = html.matchAll(/(?:href|src)="(\/[^"]*)"/g);
@@ -200,6 +211,12 @@ check(brokenRefs.length === 0, 'Zero broken internal links, images, CSS, or JS r
 check(jsonLdErrors.length === 0 && jsonLdCount > 0, 'Valid JSON-LD structured data blocks', `${jsonLdCount} blocks parsed cleanly`);
 check(navViolations.length === 0, 'All pages enforce 5 orbital nodes + Search/Contact below Φ', navViolations.slice(0, 5).join('; ') || '100% compliant');
 check(hasPopupMenuCount === 0, 'Zero dropdown menu triggers (`aria-haspopup="menu"` = 0)');
+check(!existsSync(path.join(distDir, 'pagefind')), 'Zero retired Pagefind bundle files in dist/');
+check(
+  pagefindAttrRefs.length === 0 && inlineSearchPayloadRefs.length === 0,
+  'Zero data-pagefind* or inline data-search-payload attributes in built HTML',
+  [...pagefindAttrRefs, ...inlineSearchPayloadRefs].slice(0, 8).join(', ') || 'clean',
+);
 
 // RSS, Sitemap, Robots
 const rssXml = readFileSync(path.join(distDir, 'rss.xml'), 'utf8');
@@ -236,16 +253,20 @@ const craftSvgs = existsSync(path.join(distDir, 'media', 'crafts'))
   ? walkFiles(path.join(distDir, 'media', 'crafts'), (n) => n.endsWith('.svg'))
   : [];
 const svgSummary = summarizeSizes([...photoSvgs, ...craftSvgs, path.join(distDir, 'favicon.svg')]);
-const pagefindSummary = summarizeSizes(walkFiles(path.join(distDir, 'pagefind')));
-
-report.metrics.assets = { cssSummary, jsSummary, woff2Summary, svgSummary, pagefindSummary };
+const searchIndexBuf = existsSync(searchIdxPath) ? readFileSync(searchIdxPath) : Buffer.alloc(0);
+const searchIndexSummary = {
+  items: searchIdx.length,
+  rawKB: (searchIndexBuf.length / 1024).toFixed(1),
+  gzipKB: (gzipSync(searchIndexBuf, { level: 6 }).length / 1024).toFixed(1),
+};
+report.metrics.assets = { cssSummary, jsSummary, woff2Summary, svgSummary, searchIndexSummary };
 
 console.log(`  HTML pages: ${htmlFiles.length} files`);
 console.log(`  CSS bundles: ${cssSummary.count} files, total ${cssSummary.totalKB} KB (largest: ${cssSummary.maxName} = ${cssSummary.maxKB} KB)`);
 console.log(`  JS bundles: ${jsSummary.count} files, total ${jsSummary.totalKB} KB (largest: ${jsSummary.maxName} = ${jsSummary.maxKB} KB)`);
 console.log(`  WOFF2 fonts: ${woff2Summary.count} files, total ${woff2Summary.totalKB} KB (largest: ${woff2Summary.maxName} = ${woff2Summary.maxKB} KB)`);
 console.log(`  SVG media/icons: ${svgSummary.count} files, total ${svgSummary.totalKB} KB (largest: ${svgSummary.maxName} = ${svgSummary.maxKB} KB)`);
-console.log(`  Pagefind bundle: ${pagefindSummary.count} files, total ${pagefindSummary.totalKB} KB`);
+console.log(`  Unified search index: ${searchIndexSummary.items} items, raw ${searchIndexSummary.rawKB} KB, gzip ${searchIndexSummary.gzipKB} KB`);
 
 const greekFonts = woff2Summary.items.filter((x) => x.name.includes('greek'));
 const latinFonts = woff2Summary.items.filter((x) => x.name.includes('latin'));

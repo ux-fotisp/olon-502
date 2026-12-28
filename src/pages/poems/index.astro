@@ -20,7 +20,6 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
   titleEl="Ποιήματα"
   description="Poetry with preserved stanza spacing, lineation, and optional spoken-word readings."
   descriptionEl="Ποίηση του Φωτίου Παστράκη με αυστηρή διατήρηση στροφών, στίξης, μέτρου και προαιρετικής απαγγελίας."
-  pagefindIgnore={true}
 >
   <div class="site-container">
     <header class="archive-header verse-column">
@@ -44,7 +43,7 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
                 data-filter-poem-cat={cat.slug}
                 data-accent={cat.accentToken}
               >
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{cat.name}</span>
+                <span data-lang-en lang="en" data-nosnippet>{cat.name}</span>
                 <span data-lang-el>{matchPoem?.category.el ?? cat.name}</span>
               </button>
             );
@@ -69,26 +68,26 @@ const catMap = new Map(POEM_CATALOG.map((item) => [item.slug, item]));
 
               <div class="entry-content">
                 <div class="entry-meta-top mono">
-                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{bi?.category.en ?? 'Poem'} · {bi?.compositionNote.en ?? ''}</span>
+                  <span data-lang-en lang="en" data-nosnippet>{bi?.category.en ?? 'Poem'} · {bi?.compositionNote.en ?? ''}</span>
                   <span data-lang-el>{bi?.category.el ?? 'Ποίημα'} · {bi?.compositionNote.el ?? ''}</span>
                 </div>
 
                 <h2 class="entry-title">
                   <a href={entry.uri}>
-                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{bi?.title.en ?? entry.title}</span>
+                    <span data-lang-en lang="en" data-nosnippet>{bi?.title.en ?? entry.title}</span>
                     <span data-lang-el>{bi?.title.el ?? entry.title}</span>
                   </a>
                 </h2>
 
                 {bi?.epigraph && (
                   <>
-                    <p class="entry-epigraph" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&ldquo;{bi.epigraph.en}&rdquo;</p>
+                    <p class="entry-epigraph" data-lang-en lang="en" data-nosnippet>&ldquo;{bi.epigraph.en}&rdquo;</p>
                     <p class="entry-epigraph" data-lang-el>&ldquo;{bi.epigraph.el}&rdquo;</p>
                   </>
                 )}
 
                 {(bi || entry.summary) && (
-                  <p class="entry-summary" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
+                  <p class="entry-summary" data-lang-en lang="en" data-nosnippet>
                     {bi ? `${bi.verse.en.split('\n').slice(0, 2).join(' / ')}…` : entry.summary}
                   </p>
                 )}

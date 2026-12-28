@@ -8,7 +8,7 @@ A bilingual (Greek / English) literary and visual archive: poems, publications, 
 
 ## Built with
 
-Astro, TypeScript, static JSON internationalization, Pagefind search, serverless functions on Netlify, and an optional headless WordPress writing studio.
+Astro, TypeScript, static JSON internationalization, bilingual client-side search, serverless functions on Netlify, and an optional headless WordPress writing studio.
 
 ## Documentation
 

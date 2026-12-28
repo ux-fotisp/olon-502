@@ -31,7 +31,6 @@ interface Props {
   ogImage?: string | null;
   noindex?: boolean;
   nofollow?: boolean;
-  pagefindIgnore?: boolean;
   flushMain?: boolean;
   jsonLd?: Record<string, unknown> | null;
 }
@@ -49,7 +48,6 @@ const {
   ogImage = null,
   noindex = false,
   nofollow = true,
-  pagefindIgnore = false,
   flushMain = false,
   jsonLd = null,
 } = Astro.props;
@@ -190,7 +188,6 @@ const robotsDirective = noindex ? `noindex, ${nofollow === false ? 'follow' : 'n
     <main
       id="main-content"
       class:list={['page-main', { 'page-main--flush': flushMain }]}
-      data-pagefind-body={pagefindIgnore ? undefined : ''}
     >
       <slot />
     </main>

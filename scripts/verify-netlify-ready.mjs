@@ -45,7 +45,7 @@ if (existsSync(gitignorePath)) {
   assertCheck(gi.includes('dist/'), '.gitignore excludes dist/ build output');
 }
 
-console.log('\n==> [2/4] Auditing Built Static Output (`dist/`) & Pagefind Index...');
+console.log('\n==> [2/4] Auditing Built Static Output (`dist/`) & Unified Search Index...');
 
 const requiredDistFiles = [
   'dist/index.html',
@@ -66,7 +66,7 @@ const requiredDistFiles = [
   'dist/rss.xml',
   'dist/robots.txt',
   'dist/sitemap-index.xml',
-  'dist/pagefind/pagefind.js',
+  'dist/api/search-index.json',
 ];
 
 for (const rel of requiredDistFiles) {
@@ -74,6 +74,11 @@ for (const rel of requiredDistFiles) {
   const ok = existsSync(full) && statSync(full).size > 0;
   assertCheck(ok, `${rel} generated and non-empty`, 'Run `npm run build` first.');
 }
+
+assertCheck(
+  !existsSync(path.join(root, 'dist', 'pagefind')),
+  'dist/pagefind/ retired (zero Pagefind WASM artifacts)',
+);
 
 const formsSkeletonPath = path.join(root, 'dist', '__forms.html');
 if (existsSync(formsSkeletonPath)) {

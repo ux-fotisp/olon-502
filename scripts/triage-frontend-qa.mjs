@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const REPRODUCTION_COMMANDS = new Map([
   ['Verify contact form security', 'node ./scripts/verify-contact-security.mjs'],
   ['Verify content intake safeguards', 'npm run test:wlon'],
+  ['Test Greek search folding', 'npm run test:search'],
   ['Test failed CI triage summary', 'npm run test:triage'],
   ['Build, Netlify pre-flight, and local smoke test', 'npm run verify'],
   ['Verify SEO gates and bilingual parity', 'npm run verify:seo'],

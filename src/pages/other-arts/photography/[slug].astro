@@ -80,7 +80,6 @@ if (props.kind === 'sipno') {
     description={props.sipnoPhoto.description || `${props.sipnoPhoto.title} by ${props.sipnoProfile.displayName} (@${props.sipnoProfile.username}) on 500px.`}
     descriptionEl={props.sipnoPhoto.description || `${props.sipnoPhoto.title} — Φωτογραφία του ${props.sipnoProfile.displayName} (@${props.sipnoProfile.username}) στο 500px.`}
     ogImage={props.sipnoPhoto.urls.large}
-    pagefindIgnore={true}
   >
     <article class="site-container detail-sheet" data-sipno-detail-root>
       <header class="detail-header reading-column">
@@ -273,7 +272,6 @@ if (props.kind === 'sipno') {
     titleEl={props.plate.title.el}
     description={props.plate.plateNote.en}
     descriptionEl={props.plate.plateNote.el}
-    pagefindIgnore={true}
   >
     <article class="site-container detail-sheet">
       <header class="detail-header reading-column">
@@ -285,15 +283,15 @@ if (props.kind === 'sipno') {
 
         <div class="glyph-pill">
           <OrbitalSymbolIcon index={props.plate.symbolIndex} class="detail-glyph" />
-          <span class="mono" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.year} · {props.plate.location.en}</span>
+          <span class="mono" data-lang-en lang="en" data-nosnippet>{props.plate.year} · {props.plate.location.en}</span>
           <span class="mono" data-lang-el>{props.plate.year} · {props.plate.location.el}</span>
         </div>
 
         <h1>
-          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.title.en}</span>
+          <span data-lang-en lang="en" data-nosnippet>{props.plate.title.en}</span>
           <span data-lang-el>{props.plate.title.el}</span>
         </h1>
-        <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.medium.en} · {props.plate.cameraSpec}</p>
+        <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet>{props.plate.medium.en} · {props.plate.cameraSpec}</p>
         <p class="detail-subtitle" data-lang-el>{props.plate.medium.el} · {props.plate.cameraSpec}</p>
       </header>
 
@@ -309,7 +307,7 @@ if (props.kind === 'sipno') {
           />
         </div>
         <figcaption>
-          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{props.plate.plateNote.en}</span>
+          <span data-lang-en lang="en" data-nosnippet>{props.plate.plateNote.en}</span>
           <span data-lang-el>{props.plate.plateNote.el}</span>
         </figcaption>
       </figure>
@@ -322,7 +320,7 @@ if (props.kind === 'sipno') {
             return (
               poem && (
                 <a href={poem.uri} class="glass-anchor-pill btn--sm">
-                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet>Poem: {poem.title.en}</span>
                   <span data-lang-el>Ποίημα: {poem.title.el}</span>
                 </a>
               )
@@ -333,7 +331,7 @@ if (props.kind === 'sipno') {
             return (
               m && (
                 <a href={m.uri} class="glass-anchor-pill btn--sm">
-                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Music: {m.title.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet>Music: {m.title.en}</span>
                   <span data-lang-el>Μουσική: {m.title.el}</span>
                 </a>
               )
@@ -344,7 +342,7 @@ if (props.kind === 'sipno') {
             return (
               pub && (
                 <a href={pub.uri} class="glass-anchor-pill btn--sm">
-                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Publication: {pub.title.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet>Publication: {pub.title.en}</span>
                   <span data-lang-el>Έκδοση: {pub.title.el}</span>
                 </a>
               )

@@ -10,7 +10,7 @@
     "dev": "astro dev",
     "start": "astro dev",
     "astro:build": "astro build",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build",
     "preview": "node ./scripts/preview-dist.mjs",
     "verify:local": "node ./scripts/preview-dist.mjs --smoke-test",
     "verify:netlify": "node ./scripts/verify-netlify-ready.mjs",
@@ -19,6 +19,7 @@
     "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
     "test:wlon": "node --test ./scripts/wlon-ingest.test.mjs ./scripts/wlon-phases.test.mjs",
+    "test:search": "node --experimental-strip-types --test ./scripts/search-fold.test.mjs",
     "test:triage": "node --test ./scripts/triage-frontend-qa.test.mjs",
     "wlon:p0": "node ./scripts/wlon-phases.mjs p0",
     "wlon:p1": "node ./scripts/wlon-phases.mjs p1",
@@ -42,7 +43,6 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "pagefind": "^1.3.0",
     "typescript": "^5.8.2"
   }
 }

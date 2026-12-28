@@ -2,6 +2,7 @@
 import OrbitalSymbolIcon from '../../../components/symbols/OrbitalSymbolIcon.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getSipnoArchive } from '../../../lib/fivehundredpx';
+import { foldSearchText } from '../../../lib/search-fold';
 
 const archive = await getSipnoArchive();
 const { profile, photos } = archive;
@@ -49,7 +50,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
               02 / Ζωντανή Συλλογή 500px · @Sipno
             </p>
             <h1>
-              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Photography — {profile.displayName}</span>
+              <span data-lang-en lang="en" data-nosnippet>Photography — {profile.displayName}</span>
               <span data-lang-el>Φωτογραφία — {profile.displayName}</span>
             </h1>
             <p class="profile-meta mono">
@@ -106,7 +107,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 
       <div class="chip-scroll" role="toolbar" aria-label="Filter by 500px category">
         <button type="button" class="btn btn--sm filter-chip is-selected" data-cat-filter="all" aria-pressed="true">
-          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>All ({photos.length})</span>
+          <span data-lang-en lang="en" data-nosnippet>All ({photos.length})</span>
           <span data-lang-el>Όλες ({photos.length})</span>
         </button>
         {topCategories.map(([cat, count]) => (
@@ -153,21 +154,22 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
         ]
           .filter(Boolean)
           .join(' · ');
-        const searchBlob = [
-          photo.title,
-          photo.description,
-          photo.category,
-          photo.location,
-          photo.exif.camera,
-          photo.exif.lens,
-          photo.exif.focalLength,
-          photo.exif.aperture,
-          photo.exif.shutterSpeed,
-          photo.exif.iso,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase();
+        const searchBlob = foldSearchText(
+          [
+            photo.title,
+            photo.description,
+            photo.category,
+            photo.location,
+            photo.exif.camera,
+            photo.exif.lens,
+            photo.exif.focalLength,
+            photo.exif.aperture,
+            photo.exif.shutterSpeed,
+            photo.exif.iso,
+          ]
+            .filter(Boolean)
+            .join(' '),
+        );
 
         return (
           <article
@@ -286,6 +288,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 <script>
   import { hasExternalConsent, saveCookieConsent } from '../../../lib/cookie-consent';
   import type { SipnoPhotoItem } from '../../../lib/fivehundredpx';
+  import { tokenizeSearchQuery } from '../../../lib/search-fold';
 
   let liveArchivePromise: Promise<{ photos: SipnoPhotoItem[] } | null> | null = null;
 
@@ -431,7 +434,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 
     let activeCategory = 'all';
     let activeCamera = 'all';
-    let query = '';
+    let queryTokens: string[] = [];
     let activeInspectorIndex = 0;
 
     const getVisibleCards = () => cards.filter((c) => !c.hidden);
@@ -444,7 +447,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
         const blob = card.dataset.search || '';
         const okCat = activeCategory === 'all' || cat === activeCategory;
         const okCam = activeCamera === 'all' || cam === activeCamera;
-        const okQuery = !query || blob.includes(query);
+        const okQuery = queryTokens.length === 0 || queryTokens.every((tok) => blob.includes(tok));
         const show = okCat && okCam && okQuery;
         card.hidden = !show;
         if (show) visible++;
@@ -479,7 +482,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
     });
 
     filterInput?.addEventListener('input', () => {
-      query = filterInput.value.trim().toLowerCase();
+      queryTokens = tokenizeSearchQuery(filterInput.value);
       applyFilters();
     });
 

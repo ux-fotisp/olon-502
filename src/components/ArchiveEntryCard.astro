@@ -31,7 +31,7 @@ const glyphIndex = symbolIndexFromSlug(entry.slug);
         {showEntityBadge && (
           <span class:list={['entity-tag mono', { 'entity-tag--poem': isPoem }]}>
             <span data-lang-el>{isPoem ? 'Ποίημα' : 'Κείμενο'}</span>
-            <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{isPoem ? 'Poem' : 'Post'}</span>
+            <span data-lang-en lang="en" data-nosnippet>{isPoem ? 'Poem' : 'Post'}</span>
           </span>
         )}
         <time class="mono" datetime={entry.date}>{formattedDate}</time>
@@ -40,7 +40,7 @@ const glyphIndex = symbolIndexFromSlug(entry.slug);
             <span class="meta-sep" aria-hidden="true">&middot;</span>
             <span class="mono">
               <span data-lang-el>{entry.readingTimeMins} λεπτά ανάγνωσης</span>
-              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{entry.readingTimeMins} min read</span>
+              <span data-lang-en lang="en" data-nosnippet>{entry.readingTimeMins} min read</span>
             </span>
           </>
         )}
@@ -49,7 +49,7 @@ const glyphIndex = symbolIndexFromSlug(entry.slug);
             <span class="meta-sep" aria-hidden="true">&middot;</span>
             <span class="audio-indicator mono" title="Includes spoken-word audio reading">
               <span data-lang-el>Ηχητική απαγγελία</span>
-              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Audio reading</span>
+              <span data-lang-en lang="en" data-nosnippet>Audio reading</span>
             </span>
           </>
         )}

@@ -20,7 +20,6 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
   titleEl="Άλλες Τέχνες"
   description="Sound, Image, and Other crafts paired directly with the poems and publications of ΩΛΟΝ 502."
   descriptionEl="Ήχος, Εικόνα και Λοιπές κατασκευές συνδεδεμένες άμεσα με τα ποιήματα και τις δημοσιεύσεις του ΩΛΟΝ 502."
-  pagefindIgnore={true}
 >
   <div class="site-container arts-page">
     <header class="arts-header reading-column">
@@ -104,16 +103,16 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                 </div>
                 <div>
                   <div class="mono meta-line">
-                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Sound 0{index + 1} · {work.year} · {work.duration}</span>
+                    <span data-lang-en lang="en" data-nosnippet>Sound 0{index + 1} · {work.year} · {work.duration}</span>
                     <span data-lang-el>Ήχος 0{index + 1} · {work.year} · {work.duration}</span>
                   </div>
                   <h3>
                     <a href={work.uri}>
-                      <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{work.title.en}</span>
+                      <span data-lang-en lang="en" data-nosnippet>{work.title.en}</span>
                       <span data-lang-el>{work.title.el}</span>
                     </a>
                   </h3>
-                  <p class="work-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{work.instrumentation.en}</p>
+                  <p class="work-subtitle" data-lang-en lang="en" data-nosnippet>{work.instrumentation.en}</p>
                   <p class="work-subtitle" data-lang-el>{work.instrumentation.el}</p>
                 </div>
               </div>
@@ -135,7 +134,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
             <div class="music-body">
               <div class="movements-box">
                 <span class="mono box-label" data-i18n="otherArts.movements">Μέρη</span>
-                <div data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
+                <div data-lang-en lang="en" data-nosnippet>
                   <ol class="movements-list">
                     {work.movements.en.map((m) => <li>{m}</li>)}
                   </ol>
@@ -146,7 +145,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
               </div>
               <div class="notes-box">
                 <span class="mono box-label" data-i18n="otherArts.compositionNotes">Σημειώσεις Σύνθεσης</span>
-                <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{work.notes.en}</p>
+                <p data-lang-en lang="en" data-nosnippet>{work.notes.en}</p>
                 <p data-lang-el>{work.notes.el}</p>
               </div>
             </div>
@@ -159,7 +158,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                   return (
                     poem && (
                       <a href={poem.uri} class="btn btn--sm">
-                        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
+                        <span data-lang-en lang="en" data-nosnippet>Poem: {poem.title.en}</span>
                         <span data-lang-el>Ποίημα: {poem.title.el}</span>
                       </a>
                     )
@@ -170,7 +169,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                   return (
                     pub && (
                       <a href={pub.uri} class="btn btn--sm">
-                        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Publication: {pub.title.en}</span>
+                        <span data-lang-en lang="en" data-nosnippet>Publication: {pub.title.en}</span>
                         <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
                       </a>
                     )
@@ -302,20 +301,20 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                 <div>
                   <div class="mono meta-line">
                     <span data-lang-el>Λοιπά 0{index + 1} · {craft.year}</span>
-                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Other 0{index + 1} · {craft.year}</span>
+                    <span data-lang-en lang="en" data-nosnippet>Other 0{index + 1} · {craft.year}</span>
                   </div>
                   <h3>
                     <span data-lang-el>{craft.title.el}</span>
-                    <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{craft.title.en}</span>
+                    <span data-lang-en lang="en" data-nosnippet>{craft.title.en}</span>
                   </h3>
                   <p class="work-subtitle" data-lang-el>{craft.medium.el}</p>
-                  <p class="work-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{craft.medium.en}</p>
+                  <p class="work-subtitle" data-lang-en lang="en" data-nosnippet>{craft.medium.en}</p>
                 </div>
               </div>
             </div>
 
             <p class="craft-notes" data-lang-el>{craft.notes.el}</p>
-            <p class="craft-notes" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{craft.notes.en}</p>
+            <p class="craft-notes" data-lang-en lang="en" data-nosnippet>{craft.notes.en}</p>
 
             {(craft.relatedPoemSlugs.length > 0 || craft.relatedPublicationSlugs.length > 0) && (
               <div class="cross-refs">
@@ -325,7 +324,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                   return (
                     poem && (
                       <a href={poem.uri} class="btn btn--sm">
-                        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
+                        <span data-lang-en lang="en" data-nosnippet>Poem: {poem.title.en}</span>
                         <span data-lang-el>Ποίημα: {poem.title.el}</span>
                       </a>
                     )
@@ -336,7 +335,7 @@ const featuredPhotos = sipnoArchive.photos.slice(0, 6);
                   return (
                     pub && (
                       <a href={pub.uri} class="btn btn--sm">
-                        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Publication: {pub.title.en}</span>
+                        <span data-lang-en lang="en" data-nosnippet>Publication: {pub.title.en}</span>
                         <span data-lang-el>Δημοσίευση: {pub.title.el}</span>
                       </a>
                     )

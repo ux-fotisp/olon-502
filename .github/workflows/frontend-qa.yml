@@ -45,6 +45,9 @@ jobs:
       - name: Verify content intake safeguards
         run: npm run test:wlon
 
+      - name: Test Greek search folding
+        run: npm run test:search
+
       - name: Test failed CI triage summary
         run: npm run test:triage
 

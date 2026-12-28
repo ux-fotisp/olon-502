@@ -46,11 +46,11 @@ const roomJsonLd = {
   keywords={room.tags}
   jsonLd={roomJsonLd}
 >
-  <article class="site-container room-dossier" data-pagefind-meta="entity:About">
+  <article class="site-container room-dossier">
     <header class="dossier-header">
       <div class="eyebrow-row">
         <p class="mono eyebrow">
-          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.indexLabel} / Origin &amp; Rooms Matrix</span>
+          <span data-lang-en lang="en" data-nosnippet>{room.indexLabel} / Origin &amp; Rooms Matrix</span>
           <span data-lang-el>{room.indexLabel} / Μήτρα Δωματίων &amp; Καταβολών</span>
         </p>
         <div class="dossier-emblem" aria-hidden="true">
@@ -60,17 +60,17 @@ const roomJsonLd = {
       </div>
 
       <h1>
-        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.title.en}</span>
+        <span data-lang-en lang="en" data-nosnippet>{room.title.en}</span>
         <span data-lang-el>{room.title.el}</span>
       </h1>
 
-      <p class="lead-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.subtitle.en}</p>
+      <p class="lead-subtitle" data-lang-en lang="en" data-nosnippet>{room.subtitle.en}</p>
       <p class="lead-subtitle" data-lang-el>{room.subtitle.el}</p>
     </header>
 
     <section class="lead-card" aria-label="Overview">
       <div class="editorial-prose lead-prose">
-        <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{room.summary.en}</p>
+        <p data-lang-en lang="en" data-nosnippet>{room.summary.en}</p>
         <p data-lang-el>{room.summary.el}</p>
       </div>
     </section>
@@ -84,11 +84,11 @@ const roomJsonLd = {
             </div>
             <div>
               <div class="mono chapter-eyebrow">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{chapter.eyebrow.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>{chapter.eyebrow.en}</span>
                 <span data-lang-el>{chapter.eyebrow.el}</span>
               </div>
               <h2>
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{chapter.heading.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>{chapter.heading.en}</span>
                 <span data-lang-el>{chapter.heading.el}</span>
               </h2>
             </div>
@@ -97,7 +97,7 @@ const roomJsonLd = {
           <div class="editorial-prose chapter-prose">
             {chapter.paragraphs.map((para) => (
               <>
-                <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{para.en}</p>
+                <p data-lang-en lang="en" data-nosnippet>{para.en}</p>
                 <p data-lang-el>{para.el}</p>
               </>
             ))}
@@ -107,7 +107,7 @@ const roomJsonLd = {
             <div class="chapter-links">
               {chapter.links.map((link) => (
                 <a href={link.href} class="btn btn--sm">
-                  <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{link.label.en}</span>
+                  <span data-lang-en lang="en" data-nosnippet>{link.label.en}</span>
                   <span data-lang-el>{link.label.el}</span>
                 </a>
               ))}
@@ -129,10 +129,10 @@ const roomJsonLd = {
                 <OrbitalSymbolIcon index={spec.symbolIndex} />
               </div>
               <h3>
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{spec.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>{spec.title.en}</span>
                 <span data-lang-el>{spec.title.el}</span>
               </h3>
-              <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{spec.annotation.en}</p>
+              <p data-lang-en lang="en" data-nosnippet>{spec.annotation.en}</p>
               <p data-lang-el>{spec.annotation.el}</p>
             </article>
           ))}
@@ -158,10 +158,10 @@ const roomJsonLd = {
               <span class="mono">{item.indexLabel}</span>
             </div>
             <h3>
-              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{item.title.en}</span>
+              <span data-lang-en lang="en" data-nosnippet>{item.title.en}</span>
               <span data-lang-el>{item.title.el}</span>
             </h3>
-            <p data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{item.subtitle.en}</p>
+            <p data-lang-en lang="en" data-nosnippet>{item.subtitle.en}</p>
             <p data-lang-el>{item.subtitle.el}</p>
             <span class="btn btn--sm sibling-cta" data-i18n="rooms.openRoom">Άνοιγμα ενότητας ↗</span>
           </a>

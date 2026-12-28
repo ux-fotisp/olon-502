@@ -6,8 +6,8 @@
  *   Gate A: Greek <head> parity on `/`, `/about`, `/poems`, `/poems/*`, `/publications`, `/publications/*`
  *   Gate B: English landing parity on `/en` and `/en/about` (zero data-lang-el prose)
  *   Gate C: Partial reciprocal hreflang on `/` <-> `/en` and `/about` <-> `/en/about`; zero on unpaired routes
- *   Gate D: Dual-DOM quarantine (`lang="en" data-nosnippet data-pagefind-ignore` on allowed tags only)
- *   Gate E: Sitemap & Pagefind hygiene (includes required routes, excludes redirects/seeded posts/55 @Sipno details; el + en Pagefind)
+ *   Gate D: Dual-DOM quarantine (`lang="en" data-nosnippet` on allowed tags only; zero `data-pagefind*`)
+ *   Gate E: Sitemap & unified search index hygiene (includes required routes, excludes redirects/seeded posts/55 @Sipno details; no Pagefind, no inline payload)
  *   Gate F: Draft & editorial leak scan across `dist/` (.html, .xml, .json)
  */
 
@@ -242,10 +242,10 @@ for (const rel of [...quarantineFiles, ...quarantineExtra]) {
     const validTag = ALLOWED_LANG_EN_TAGS.has(tag);
     const hasLangEn = /\blang="en"/i.test(attrs);
     const hasNosnippet = /\bdata-nosnippet(?:\b|=)/i.test(attrs);
-    const hasPfIgnore = /\bdata-pagefind-ignore(?:\b|=)/i.test(attrs);
-    if (!validTag || !hasLangEn || !hasNosnippet || !hasPfIgnore) {
+    const hasPfAttr = /\bdata-pagefind/i.test(attrs);
+    if (!validTag || !hasLangEn || !hasNosnippet || hasPfAttr) {
       quarantineIssues.push(
-        `${rel}: <${tag} ${attrs.trim().slice(0, 80)}> validTag=${validTag} lang=${hasLangEn} nosnippet=${hasNosnippet} pfIgnore=${hasPfIgnore}`,
+        `${rel}: <${tag} ${attrs.trim().slice(0, 80)}> validTag=${validTag} lang=${hasLangEn} nosnippet=${hasNosnippet} pfAttr=${hasPfAttr}`,
       );
     }
   }
@@ -256,7 +256,7 @@ check(
   quarantineIssues.slice(0, 8).join(' | ') || `${totalLangEnTags} [data-lang-en] tags verified`,
 );
 
-console.log('\n==> Gate E: Sitemap & Pagefind Hygiene');
+console.log('\n==> Gate E: Sitemap & Unified Search Index Hygiene');
 const sitemap0Path = path.join(distDir, 'sitemap-0.xml');
 const sitemap0 = existsSync(sitemap0Path) ? readFileSync(sitemap0Path, 'utf8') : '';
 const sitemapPaths = new Set(
@@ -281,14 +281,32 @@ check(
   badIncluded.slice(0, 10).join(', ') || 'all excluded cleanly',
 );
 
-const pfEntryPath = path.join(distDir, 'pagefind', 'pagefind-entry.json');
-const pfEntry = existsSync(pfEntryPath) ? JSON.parse(readFileSync(pfEntryPath, 'utf8')) : null;
-const elPages = pfEntry?.languages?.el?.page_count ?? 0;
-const enPages = pfEntry?.languages?.en?.page_count ?? 0;
+check(!existsSync(path.join(distDir, 'pagefind')), 'Gate E retires dist/pagefind bundle');
+
+const searchIdxPath = path.join(distDir, 'api', 'search-index.json');
+const searchIdxEntries = existsSync(searchIdxPath)
+  ? JSON.parse(readFileSync(searchIdxPath, 'utf8'))
+  : null;
+const bilingualValid =
+  Array.isArray(searchIdxEntries) &&
+  searchIdxEntries.length > 0 &&
+  searchIdxEntries.every(
+    (item) =>
+      typeof item?.el?.title === 'string' &&
+      item.el.title.length > 0 &&
+      typeof item?.en?.title === 'string' &&
+      item.en.title.length > 0,
+  );
 check(
-  elPages >= 1 && enPages >= 1,
-  'Gate E Pagefind emits both el and en indices',
-  `el=${elPages} pages, en=${enPages} pages`,
+  bilingualValid,
+  'Gate E unified /api/search-index.json carries bilingual el + en fields in one index',
+  Array.isArray(searchIdxEntries) ? `${searchIdxEntries.length} items` : 'missing',
+);
+
+const searchHtml = readDistHtml('search/index.html') ?? '';
+check(
+  searchHtml.length > 0 && !/data-search-payload/i.test(searchHtml),
+  'Gate E dist/search/index.html omits duplicate inline data-search-payload JSON',
 );
 
 console.log('\n==> Gate F: Draft & Editorial Leak Scan');

@@ -40,19 +40,19 @@ const emailHintId = `${idPrefix}-email-hint`;
     <div class="dispatch-head">
       {eyebrow && (
         <>
-          <div class="mono" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{eyebrow}</div>
+          <div class="mono" data-lang-en lang="en" data-nosnippet>{eyebrow}</div>
           <div class="mono" data-lang-el>{eyebrowEl ?? eyebrow}</div>
         </>
       )}
       {heading && (
         <h2 class="dispatch-heading">
-          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{heading}</span>
+          <span data-lang-en lang="en" data-nosnippet>{heading}</span>
           <span data-lang-el>{headingEl ?? heading}</span>
         </h2>
       )}
       {caption && (
         <>
-          <p class="dispatch-caption" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{caption}</p>
+          <p class="dispatch-caption" data-lang-en lang="en" data-nosnippet>{caption}</p>
           <p class="dispatch-caption" data-lang-el>{captionEl ?? caption}</p>
         </>
       )}
@@ -168,7 +168,7 @@ const emailHintId = `${idPrefix}-email-hint`;
           ) : (
             <>
               <span data-lang-el>Το email σας χρησιμοποιείται μόνο για ενημερώσεις του αρχείου ΩΛΟΝ 502. Μπορείτε να διαγραφείτε οποτεδήποτε (<a href="/privacy">Πολιτική Απορρήτου</a>).</span>
-              <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Your email is used solely for ΩΛΟΝ 502 archive updates. Unsubscribe at any time (<a href="/privacy">Privacy Policy</a>).</span>
+              <span data-lang-en lang="en" data-nosnippet>Your email is used solely for ΩΛΟΝ 502 archive updates. Unsubscribe at any time (<a href="/privacy">Privacy Policy</a>).</span>
             </>
           )}
         </p>

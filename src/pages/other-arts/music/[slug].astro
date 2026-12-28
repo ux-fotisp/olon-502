@@ -28,7 +28,6 @@ const { work } = Astro.props;
   titleEl={work.title.el}
   description={work.instrumentation.en}
   descriptionEl={work.instrumentation.el}
-  pagefindIgnore={true}
 >
   <article class="site-container detail-sheet">
     <header class="detail-header reading-column">
@@ -42,16 +41,16 @@ const { work } = Astro.props;
       </div>
 
       <h1>
-        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{work.title.en}</span>
+        <span data-lang-en lang="en" data-nosnippet>{work.title.en}</span>
         <span data-lang-el>{work.title.el}</span>
       </h1>
-      <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{work.instrumentation.en}</p>
+      <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet>{work.instrumentation.en}</p>
       <p class="detail-subtitle" data-lang-el>{work.instrumentation.el}</p>
     </header>
 
     <section class="reading-column detail-card glass-surface">
       <h2 data-i18n="otherArts.movements">Μέρη</h2>
-      <div data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
+      <div data-lang-en lang="en" data-nosnippet>
         <ol class="detail-list">
           {work.movements.en.map((m) => <li>{m}</li>)}
         </ol>
@@ -61,7 +60,7 @@ const { work } = Astro.props;
       </ol>
 
       <h2 data-i18n="otherArts.compositionNotes">Σημειώσεις Σύνθεσης</h2>
-      <p class="detail-copy" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{work.notes.en}</p>
+      <p class="detail-copy" data-lang-en lang="en" data-nosnippet>{work.notes.en}</p>
       <p class="detail-copy" data-lang-el>{work.notes.el}</p>
     </section>
 
@@ -73,7 +72,7 @@ const { work } = Astro.props;
           return (
             poem && (
               <a href={poem.uri} class="glass-anchor-pill btn--sm">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>Poem: {poem.title.en}</span>
                 <span data-lang-el>Ποίημα: {poem.title.el}</span>
               </a>
             )
@@ -84,7 +83,7 @@ const { work } = Astro.props;
           return (
             pub && (
               <a href={pub.uri} class="glass-anchor-pill btn--sm">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Publication: {pub.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>Publication: {pub.title.en}</span>
                 <span data-lang-el>Έκδοση: {pub.title.el}</span>
               </a>
             )
@@ -95,7 +94,7 @@ const { work } = Astro.props;
           return (
             ph && (
               <a href={ph.uri} class="glass-anchor-pill btn--sm">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Photo: {ph.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>Photo: {ph.title.en}</span>
                 <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
               </a>
             )

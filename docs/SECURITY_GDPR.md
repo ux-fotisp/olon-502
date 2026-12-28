@@ -35,7 +35,7 @@ Implemented in `src/components/GdprCookieNotice.astro` and `src/lib/cookie-conse
 - **Turnstile:** without consent the form shows an inline "Enable Turnstile" action plus the direct-correspondence fallback (`REF: CONSENT_NECESSARY_ONLY`).
 - **SoundCloud:** `MusicEmbedStack.astro` ships only a facade (artist, collection, consent notice, enable button, link to SoundCloud). The static HTML contains no iframe. Enabling media (facade button or cookie dialog) creates the iframe in place; revoking consent and reloading restores the facade with zero SoundCloud requests (verified in browser).
 - **500px:** `/other-arts#photography`, `/other-arts/photography`, and `/other-arts/photography/[slug]` ship `plate-fallback.svg` with `[data-500px-consent-bar]` and hold CDN URLs in `data-500px-src`; external loads and `/.netlify/functions/photos-500px` refresh execute only when `hasExternalConsent()` is `true`.
-- **Legal pages & notices:** Bilingual `/privacy` and `/cookies` pages (`pagefindIgnore={true}`) document `https://olon.fotisp.gr`, `fotispastrakis@gmail.com`, Google Gmail + transactional relay, and browser storage, linked from `SiteFooter.astro`, `GdprCookieNotice.astro`, and inline Art. 13 notices in `ContactDispatchForm.astro` and `NewsletterDispatchForm.astro`.
+- **Legal pages & notices:** Bilingual `/privacy` and `/cookies` pages (excluded from `/api/search-index.json` and sitemap) document `https://olon.fotisp.gr`, `fotispastrakis@gmail.com`, Google Gmail + transactional relay, and browser storage, linked from `SiteFooter.astro`, `GdprCookieNotice.astro`, and inline Art. 13 notices in `ContactDispatchForm.astro` and `NewsletterDispatchForm.astro`.
 
 ---
 
@@ -60,14 +60,15 @@ Turnstile also has a 6s watchdog: if the script is blocked or errors, the fallba
 All routes: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, and the report-only CSP:
 
 ```
-default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com;
+default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com;
 style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com;
 font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com;
 media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com;
 object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 ```
 
-- `'wasm-unsafe-eval'` is required by Pagefind; `'unsafe-inline'` by Astro's inline hydration scripts.
+- `'unsafe-inline'` is required by Astro's inline hydration scripts (`'wasm-unsafe-eval'` was removed when Pagefind was retired).
+- `/api/search-index.json` ships with `Cache-Control: public, max-age=0, must-revalidate` so browsers reuse fresh ETags across archive updates without serving stale entries.
 - SoundCloud needs only `frame-src https://w.soundcloud.com`; the widget's own requests occur inside the iframe and are not governed by the parent policy. Browser verification showed zero parent-page reports.
 - The policy stays in report-only mode until promotion is approved (roadmap).
 
@@ -106,7 +107,7 @@ House rules: never put secrets in `netlify.toml` (it is committed and does not r
 
 ## 6. Standard Operating Procedures
 
-- **Pre-release gate:** `node ./scripts/verify-contact-security.mjs`, then `npm run verify` (build → Pagefind → Netlify pre-flight → 28-route smoke test), then the QA audit (see [QA_TESTING.md](./QA_TESTING.md)).
+- **Pre-release gate:** `node ./scripts/verify-contact-security.mjs`, `npm run test:wlon`, `npm run test:search`, `npm run test:triage`, then `npm run verify` (build → Netlify pre-flight → 31-route smoke test), `npm run verify:seo`, and the QA audit (see [QA_TESTING.md](./QA_TESTING.md)).
 - **Rotate `CMS_502_PREVIEW_SECRET`:** generate a 32+ character token → update it in WordPress (Settings → Jamstack 502) → update it in Netlify environment variables → redeploy.
 - **Packaging, backup and restore of the WordPress bundle:** see [BACKEND_ARCHITECTURE.md](./BACKEND_ARCHITECTURE.md).
 
@@ -119,5 +120,5 @@ House rules: never put secrets in `netlify.toml` (it is committed and does not r
 | Publishing does not start a deploy | Missing/invalid build hook | Create a hook in Netlify and paste it into Settings → Jamstack 502; test with **⚡ Publish to Netlify** |
 | Netlify Forms entries missing | Form detection not enabled before deploy | Netlify UI → Forms → Enable form detection, then redeploy so `dist/__forms.html` is parsed |
 | Contact email never arrives | `MAIL_API_KEY`/sender unset, or FormSubmit not yet activated | See [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md) |
-| Search misses a custom page | Page passes `pagefindIgnore={true}` | Remove it and rebuild |
+| Search misses a custom entry | Entry is omitted from `buildUnifiedSearchCatalog()` in `src/data/catalog.ts` | Add it there and rebuild `/api/search-index.json` |
 | SoundCloud/Turnstile never loads | External media not consented | Footer → Cookie Settings → enable *External Security & Media* |

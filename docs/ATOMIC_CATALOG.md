@@ -72,7 +72,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `VerseAudioPlayer` | `src/components/VerseAudioPlayer.astro` | `Molecule` | `Recipe` | Styled HTML5 `<audio controls preload="metadata">` spoken-word reading block with title aria-label | `poems/[slug].astro`, `preview.astro` | `OK` |
 | `ArchiveEntryCard` | `src/components/ArchiveEntryCard.astro` | `Organism` | `Recipe` | Bilingual/editorial archive card for `post` or `poem` `EntrySummary` with glyph, metadata, epigraph, summary, categories, and composition note | `categories/[slug].astro`, `posts/index.astro` | `OK` |
 | `ArchiveLedgerSection` | `src/components/ArchiveLedgerSection.astro` | `Organism` | `Smart` | Cross-domain `04 / Archive ledger` section accepting optional `rows?: LedgerRow[]` prop with safe default catalog rollup (`MUSIC_CATALOG.length > 0` guarded) | `index.astro`, `search.astro` | `OK` |
-| `ArchiveSearchPanel` | `src/components/ArchiveSearchPanel.astro` | `Organism` | `Smart` | Unified archive search input, Greek NFD diacritic-insensitive matcher, Tags/Categories/Time facet pills, live count, and result list | `ArchiveSearchModal`, `search.astro` | `OK` |
+| `ArchiveSearchPanel` | `src/components/ArchiveSearchPanel.astro` | `Organism` | `Smart` | Unified archive search input, lazy `/api/search-index.json` loader (zero inline payload), deterministic Greek diacritic/final-sigma folding (`src/lib/search-fold.ts`), Tags/Categories/Time facet pills, live count, and bilingual SSR cards | `ArchiveSearchModal`, `search.astro` | `OK` |
 | `ArchiveSearchModal` | `src/components/ArchiveSearchModal.astro` | `Organism` | `Smart` | `<dialog>` wrapper for `ArchiveSearchPanel` with `/` shortcut and `olon:open-search` event | *(0 consumers — orphaned)* | `OK` |
 | `ContactDispatchForm` | `src/components/ContactDispatchForm.astro` | `Organism` | `Smart` | Hardened contact form with CSRF cookie fetch, consent-gated Turnstile (`6s` watchdog), `~3s` dwell timer, frozen/unfrozen submit, and `REF:` copy/`mailto:` fallback | `about.astro`, `contact.astro` | `OK` |
 | `NewsletterDispatchForm` | `src/components/NewsletterDispatchForm.astro` | `Organism` | `Smart` | Home `quiet-dispatch` Netlify Form (`name`, `email`, `note`) with 40-symbol orbital completion meter and frozen/unfrozen submit | `index.astro` | `RENAME PROPOSED` |
@@ -97,7 +97,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `PoemsIndexPage` | `src/pages/poems/index.astro` | `Page` | `Smart` | Bilingual poetry archive index | `OK` |
 | `PoemDetailPage` | `src/pages/poems/[slug].astro` | `Page` | `Smart` | `54ch` verse reading sheet with optional `VerseAudioPlayer` and cross-domain links | `OK` |
 | `PublicationsIndexPage` | `src/pages/publications/index.astro` | `Page` | `Smart` | Bilingual publications archive index | `OK` |
-| `PublicationDetailPage` | `src/pages/publications/[slug].astro` | `Page` | `Smart` | `64ch` publication reading sheet (`pagefindIgnore={true}`) | `OK` |
+| `PublicationDetailPage` | `src/pages/publications/[slug].astro` | `Page` | `Smart` | `64ch` publication reading sheet (indexed via unified `/api/search-index.json`) | `OK` |
 | `PostsIndexPage` | `src/pages/posts/index.astro` | `Page` | `Smart` | WordPress editorial posts archive index | `OK` |
 | `PostDetailPage` | `src/pages/posts/[slug].astro` | `Page` | `Smart` | Editorial post reading sheet | `OK` |
 | `CategoriesIndexPage` | `src/pages/categories/index.astro` | `Page` | `Smart` | Year/category taxonomy directory | `OK` |
@@ -110,9 +110,9 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `ThankYouPage` | `src/pages/thank-you.astro` | `Page` | `Core` | Non-JS Netlify Forms redirect destination | `OK` |
 | `NotFoundPage` | `src/pages/404.astro` | `Page` | `Snowflake` | Branded 404 screen with orbital ring SVG | `OK` |
 | `DraftPreviewPage` | `src/pages/preview.astro` | `Page` | `Smart` | On-demand SSR WordPress draft preview (`prerender = false`) | `OK` |
-| `PrivacyPolicyPage` | `src/pages/privacy.astro` | `Page` | `Core` | Bilingual GDPR / Greek Law 4624/2019 & 3471/2006 Privacy Policy (`pagefindIgnore={true}`) with `[data-open-cookie-settings]` trigger | `OK` |
-| `CookiePolicyPage` | `src/pages/cookies.astro` | `Page` | `Core` | Bilingual ePrivacy Cookie & Storage Policy (`pagefindIgnore={true}`) with `[data-open-cookie-settings]` trigger | `OK` |
-| `SearchIndexEndpoint` | `src/pages/api/search-index.json.ts` | `Page` *(Endpoint)* | `Smart` | Emits JSON array of `78` `UnifiedSearchEntry` records | `OK` |
+| `PrivacyPolicyPage` | `src/pages/privacy.astro` | `Page` | `Core` | Bilingual GDPR / Greek Law 4624/2019 & 3471/2006 Privacy Policy (excluded from archive search & sitemap) with `[data-open-cookie-settings]` trigger | `OK` |
+| `CookiePolicyPage` | `src/pages/cookies.astro` | `Page` | `Core` | Bilingual ePrivacy Cookie & Storage Policy (excluded from archive search & sitemap) with `[data-open-cookie-settings]` trigger | `OK` |
+| `SearchIndexEndpoint` | `src/pages/api/search-index.json.ts` | `Page` *(Endpoint)* | `Smart` | Emits unified bilingual JSON array of `78` `UnifiedSearchEntry` records (`Cache-Control: public, max-age=0, must-revalidate`) | `OK` |
 | `RssEndpoint` | `src/pages/rss.xml.ts` | `Page` *(Endpoint)* | `Smart` | Generates `/rss.xml` feed | `OK` |
 | `RobotsEndpoint` | `src/pages/robots.txt.ts` | `Page` *(Endpoint)* | `Smart` | Context-aware `robots.txt` (`Disallow: /` on previews) | `OK` |
 

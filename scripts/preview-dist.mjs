@@ -3,7 +3,7 @@
  * Local Production Static Preview & HTTP Smoke Verifier (`dist/`)
  *
  * Replaces `astro preview` (which @astrojs/netlify does not implement) so
- * you can preview the exact built `dist/` folder—including Pagefind WASM search,
+ * you can preview the exact built `dist/` folder—including `/api/search-index.json`,
  * RSS, Sitemap, robots.txt, and Netlify-style Pretty URLs—100% offline.
  *
  * Usage:
@@ -47,10 +47,6 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.wasm': 'application/wasm',
-  '.pagefind': 'application/octet-stream',
-  '.pf_meta': 'application/octet-stream',
-  '.pf_index': 'application/octet-stream',
-  '.pf_fragment': 'application/octet-stream',
 };
 
 function resolveStaticFile(urlPathname) {
@@ -263,7 +259,7 @@ const server = http.createServer(async (req, res) => {
       'X-Content-Type-Options': 'nosniff',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
       'Content-Security-Policy-Report-Only':
-        "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     });
     createReadStream(resolved).pipe(res);
     return;
@@ -327,7 +323,6 @@ if (isSmokeTest) {
       { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
       { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },
       { path: '/__forms.html', expectStatus: 200, expectMatch: 'quiet-dispatch' },
-      { path: '/pagefind/pagefind.js', expectStatus: 200, expectMatch: '' },
       { path: '/non-existent-route-502', expectStatus: 404, expectMatch: '404' },
     ];
 
@@ -370,6 +365,6 @@ if (isSmokeTest) {
   server.listen(requestedPort, () => {
     console.log(`\n  502 Local Production Preview running at:`);
     console.log(`  -> http://localhost:${requestedPort}\n`);
-    console.log(`  (Serving static dist/ + Pagefind search. Press Ctrl+C to stop.)`);
+    console.log(`  (Serving static dist/ + unified search index. Press Ctrl+C to stop.)`);
   });
 }

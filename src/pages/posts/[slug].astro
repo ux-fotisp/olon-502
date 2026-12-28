@@ -57,11 +57,11 @@ const postJsonLd = {
   ogImage={post.featuredImageUrl}
   jsonLd={postJsonLd}
 >
-  <article class="site-container" data-pagefind-meta="entity:Post">
+  <article class="site-container">
     <header class="post-header reading-column">
       <div class="back-row">
         <a href="/publications" class="back-link">
-          <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&larr; Publications &amp; Ledger</span>
+          <span data-lang-en lang="en" data-nosnippet>&larr; Publications &amp; Ledger</span>
           <span data-lang-el>&larr; Δημοσιεύσεις</span>
         </a>
       </div>
@@ -69,18 +69,18 @@ const postJsonLd = {
       <div class="post-meta">
         <time datetime={post.date}>{publishedDate}</time>
         <span aria-hidden="true">&middot;</span>
-        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{post.readingTimeMins} min read</span>
+        <span data-lang-en lang="en" data-nosnippet>{post.readingTimeMins} min read</span>
         <span data-lang-el>{post.readingTimeMins} λεπτά ανάγνωσης</span>
       </div>
 
       <h1 class="post-title">
-        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch?.title.en ?? post.title}</span>
+        <span data-lang-en lang="en" data-nosnippet>{catalogMatch?.title.en ?? post.title}</span>
         <span data-lang-el>{catalogMatch?.title.el ?? post.title}</span>
       </h1>
 
       {(catalogMatch?.excerpt || post.excerpt) && (
         <>
-          <p class="post-standfirst" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{catalogMatch?.excerpt.en ?? post.excerpt}</p>
+          <p class="post-standfirst" data-lang-en lang="en" data-nosnippet>{catalogMatch?.excerpt.en ?? post.excerpt}</p>
           <p class="post-standfirst" data-lang-el>{catalogMatch?.excerpt.el ?? post.excerpt}</p>
         </>
       )}
@@ -112,9 +112,9 @@ const postJsonLd = {
         <div class="adjacent-cell">
           {olderPost && (
             <a href={`/posts/${olderPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>&larr; Earlier Text</span>
+              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet>&larr; Earlier Text</span>
               <span class="adjacent-dir" data-lang-el>&larr; Παλαιότερο Κείμενο</span>
-              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{olderMatch?.title.en ?? olderPost.title}</span>
+              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet>{olderMatch?.title.en ?? olderPost.title}</span>
               <span class="adjacent-title" data-lang-el>{olderMatch?.title.el ?? olderPost.title}</span>
             </a>
           )}
@@ -122,9 +122,9 @@ const postJsonLd = {
         <div class="adjacent-cell adjacent-cell--right">
           {newerPost && (
             <a href={`/posts/${newerPost.slug}`} class="adjacent-link">
-              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Newer Text &rarr;</span>
+              <span class="adjacent-dir" data-lang-en lang="en" data-nosnippet>Newer Text &rarr;</span>
               <span class="adjacent-dir" data-lang-el>Νεότερο Κείμενο &rarr;</span>
-              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{newerMatch?.title.en ?? newerPost.title}</span>
+              <span class="adjacent-title" data-lang-en lang="en" data-nosnippet>{newerMatch?.title.en ?? newerPost.title}</span>
               <span class="adjacent-title" data-lang-el>{newerMatch?.title.el ?? newerPost.title}</span>
             </a>
           )}

@@ -51,7 +51,6 @@ const pubJsonLd = {
   keywords={pub.tags}
   ogType="article"
   jsonLd={pubJsonLd}
-  pagefindIgnore={true}
 >
   <article class="site-container detail-sheet">
     <header class="detail-header reading-column">
@@ -61,32 +60,32 @@ const pubJsonLd = {
 
       <div class="glyph-pill">
         <OrbitalSymbolIcon index={pub.symbolIndex} class="detail-glyph" />
-        <span class="mono" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.kindLabel.en} · {pub.year}</span>
+        <span class="mono" data-lang-en lang="en" data-nosnippet>{pub.kindLabel.en} · {pub.year}</span>
         <span class="mono" data-lang-el>{pub.kindLabel.el} · {pub.year}</span>
       </div>
 
       <h1>
-        <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.title.en}</span>
+        <span data-lang-en lang="en" data-nosnippet>{pub.title.en}</span>
         <span data-lang-el>{pub.title.el}</span>
       </h1>
-      <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.subtitle.en}</p>
+      <p class="detail-subtitle" data-lang-en lang="en" data-nosnippet>{pub.subtitle.en}</p>
       <p class="detail-subtitle" data-lang-el>{pub.subtitle.el}</p>
     </header>
 
     <section class="reading-column detail-card glass-surface">
-      <div class="editorial-prose" data-lang-en lang="en" data-nosnippet data-pagefind-ignore set:html={pub.bodyHtml.en} />
+      <div class="editorial-prose" data-lang-en lang="en" data-nosnippet set:html={pub.bodyHtml.en} />
       <div class="editorial-prose" data-lang-el set:html={pub.bodyHtml.el} />
 
       <hr class="detail-divider" />
 
       <h2 data-i18n="publications.synopsis">Πλήρες Κείμενο &amp; Σημειώσεις</h2>
-      <p class="detail-copy" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.editorialNotes.en}</p>
+      <p class="detail-copy" data-lang-en lang="en" data-nosnippet>{pub.editorialNotes.en}</p>
       <p class="detail-copy" data-lang-el>{pub.editorialNotes.el}</p>
-      <p class="detail-meta" data-lang-en lang="en" data-nosnippet data-pagefind-ignore>{pub.author.en} · {pub.publisher.en} · {pub.edition.en}</p>
+      <p class="detail-meta" data-lang-en lang="en" data-nosnippet>{pub.author.en} · {pub.publisher.en} · {pub.edition.en}</p>
       <p class="detail-meta" data-lang-el>{pub.author.el} · {pub.publisher.el} · {pub.edition.el}</p>
 
       <h2 data-i18n="publications.contents">Ενότητες</h2>
-      <div data-lang-en lang="en" data-nosnippet data-pagefind-ignore>
+      <div data-lang-en lang="en" data-nosnippet>
         <ol class="detail-list">
           {pub.contents.en.map((item) => <li>{item}</li>)}
         </ol>
@@ -104,7 +103,7 @@ const pubJsonLd = {
           return (
             poem && (
               <a href={poem.uri} class="glass-anchor-pill btn--sm">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Poem: {poem.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>Poem: {poem.title.en}</span>
                 <span data-lang-el>Ποίημα: {poem.title.el}</span>
               </a>
             )
@@ -115,7 +114,7 @@ const pubJsonLd = {
           return (
             m && (
               <a href={m.uri} class="glass-anchor-pill btn--sm">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Music: {m.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>Music: {m.title.en}</span>
                 <span data-lang-el>Μουσική: {m.title.el}</span>
               </a>
             )
@@ -126,7 +125,7 @@ const pubJsonLd = {
           return (
             ph && (
               <a href={ph.uri} class="glass-anchor-pill btn--sm">
-                <span data-lang-en lang="en" data-nosnippet data-pagefind-ignore>Photo: {ph.title.en}</span>
+                <span data-lang-en lang="en" data-nosnippet>Photo: {ph.title.en}</span>
                 <span data-lang-el>Φωτογραφία: {ph.title.el}</span>
               </a>
             )

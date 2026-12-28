@@ -9,7 +9,7 @@ create a second root `GEMINI.md` with duplicate rules.
 ## Project map
 
 ΩΛΟΝ 502 is a bilingual Greek/English literary and visual archive built with
-Astro, TypeScript, Pagefind, Netlify functions, and an optional headless
+Astro, TypeScript, lazy-loaded bilingual JSON search, Netlify functions, and an optional headless
 WordPress writing studio.
 
 - `src/`: frontend routes, components, styles, i18n, content collections.
@@ -64,8 +64,10 @@ Use the repository's existing Node 22 / npm tooling:
 npm run dev
 node ./scripts/verify-contact-security.mjs
 npm run test:wlon
+npm run test:search
 npm run test:triage
 npm run verify
+npm run verify:seo
 node ./scripts/run-qa-audit.mjs
 ```
 

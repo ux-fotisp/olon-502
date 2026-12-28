@@ -1,5 +1,5 @@
 ---
-import { buildUnifiedSearchCatalog } from '../data/catalog';
+import { buildUnifiedSearchCatalog, type SearchObjectType } from '../data/catalog';
 import { ORBITAL_SYMBOLS } from '../data/orbital-symbols';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
@@ -10,6 +10,25 @@ interface Props {
 const { instanceId } = Astro.props;
 const catalog = buildUnifiedSearchCatalog();
 const isModal = instanceId === 'modal';
+
+const TYPE_LABELS: Record<'el' | 'en', Record<SearchObjectType, string>> = {
+  el: {
+    POEM: 'Ποίημα',
+    PUBLICATION: 'Δημοσίευση',
+    MUSIC_WORK: 'Arts & Crafts · Ήχος',
+    PHOTOGRAPHY_WORK: 'Arts & Crafts · Εικόνα',
+    OTHER_CRAFT: 'Arts & Crafts · Λοιπά',
+    ABOUT: 'Σελίδα Φ',
+  },
+  en: {
+    POEM: 'Poem',
+    PUBLICATION: 'Publication',
+    MUSIC_WORK: 'Arts & Crafts · Sound',
+    PHOTOGRAPHY_WORK: 'Arts & Crafts · Image',
+    OTHER_CRAFT: 'Arts & Crafts · Other',
+    ABOUT: 'Page Φ',
+  },
+};
 
 const categoryFilters = [
   { key: 'ALL', label: 'Όλα', i18nKey: 'filters.all' },
@@ -67,7 +86,7 @@ const distinctYears = Array.from(
     />
 
     <span class="mono count-pill" data-search-count aria-live="polite">
-      {catalog.length}/{catalog.length}
+      {String(catalog.length).padStart(2, '0')}/{String(catalog.length).padStart(2, '0')}
     </span>
 
     <button type="button" class="btn btn--sm clear-btn" data-search-clear data-i18n="search.clear" hidden>
@@ -157,12 +176,13 @@ const distinctYears = Array.from(
   <div class="search-stage">
     <div class="results-col">
       <div class="search-results-grid" data-search-results role="listbox" aria-label="Αποτελέσματα αναζήτησης">
-        {catalog.map((item, idx) => (
+        {!isModal && catalog.map((item, idx) => (
           <a
             href={item.uri}
             class:list={['glass-result-card', { 'is-active': idx === 0 }]}
             data-result-id={item.id}
             data-object-type={item.objectType}
+            data-year={item.year}
             data-symbol-index={item.symbolIndex}
             role="option"
             aria-selected={idx === 0 ? 'true' : 'false'}
@@ -172,12 +192,21 @@ const distinctYears = Array.from(
             </div>
             <div class="result-body">
               <div class="result-meta mono">
-                <span class="type-badge">{item.objectType}</span>
+                <span class="type-badge">
+                  <span data-lang-el>{TYPE_LABELS.el[item.objectType]}</span>
+                  <span data-lang-en lang="en" data-nosnippet>{TYPE_LABELS.en[item.objectType]}</span>
+                </span>
                 <span aria-hidden="true">·</span>
                 <span>{item.year}</span>
               </div>
-              <h2 class="result-title">{item.el.title}</h2>
-              <p class="result-sub">{item.el.subtitle}</p>
+              <h2 class="result-title">
+                <span data-title-el data-lang-el>{item.el.title}</span>
+                <span data-title-en data-lang-en lang="en" data-nosnippet>{item.en.title}</span>
+              </h2>
+              <p class="result-sub">
+                <span data-sub-el data-lang-el>{item.el.subtitle}</span>
+                <span data-sub-en data-lang-en lang="en" data-nosnippet>{item.en.subtitle}</span>
+              </p>
               <p class="result-snippet" data-result-snippet hidden></p>
             </div>
             <span class="result-arrow" aria-hidden="true">↗</span>
@@ -191,15 +220,27 @@ const distinctYears = Array.from(
     </div>
   </div>
 
-  <script
-    type="application/json"
-    data-search-payload
-    set:html={JSON.stringify({ catalog, symbolPaths: ORBITAL_SYMBOLS.slice(0, 20).map((s) => s[0]) })}
-  />
+  {isModal && (
+    <template data-symbol-templates>
+      {ORBITAL_SYMBOLS.slice(0, 20).map((_, idx) => (
+        <span data-symbol-tpl={idx}>
+          <OrbitalSymbolIcon index={idx} class="res-svg" />
+        </span>
+      ))}
+    </template>
+  )}
 </div>
 
 <script>
   import type { SearchObjectType, UnifiedSearchEntry } from '../data/catalog';
+  import {
+    buildEntryFoldedHaystack,
+    buildSnippetHtml,
+    escapeSearchHtml,
+    foldSearchText,
+    highlightPreservingAccents,
+    tokenizeSearchQuery,
+  } from '../lib/search-fold';
 
   const TYPE_LABELS: Record<'el' | 'en', Record<SearchObjectType, string>> = {
     el: {
@@ -220,103 +261,43 @@ const distinctYears = Array.from(
     },
   };
 
-  function normalizeChar(ch: string): string {
-    return ch
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/ς/g, 'σ');
+  interface PreparedSearchEntry extends UnifiedSearchEntry {
+    foldedHaystack: string;
   }
 
-  function normalizeText(input: string): string {
-    let out = '';
-    for (const ch of input) {
-      out += normalizeChar(ch);
+  let cachedIndex: PreparedSearchEntry[] | null = null;
+  let indexPromise: Promise<PreparedSearchEntry[]> | null = null;
+
+  function ensureSearchIndex(): Promise<PreparedSearchEntry[]> {
+    if (cachedIndex) return Promise.resolve(cachedIndex);
+    if (!indexPromise) {
+      indexPromise = fetch('/api/search-index.json', {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+      })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<UnifiedSearchEntry[]>;
+        })
+        .then((entries) => {
+          cachedIndex = entries.map((entry) => ({
+            ...entry,
+            foldedHaystack: buildEntryFoldedHaystack(entry),
+          }));
+          return cachedIndex;
+        })
+        .catch((err) => {
+          indexPromise = null;
+          throw err;
+        });
     }
-    return out.trim();
-  }
-
-  function escapeHtml(raw: string): string {
-    return raw
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function highlightPreservingAccents(source: string, tokens: string[]): { html: string; firstMatchIdx: number } {
-    if (!tokens.length || !source) {
-      return { html: escapeHtml(source), firstMatchIdx: -1 };
-    }
-
-    const normChars: string[] = [];
-    const indexMap: number[] = [];
-    for (let i = 0; i < source.length; i++) {
-      const stripped = normalizeChar(source[i]);
-      for (let k = 0; k < stripped.length; k++) {
-        normChars.push(stripped[k]);
-        indexMap.push(i);
-      }
-    }
-    const normStr = normChars.join('');
-    const ranges: Array<[number, number]> = [];
-
-    for (const tok of tokens) {
-      if (!tok) continue;
-      let pos = 0;
-      while (pos < normStr.length) {
-        const found = normStr.indexOf(tok, pos);
-        if (found === -1) break;
-        const origStart = indexMap[found];
-        const origEnd = indexMap[found + tok.length - 1] + 1;
-        ranges.push([origStart, origEnd]);
-        pos = found + tok.length;
-      }
-    }
-
-    if (ranges.length === 0) {
-      return { html: escapeHtml(source), firstMatchIdx: -1 };
-    }
-
-    ranges.sort((a, b) => a[0] - b[0]);
-    const merged: Array<[number, number]> = [ranges[0]];
-    for (let i = 1; i < ranges.length; i++) {
-      const prev = merged[merged.length - 1];
-      if (ranges[i][0] <= prev[1]) {
-        prev[1] = Math.max(prev[1], ranges[i][1]);
-      } else {
-        merged.push(ranges[i]);
-      }
-    }
-
-    let html = '';
-    let cursor = 0;
-    for (const [start, end] of merged) {
-      html += escapeHtml(source.slice(cursor, start));
-      html += `<mark class="olon-mark">${escapeHtml(source.slice(start, end))}</mark>`;
-      cursor = end;
-    }
-    html += escapeHtml(source.slice(cursor));
-    return { html, firstMatchIdx: merged[0][0] };
-  }
-
-  function buildSnippetHtml(body: string, tokens: string[]): string {
-    if (!tokens.length || !body) return '';
-    const { firstMatchIdx } = highlightPreservingAccents(body, tokens);
-    if (firstMatchIdx === -1) return '';
-    const start = Math.max(0, firstMatchIdx - 48);
-    const end = Math.min(body.length, firstMatchIdx + 115);
-    const prefix = start > 0 ? '…' : '';
-    const suffix = end < body.length ? '…' : '';
-    const slice = body.slice(start, end).replace(/\s+/g, ' ').trim();
-    return `${prefix}${highlightPreservingAccents(slice, tokens).html}${suffix}`;
+    return indexPromise;
   }
 
   function mountSearchExperience(root: HTMLElement) {
     if (root.dataset.mounted === 'true') return;
     root.dataset.mounted = 'true';
 
-    const payloadEl = root.querySelector<HTMLScriptElement>('[data-search-payload]');
     const inputEl = root.querySelector<HTMLInputElement>('[data-search-input]');
     const clearBtn = root.querySelector<HTMLButtonElement>('[data-search-clear]');
     const countEl = root.querySelector<HTMLElement>('[data-search-count]');
@@ -327,54 +308,135 @@ const distinctYears = Array.from(
     const barEl = root.querySelector<HTMLElement>('.search-bar');
     const reticlePath = root.querySelector<SVGPathElement>('[data-reticle-path]');
     const fullpageLink = root.querySelector<HTMLAnchorElement>('[data-search-fullpage]');
+    const symbolTpl = root.querySelector<HTMLTemplateElement>('[data-symbol-templates]');
 
-    if (!payloadEl || !inputEl || !filtersEl || !resultsEl || !emptyEl) return;
+    if (!inputEl || !filtersEl || !resultsEl || !emptyEl) return;
 
-    let catalog: UnifiedSearchEntry[] = [];
-    let symbolPaths: string[] = [];
-    try {
-      const parsed = JSON.parse(payloadEl.textContent || '{}');
-      catalog = parsed.catalog || [];
-      symbolPaths = parsed.symbolPaths || [];
-    } catch {
-      catalog = [];
-      symbolPaths = [];
-    }
+    const isModal = root.dataset.searchExperience === 'modal';
 
     const cardsById = new Map<string, HTMLAnchorElement>();
+    const domTextById = new Map<string, string>();
+    const symbolSvgs = new Map<number, SVGElement>();
+
+    if (symbolTpl) {
+      symbolTpl.content.querySelectorAll<HTMLElement>('[data-symbol-tpl]').forEach((wrap) => {
+        const idx = Number(wrap.dataset.symbolTpl);
+        const svg = wrap.querySelector('svg');
+        if (!Number.isNaN(idx) && svg) {
+          symbolSvgs.set(idx, svg);
+        }
+      });
+    }
+
+    const bindCardEvents = (card: HTMLAnchorElement) => {
+      if (card.dataset.cardBound === 'true') return;
+      card.dataset.cardBound = 'true';
+      card.addEventListener('pointerenter', () => {
+        const id = card.dataset.resultId;
+        if (!id) return;
+        const found = visibleCards.find((c) => c.dataset.resultId === id);
+        if (found) {
+          activeItemId = id;
+          syncSelection(id);
+        }
+      });
+      card.addEventListener('click', () => {
+        const modalDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
+        if (modalDialog?.open) modalDialog.close();
+      });
+    };
+
     resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
-      if (card.dataset.resultId) cardsById.set(card.dataset.resultId, card);
+      const id = card.dataset.resultId;
+      if (!id) return;
+      cardsById.set(id, card);
+      domTextById.set(id, foldSearchText(card.textContent || ''));
+      bindCardEvents(card);
     });
 
+    const createCardForEntry = (item: PreparedSearchEntry): HTMLAnchorElement => {
+      const card = document.createElement('a');
+      card.href = item.uri;
+      card.className = 'glass-result-card';
+      card.dataset.resultId = item.id;
+      card.dataset.objectType = item.objectType;
+      card.dataset.year = item.year;
+      card.dataset.symbolIndex = String(item.symbolIndex);
+      card.setAttribute('role', 'option');
+      card.setAttribute('aria-selected', 'false');
+
+      const glyphWrap = document.createElement('div');
+      glyphWrap.className = 'result-glyph';
+      glyphWrap.setAttribute('aria-hidden', 'true');
+      const symTemplate = symbolSvgs.get(item.symbolIndex % 20);
+      if (symTemplate) {
+        glyphWrap.appendChild(symTemplate.cloneNode(true));
+      }
+
+      const body = document.createElement('div');
+      body.className = 'result-body';
+      body.innerHTML =
+        `<div class="result-meta mono">` +
+        `<span class="type-badge">` +
+        `<span data-lang-el>${escapeSearchHtml(TYPE_LABELS.el[item.objectType])}</span>` +
+        `<span data-lang-en lang="en" data-nosnippet>${escapeSearchHtml(TYPE_LABELS.en[item.objectType])}</span>` +
+        `</span>` +
+        `<span aria-hidden="true">·</span>` +
+        `<span>${escapeSearchHtml(item.year)}</span>` +
+        `</div>` +
+        `<h2 class="result-title">` +
+        `<span data-title-el data-lang-el>${escapeSearchHtml(item.el.title)}</span>` +
+        `<span data-title-en data-lang-en lang="en" data-nosnippet>${escapeSearchHtml(item.en.title)}</span>` +
+        `</h2>` +
+        `<p class="result-sub">` +
+        `<span data-sub-el data-lang-el>${escapeSearchHtml(item.el.subtitle)}</span>` +
+        `<span data-sub-en data-lang-en lang="en" data-nosnippet>${escapeSearchHtml(item.en.subtitle)}</span>` +
+        `</p>` +
+        `<p class="result-snippet" data-result-snippet hidden></p>`;
+
+      const arrow = document.createElement('span');
+      arrow.className = 'result-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '↗';
+
+      card.append(glyphWrap, body, arrow);
+      bindCardEvents(card);
+      resultsEl.appendChild(card);
+      cardsById.set(item.id, card);
+      domTextById.set(item.id, item.foldedHaystack);
+      return card;
+    };
+
     const urlQuery = new URLSearchParams(window.location.search).get('q');
-    if (urlQuery && root.dataset.searchExperience === 'page') {
+    if (urlQuery && !isModal) {
       inputEl.value = urlQuery;
     }
 
     let activeCategory = 'ALL';
     let activeYear = 'ALL';
-    let activeItemId: string | null = catalog[0]?.id ?? null;
-    let visibleItems: UnifiedSearchEntry[] = [...catalog];
+    let activeItemId: string | null = Array.from(cardsById.keys())[0] ?? null;
+    let visibleCards: HTMLAnchorElement[] = [];
 
     const getLang = (): 'el' | 'en' =>
       document.documentElement.lang === 'en' ? 'en' : 'el';
 
-    const syncSelection = (item: UnifiedSearchEntry | null) => {
-      if (item) {
-        const sym = symbolPaths[item.symbolIndex % symbolPaths.length];
-        if (sym && reticlePath) reticlePath.setAttribute('d', sym);
+    const syncSelection = (selectedId: string | null) => {
+      if (selectedId && reticlePath) {
+        const selectedCard = cardsById.get(selectedId);
+        const pathD = selectedCard?.querySelector('.result-glyph path')?.getAttribute('d');
+        if (pathD) reticlePath.setAttribute('d', pathD);
       }
-      resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
-        const isSel = Boolean(item) && card.dataset.resultId === item?.id;
+      cardsById.forEach((card, id) => {
+        const isSel = Boolean(selectedId) && id === selectedId;
         card.classList.toggle('is-active', isSel);
         card.setAttribute('aria-selected', String(isSel));
       });
     };
 
     const syncTagPills = () => {
-      const normInput = normalizeText(inputEl.value);
+      const normInput = foldSearchText(inputEl.value);
       root.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((btn) => {
-        const isMatch = Boolean(normInput) && normalizeText(btn.dataset.searchTag || '') === normInput;
+        const isMatch = Boolean(normInput) && foldSearchText(btn.dataset.searchTag || '') === normInput;
         btn.setAttribute('aria-pressed', String(isMatch));
       });
     };
@@ -382,8 +444,7 @@ const distinctYears = Array.from(
     const render = () => {
       const lang = getLang();
       const rawQuery = inputEl.value;
-      const normQ = normalizeText(rawQuery);
-      const tokens = normQ.split(/\s+/).filter(Boolean);
+      const tokens = tokenizeSearchQuery(rawQuery);
 
       if (clearBtn) clearBtn.hidden = rawQuery.length === 0;
       if (fullpageLink) {
@@ -393,73 +454,95 @@ const distinctYears = Array.from(
       }
       syncTagPills();
 
-      visibleItems = [];
+      visibleCards = [];
 
-      for (const item of catalog) {
-        const card = cardsById.get(item.id);
-        if (!card) continue;
+      if (cachedIndex) {
+        barEl?.removeAttribute('aria-busy');
+        for (const item of cachedIndex) {
+          const card = cardsById.get(item.id) ?? createCardForEntry(item);
+          const titleElNode = card.querySelector<HTMLElement>('[data-title-el]');
+          const titleEnNode = card.querySelector<HTMLElement>('[data-title-en]');
+          const subElNode = card.querySelector<HTMLElement>('[data-sub-el]');
+          const subEnNode = card.querySelector<HTMLElement>('[data-sub-en]');
+          const snippetEl = card.querySelector<HTMLElement>('[data-result-snippet]');
 
-        const copy = lang === 'el' ? item.el : item.en;
-        const badgeEl = card.querySelector('.type-badge');
-        const titleEl = card.querySelector('.result-title');
-        const subEl = card.querySelector('.result-sub');
-        const snippetEl = card.querySelector<HTMLElement>('[data-result-snippet]');
+          if (titleElNode) titleElNode.innerHTML = highlightPreservingAccents(item.el.title, tokens).html;
+          if (titleEnNode) titleEnNode.innerHTML = highlightPreservingAccents(item.en.title, tokens).html;
+          if (subElNode) subElNode.innerHTML = highlightPreservingAccents(item.el.subtitle, tokens).html;
+          if (subEnNode) subEnNode.innerHTML = highlightPreservingAccents(item.en.subtitle, tokens).html;
 
-        if (badgeEl) badgeEl.textContent = TYPE_LABELS[lang][item.objectType];
-        if (titleEl) titleEl.innerHTML = highlightPreservingAccents(copy.title, tokens).html;
-        if (subEl) subEl.innerHTML = highlightPreservingAccents(copy.subtitle, tokens).html;
+          if (snippetEl) {
+            const primaryCopy = lang === 'el' ? item.el : item.en;
+            const secondaryCopy = lang === 'el' ? item.en : item.el;
+            const snip =
+              buildSnippetHtml(primaryCopy.body, tokens) ||
+              buildSnippetHtml(secondaryCopy.body, tokens);
+            if (snip) {
+              snippetEl.innerHTML = snip;
+              snippetEl.hidden = false;
+            } else {
+              snippetEl.hidden = true;
+            }
+          }
 
-        if (snippetEl) {
-          const snip = buildSnippetHtml(copy.body, tokens);
-          if (snip) {
-            snippetEl.innerHTML = snip;
-            snippetEl.hidden = false;
-          } else {
-            snippetEl.hidden = true;
+          const matchesCategory = activeCategory === 'ALL' || item.objectType === activeCategory;
+          const matchesYear = activeYear === 'ALL' || item.year === activeYear;
+          const matchesQuery =
+            tokens.length === 0 || tokens.every((tok) => item.foldedHaystack.includes(tok));
+
+          const show = matchesCategory && matchesYear && matchesQuery;
+          card.hidden = !show;
+          if (show) {
+            visibleCards.push(card);
           }
         }
-
-        const matchesCategory =
-          activeCategory === 'ALL' || item.objectType === activeCategory;
-
-        const matchesYear =
-          activeYear === 'ALL' || item.year === activeYear;
-
-        let matchesQuery = true;
-        if (tokens.length > 0) {
-          const hay = normalizeText(
-            [
-              item.el.title,
-              item.el.subtitle,
-              item.el.body,
-              ...item.el.tags,
-              item.en.title,
-              item.en.subtitle,
-              item.en.body,
-              ...item.en.tags,
-              item.year,
-            ].join(' '),
-          );
-          matchesQuery = tokens.every((tok) => hay.includes(tok));
+      } else {
+        if (indexPromise && tokens.length > 0) {
+          barEl?.setAttribute('aria-busy', 'true');
+        } else {
+          barEl?.removeAttribute('aria-busy');
         }
-
-        const show = matchesCategory && matchesYear && matchesQuery;
-        card.hidden = !show;
-        if (show) {
-          visibleItems.push(item);
-        }
+        cardsById.forEach((card, id) => {
+          const matchesCategory =
+            activeCategory === 'ALL' || card.dataset.objectType === activeCategory;
+          const matchesYear = activeYear === 'ALL' || card.dataset.year === activeYear;
+          const hay = domTextById.get(id) ?? '';
+          const matchesQuery = tokens.length === 0 || tokens.every((tok) => hay.includes(tok));
+          const show = matchesCategory && matchesYear && matchesQuery;
+          card.hidden = !show;
+          if (show) {
+            visibleCards.push(card);
+          }
+        });
       }
 
+      const totalCount = cachedIndex ? cachedIndex.length : cardsById.size;
       if (countEl) {
-        countEl.textContent = `${String(visibleItems.length).padStart(2, '0')}/${String(catalog.length).padStart(2, '0')}`;
+        countEl.textContent = `${String(visibleCards.length).padStart(2, '0')}/${String(totalCount).padStart(2, '0')}`;
       }
-      emptyEl.hidden = visibleItems.length > 0;
+      emptyEl.hidden = visibleCards.length > 0 || (isModal && !cachedIndex && indexPromise !== null);
 
-      if (!visibleItems.some((x) => x.id === activeItemId)) {
-        activeItemId = visibleItems[0]?.id ?? null;
+      const firstVisibleId = visibleCards[0]?.dataset.resultId ?? null;
+      if (!visibleCards.some((c) => c.dataset.resultId === activeItemId)) {
+        activeItemId = firstVisibleId;
       }
-      const selected = visibleItems.find((x) => x.id === activeItemId) ?? visibleItems[0] ?? null;
-      syncSelection(selected);
+      syncSelection(activeItemId ?? firstVisibleId);
+    };
+
+    const triggerIndexLoadAndRender = () => {
+      if (cachedIndex) {
+        render();
+        return;
+      }
+      ensureSearchIndex()
+        .then(() => {
+          if (root.isConnected) render();
+        })
+        .catch(() => {
+          barEl?.removeAttribute('aria-busy');
+          if (root.isConnected) render();
+        });
+      render();
     };
 
     const pulseBar = () => {
@@ -469,33 +552,55 @@ const distinctYears = Array.from(
       barEl.classList.add('is-pulsing');
     };
 
+    barEl?.addEventListener(
+      'focusin',
+      () => {
+        if (!cachedIndex) triggerIndexLoadAndRender();
+      },
+      { once: true },
+    );
+    barEl?.addEventListener(
+      'pointerenter',
+      () => {
+        if (!cachedIndex) triggerIndexLoadAndRender();
+      },
+      { once: true },
+    );
+
+    if (isModal) {
+      window.addEventListener('olon:open-search', () => {
+        triggerIndexLoadAndRender();
+      });
+    }
+
     inputEl.addEventListener('input', () => {
       pulseBar();
-      render();
+      triggerIndexLoadAndRender();
     });
 
     inputEl.addEventListener('keydown', (e) => {
-      if (visibleItems.length === 0) return;
-      const curIdx = visibleItems.findIndex((x) => x.id === activeItemId);
+      if (visibleCards.length === 0) return;
+      const curIdx = visibleCards.findIndex((c) => c.dataset.resultId === activeItemId);
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        const next = visibleItems[(curIdx + 1) % visibleItems.length];
-        activeItemId = next.id;
-        syncSelection(next);
-        cardsById.get(next.id)?.scrollIntoView({ block: 'nearest' });
+        const next = visibleCards[(curIdx + 1) % visibleCards.length];
+        activeItemId = next.dataset.resultId ?? null;
+        syncSelection(activeItemId);
+        next.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        const prev = visibleItems[(curIdx - 1 + visibleItems.length) % visibleItems.length];
-        activeItemId = prev.id;
-        syncSelection(prev);
-        cardsById.get(prev.id)?.scrollIntoView({ block: 'nearest' });
+        const prev = visibleCards[(curIdx - 1 + visibleCards.length) % visibleCards.length];
+        activeItemId = prev.dataset.resultId ?? null;
+        syncSelection(activeItemId);
+        prev.scrollIntoView({ block: 'nearest' });
       } else if (e.key === 'Enter') {
-        const selected = visibleItems.find((x) => x.id === activeItemId) ?? visibleItems[0];
+        const selected =
+          visibleCards.find((c) => c.dataset.resultId === activeItemId) ?? visibleCards[0];
         if (selected) {
           e.preventDefault();
           const modalDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
           if (modalDialog?.open) modalDialog.close();
-          window.location.assign(selected.uri);
+          window.location.assign(selected.href);
         }
       }
     });
@@ -514,7 +619,7 @@ const distinctYears = Array.from(
         b.setAttribute('aria-pressed', String(b === btn));
         b.classList.toggle('is-selected', b === btn);
       });
-      render();
+      triggerIndexLoadAndRender();
     });
 
     timeEl?.addEventListener('click', (e) => {
@@ -525,37 +630,27 @@ const distinctYears = Array.from(
         b.setAttribute('aria-pressed', String(b === btn));
         b.classList.toggle('is-selected', b === btn);
       });
-      render();
+      triggerIndexLoadAndRender();
     });
 
     root.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((tagBtn) => {
       tagBtn.addEventListener('click', () => {
         const tag = tagBtn.dataset.searchTag || '';
-        const currentlyActive = normalizeText(inputEl.value) === normalizeText(tag);
+        const currentlyActive = foldSearchText(inputEl.value) === foldSearchText(tag);
         inputEl.value = currentlyActive ? '' : tag;
         pulseBar();
-        render();
+        triggerIndexLoadAndRender();
         inputEl.focus();
       });
     });
 
-    resultsEl.querySelectorAll<HTMLAnchorElement>('[data-result-id]').forEach((card) => {
-      card.addEventListener('pointerenter', () => {
-        const id = card.dataset.resultId;
-        const found = visibleItems.find((x) => x.id === id);
-        if (found) {
-          activeItemId = found.id;
-          syncSelection(found);
-        }
-      });
-      card.addEventListener('click', () => {
-        const modalDialog = document.getElementById('cms502-search-dialog') as HTMLDialogElement | null;
-        if (modalDialog?.open) modalDialog.close();
-      });
-    });
-
     window.addEventListener('olon:lang-change', render);
-    render();
+
+    if (inputEl.value.trim().length > 0) {
+      triggerIndexLoadAndRender();
+    } else {
+      render();
+    }
   }
 
   function initAllSearchExperiences() {

@@ -17,13 +17,19 @@ node ./scripts/verify-contact-security.mjs
 # 2. Google Drive ingestion privacy and publication-boundary tests
 npm run test:wlon
 
-# 3. Failed-CI triage summary tests
+# 3. Greek diacritic and final-sigma folding unit tests
+npm run test:search
+
+# 4. Failed-CI triage summary tests
 npm run test:triage
 
-# 4. Full Production Build + Netlify Pre-Flight + 32-Route Live HTTP Smoke Test
+# 5. Full Production Build + Netlify Pre-Flight + 31-Route Live HTTP Smoke Test
 npm run verify
 
-# 5. Content, i18n, links, asset budgets, and documentation audit (after the build)
+# 6. SEO Option A & unified search index gates
+npm run verify:seo
+
+# 7. Content, i18n, links, asset budgets, and documentation audit (after the build)
 node ./scripts/run-qa-audit.mjs
 ```
 
@@ -78,9 +84,9 @@ infer root cause, rerun checks, edit code, or comment on push runs. The first
 hosted failure remains to be verified after merge.
 
 ### 2.4 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
-1. **`npm run build` (`astro build && pagefind --site dist`):** Compiles all `94` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and Pagefind WASM search index with `0` errors.
-2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages (including `/about/olon`, `/about/origin-philosophy`, `/privacy`, `/cookies`), `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
-3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **32 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/about/olon`, `/about/origin-philosophy`, `/privacy`, `/cookies`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, `/pagefind/pagefind.js`, plus `/non-existent-route-502` returning `404`).
+1. **`npm run build` (`astro build`):** Compiles all `96` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and unified `/api/search-index.json` with `0` errors (Pagefind retired).
+2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages (including `/about/olon`, `/about/origin-philosophy`, `/privacy`, `/cookies`), `dist/api/search-index.json`, absence of `dist/pagefind/`, `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
+3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **31 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/about/olon`, `/about/origin-philosophy`, `/privacy`, `/cookies`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, plus `/non-existent-route-502` returning `404`).
 
 ### 2.5 Content, i18n, Asset Budget & Integrity Audit
 Verified across all `94` built HTML files in `dist/`:
@@ -153,16 +159,23 @@ kept in `.agent/rules/docs-steward.md`). The canonical-file checks run in
 
 ### 4.5 Current automated counts
 `verify-contact-security.mjs`: 11 assertions. `npm run test:wlon`: 7 content
-intake safety tests. `npm run test:triage`: 9 failed-run selection/comment
-tests. `npm run verify`: 94 HTML pages, 32 smoke routes, Pagefind index. QA
-audit (`scripts/run-qa-audit.mjs`): 21 checks, 229 matching i18n keys per
-language (182 distinct keys across 45 `.astro` files), 78 search items, 16
-JSON-LD blocks, 10 RSS items, 91 sitemap URLs. WLON Google Drive 4-phase
-pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`,
-`npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in
-`content-manifest.lock.json` (11 published including `ekdidomenos`, 1 legacy
-unpublished entry still tracked in Git). New unpublished entries remain in the
-Drive source and are not written into the public repository by the importer.
+intake safety tests. `npm run test:search`: 8 Greek diacritic/final-sigma
+folding, highlighting, and snippet tests. `npm run test:triage`: 9 failed-run
+selection/comment tests. `npm run verify`: 96 HTML pages, 31 smoke routes,
+unified `/api/search-index.json` (`120.1 KB` raw / `31.0 KB` gzip / `25.3 KB`
+brotli across 78 items; `dist/search/index.html` reduced from `625.9 KB` raw /
+`174.3 KB` gzip to `521.1 KB` raw / `135.9 KB` gzip with inline payload
+removed; Pagefind bundle `32` files / `745.8 KB` raw retired). `npm run
+verify:seo`: 26 passed, 0 failed (`483` `[data-lang-en]` tags verified, 32
+sitemap URLs, zero `data-pagefind*`). QA audit (`scripts/run-qa-audit.mjs`): 23
+checks, 229 matching i18n keys per language (183 distinct keys across 49
+`.astro` files), 78 search items, 18 JSON-LD blocks, 10 RSS items, 32 sitemap
+URLs. WLON Google Drive 4-phase pipeline (`npm run wlon:p0`, `npm run wlon:p1`,
+`scripts/wlon-phases.mjs`, `npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX
+entries tracked in `content-manifest.lock.json` (11 published including
+`ekdidomenos`, 1 legacy unpublished entry still tracked in Git). New unpublished
+entries remain in the Drive source and are not written into the public
+repository by the importer.
 
 ## 5. WordPress Backend QA
 
