@@ -237,6 +237,7 @@ const emailHintId = `${idPrefix}-email-hint`;
           },
         ) => string;
         reset: (widgetId?: string) => void;
+        remove?: (widgetId: string) => void;
       };
     }
   }
@@ -519,6 +520,26 @@ const emailHintId = `${idPrefix}-email-hint`;
       if (configuredSiteKey && turnstileEl) {
         void mountTurnstile();
       }
+
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          if (dwellTimer) {
+            window.clearTimeout(dwellTimer);
+            dwellTimer = undefined;
+          }
+          if (widgetId && window.turnstile?.remove) {
+            try {
+              window.turnstile.remove(widgetId);
+            } catch {
+              // Ignore teardown errors during navigation
+            }
+          }
+          widgetId = '';
+          turnstileToken = '';
+        },
+        { once: true },
+      );
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();

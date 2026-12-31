@@ -1,4 +1,5 @@
 ---
+import PairedDepthBand from '../../../components/PairedDepthBand.astro';
 import OrbitalSymbolIcon from '../../../components/symbols/OrbitalSymbolIcon.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getSipnoArchive } from '../../../lib/fivehundredpx';
@@ -246,6 +247,8 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
     <p id="sipno-empty-state" class="empty-msg" hidden data-i18n="photography.empty">
       Δεν βρέθηκαν φωτογραφίες με αυτά τα φίλτρα.
     </p>
+
+    <PairedDepthBand />
   </div>
 
   <!-- High-Res Lightbox & Full EXIF Inspector Dialog -->
@@ -550,8 +553,11 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
       }
     };
 
+    let lastInspectorTrigger: HTMLElement | null = null;
+
     root.querySelectorAll<HTMLElement>('[data-inspect-photo]').forEach((trigger) => {
-      trigger.addEventListener('click', () => {
+      trigger.addEventListener('click', (event) => {
+        lastInspectorTrigger = (event.currentTarget as HTMLElement | null) ?? trigger;
         const card = trigger.closest<HTMLElement>('[data-photo-card]');
         const vis = getVisibleCards();
         const pos = card ? Math.max(0, vis.indexOf(card)) : 0;
@@ -563,6 +569,13 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
     prevBtn?.addEventListener('click', () => renderInspector(activeInspectorIndex - 1));
     nextBtn?.addEventListener('click', () => renderInspector(activeInspectorIndex + 1));
     closeBtn?.addEventListener('click', () => dialog?.close());
+
+    dialog?.addEventListener('close', () => {
+      if (lastInspectorTrigger?.isConnected) {
+        lastInspectorTrigger.focus();
+      }
+      lastInspectorTrigger = null;
+    });
 
     dialog?.addEventListener('click', (e) => {
       if (e.target === dialog) dialog.close();

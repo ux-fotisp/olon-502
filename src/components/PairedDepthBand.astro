@@ -1,0 +1,113 @@
+---
+import { getPoemFromCatalog } from '../data/catalog';
+import BrandPhiMark from './symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const ANCHOR_POEM_SLUGS = ['eterofotoi-ilioi', 'proi-on', 'neo-kostoumi'] as const;
+const anchorPoems = ANCHOR_POEM_SLUGS.map((slug) => getPoemFromCatalog(slug)).filter(
+  (poem): poem is NonNullable<ReturnType<typeof getPoemFromCatalog>> => Boolean(poem),
+);
+---
+
+<aside
+  class:list={['paired-depth-band glass-surface', className]}
+  aria-label="Paired Depth — Συνδεδεμένο Έργο"
+>
+  <div class="paired-depth-head">
+    <span class="mono paired-depth-eyebrow">
+      <span data-lang-el>Συνδεδεμένο Έργο</span>
+      <span data-lang-en lang="en" data-nosnippet>Paired Depth</span>
+    </span>
+    <p class="paired-depth-note">
+      <span data-lang-el>
+        Ποιητικές αφετηρίες που συνομιλούν με το αρχείο ήχου και εικόνας, μαζί με τη διαδρομή του δημιουργού.
+      </span>
+      <span data-lang-en lang="en" data-nosnippet>
+        Anchor poems in dialogue with the sound and image archive, alongside the author’s biographical path.
+      </span>
+    </p>
+  </div>
+
+  <div class="paired-depth-links">
+    {anchorPoems.map((poem) => (
+      <a href={poem.uri} class="glass-anchor-pill btn--sm paired-depth-pill">
+        <OrbitalSymbolIcon index={poem.symbolIndex} class="paired-glyph" />
+        <span data-lang-el>{poem.title.el}</span>
+        <span data-lang-en lang="en" data-nosnippet>{poem.title.en}</span>
+        <span class="paired-arrow" aria-hidden="true">↗</span>
+      </a>
+    ))}
+
+    <a
+      href="/about"
+      data-locale-href-el="/about"
+      data-locale-href-en="/en/about"
+      class="btn btn--sm solid paired-depth-about"
+    >
+      <BrandPhiMark class="paired-phi" />
+      <span data-lang-el>Σχετικά με εμένα</span>
+      <span data-lang-en lang="en" data-nosnippet>About Me</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</aside>
+
+<style>
+  .paired-depth-band {
+    border-radius: var(--radius-card-md);
+    padding: clamp(18px, 2.6vw, 26px);
+    display: grid;
+    gap: var(--space-3);
+    border: 1px solid var(--glass-border);
+    background: var(--frosted-card-bg);
+    color: var(--fg);
+  }
+
+  .paired-depth-head {
+    display: grid;
+    gap: 6px;
+  }
+
+  .paired-depth-eyebrow {
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .paired-depth-note {
+    margin: 0;
+    color: var(--ink-secondary);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    max-width: 62ch;
+  }
+
+  .paired-depth-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .paired-depth-pill {
+    gap: 8px;
+  }
+
+  .paired-depth-pill :global(.paired-glyph),
+  .paired-depth-about :global(.paired-phi) {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    fill: currentColor;
+  }
+
+  .paired-arrow {
+    opacity: 0.75;
+  }
+</style>

@@ -139,15 +139,6 @@ if (!isHome) {
         labelEn: pageTitleEn || s1,
       });
     }
-  } else if (s0 === 'posts') {
-    if (segments.length > 1) {
-      trail.push({ href: '/posts', i18nKey: 'nav.posts', labelEl: 'Κείμενα', labelEn: 'Posts' });
-      parentHref = '/posts';
-    }
-    trail.push({
-      labelEl: pageTitleEl || (segments.length === 1 ? 'Κείμενα' : s1),
-      labelEn: pageTitleEn || (segments.length === 1 ? 'Posts' : s1),
-    });
   } else if (s0 === 'categories') {
     if (segments.length > 1) {
       trail.push({
@@ -205,6 +196,20 @@ if (!isHome) {
       i18nKey: 'nav.cookies',
       labelEl: 'Πολιτική Cookies',
       labelEn: 'Cookie Policy',
+    });
+  } else if (s0 === 'terms') {
+    parentHref = homeHref;
+    trail.push({
+      i18nKey: 'nav.terms',
+      labelEl: 'Όροι Χρήσης & TDM',
+      labelEn: 'Terms & TDM',
+    });
+  } else if (s0 === 'press') {
+    parentHref = homeHref;
+    trail.push({
+      i18nKey: 'nav.press',
+      labelEl: 'Φάκελος Τύπου',
+      labelEn: 'Press Kit',
     });
   } else {
     parentHref = homeHref;

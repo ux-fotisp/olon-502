@@ -113,7 +113,7 @@ export function buildSeedEntries(): EntrySummary[] {
     databaseId: p.databaseId,
     slug: p.slug,
     title: p.title,
-    uri: `/posts/${p.slug}`,
+    uri: `/publications/${p.slug}`,
     entityType: 'post',
     date: p.date,
     summary: p.excerpt ?? stripTagsToSummary(p.content, 28),
@@ -150,11 +150,22 @@ export function buildSeedEntries(): EntrySummary[] {
   );
 }
 
+export const SEED_HOME_COPY = {
+  heroHeadline: {
+    el: '502 — Ποίηση, Δημοσιεύσεις & Arts & Crafts.',
+    en: '502 — Poetry, Publications & Arts & Crafts.',
+  },
+  heroSubheadline: {
+    el: 'Το αρχείο του Φ (Φώτιος Παστράκης) για στίχους, δημοσιεύσεις και ηχητικές/εικαστικές σπουδές.',
+    en: 'Modular archive of Fotios Pastrakis for bilingual poetry, unabridged publications, chamber sound, and monochrome photography.',
+  },
+} as const;
+
 export const SEED_HOME_PAGE: HomePageData = {
   pageId: 1,
   title: 'Αρχική',
-  heroHeadline: '502 — Ποίηση, Δημοσιεύσεις & Arts & Crafts.',
-  heroSubheadline: 'Το αρχείο του Φ (Φώτιος Παστράκης) για στίχους, δημοσιεύσεις και ηχητικές/εικαστικές σπουδές.',
+  heroHeadline: SEED_HOME_COPY.heroHeadline.el,
+  heroSubheadline: SEED_HOME_COPY.heroSubheadline.el,
   whatThisIs:
     '<p>502 is the modular archive of Φ (Fotios Pastrakis): raw Greek verse, unabridged publications, and acoustic/visual Arts & Crafts studies.</p>',
   howItStarted:
@@ -177,9 +188,8 @@ export const SEED_ABOUT_PAGE: AboutPageData = {
 };
 
 export const SEED_HOME_EN = {
-  heroHeadline: '502 — Poetry, Publications & Arts & Crafts.',
-  heroSubheadline:
-    'Modular archive of Fotios Pastrakis for bilingual poetry, unabridged publications, chamber sound, and monochrome photography.',
+  heroHeadline: SEED_HOME_COPY.heroHeadline.en,
+  heroSubheadline: SEED_HOME_COPY.heroSubheadline.en,
 } as const;
 
 export const SEED_SITE_OVERVIEW: SiteOverview = {

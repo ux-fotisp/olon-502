@@ -65,9 +65,22 @@ function relFromDist(absPath) {
 }
 
 function readDistHtml(relPath) {
-  const full = path.join(distDir, relPath);
-  if (!existsSync(full)) return null;
-  return readFileSync(full, 'utf8');
+  const direct = path.join(distDir, relPath);
+  if (existsSync(direct)) return readFileSync(direct, 'utf8');
+  if (relPath.endsWith('/index.html')) {
+    const fileVariant = path.join(distDir, relPath.replace(/\/index\.html$/, '.html'));
+    if (existsSync(fileVariant)) return readFileSync(fileVariant, 'utf8');
+  } else if (relPath.endsWith('.html') && relPath !== 'index.html' && relPath !== '404.html') {
+    const dirVariant = path.join(distDir, relPath.replace(/\.html$/, ''), 'index.html');
+    if (existsSync(dirVariant)) return readFileSync(dirVariant, 'utf8');
+  }
+  return null;
+}
+
+function listHtmlFilesIn(subdir, excludeRel = new Set()) {
+  return walkFiles(path.join(distDir, subdir), (n) => n.endsWith('.html'))
+    .map(relFromDist)
+    .filter((rel) => !excludeRel.has(rel));
 }
 
 function parseHead(html) {
@@ -94,10 +107,10 @@ const GREEK_RE = /[\u0370-\u03FF\u1F00-\u1FFF]/;
 const ALLOWED_LANG_EN_TAGS = new Set(['div', 'span', 'section', 'article', 'p', 'aside', 'header']);
 
 console.log('\n==> Gate A: Greek <head> Parity');
-const poemDetails = walkFiles(path.join(distDir, 'poems'), (n, f) => n === 'index.html' && relFromDist(f) !== 'poems/index.html').map(relFromDist);
-const pubDetails = walkFiles(path.join(distDir, 'publications'), (n, f) => n === 'index.html' && relFromDist(f) !== 'publications/index.html').map(relFromDist);
-const gateAFiles = ['index.html', 'about/index.html', 'poems/index.html', 'publications/index.html', ...poemDetails, ...pubDetails];
-const mdxBackedFiles = new Set(['about/index.html', ...poemDetails, ...pubDetails]);
+const poemDetails = listHtmlFilesIn('poems', new Set(['poems/index.html', 'poems.html']));
+const pubDetails = listHtmlFilesIn('publications', new Set(['publications/index.html', 'publications.html']));
+const gateAFiles = ['index.html', 'about/index.html', 'press/index.html', 'poems/index.html', 'publications/index.html', ...poemDetails, ...pubDetails];
+const mdxBackedFiles = new Set(['about/index.html', 'press/index.html', ...poemDetails, ...pubDetails]);
 
 for (const rel of gateAFiles) {
   const html = readDistHtml(rel);
@@ -107,24 +120,26 @@ for (const rel of gateAFiles) {
   }
   const h = parseHead(html);
   const lenOk = !mdxBackedFiles.has(rel) || h.description.length <= 160;
+  const canonicalClean = Boolean(h.canonical && !/\.html(?:[?#]|$)/i.test(h.canonical));
   const ok =
     h.lang === 'el' &&
     h.ogLocale === 'el_GR' &&
     GREEK_RE.test(h.title) &&
     h.description.length > 0 &&
     GREEK_RE.test(h.description) &&
-    lenOk;
+    lenOk &&
+    canonicalClean;
   check(
     ok,
     `Gate A: ${rel}`,
     ok
-      ? `lang=${h.lang}, og=${h.ogLocale}, descLen=${h.description.length}`
-      : `lang=${h.lang}, og=${h.ogLocale}, title="${h.title}", descLen=${h.description.length}, desc="${h.description}"`,
+      ? `lang=${h.lang}, og=${h.ogLocale}, descLen=${h.description.length}, canonical=${h.canonical}`
+      : `lang=${h.lang}, og=${h.ogLocale}, title="${h.title}", descLen=${h.description.length}, canonical=${h.canonical}`,
   );
 }
 
 console.log('\n==> Gate B: English Landing Parity');
-for (const rel of ['en/index.html', 'en/about/index.html']) {
+for (const rel of ['en/index.html', 'en/about/index.html', 'en/press/index.html']) {
   const html = readDistHtml(rel);
   if (!html) {
     check(false, `Gate B: ${rel} exists`);
@@ -154,6 +169,7 @@ console.log('\n==> Gate C: Partial Reciprocal hreflang');
 const pairs = [
   ['index.html', 'en/index.html'],
   ['about/index.html', 'en/about/index.html'],
+  ['press/index.html', 'en/press/index.html'],
 ];
 for (const [elRel, enRel] of pairs) {
   const elHtml = readDistHtml(elRel);
@@ -190,13 +206,13 @@ const unpairedFiles = [
   ...poemDetails,
   'publications/index.html',
   ...pubDetails,
-  ...walkFiles(path.join(distDir, 'other-arts'), (n) => n === 'index.html').map(relFromDist),
-  ...walkFiles(path.join(distDir, 'about'), (n, f) => n === 'index.html' && relFromDist(f) !== 'about/index.html').map(relFromDist),
-  ...walkFiles(path.join(distDir, 'categories'), (n) => n === 'index.html').map(relFromDist),
-  ...walkFiles(path.join(distDir, 'posts'), (n) => n === 'index.html').map(relFromDist),
+  ...listHtmlFilesIn('other-arts'),
+  ...listHtmlFilesIn('about', new Set(['about/index.html', 'about.html'])),
+  ...listHtmlFilesIn('categories'),
   'search/index.html',
   'privacy/index.html',
   'cookies/index.html',
+  'terms/index.html',
 ];
 const unpairedViolations = [];
 for (const rel of unpairedFiles) {
@@ -213,13 +229,35 @@ check(
   unpairedViolations.slice(0, 8).join('; ') || 'clean',
 );
 
+const allDistHtmlFiles = walkFiles(distDir, (n) => n.endsWith('.html'));
+const htmlCanonicalLeaks = [];
+for (const file of allDistHtmlFiles) {
+  const rel = relFromDist(file);
+  if (rel === '__forms.html') continue;
+  const h = parseHead(readFileSync(file, 'utf8'));
+  if (h.canonical && /\.html(?:[?#]|$)/i.test(h.canonical)) {
+    htmlCanonicalLeaks.push(`${rel} canonical=${h.canonical}`);
+  }
+  for (const alt of h.hreflangs) {
+    if (/\.html(?:[?#]|$)/i.test(alt.href)) {
+      htmlCanonicalLeaks.push(`${rel} hreflang(${alt.hreflang})=${alt.href}`);
+    }
+  }
+}
+check(
+  htmlCanonicalLeaks.length === 0,
+  `Gate C zero .html canonical/hreflang leaks across ${allDistHtmlFiles.length} HTML files`,
+  htmlCanonicalLeaks.slice(0, 8).join('; ') || 'clean',
+);
+
 console.log('\n==> Gate D: Dual-DOM Quarantine ([data-lang-en])');
-const quarantineFiles = [...poemDetails, ...pubDetails, 'privacy/index.html', 'cookies/index.html'];
+const quarantineFiles = [...poemDetails, ...pubDetails, 'privacy/index.html', 'cookies/index.html', 'terms/index.html'];
 const quarantineExtra = [
   'poems/index.html',
   'publications/index.html',
-  ...walkFiles(path.join(distDir, 'about'), (n, f) => n === 'index.html' && relFromDist(f) !== 'about/index.html').map(relFromDist),
-  ...walkFiles(path.join(distDir, 'other-arts'), (n) => n === 'index.html').map(relFromDist),
+  'other-arts/index.html',
+  ...listHtmlFilesIn('about', new Set(['about/index.html', 'about.html'])),
+  ...listHtmlFilesIn('other-arts'),
 ];
 const tagRe = /<([a-z0-9-]+)\b([^>]*\bdata-lang-en\b[^>]*)>/gi;
 const quarantineIssues = [];
@@ -263,13 +301,13 @@ const sitemapPaths = new Set(
   [...sitemap0.matchAll(/<loc>([^<]+)<\/loc>/gi)].map((m) => new URL(m[1]).pathname.replace(/\/+$/, '') || '/'),
 );
 
-const mustInclude = ['/', '/en', '/about', '/en/about', '/other-arts/photography', '/poems', '/publications', '/other-arts', '/search'];
+const mustInclude = ['/', '/en', '/about', '/en/about', '/press', '/en/press', '/other-arts/photography', '/poems', '/publications', '/other-arts', '/search'];
 const missingRequired = mustInclude.filter((p) => !sitemapPaths.has(p));
 check(missingRequired.length === 0, 'Gate E sitemap includes required routes', missingRequired.join(', ') || `${sitemapPaths.size} total URLs`);
 
 const sipnoSnap = JSON.parse(readFileSync(path.join(root, 'src', 'data', 'sipno-500px-snapshot.json'), 'utf8'));
 const sipnoUris = (sipnoSnap.photos ?? []).map((p) => String(p.uri || '').replace(/\/+$/, ''));
-const mustExclude = ['/contact', '/preview', '/thank-you', '/404', '/posts', '/privacy', '/cookies'];
+const mustExclude = ['/contact', '/preview', '/thank-you', '/404', '/posts', '/privacy', '/cookies', '/terms'];
 const badIncluded = [
   ...mustExclude.filter((p) => sitemapPaths.has(p)),
   ...[...sitemapPaths].filter((p) => p.startsWith('/posts/')),
@@ -282,6 +320,7 @@ check(
 );
 
 check(!existsSync(path.join(distDir, 'pagefind')), 'Gate E retires dist/pagefind bundle');
+check(!existsSync(path.join(distDir, 'posts')), 'Gate E confirms dist/posts/ is absent from build output');
 
 const searchIdxPath = path.join(distDir, 'api', 'search-index.json');
 const searchIdxEntries = existsSync(searchIdxPath)
@@ -303,10 +342,74 @@ check(
   Array.isArray(searchIdxEntries) ? `${searchIdxEntries.length} items` : 'missing',
 );
 
+const excludedFromSearch = new Set(['/press', '/en/press', '/privacy', '/cookies', '/terms']);
+const searchExclusionLeaks = Array.isArray(searchIdxEntries)
+  ? searchIdxEntries
+      .map((item) => String(item?.uri || '').replace(/\/+$/, '') || '/')
+      .filter((uri) => excludedFromSearch.has(uri))
+  : ['missing-index'];
+check(
+  searchExclusionLeaks.length === 0,
+  'Gate E /api/search-index.json excludes /press, /en/press, and legal routes',
+  searchExclusionLeaks.join(', ') || 'excluded cleanly',
+);
+
 const searchHtml = readDistHtml('search/index.html') ?? '';
 check(
   searchHtml.length > 0 && !/data-search-payload/i.test(searchHtml),
   'Gate E dist/search/index.html omits duplicate inline data-search-payload JSON',
+);
+
+const homeHtmlForTdm = readDistHtml('index.html') ?? '';
+check(
+  /<meta\s+name="tdm-reservation"\s+content="1"/i.test(homeHtmlForTdm),
+  'Gate E HTML emits <meta name="tdm-reservation" content="1">',
+);
+const robotsTxtPath = path.join(distDir, 'robots.txt');
+const robotsTxt = existsSync(robotsTxtPath) ? readFileSync(robotsTxtPath, 'utf8') : '';
+check(
+  robotsTxt.includes('User-agent: GPTBot') && robotsTxt.includes('Content-Usage: train-ai=n, search=y'),
+  'Gate E robots.txt declares AI training opt-out and lowercase AIPREF Content-Usage',
+);
+
+const ogPngFiles = walkFiles(path.join(distDir, 'og'), (n) => n.endsWith('.png'));
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const badOgPngs = [];
+for (const file of ogPngFiles) {
+  const buf = readFileSync(file);
+  const validSig = buf.length > 24 && buf.subarray(0, 8).equals(PNG_SIG);
+  const width = validSig ? buf.readUInt32BE(16) : 0;
+  const height = validSig ? buf.readUInt32BE(20) : 0;
+  if (!validSig || width !== 1200 || height !== 630) {
+    badOgPngs.push(`${relFromDist(file)} (${width}x${height})`);
+  }
+}
+check(
+  ogPngFiles.length >= 20 && badOgPngs.length === 0,
+  `Gate E generates valid 1200x630 monochrome OG PNGs (${ogPngFiles.length} cards)`,
+  badOgPngs.slice(0, 8).join('; ') || 'all 1200x630',
+);
+
+const missingOgMeta = [];
+for (const file of allDistHtmlFiles) {
+  const rel = relFromDist(file);
+  if (rel === '__forms.html') continue;
+  const html = readFileSync(file, 'utf8');
+  const ogImg = (html.match(/<meta\s+property="og:image"\s+content="([^"]+)"/i) || [null, ''])[1];
+  const twImg = (html.match(/<meta\s+name="twitter:image"\s+content="([^"]+)"/i) || [null, ''])[1];
+  if (!ogImg || !twImg || !/^https?:\/\//i.test(ogImg)) {
+    missingOgMeta.push(`${rel} (og=${ogImg || 'missing'}, tw=${twImg || 'missing'})`);
+    continue;
+  }
+  const ogPath = new URL(ogImg).pathname;
+  if (ogPath.startsWith('/og/') && !existsSync(path.join(distDir, ogPath.replace(/^\//, '')))) {
+    missingOgMeta.push(`${rel} -> missing ${ogPath}`);
+  }
+}
+check(
+  missingOgMeta.length === 0,
+  `Gate E all HTML pages emit resolvable og:image & twitter:image (${allDistHtmlFiles.length - 1} checked)`,
+  missingOgMeta.slice(0, 8).join('; ') || 'clean',
 );
 
 console.log('\n==> Gate F: Draft & Editorial Leak Scan');

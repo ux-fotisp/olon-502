@@ -1,0 +1,125 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Terms of Use & TDM Policy"
+  titleEl="Όροι Χρήσης & Πολιτική TDM"
+  description="Copyright terms and machine-readable Text and Data Mining (TDM) rights reservation for ΩΛΟΝ 502 under EU DSM Directive Art. 4(3), Greek Law 4996/2022 Art. 9 (Law 2121/1993 Art. 21B), and EU AI Act Art. 53(1)(c)."
+  descriptionEl="Όροι χρήσης, πνευματικά δικαιώματα και ρητή επιφύλαξη εξόρυξης κειμένου και δεδομένων (TDM) του ΩΛΟΝ 502 βάσει της Οδηγίας ΕΕ 2019/790 Άρθρο 4(3), Ν. 2121/1993 Άρθρο 21Β (Ν. 4996/2022 Άρθρο 9) και Κανονισμού AI Act Άρθρο 53(1)(c)."
+  noindex={true}
+>
+  <article class="site-container legal-doc">
+    <div class="legal-panel glass-surface reading-column">
+      <!-- ==================== GREEK (el) ==================== -->
+      <div class="editorial-prose legal-prose" data-lang-el>
+        <p class="mono legal-eyebrow">Πνευματικά Δικαιώματα · TDM · AI Act</p>
+        <h1 class="legal-title">Όροι Χρήσης &amp; Πολιτική TDM</h1>
+        <p class="legal-updated"><strong>Τελευταία ενημέρωση:</strong> 29 Δεκεμβρίου 2026</p>
+
+        <p>
+          Το σύνολο του πρωτότυπου περιεχομένου του <strong>ΩΛΟΝ 502</strong> (ποιήματα, δημοσιεύσεις, φωτογραφίες, ηχητικές συνθέσεις, σύμβολα και κείμενα) ανήκει πνευματικά και ηθικά στον δημιουργό <strong>Φώτιο Παστράκη (Fotios Pastrakis)</strong>, με την επιφύλαξη παντός δικαιώματος.
+        </p>
+
+        <h2>1. Ρητή Επιφύλαξη Εξόρυξης Κειμένου &amp; Δεδομένων (TDM Opt-Out)</h2>
+        <p>
+          Σύμφωνα με το <strong>Άρθρο 4(3) της Οδηγίας (ΕΕ) 2019/790 (DSM)</strong>, το <strong>Άρθρο 21Β του Ν. 2121/1993</strong> (όπως προστέθηκε με το <strong>Άρθρο 9 του Ν. 4996/2022</strong>, ΦΕΚ 218 Α΄ / 24.11.2022) και το <strong>Άρθρο 53(1)(c) του Κανονισμού (ΕΕ) 2024/1689 (EU AI Act)</strong>, ο δικαιούχος <strong>επιφυλάσσεται ρητά παντός δικαιώματος</strong> ως προς την εξόρυξη κειμένου και δεδομένων (Text and Data Mining — TDM) και τη χρήση των έργων του για εκπαίδευση ή fine-tuning μοντέλων τεχνητής νοημοσύνης.
+        </p>
+
+        <h2>2. Τετραπλό Μηχαναναγνώσιμο Πλαίσιο Επιφύλαξης</h2>
+        <p>Η επιφύλαξη εφαρμόζεται ταυτόχρονα σε τέσσερα τεχνικά επίπεδα:</p>
+        <ul>
+          <li><strong>Επίπεδο 1 — <code>/robots.txt</code> (IETF RFC 9309 + AIPREF):</strong> Απαγόρευση (<code>Disallow: /</code>) για crawlers εκπαίδευσης AI (<code>GPTBot</code>, <code>ClaudeBot</code>, <code>Google-Extended</code>, <code>Applebot-Extended</code>, <code>CCBot</code>, <code>meta-externalagent</code>), προσθήκη <code>Content-Usage: train-ai=n, search=y</code>, και διατήρηση επιλεκτικής πρόσβασης για ευρετήρια αναζήτησης και παραπομπής.</li>
+          <li><strong>Επίπεδο 2 — <code>/.well-known/tdmrep.json</code>:</strong> Δήλωση W3C TDMRep με <code>"tdm-reservation": 1</code> και <code>"tdm-policy": "https://olon502.gr/terms"</code>.</li>
+          <li><strong>Επίπεδο 3 — Κεφαλίδες HTTP:</strong> Εκπομπή <code>TDM-Reservation: 1</code> και <code>TDM-Policy: https://olon502.gr/terms</code> σε όλες τις αποκρίσεις (συμπεριλαμβανομένων αρχείων εικόνας, ήχου και RSS).</li>
+          <li><strong>Επίπεδο 4 — Μεταδεδομένα HTML:</strong> Εκπομπή <code>&lt;meta name="tdm-reservation" content="1"&gt;</code> και <code>&lt;meta name="tdm-policy" content="…/terms"&gt;</code> σε κάθε σελίδα.</li>
+        </ul>
+
+        <h2>3. Επιτρεπόμενη Χρήση &amp; Παραπομπές</h2>
+        <p>
+          Επιτρέπεται η προσωπική, μη εμπορική ανάγνωση και η σύντομη παράθεση αποσπασμάτων με σαφή αναφορά στον δημιουργό (<em>Φώτιος Παστράκης — ΩΛΟΝ 502</em>) και σύνδεσμο προς την πρωτότυπη σελίδα, καθώς και η ευρετηρίαση από μηχανές αναζήτησης.
+        </p>
+
+        <h2>4. Αδειοδότηση &amp; Επικοινωνία</h2>
+        <p>
+          Για αιτήματα αδειοδότησης, αναδημοσίευσης ή εξαίρεσης TDM, επικοινωνήστε μέσω της <a href="/about#contact">φόρμας επικοινωνίας</a>. Δείτε επίσης την <a href="/privacy">Πολιτική Απορρήτου</a> και την <a href="/cookies">Πολιτική Cookies</a>.
+        </p>
+      </div>
+
+      <!-- ==================== ENGLISH (en) ==================== -->
+      <div class="editorial-prose legal-prose" data-lang-en lang="en" data-nosnippet>
+        <p class="mono legal-eyebrow">Copyright · TDM · EU AI Act</p>
+        <h1 class="legal-title">Terms of Use &amp; TDM Policy</h1>
+        <p class="legal-updated"><strong>Last updated:</strong> 29 December 2026</p>
+
+        <p>
+          All original content published on <strong>ΩΛΟΝ 502</strong> (poems, publications, photographs, audio compositions, symbols, and prose) is protected by copyright and moral rights owned by <strong>Fotios Pastrakis (Φώτιος Παστράκης)</strong>, all rights reserved.
+        </p>
+
+        <h2>1. Express Text &amp; Data Mining (TDM) Reservation</h2>
+        <p>
+          Pursuant to <strong>Article 4(3) of Directive (EU) 2019/790 (DSM Directive)</strong>, <strong>Article 21B of Greek Law 2121/1993</strong> (inserted by <strong>Article 9 of Law 4996/2022</strong>, FEK 218 A’ / 24.11.2022), and <strong>Article 53(1)(c) of Regulation (EU) 2024/1689 (EU AI Act)</strong>, the rightsholder <strong>expressly reserves all rights</strong> with respect to text and data mining (TDM) and the use of these works to train or fine-tune artificial intelligence models.
+        </p>
+
+        <h2>2. Four-Layer Machine-Readable Opt-Out Stack</h2>
+        <p>This reservation is signaled simultaneously across four synchronized layers:</p>
+        <ul>
+          <li><strong>Layer 1 — <code>/robots.txt</code> (IETF RFC 9309 + AIPREF):</strong> Explicit <code>Disallow: /</code> for AI training crawlers (<code>GPTBot</code>, <code>ClaudeBot</code>, <code>Google-Extended</code>, <code>Applebot-Extended</code>, <code>CCBot</code>, <code>meta-externalagent</code>), additive lowercase <code>Content-Usage: train-ai=n, search=y</code>, while permitting standard search and citation crawlers.</li>
+          <li><strong>Layer 2 — <code>/.well-known/tdmrep.json</code>:</strong> Bare JSON array declaring W3C TDMRep <code>"tdm-reservation": 1</code> and <code>"tdm-policy": "https://olon502.gr/terms"</code>.</li>
+          <li><strong>Layer 3 — HTTP Response Headers:</strong> Global <code>TDM-Reservation: 1</code> and <code>TDM-Policy: https://olon502.gr/terms</code> headers across all responses (including non-HTML assets).</li>
+          <li><strong>Layer 4 — HTML <code>&lt;meta&gt;</code> Tags:</strong> <code>&lt;meta name="tdm-reservation" content="1"&gt;</code> and <code>&lt;meta name="tdm-policy" content="…/terms"&gt;</code> emitted on every page.</li>
+        </ul>
+
+        <h2>3. Permitted Personal Reading &amp; Citation</h2>
+        <p>
+          Personal, non-commercial reading and brief excerpts with clear attribution (<em>Fotios Pastrakis — ΩΛΟΝ 502</em>) and a link back to the canonical URL are permitted, along with standard search-engine indexing.
+        </p>
+
+        <h2>4. Licensing &amp; Contact</h2>
+        <p>
+          For licensing, republication, or TDM permission requests, use the <a href="/about#contact">contact form</a>. See also our <a href="/privacy">Privacy Policy</a> and <a href="/cookies">Cookie Policy</a>.
+        </p>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .legal-doc {
+    padding-block: var(--space-4) var(--space-6);
+  }
+
+  .legal-panel {
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius-card-lg);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+  }
+
+  .legal-eyebrow {
+    margin: 0 0 var(--space-2);
+    color: var(--ink-muted);
+  }
+
+  .legal-title {
+    margin: 0 0 var(--space-2);
+    font-size: clamp(var(--text-3xl), 4.8vw, var(--text-5xl));
+    line-height: 1.08;
+  }
+
+  .legal-updated {
+    margin: 0 0 var(--space-5);
+    color: var(--ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .legal-prose :global(h2) {
+    font-weight: 700;
+    margin-top: 2.2em;
+    padding-top: 1em;
+    border-top: 1px solid var(--border-hairline);
+  }
+</style>

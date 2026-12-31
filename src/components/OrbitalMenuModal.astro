@@ -221,6 +221,8 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
     }
   }
 
+  let lastRadialTriggerEl: HTMLElement | null = null;
+
   function initOrbitalOverlay() {
     const dialog = document.getElementById('orbital-menu-overlay') as HTMLDialogElement | null;
     if (!dialog) return;
@@ -234,8 +236,9 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
       });
     };
 
-    const openOverlay = () => {
+    const openOverlay = (trigger?: HTMLElement | null) => {
       if (dialog.open) return;
+      lastRadialTriggerEl = trigger ?? getTrigger();
       dialog.showModal();
       syncExpanded(true);
       syncThemeButtons();
@@ -247,17 +250,16 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
       if (!dialog.open) return;
       dialog.close();
       syncExpanded(false);
-      getTrigger()?.focus();
     };
 
     document.querySelectorAll<HTMLElement>('[data-open-radial]').forEach((btn) => {
       if (btn.dataset.radialBound === 'true') return;
       btn.dataset.radialBound = 'true';
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (event) => {
         if (dialog.open) {
           closeOverlay();
         } else {
-          openOverlay();
+          openOverlay(event.currentTarget as HTMLElement | null);
         }
       });
     });
@@ -274,6 +276,9 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
 
       dialog.addEventListener('close', () => {
         syncExpanded(false);
+        const returnTarget = lastRadialTriggerEl?.isConnected ? lastRadialTriggerEl : getTrigger();
+        lastRadialTriggerEl = null;
+        returnTarget?.focus();
       });
 
       dialog.addEventListener('keydown', (e) => {
@@ -810,8 +815,10 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
     .radial-close-orb {
       left: 79%;
       top: 9.5%;
-      width: 2.32rem;
-      height: 2.32rem;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
     }
 
     .close-overlap-halo {
@@ -842,13 +849,75 @@ const contactActive = currentPath.replace(/\/+$/, '') === '/contact';
     }
 
     .hub-action-icon {
-      width: 2.15rem;
-      height: 2.15rem;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
     }
 
     .hub-action-icon svg {
       width: 0.88rem;
       height: 0.88rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .radial {
+      width: min(92vw, 340px);
+      aspect-ratio: auto;
+      border-radius: 26px;
+      padding: 1.25rem 1rem 1.4rem;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .radial-outer-ring {
+      display: none;
+    }
+
+    .radial-center-hub {
+      position: static;
+      transform: none;
+      width: 100%;
+      order: -1;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--line);
+      gap: 0.45rem;
+    }
+
+    .radial-node {
+      position: static !important;
+      width: 100%;
+      height: auto;
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 0.6rem 1rem;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.75rem;
+      font-size: var(--text-sm);
+      text-align: left;
+    }
+
+    .radial-node :global(svg) {
+      width: 1.35rem;
+      height: 1.35rem;
+      flex: none;
+    }
+
+    .radial-close-orb {
+      top: 0.75rem;
+      right: 0.75rem;
+      left: auto;
+      transform: none;
+    }
+
+    .radial-close-orb:hover,
+    .radial-close-orb:active {
+      transform: scale(1.04);
     }
   }
 

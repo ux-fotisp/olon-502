@@ -58,7 +58,8 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => {
-        const p = new URL(page).pathname.replace(/\/+$/, '') || '/';
+        const rawPath = new URL(page).pathname.replace(/(\/index)?\.html$/i, '');
+        const p = rawPath.replace(/\/+$/, '') || '/';
         if (
           p === '/preview' ||
           p.startsWith('/preview/') ||
@@ -66,7 +67,8 @@ export default defineConfig({
           p === '/404' ||
           p === '/contact' ||
           p === '/privacy' ||
-          p === '/cookies'
+          p === '/cookies' ||
+          p === '/terms'
         ) {
           return false;
         }
@@ -85,6 +87,11 @@ export default defineConfig({
   ],
   trailingSlash: 'never',
   build: {
-    format: 'directory',
+    format: 'file',
+  },
+  vite: {
+    ssr: {
+      external: ['@resvg/resvg-js'],
+    },
   },
 });

@@ -7,7 +7,7 @@ This document details the serverless backend, security controls, third-party dat
 ## 1. Runtime & Serverless Topology
 
 The site deploys to **Netlify** as a hybrid static + serverless application (`@astrojs/netlify`):
-- **Static Edge CDN (`dist/`):** Serves all `96` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, and the lazy-loaded unified `/api/search-index.json` index at zero compute cost (Pagefind retired).
+- **Static Edge CDN (`dist/`):** Serves all `93` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, and the lazy-loaded unified `/api/search-index.json` index at zero compute cost (Pagefind retired).
 - **Netlify Functions (`netlify/functions/`):**
   1. `GET /.netlify/functions/csrf` (`netlify/functions/csrf.mts`) — Issues signed double-submit CSRF tokens (`resolveCsrfSecret` in `_shared/security.mts`).
   2. `POST /.netlify/functions/contact` (`netlify/functions/contact.mts`) — Hardened, rate-limited contact form delivery to `fotispastrakis@gmail.com` via `_shared/mail.mts`.

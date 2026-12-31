@@ -17,6 +17,8 @@
     "roomsMatrix": "Rooms Matrix",
     "privacy": "Privacy Policy",
     "cookies": "Cookie Policy",
+    "terms": "Terms & TDM",
+    "press": "Press Kit",
     "themeLight": "Light",
     "themeDark": "Dark"
   },
@@ -28,6 +30,7 @@
     "about": "About Me — ΩΛΟΝ ",
     "contact": "Contact — ΩΛΟΝ ",
     "search": "Search — ΩΛΟΝ ",
+    "press": "Press Kit — ΩΛΟΝ ",
     "notFound": "404 — ΩΛΟΝ "
   },
   "anchors": {
@@ -257,6 +260,7 @@
     "voidBtn": " / Void",
     "privacyPolicy": "Privacy Policy",
     "cookiePolicy": "Cookie Policy",
+    "termsOfUse": "Terms & TDM Policy",
     "rights": "ΩΛΟΝ © 2026 · Implemented by Fotios Pastrakis"
   },
   "void": {

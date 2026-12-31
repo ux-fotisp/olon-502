@@ -1,0 +1,889 @@
+---
+import MusicEmbedStack from '../MusicEmbedStack.astro';
+import BrandPhiMark from '../symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
+import { CANONICAL_AUTHOR } from '../../data/catalog';
+import {
+  MASTER_EXISTENCE_STATEMENT,
+  PRESS_BIO_100_WORDS,
+  PRESS_CREDITS,
+  PRESS_PAGE_META,
+  PRESS_SEO_META,
+  PRESS_SOUNDCLOUD_LINKS,
+  PRESS_STILLS,
+  countWords,
+  getPressSamplePoems,
+} from '../../data/press-kit';
+import type { Locale } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isEn = locale === 'en';
+const statement = MASTER_EXISTENCE_STATEMENT[locale];
+const bio = PRESS_BIO_100_WORDS[locale];
+const bioWordCount = countWords(bio);
+const samplePoems = getPressSamplePoems();
+const banner = PRESS_STILLS.banner[locale];
+const contactHref = isEn ? '/en/about#contact' : '/about#contact';
+const aboutHref = isEn ? '/en/about' : '/about';
+const otherLangHref = isEn ? '/press' : '/en/press';
+const creditLine = isEn ? PRESS_STILLS.creditEn : PRESS_STILLS.creditEl;
+
+const copyStatementPayload = `${statement.heading}\n\n${statement.thesis}\n\n${statement.body}`;
+
+const pressJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: isEn
+    ? `${PRESS_PAGE_META.titleEn} — ΩΛΟΝ 502`
+    : `${PRESS_PAGE_META.titleEl} — ΩΛΟΝ 502`,
+  description: isEn ? PRESS_SEO_META.descriptionEn : PRESS_SEO_META.descriptionEl,
+  inLanguage: locale,
+  mainEntity: {
+    '@type': 'Person',
+    name: CANONICAL_AUTHOR.en,
+    alternateName: CANONICAL_AUTHOR.el,
+    sameAs: [
+      'https://fotisp.gr',
+      'https://soundcloud.com/meizonlogos',
+      'https://500px.com/p/sipno',
+    ],
+  },
+};
+
+function splitStanzas(text: string): string[][] {
+  return text
+    .trim()
+    .split(/\n{2,}/)
+    .map((block) =>
+      block
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+    )
+    .filter((lines) => lines.length > 0);
+}
+---
+
+<BaseLayout
+  locale={locale}
+  title={PRESS_PAGE_META.titleEn}
+  titleEl={PRESS_PAGE_META.titleEl}
+  description={PRESS_SEO_META.descriptionEn}
+  descriptionEl={PRESS_SEO_META.descriptionEl}
+  alternates={{ el: '/press', en: '/en/press', xDefault: '/press' }}
+  keywords={PRESS_SEO_META.keywords}
+  jsonLd={pressJsonLd}
+>
+  <article class="site-container press-page">
+    <!-- Hero & Fact Ledger -->
+    <header class="press-header">
+      <div class="press-eyebrow-row">
+        <p class="mono eyebrow">
+          {isEn ? '00 / Press & Curatorial Kit · ΩΛΟΝ 502' : '00 / Φάκελος Τύπου & Επιμέλειας · ΩΛΟΝ 502'}
+        </p>
+        <div class="press-emblem" aria-hidden="true">
+          <OrbitalSymbolIcon index={14} class="emblem-glyph" />
+          <BrandPhiMark class="emblem-phi" />
+        </div>
+      </div>
+
+      <h1>{isEn ? PRESS_PAGE_META.titleEn : PRESS_PAGE_META.titleEl}</h1>
+      <p class="press-lead">{isEn ? PRESS_PAGE_META.subtitleEn : PRESS_PAGE_META.subtitleEl}</p>
+
+      <nav class="press-jump-nav" aria-label={isEn ? 'Press kit sections' : 'Ενότητες φακέλου τύπου'}>
+        <a class="btn btn--sm" href="#statement">{isEn ? 'Statement' : 'Δήλωση'}</a>
+        <a class="btn btn--sm" href="#bio">{isEn ? '100-Word Bio' : 'Βιογραφικό'}</a>
+        <a class="btn btn--sm" href="#credits">{isEn ? 'Credits' : 'Αναφορές'}</a>
+        <a class="btn btn--sm" href="#stills">{isEn ? 'Monochrome Stills' : 'Εικόνες'}</a>
+        <a class="btn btn--sm" href="#sample-poems">{isEn ? 'Sample Poems' : 'Ποιήματα'}</a>
+        <a class="btn btn--sm" href="#audio">{isEn ? 'Audio' : 'Ήχος'}</a>
+        <a class="btn btn--sm" href="#reuse">{isEn ? 'Reuse & Contact' : 'Χρήση & Επικοινωνία'}</a>
+        <a class="btn btn--sm" href={otherLangHref} hreflang={isEn ? 'el' : 'en'}>
+          {isEn ? 'Ελληνική έκδοση (EL)' : 'English Edition (EN)'}
+        </a>
+      </nav>
+
+      <dl class="press-facts glass-surface" id="fact-sheet">
+        <div>
+          <dt class="mono">{isEn ? 'Creator' : 'Δημιουργός'}</dt>
+          <dd>
+            {isEn ? (
+              <>
+                {CANONICAL_AUTHOR.en} (<span lang="el">{CANONICAL_AUTHOR.el}</span>)
+              </>
+            ) : (
+              <>
+                {CANONICAL_AUTHOR.el} (<span lang="en">{CANONICAL_AUTHOR.en}</span>)
+              </>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">{isEn ? 'Aliases' : 'Ψευδώνυμα'}</dt>
+          <dd>Sipno · meizonlogos</dd>
+        </div>
+        <div>
+          <dt class="mono">{isEn ? 'Base' : 'Βάση'}</dt>
+          <dd>{isEn ? 'Thessaloniki, Greece' : 'Θεσσαλονίκη, Ελλάδα'}</dd>
+        </div>
+        <div>
+          <dt class="mono">{isEn ? 'Archive' : 'Αρχείο'}</dt>
+          <dd><a href="https://olon502.gr">olon502.gr</a></dd>
+        </div>
+        <div>
+          <dt class="mono">{isEn ? 'Disciplines' : 'Πεδία'}</dt>
+          <dd>
+            {isEn
+              ? 'Bilingual poetry, boom-bap & chamber sound, monochrome photography, UX / HCI'
+              : 'Δίγλωσση ποίηση, boom-bap & ήχος δωματίου, μονοχρωματική φωτογραφία, UX / HCI'}
+          </dd>
+        </div>
+        <div>
+          <dt class="mono">{isEn ? 'Press Contact' : 'Επικοινωνία Τύπου'}</dt>
+          <dd>
+            <a href={contactHref}>{isEn ? 'Protected Contact Form' : 'Προστατευμένη Φόρμα Επικοινωνίας'}</a>
+          </dd>
+        </div>
+        <div class="press-fact-wide">
+          <dt class="mono">{isEn ? 'Systems Boundary' : 'Επαγγελματική Πρακτική'}</dt>
+          <dd>
+            {isEn ? (
+              <>
+                For UX systems architecture and HCI research: <a href="https://fotisp.gr" target="_blank" rel="noopener noreferrer">fotisp.gr ↗</a>
+              </>
+            ) : (
+              <>
+                Για αρχιτεκτονική συστημάτων, UX design και έρευνα HCI: <a href="https://fotisp.gr" target="_blank" rel="noopener noreferrer">fotisp.gr ↗</a>
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- 01 / Master Existence Statement -->
+    <section class="press-section" id="statement" aria-labelledby="press-statement-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">{isEn ? '01 / Core Thesis' : '01 / Κεντρική Θέση'}</p>
+          <h2 id="press-statement-heading">{statement.heading}</h2>
+        </div>
+        <button
+          type="button"
+          class="btn btn--sm"
+          data-copy-text={copyStatementPayload}
+          data-label-default={isEn ? 'Copy Statement' : 'Αντιγραφή Δήλωσης'}
+          data-label-done={isEn ? '✓ Copied' : '✓ Αντιγράφηκε'}
+        >
+          {isEn ? 'Copy Statement' : 'Αντιγραφή Δήλωσης'}
+        </button>
+      </div>
+
+      <div class="press-card glass-surface reading-column">
+        <blockquote class="statement-thesis">
+          <p>{statement.thesis}</p>
+        </blockquote>
+        <p class="statement-body">{statement.body}</p>
+      </div>
+    </section>
+
+    <!-- 02 / 100-Word Bio -->
+    <section class="press-section" id="bio" aria-labelledby="press-bio-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">
+            {isEn
+              ? `02 / Short Biography · ${bioWordCount} words`
+              : `02 / Σύντομο Βιογραφικό · ${bioWordCount} λέξεις`}
+          </p>
+          <h2 id="press-bio-heading">{isEn ? '100-Word Bio' : 'Βιογραφικό 100 Λέξεων'}</h2>
+        </div>
+        <button
+          type="button"
+          class="btn btn--sm"
+          data-copy-text={bio}
+          data-label-default={isEn ? 'Copy 100-Word Bio' : 'Αντιγραφή Βιογραφικού'}
+          data-label-done={isEn ? '✓ Copied' : '✓ Αντιγράφηκε'}
+        >
+          {isEn ? 'Copy 100-Word Bio' : 'Αντιγραφή Βιογραφικού'}
+        </button>
+      </div>
+
+      <div class="press-card glass-surface reading-column">
+        <p class="bio-text">{bio}</p>
+      </div>
+    </section>
+
+    <!-- 03 / Exhibitions & Publication Credits -->
+    <section class="press-section" id="credits" aria-labelledby="press-credits-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">{isEn ? '03 / Selected Lineage' : '03 / Επιλεγμένες Παρουσίες'}</p>
+          <h2 id="press-credits-heading">
+            {isEn ? 'Poetry Expo 27, Pause Art Mag & Archive Credits' : 'Poetry Expo 27, Pause Art Mag & Αναφορές'}
+          </h2>
+        </div>
+      </div>
+
+      <div class="credits-grid">
+        {PRESS_CREDITS.map((credit) => (
+          <article class="press-card glass-surface credit-card">
+            <p class="mono credit-meta">{credit.year} · {credit.venue}</p>
+            <h3 class="credit-title">
+              {isEn ? (
+                <>
+                  {credit.workTitleEn}
+                  {credit.id !== 'olon-502-archive' && (
+                    <span class="credit-alt" lang="el"> ({credit.workTitleEl})</span>
+                  )}
+                </>
+              ) : (
+                credit.workTitleEl
+              )}
+            </h3>
+            <p class="credit-summary">{isEn ? credit.summaryEn : credit.summaryEl}</p>
+            <div class="card-actions">
+              <a class="btn btn--sm" href={credit.internalHref}>
+                {isEn ? credit.internalLabelEn : credit.internalLabelEl}
+              </a>
+              {credit.secondaryHref && (
+                <a class="btn btn--sm" href={credit.secondaryHref}>
+                  {isEn ? credit.secondaryLabelEn : credit.secondaryLabelEl}
+                </a>
+              )}
+              {credit.externalHref && (
+                <a
+                  class="btn btn--sm"
+                  href={credit.externalHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {isEn ? credit.externalLabelEn : credit.externalLabelEl}
+                </a>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 04 / Monochrome Stills & Press Visuals -->
+    <section class="press-section" id="stills" aria-labelledby="press-stills-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">{isEn ? '04 / Visual Assets' : '04 / Οπτικό Υλικό'}</p>
+          <h2 id="press-stills-heading">
+            {isEn ? 'Monochrome Stills & Press Banner' : 'Μονοχρωματικές Εικόνες & Banner'}
+          </h2>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn--sm" href={banner.src} download={banner.downloadName}>
+            {banner.label}
+          </a>
+          <a class="btn btn--sm" href="/other-arts/photography">
+            {isEn ? '55-Photo @Sipno Gallery' : 'Συλλογή 55 Φωτογραφιών @Sipno'}
+          </a>
+        </div>
+      </div>
+
+      <figure class="press-card glass-surface portrait-card">
+        <div class="portrait-frame">
+          <img
+            src={PRESS_STILLS.portrait.src}
+            alt={isEn ? PRESS_STILLS.portrait.titleEn : PRESS_STILLS.portrait.titleEl}
+            width={PRESS_STILLS.portrait.width}
+            height={PRESS_STILLS.portrait.height}
+            loading="lazy"
+            decoding="async"
+            class="press-portrait-img"
+          />
+        </div>
+        <figcaption class="portrait-meta">
+          <p class="mono credit-meta">{isEn ? 'Author Portrait · PNG' : 'Πορτρέτο Δημιουργού · PNG'}</p>
+          <h3>{isEn ? PRESS_STILLS.portrait.titleEn : PRESS_STILLS.portrait.titleEl}</h3>
+          <p class="credit-summary">{isEn ? PRESS_STILLS.portrait.captionEn : PRESS_STILLS.portrait.captionEl}</p>
+          <div class="card-actions">
+            <a
+              class="btn btn--sm"
+              href={PRESS_STILLS.portrait.src}
+              download={PRESS_STILLS.portrait.downloadName}
+            >
+              {isEn ? 'Download Portrait (PNG)' : 'Λήψη Πορτρέτου (PNG)'}
+            </a>
+            <a
+              class="btn btn--sm"
+              href={PRESS_STILLS.fiveHundredPxUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isEn ? '500px Portfolio (@Sipno) ↗' : 'Χαρτοφυλάκιο 500px (@Sipno) ↗'}
+            </a>
+          </div>
+        </figcaption>
+      </figure>
+
+      <div class="stills-grid">
+        {PRESS_STILLS.plates.map((plate) => (
+          <figure class="press-card glass-surface still-card">
+            <div class="still-frame">
+              <img
+                src={plate.imageUrl}
+                alt={isEn ? plate.title.en : plate.title.el}
+                width={plate.width}
+                height={plate.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figcaption class="still-meta">
+              <p class="mono credit-meta">{plate.year} · {plate.cameraSpec}</p>
+              <h3>{isEn ? plate.title.en : plate.title.el}</h3>
+              <p class="still-location">{isEn ? plate.location.en : plate.location.el}</p>
+              <p class="still-credit">{creditLine}</p>
+              <div class="card-actions">
+                <a class="btn btn--sm" href={plate.imageUrl} download={`${plate.slug}.svg`}>
+                  {isEn ? 'Download SVG' : 'Λήψη SVG'}
+                </a>
+                <a class="btn btn--sm" href={plate.uri}>
+                  {isEn ? 'Plate Sheet' : 'Καρτέλα Πλάκας'}
+                </a>
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <!-- 05 / Sample Poems -->
+    <section class="press-section" id="sample-poems" aria-labelledby="press-poems-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">{isEn ? '05 / Verbatim Excerpts' : '05 / Επιλεγμένα Ποιήματα'}</p>
+          <h2 id="press-poems-heading">{isEn ? 'Sample Poems' : 'Δείγματα Ποιημάτων'}</h2>
+        </div>
+        <div class="card-actions">
+          <a class="btn btn--sm" href="/poems/neo-kostoumi">
+            {isEn ? 'New Suit (2017)' : 'Νέο κοστούμι (2017)'}
+          </a>
+          <a class="btn btn--sm" href="/poems">
+            {isEn ? 'All Poems →' : 'Όλα τα Ποιήματα →'}
+          </a>
+        </div>
+      </div>
+
+      <div class="poems-stack">
+        {samplePoems.map((poem) => {
+          const stanzas = splitStanzas(isEn ? poem.verse.en : poem.verse.el);
+          return (
+            <article class="press-card glass-surface sample-poem-card">
+              <div class="poem-card-head">
+                <div>
+                  <p class="mono credit-meta">
+                    {poem.year} · {isEn ? poem.epigraph?.en ?? poem.compositionNote.en : poem.epigraph?.el ?? poem.compositionNote.el}
+                  </p>
+                  <h3>
+                    {isEn ? (
+                      <>
+                        {poem.title.en}{' '}
+                        <span class="credit-alt" lang="el">({poem.title.el})</span>
+                      </>
+                    ) : (
+                      poem.title.el
+                    )}
+                  </h3>
+                </div>
+                <a class="btn btn--sm" href={poem.uri}>
+                  {isEn ? 'Open Full Bilingual Sheet ↗' : 'Πλήρης Δίγλωσση Σελίδα ↗'}
+                </a>
+              </div>
+
+              <div class="verse-canvas press-verse">
+                {stanzas.map((lines) => (
+                  <p class="stanza">
+                    {lines.map((line) => (
+                      <span class="verse-line">{line}</span>
+                    ))}
+                  </p>
+                ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+
+    <!-- 06 / SoundCloud & Audio Dossiers -->
+    <section class="press-section" id="audio" aria-labelledby="press-audio-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">{isEn ? '06 / Sound & Loops' : '06 / Ήχος & Λούπες'}</p>
+          <h2 id="press-audio-heading">
+            {isEn ? 'SoundCloud & Audio Links' : 'Σύνδεσμοι SoundCloud & Ήχου'}
+          </h2>
+        </div>
+        <a class="btn btn--sm" href="/other-arts#music">
+          {isEn ? 'Chamber Sound Archive' : 'Αρχείο Ήχου Δωματίου'}
+        </a>
+      </div>
+
+      <div class="audio-links-grid">
+        {PRESS_SOUNDCLOUD_LINKS.map((track) => (
+          <article class="press-card glass-surface audio-link-card">
+            <p class="mono credit-meta">{isEn ? track.kindEn : track.kindEl}</p>
+            <h3>{isEn ? track.titleEn : track.titleEl}</h3>
+            <p class="credit-summary">{isEn ? track.noteEn : track.noteEl}</p>
+            <div class="card-actions">
+              <a
+                class="btn btn--sm"
+                href={track.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {isEn ? 'Open on SoundCloud ↗' : 'Άνοιγμα στο SoundCloud ↗'}
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="press-embed-wrap">
+        <MusicEmbedStack locale={locale} />
+      </div>
+    </section>
+
+    <!-- 07 / Editorial Reuse & Press Contact -->
+    <section class="press-section" id="reuse" aria-labelledby="press-reuse-heading">
+      <div class="section-head">
+        <div>
+          <p class="mono section-eyebrow">{isEn ? '07 / Terms & Correspondence' : '07 / Όροι Αναδημοσίευσης & Επικοινωνία'}</p>
+          <h2 id="press-reuse-heading">
+            {isEn ? 'Editorial Reuse, TDM Notice & Press Contact' : 'Όροι Δημοσιογραφικής Χρήσης & Επικοινωνία'}
+          </h2>
+        </div>
+      </div>
+
+      <div class="press-card glass-surface reading-column reuse-card">
+        {isEn ? (
+          <>
+            <p>
+              Journalists, literary editors, curators, and cultural reviewers may reproduce the 100-word bio, Master Existence Statement, monochrome stills, and short poem excerpts above for editorial coverage, provided clear attribution is given: <strong>Fotios Pastrakis — ΩΛΟΝ 502 (olon502.gr)</strong>.
+            </p>
+            <p>
+              Full-text republication requires written permission. Automated text and data mining (TDM) and AI model training remain expressly reserved under <a href="/terms">Terms &amp; TDM Policy</a> (EU DSM Directive Art. 4(3), Greek Law 2121/1993 Art. 21B, EU AI Act Art. 53(1)(c)).
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              Δημοσιογράφοι, λογοτεχνικοί επιμελητές και πολιτιστικοί συντάκτες μπορούν να χρησιμοποιούν το βιογραφικό των 100 λέξεων, τη Κύρια Δήλωση Ύπαρξης, τις μονοχρωματικές εικόνες και σύντομα αποσπάσματα ποιημάτων για σκοπούς κάλυψης ή παρουσίασης, με σαφή αναφορά πηγής: <strong>Φώτιος Παστράκης — ΩΛΟΝ 502 (olon502.gr)</strong>.
+            </p>
+            <p>
+              Η πλήρης αναδημοσίευση έργων απαιτεί γραπτή άδεια. Η αυτοματοποιημένη εξόρυξη κειμένου και δεδομένων (TDM) και η εκπαίδευση μοντέλων AI επιφυλάσσονται ρητά στους <a href="/terms">Όρους Χρήσης &amp; Πολιτική TDM</a> (Οδηγία ΕΕ 2019/790 Άρθρο 4(3), Ν. 2121/1993 Άρθρο 21Β, Κανονισμός AI Act Άρθρο 53(1)(c)).
+            </p>
+          </>
+        )}
+
+        <div class="card-actions">
+          <a class="btn btn--md solid" href={contactHref}>
+            {isEn ? 'Protected Contact Form' : 'Προστατευμένη Φόρμα Επικοινωνίας'}
+          </a>
+          <a class="btn btn--md" href={aboutHref}>
+            {isEn ? 'About & Double Diamond' : 'Σχετικά & Διπλό Διαμάντι'}
+          </a>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
+
+<script>
+  function bindPressCopyButtons() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
+      if (btn.dataset.copyBound === 'true') return;
+      btn.dataset.copyBound = 'true';
+      let timer: number | undefined;
+      btn.addEventListener('click', async () => {
+        const payload = btn.dataset.copyText || '';
+        const defaultLabel = btn.dataset.labelDefault || btn.textContent || 'Copy';
+        const doneLabel = btn.dataset.labelDone || '✓ Copied';
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(payload);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = payload;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          btn.textContent = doneLabel;
+          btn.setAttribute('data-copied', 'true');
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            btn.textContent = defaultLabel;
+            btn.removeAttribute('data-copied');
+          }, 2200);
+        } catch {
+          btn.textContent = defaultLabel;
+        }
+      });
+    });
+  }
+
+  bindPressCopyButtons();
+  document.addEventListener('astro:page-load', bindPressCopyButtons);
+</script>
+
+<style>
+  .press-page {
+    max-width: 62rem;
+    display: grid;
+    gap: var(--space-7);
+  }
+
+  .press-header {
+    display: grid;
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .press-eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .eyebrow,
+  .section-eyebrow,
+  .credit-meta {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .press-emblem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-subtle);
+  }
+
+  .press-emblem :global(.emblem-glyph) {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: currentColor;
+    transition: rotate 0.6s var(--e);
+  }
+
+  .press-emblem:hover :global(.emblem-glyph) {
+    rotate: 90deg;
+  }
+
+  .press-emblem :global(.emblem-phi) {
+    width: 1.05rem;
+    height: 1.15rem;
+    fill: currentColor;
+    opacity: 0.78;
+  }
+
+  h1 {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
+    line-height: 1.06;
+  }
+
+  .press-lead {
+    margin: 0;
+    max-width: 64ch;
+    font-size: var(--text-lg);
+    line-height: 1.6;
+    color: var(--mute);
+  }
+
+  .press-jump-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .press-facts {
+    margin: var(--space-2) 0 0;
+    padding: clamp(1.1rem, 2.5vw, 1.6rem);
+    border-radius: var(--radius-card-md);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .press-facts dt {
+    margin-bottom: 0.2rem;
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+  }
+
+  .press-facts dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--fg);
+  }
+
+  .press-fact-wide {
+    grid-column: 1 / -1;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .press-section {
+    display: grid;
+    gap: var(--space-4);
+    scroll-margin-top: 6rem;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .section-head h2 {
+    margin: 0.2rem 0 0;
+    font-weight: 700;
+    font-size: clamp(var(--text-xl), 2.8vw, var(--text-3xl));
+    line-height: 1.18;
+  }
+
+  .press-card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius-card-md);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .statement-thesis {
+    margin: 0;
+    padding-inline-start: var(--space-4);
+    border-inline-start: 2px solid var(--fg);
+    font-size: var(--text-lg);
+    line-height: 1.55;
+    color: var(--fg);
+  }
+
+  .statement-thesis p,
+  .statement-body,
+  .bio-text {
+    margin: 0;
+  }
+
+  .statement-body,
+  .bio-text,
+  .credit-summary {
+    line-height: 1.68;
+    color: var(--ink-secondary);
+  }
+
+  .bio-text {
+    font-size: var(--text-base);
+    color: var(--fg);
+  }
+
+  .credits-grid,
+  .audio-links-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .credit-card,
+  .audio-link-card {
+    align-content: start;
+  }
+
+  .credit-title,
+  .still-meta h3,
+  .portrait-meta h3,
+  .poem-card-head h3,
+  .audio-link-card h3 {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .credit-alt {
+    font-weight: 400;
+    color: var(--ink-muted);
+    font-size: var(--text-base);
+  }
+
+  .credit-summary {
+    margin: 0;
+    font-size: var(--text-sm);
+  }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: auto;
+  }
+
+  .portrait-card {
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .portrait-frame {
+    aspect-ratio: 1;
+    border-radius: var(--radius-card-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-subtle);
+  }
+
+  .press-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(0.7) contrast(1.1);
+  }
+
+  .portrait-meta,
+  .still-meta {
+    display: grid;
+    gap: var(--space-2);
+    align-content: start;
+  }
+
+  .stills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .still-card {
+    margin: 0;
+    padding: var(--space-3);
+    align-content: start;
+  }
+
+  .still-frame {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-card-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-hairline);
+    background: var(--surface-subtle);
+  }
+
+  .still-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .still-location,
+  .still-credit {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .poems-stack {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .poem-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .press-verse {
+    margin: 0;
+    font-size: var(--text-verse);
+    line-height: 1.8;
+    color: var(--fg);
+  }
+
+  .press-embed-wrap {
+    margin-top: var(--space-2);
+  }
+
+  .reuse-card p {
+    margin: 0;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .reuse-card a:not(.btn) {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .press-facts a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  @media (max-width: 900px) {
+    .credits-grid,
+    .audio-links-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stills-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .press-facts {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait-card {
+      grid-template-columns: 1fr;
+    }
+
+    .portrait-frame {
+      max-width: 240px;
+    }
+  }
+</style>

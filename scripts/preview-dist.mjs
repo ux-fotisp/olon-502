@@ -249,6 +249,27 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // Local preview emulation for permanent 301 redirects (/posts -> /publications)
+  const normalizedClean = cleanUrl.replace(/\/+$/, '') || '/';
+  if (normalizedClean === '/posts') {
+    res.writeHead(301, { Location: '/publications' });
+    res.end();
+    return;
+  }
+  if (normalizedClean === '/posts/gama-to-amvourgo-kai-erotepsou') {
+    res.writeHead(301, { Location: '/publications/gama-to-amvourgo-kai-erotefsou' });
+    res.end();
+    return;
+  }
+  if (normalizedClean.startsWith('/posts/')) {
+    const slug = normalizedClean.slice('/posts/'.length);
+    if (slug && !slug.includes('/')) {
+      res.writeHead(301, { Location: `/publications/${slug}` });
+      res.end();
+      return;
+    }
+  }
+
   const resolved = resolveStaticFile(reqUrl);
 
   if (resolved) {
@@ -258,6 +279,8 @@ const server = http.createServer(async (req, res) => {
       'Content-Type': contentType,
       'X-Content-Type-Options': 'nosniff',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+      'TDM-Reservation': '1',
+      'TDM-Policy': 'https://olon502.gr/terms',
       'Content-Security-Policy-Report-Only':
         "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     });
@@ -294,8 +317,8 @@ if (isSmokeTest) {
 
     const checks = [
       { path: '/', expectStatus: 200, expectMatch: '502' },
-      { path: '/posts', expectStatus: 200, expectMatch: 'Archive Texts' },
-      { path: '/posts/fota-kamera-pame', expectStatus: 200, expectMatch: 'Φώτα, κάμερα, πάμε!' },
+      { path: '/posts', expectStatus: 301, expectLocation: '/publications', expectMatch: '' },
+      { path: '/posts/fota-kamera-pame', expectStatus: 301, expectLocation: '/publications/fota-kamera-pame', expectMatch: '' },
       { path: '/poems', expectStatus: 200, expectMatch: 'Ποιήματα' },
       { path: '/poems/eterofotoi-ilioi', expectStatus: 200, expectMatch: 'Ετερόφωτοι ήλιοι' },
       { path: '/poems/kirozini', expectStatus: 200, expectMatch: 'Kerosene' },
@@ -317,8 +340,14 @@ if (isSmokeTest) {
       { path: '/about', expectStatus: 200, expectMatch: 'Σχετικά με εμένα' },
       { path: '/about/olon', expectStatus: 200, expectMatch: 'The Room Ώλον (olon)' },
       { path: '/about/origin-philosophy', expectStatus: 200, expectMatch: 'Origin / Philosophy' },
+      { path: '/press', expectStatus: 200, expectMatch: 'Φάκελος Τύπου' },
+      { path: '/en/press', expectStatus: 200, expectMatch: 'Master Existence Statement' },
       { path: '/privacy', expectStatus: 200, expectMatch: 'Πολιτική Απορρήτου' },
       { path: '/cookies', expectStatus: 200, expectMatch: 'Πολιτική Cookies' },
+      { path: '/terms', expectStatus: 200, expectMatch: '21B' },
+      { path: '/.well-known/tdmrep.json', expectStatus: 200, expectMatch: '"tdm-reservation": 1' },
+      { path: '/og/poems/eterofotoi-ilioi.png', expectStatus: 200, expectMatch: '' },
+      { path: '/og/press.png', expectStatus: 200, expectMatch: '' },
       { path: '/rss.xml', expectStatus: 200, expectMatch: '<rss' },
       { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
       { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },
@@ -331,17 +360,20 @@ if (isSmokeTest) {
 
     for (const check of checks) {
       try {
-        const res = await fetch(`${base}${check.path}`);
+        const res = await fetch(`${base}${check.path}`, { redirect: 'manual' });
         const text = await res.text();
         const statusOk = res.status === check.expectStatus;
+        const locationOk = !check.expectLocation || res.headers.get('location') === check.expectLocation;
         const bodyOk = !check.expectMatch || text.includes(check.expectMatch);
 
-        if (statusOk && bodyOk) {
-          console.log(`  [PASS] HTTP ${res.status} ${check.path}`);
+        if (statusOk && locationOk && bodyOk) {
+          console.log(
+            `  [PASS] HTTP ${res.status} ${check.path}${check.expectLocation ? ` -> ${check.expectLocation}` : ''}`,
+          );
         } else {
           failures++;
           console.error(
-            `  [FAIL] ${check.path} — expected HTTP ${check.expectStatus} containing "${check.expectMatch}", got HTTP ${res.status}`,
+            `  [FAIL] ${check.path} — expected HTTP ${check.expectStatus}${check.expectLocation ? ` -> ${check.expectLocation}` : ''} containing "${check.expectMatch}", got HTTP ${res.status}${res.headers.get('location') ? ` -> ${res.headers.get('location')}` : ''}`,
           );
         }
       } catch (err) {

@@ -276,3 +276,49 @@ To guarantee a hard **`$0.00/month`** ceiling on the backend with zero overage r
 ## 10. Documentation Governance
 
 Project documentation is limited to `README.md` (minimal public overview) plus nine files in `docs/`: `ATOMIC_CATALOG.md`, `BACKEND_ARCHITECTURE.md`, `CONTACT_FORM_SETUP.md`, `DESIGN_SYSTEM.md`, `FEATURE_MAP.md`, `FRONTEND_ARCHITECTURE.md`, `PROJECT_ROADMAP.md`, `QA_TESTING.md`, `SECURITY_GDPR.md`. `AGENTS.md` is the single root-level operational guide for coding agents and is not part of the public documentation canon; compatible agents such as Google Antigravity load it as workspace instructions. New public-documentation facts go into the best-matching canonical file instead of new `.md` files. The rule lives in `.agent/rules/docs-steward.md`; `wordpress/README.md` (bundle quickstart) is intentionally kept beside the WordPress code and is outside this canon.
+
+---
+
+## 11. Technical Migration Audit Cross-Check (`2026-12-29`)
+
+Cross-checked against the Google Doc **`ΩΛΟΝ 502 Technical Migration Audit`** (`1of3SxPlAp_6SIOGmMppXAutcwwEmnFgQB6EvhjsyaoA`) and the current repository state (`main` + local `PairedDepthBand` and `/posts` retirement changes).
+
+### 11.1 Five Governing Migration Decisions
+
+| # | Decision | Status | Verified Repo Note |
+| :--- | :--- | :--- | :--- |
+| **1** | Dedicated apex domain (`olon502.gr` or `olon502.org`) over `olon.fotisp.gr` | **Open (Phase 1)** | Avoids HSTS `includeSubDomains` blast radius, RFC 9989 DMARC/sender coupling, cookie scope overlap, and enterprise UX brand dilution with `fotisp.gr`. |
+| **2** | Stay on **Astro 5.x** through DNS cutover; defer **Astro 6.4.x / 7.x** to Phase 2 | **Adopted** | Avoids compounding Node `22.12+`, Zod 4 (`astro/zod`), Content Layer, and Rust-compiler changes with domain cutover & GSC Change of Address. |
+| **3** | Retire **Pagefind** in favor of lazy-loaded `/api/search-index.json` with deterministic Greek folding | **DONE (`2026-12-28`, `284f609`)** | `pagefind` uninstalled, `dist/pagefind/` removed, `'wasm-unsafe-eval'` dropped from CSP, `src/lib/search-fold.ts` (`8/8` tests) added. Measured at **78 items**: `120.1 KB` raw / `31.0 KB` gzip / `25.3 KB` brotli (vs. audit's `~19.0 KB` estimate at 73 items); `dist/search/index.html` dropped `-104.8 KB` raw / `-38.4 KB` gzip. |
+| **4** | **Umami Cloud Hobby (EU region, `$0/mo`)** for 7 custom Membrane KPI events | **Open (Phase 0B)** | Chosen over Cloudflare Web Analytics (no custom events, non-EEA processing). Disclose in `/privacy` before enabling. |
+| **5** | **Netlify 300-credit governance** (`build.ignore`, ≤4 merges/mo, R2 audio offload, Workers contingency) | **Open (Phase 0B–2)** | `media.olon502.gr` on Cloudflare R2 (`$0/GB` egress) keeps audio off Netlify's 20 cr/GB meter; standby `wrangler.jsonc` ready for Cloudflare Workers Static Assets if burn nears `220/300` credits. |
+
+### 11.2 Audit Findings — Already Closed vs. Open
+
+**Already closed in repo (removed from Phase 0A backlog):**
+- [x] **Privacy, Cookies & Consent Parity (`PR #7`, `4966142`):** `/privacy`, `/cookies`, `cms502-theme` parity, `500px` pre-consent gating, `__Host-olon_csrf` / `olon_csrf`, and inline Art. 13 form notices.
+- [x] **SEO Option A Core (`PR #8`, `f9633f8`):** Greek `<head>` parity, `/en` & `/en/about` landings, partial reciprocal `hreflang`, dual-DOM `[data-lang-en lang="en" data-nosnippet]` quarantine (`861` tags), `/contact` and 55 `@Sipno` details excluded from `sitemap-0.xml` (`32` URLs), `verify:seo` CI gate (`27/27` passing).
+- [x] **Pagefind Retirement (`284f609`):** Lazy `/api/search-index.json`, `src/lib/search-fold.ts`, zero `data-pagefind*`, zero `'wasm-unsafe-eval'`.
+- [x] **Paired Depth Footer Band *(local working tree)*:** `src/components/PairedDepthBand.astro` added to photography (`index.astro`, `[slug].astro`) and music (`[slug].astro`) templates linking to `Ετερόφωτοι ήλιοι`, `Προϊ-ον`, `Νέο κοστούμι`, and `/about`.
+- [x] **`/posts` Consolidation *(local working tree)*:** `src/pages/posts/` deleted; permanent `301` rules added in `netlify.toml` (`/posts` → `/publications`, `/posts/:slug` → `/publications/:slug`, `/posts/gama-to-amvourgo-kai-erotepsou` → `/publications/gama-to-amvourgo-kai-erotefsou`); `dist/posts/` absent verified by `verify:netlify`, `verify:local`, and `verify:seo` (`93` HTML pages, `16` JSON-LD blocks).
+
+**Still open (ordered by audit phase):**
+- **Phase 0A (Pre-Cutover Hygiene):**
+  - [x] Locked `build: { format: 'file' }` with `trailingSlash: 'never'` in `astro.config.mjs` and `.html`-stripped canonicals/`hreflang`/`og:url` in `BaseLayout.astro` *(verified by `verify-seo.mjs` zero `.html` leaks)*; **remaining remote UI step:** disable Netlify **Pretty URLs** in **Project configuration → Developer settings → Post processing → Pretty URLs**.
+  - [ ] Add `status === 'published'` guard in `src/data/about-double-diamond.ts` and sync upgraded Phases III–IV About narrative.
+  - [ ] Verify Greek `<language>el</language>` and Greek feed metadata in `src/pages/rss.xml.ts`.
+  - [x] **WP-Only Poem Visibility & `SEED_HOME_COPY` `{ el, en }` Split *(local working tree)*:** `src/pages/poems/[slug].astro` tags WP-only poems with accurate source `lang` (`el`/`en`) outside `[data-lang-en]` and adds a quarantined `English translation forthcoming` notice when Greek-only; `src/lib/wp/seed.ts` exports explicit `SEED_HOME_COPY` `{ el, en }` driving both `SEED_HOME_PAGE` and `SEED_HOME_EN`.
+- **Phase 0B (OG Cards, WCAG 2.2 AA, TDM, Press, Analytics & Cost Shields):**
+  - [x] **4-Layer EU/Greek TDM Opt-Out Stack & `/terms` *(local working tree)*:** Shipped bilingual `/terms` (citing EU DSM Art. 4(3), Greek Law 2121/1993 Art. 21B / Art. 9 Law 4996/2022, EU AI Act Art. 53(1)(c)), `robots.txt` AI crawler rules + lowercase AIPREF `Content-Usage`, `public/.well-known/tdmrep.json` (bare JSON array, integer `1`), `TDM-Reservation`/`TDM-Policy` headers in `netlify.toml`, and `<meta name="tdm-reservation">` in `BaseLayout.astro`.
+  - [x] Ship `/press` and `/en/press` *(local working tree)*: dedicated single-locale press & curatorial kit (`src/data/press-kit.ts`, `src/components/views/PressPageView.astro`, `src/pages/press.astro`, `src/pages/en/press.astro`) with reciprocal `hreflang`, Master Existence Statement, exact 100-word bilingual bio, Poetry Expo 27 / Pause Art Mag credits, monochrome stills & downloadable PNG/SVG assets, verbatim sample poems, SoundCloud links + consent-gated `MusicEmbedStack` (`locale`-aware), OG PNG cards (`/og/press.png`, `/og/en/press.png`), and explicit exclusion from `/api/search-index.json`.
+  - [x] **Build-time `1200×630` monochrome OG cards *(local working tree)*:** `src/pages/og/[...slug].png.ts`, `src/lib/og-cards.ts`, and `src/lib/og-render.ts` (`satori` + `@resvg/resvg-js`, 6 static `GFS Neohellenic` `.woff` subsets in `src/assets/og-fonts/`, `loadSystemFonts: false`, NFC normalization, SHA-256 disk cache). Emits `30` verified `1200×630` PNGs (`1706.1 KB` total, max `63.9 KB`); visually inspected Greek diacritics on `proi-on.png`, `eterofotoi-ilioi.png`, `gama-to-amvourgo-kai-erotefsou.png`, and `en.png`.
+  - [x] **WCAG 2.2 AA polish *(local working tree)*:** poetry `<span class="verse-line">` hanging indents, dual-ring `:focus-visible` + `scroll-padding-block-end` (`C43`), `44×44px` orbital menu targets collapsing cleanly below `480px`, `OrbitalCanvasBackdrop` `prefers-reduced-motion`/visibility static frame gating, Safari `<dialog>` explicit `triggerEl` focus return (`OrbitalMenuModal`, `photo-inspector-dialog`, `gdpr-preferences-dialog`), and explicit Turnstile `astro:before-swap` teardown / `astro:page-load` remount. *(Automated Playwright + `@axe-core/playwright` remains in the 12-point browser QA handoff.)*
+  - [ ] Wire **Umami Cloud Hobby (EU)** (7 events, disclosed in `/privacy`), offload audio to Cloudflare R2 (`media.olon502.gr`), add `build.ignore` in `netlify.toml`, and consider extending `/api/search-index.json` `Cache-Control` to `public, max-age=3600, stale-while-revalidate=86400` if desired.
+- **Phase 1 (Domain Cutover — 1 batched merge, `15` credits):**
+  - [ ] Provision `olon502.gr` (or `olon502.org`) on Cloudflare DNS + DNSSEC (Alg 13) + SPF/DKIM/RFC 9989 DMARC (`p=none; sp=reject; np=reject`).
+  - [ ] Add `https://wlon.netlify.app/*` and `www` `301` rules in `netlify.toml`; set `PUBLIC_SITE_URL` & Turnstile allowlist in Netlify UI; ramp HSTS (`300 → 604800 → 2592000 → 31536000`).
+  - [ ] Run post-cutover `curl -sI` suite, verify GSC Domain + URL-Prefix properties, submit Change of Address (`180-day` window) and `sitemap-index.xml`.
+- **Phase 2 (Automation & Upgrade Gate — Weeks 6+):**
+  - [ ] Keyless GitHub Actions `ingest-wlon-content.yml` (GCP WIF OIDC) + 5 CI gates + `slug-lock.json`.
+  - [ ] Evaluate **Astro 5 → 6.4.x** (Node `22.12+`, Zod 4 `astro/zod`, Content Layer API, Built-in Fonts API, native CSP with `@astrojs/netlify@7+ staticHeaders: true`) and keep standby `wrangler.jsonc` for Cloudflare Workers Static Assets.
+- **Local Browser QA Handoff (12 checks from audit §5):** Computed monochrome contrast sweep (`SC 1.4.11`), orbital targets at `360×800`/`390×844` (`SC 2.5.8`), Greek `#gdpr-cookie-bar` `≤5%` budget, Safari mouse-click `<dialog>` focus return, `ClientRouter` soft-nav/audio/Turnstile state, zero pre-consent third-party network calls, storage key parity, VoiceOver/NVDA pronunciation, OG PNG Greek diacritic inspection, hanging-indent & 200% zoom reflow, live CSP + R2 `206` Range check, and sticky chrome focus obscuration (`SC 2.4.11`).

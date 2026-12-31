@@ -44,6 +44,22 @@ const relatedPhotos = (catalogMatch?.relatedPhotoSlugs ?? [])
   .map((s) => PHOTOGRAPHY_CATALOG.find((ph) => ph.slug === s))
   .filter((ph): ph is NonNullable<typeof ph> => Boolean(ph));
 
+const wpPoemHasGreek = /[\u0370-\u03FF\u1F00-\u1FFF]/.test(`${poem.title} ${poem.content}`);
+
+function splitVerseStanzas(text: string): string[][] {
+  return text
+    .trim()
+    .split(/\r?\n\s*\r?\n/)
+    .map((stanza) => stanza.split(/\r?\n/))
+    .filter((lines) => lines.length > 0 && lines.some((l) => l.length > 0));
+}
+
+const elStanzas = catalogMatch ? splitVerseStanzas(catalogMatch.verse.el) : [];
+const enStanzas =
+  catalogMatch && catalogMatch.hasEnglishTranslation !== false
+    ? splitVerseStanzas(catalogMatch.verse.en)
+    : [];
+
 const poemJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
@@ -115,23 +131,49 @@ const poemJsonLd = {
           {catalogMatch.hasEnglishTranslation === false ? (
             <>
               <p class="translation-forthcoming mono">English translation forthcoming · Original Greek text below</p>
-              <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
+              {elStanzas.map((lines) => (
+                <p class="stanza" lang="el">
+                  {lines.map((line) => (
+                    <span class="verse-line">{line}</span>
+                  ))}
+                </p>
+              ))}
             </>
           ) : (
-            <pre class="wp-block-verse">{catalogMatch.verse.en}</pre>
+            enStanzas.map((lines) => (
+              <p class="stanza">
+                {lines.map((line) => (
+                  <span class="verse-line">{line}</span>
+                ))}
+              </p>
+            ))
           )}
         </div>
 
         <div class="verse-canvas verse-column poem-stanzas" data-lang-el data-preserve-whitespace="true">
-          <pre class="wp-block-verse">{catalogMatch.verse.el}</pre>
+          {elStanzas.map((lines) => (
+            <p class="stanza">
+              {lines.map((line) => (
+                <span class="verse-line">{line}</span>
+              ))}
+            </p>
+          ))}
         </div>
       </>
     ) : (
-      <div
-        class="verse-canvas verse-column poem-stanzas"
-        data-preserve-whitespace={poem.preserveWhitespace ? 'true' : 'false'}
-        set:html={poem.content}
-      />
+      <>
+        {wpPoemHasGreek && (
+          <p class="translation-forthcoming mono verse-column" data-lang-en lang="en" data-nosnippet>
+            English translation forthcoming · Original Greek text below
+          </p>
+        )}
+        <div
+          class="verse-canvas verse-column poem-stanzas"
+          lang={wpPoemHasGreek ? 'el' : 'en'}
+          data-preserve-whitespace={poem.preserveWhitespace ? 'true' : 'false'}
+          set:html={poem.content}
+        />
+      </>
     )}
 
     {catalogMatch?.externalUrl && catalogMatch?.externalLabel && (

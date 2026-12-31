@@ -765,7 +765,7 @@ export const OTHER_CRAFTS_CATALOG: OtherCraftWorkItem[] = [
 
 export const ESSAY_CATALOG: EssayCatalogItem[] = PUBLICATION_CATALOG.map((pub, idx) => ({
   slug: pub.slug,
-  uri: `/posts/${pub.slug}`,
+  uri: `/publications/${pub.slug}`,
   year: pub.year,
   readingTimeMins: idx === 0 ? 4 : 5,
   symbolIndex: pub.symbolIndex,
@@ -848,6 +848,14 @@ export const CONTACT_SEARCH_RECORD: UnifiedSearchEntry = {
     tags: ['contact', 'message', 'form', 'dispatch', 'collaboration', CANONICAL_AUTHOR.en],
   },
 };
+
+export const EXCLUDED_SEARCH_URIS = new Set([
+  '/privacy',
+  '/cookies',
+  '/terms',
+  '/press',
+  '/en/press',
+]);
 
 export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
   const poemEntries: UnifiedSearchEntry[] = POEM_CATALOG.map((p) => ({
@@ -1045,7 +1053,7 @@ export function buildUnifiedSearchCatalog(): UnifiedSearchEntry[] {
     ...roomEntries,
     ABOUT_SEARCH_RECORD,
     CONTACT_SEARCH_RECORD,
-  ];
+  ].filter((entry) => !EXCLUDED_SEARCH_URIS.has(entry.uri.replace(/\/+$/, '') || '/'));
 }
 
 export function getPoemFromCatalog(slug: string): PoemCatalogItem | undefined {
