@@ -2,11 +2,11 @@
 /**
  * Cloudflare Workers + Static Assets Pre-Flight Audit (`npm run verify:cloudflare`)
  *
- * Enforces strict $0 Free-tier, zero-PII, zero-SESSION-KV, and runtime bundle invariants:
- *   1. wrangler.jsonc declares strictly ASSETS + EMAIL bindings (no KV, no Images, no account/zone ID, no hardcoded Gmail)
+ * Enforces strict $0 Free-tier, ASSETS-only binding, zero-form, and runtime bundle invariants:
+ *   1. wrangler.jsonc declares strictly ASSETS binding (zero send_email/EMAIL, zero KV, zero Images, no account/zone ID)
  *   2. public/_headers, public/_redirects, public/.assetsignore, netlify.toml redirect stub
- *   3. Built static output (dist/ or dist/client/) contains all routes, OG PNGs, search index, TDM, zero pagefind/posts/__forms
- *   4. Built Worker bundle (dist/_worker.js/index.js or dist/server/entry.mjs) has zero dev strings, zero @netlify,
+ *   3. Built static output contains all routes, OG PNGs, search index, TDM, zero pagefind/posts/__forms/thank-you
+ *   4. Built Worker bundle has zero dev strings, zero @netlify, zero Turnstile/form API routes,
  *      zero build-time-only deps (css-what, domutils, satori, @resvg/resvg-js), and gzipped size < 3 MiB
  *   5. Portable WordPress bundles & 9-file canonical documentation check
  */
@@ -32,7 +32,7 @@ function stripJsoncComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
 }
 
-console.log('==> [1/5] Auditing wrangler.jsonc, Headers, Redirects & Netlify Stub...');
+console.log('==> [1/5] Auditing wrangler.jsonc (ASSETS-only), Headers, Redirects & Netlify Stub...');
 
 const wranglerPath = path.join(root, 'wrangler.jsonc');
 assertCheck(existsSync(wranglerPath), 'wrangler.jsonc exists at repository root');
@@ -40,12 +40,12 @@ assertCheck(existsSync(wranglerPath), 'wrangler.jsonc exists at repository root'
 let wranglerConfig = null;
 if (existsSync(wranglerPath)) {
   const rawWrangler = readFileSync(wranglerPath, 'utf8');
-  assertCheck(!/@gmail\.com/i.test(rawWrangler), 'wrangler.jsonc contains zero personal Gmail addresses');
   assertCheck(!/"account_id"\s*:/.test(rawWrangler), 'wrangler.jsonc omits account_id');
   assertCheck(!/"zone_id"\s*:/.test(rawWrangler), 'wrangler.jsonc omits zone_id');
-  assertCheck(!/"destination_address"\s*:/.test(rawWrangler), 'wrangler.jsonc omits hardcoded destination_address');
+  assertCheck(!/"send_email"\s*:/.test(rawWrangler), 'wrangler.jsonc omits send_email (no EMAIL binding)');
   assertCheck(!/"kv_namespaces"\s*:/.test(rawWrangler), 'wrangler.jsonc omits kv_namespaces (no SESSION KV)');
   assertCheck(!/"images"\s*:/.test(rawWrangler), 'wrangler.jsonc omits images binding');
+  assertCheck(!/"vars"\s*:/.test(rawWrangler), 'wrangler.jsonc omits unused form/mail vars');
 
   try {
     wranglerConfig = JSON.parse(stripJsoncComments(rawWrangler));
@@ -55,15 +55,10 @@ if (existsSync(wranglerPath)) {
       Array.isArray(wranglerConfig?.compatibility_flags) && wranglerConfig.compatibility_flags.includes('nodejs_compat'),
       'wrangler.jsonc enables nodejs_compat compatibility flag',
     );
-    const sendEmail = Array.isArray(wranglerConfig?.send_email) ? wranglerConfig.send_email : [];
-    assertCheck(
-      sendEmail.length === 1 && sendEmail[0]?.name === 'EMAIL' && !sendEmail[0]?.destination_address,
-      'wrangler.jsonc declares strictly unrestricted send_email binding "EMAIL"',
+    const extraBindings = Object.keys(wranglerConfig).filter((k) =>
+      ['send_email', 'kv_namespaces', 'd1_databases', 'r2_buckets', 'queues', 'durable_objects', 'images', 'ai', 'vectorize'].includes(k),
     );
-    const bindingKeys = Object.keys(wranglerConfig).filter((k) =>
-      ['kv_namespaces', 'd1_databases', 'r2_buckets', 'queues', 'durable_objects', 'images', 'ai', 'vectorize'].includes(k),
-    );
-    assertCheck(bindingKeys.length === 0, 'wrangler.jsonc declares zero extra platform bindings (strictly ASSETS + EMAIL)', bindingKeys.join(', '));
+    assertCheck(extraBindings.length === 0, 'wrangler.jsonc is strictly ASSETS-only (zero extra bindings)', extraBindings.join(', '));
   } catch (err) {
     assertCheck(false, 'wrangler.jsonc parses cleanly as JSONC', err instanceof Error ? err.message : String(err));
   }
@@ -75,6 +70,8 @@ if (existsSync(headersPath)) {
   const h = readFileSync(headersPath, 'utf8');
   assertCheck(h.includes('TDM-Reservation: 1') && h.includes('TDM-Policy: https://olon502.com/terms'), 'public/_headers sets TDM-Reservation and TDM-Policy (olon502.com)');
   assertCheck(h.includes('Strict-Transport-Security') && h.includes('Content-Security-Policy-Report-Only'), 'public/_headers sets HSTS and CSP-Report-Only');
+  assertCheck(!h.includes('challenges.cloudflare.com'), 'public/_headers drops challenges.cloudflare.com from CSP');
+  assertCheck(h.includes("form-action 'none'"), "public/_headers enforces form-action 'none'");
 }
 
 const redirectsPath = path.join(root, 'public', '_redirects');
@@ -186,6 +183,7 @@ for (const rel of requiredStaticFiles) {
 assertCheck(!existsSync(path.join(staticDir, 'pagefind')), 'pagefind/ retired (zero Pagefind WASM artifacts)');
 assertCheck(!existsSync(path.join(staticDir, 'posts')), 'posts/ omitted from static build output');
 assertCheck(!existsSync(path.join(staticDir, '__forms.html')), '__forms.html removed (no Netlify Forms skeleton)');
+assertCheck(!existsSync(path.join(staticDir, 'thank-you.html')), 'thank-you.html removed (no form confirmation page)');
 assertCheck(!existsSync(path.join(root, '.netlify')), 'no stale .netlify/ runtime directory emitted');
 
 const tdmRepPath = path.join(staticDir, '.well-known', 'tdmrep.json');
@@ -242,12 +240,22 @@ if (workerEntry) {
   assertCheck(totalGzip < THREE_MIB, `Worker gzipped size (${(totalGzip / 1024).toFixed(1)} KB) < 3 MiB Workers Free limit`);
   assertCheck(!combined.includes('/@vite/client'), 'Worker bundle contains zero Vite dev strings (/@vite/client)');
   assertCheck(!combined.includes('@netlify/'), 'Worker bundle contains zero @netlify/ imports');
+  assertCheck(!combined.includes('challenges.cloudflare.com'), 'Worker bundle contains zero Turnstile references');
+
+  const retiredApiModules = ['pages/api/contact.astro.mjs', 'pages/api/newsletter.astro.mjs', 'pages/api/csrf.astro.mjs'];
+  for (const mod of retiredApiModules) {
+    assertCheck(
+      !allWorkerJs.some((f) => path.relative(workerDir, f).replace(/\\/g, '/') === mod),
+      `Worker bundle omits retired API route "${mod}"`,
+    );
+  }
+
   const kvChunkExists = allWorkerJs.some((f) => path.basename(f).startsWith('cloudflare-kv-binding'));
   const manifestFiles = allWorkerJs.filter((f) => path.basename(f).startsWith('manifest_'));
   const manifestUsesLru = manifestFiles.every((f) => {
     const txt = readFileSync(f, 'utf8');
     if (!txt.includes('sessionConfig.driverModule')) return true;
-    return txt.includes('lru-cache') && !txt.includes('driverModule = () => import(\'./chunks/cloudflare-kv-binding');
+    return txt.includes('lru-cache') && !txt.includes("driverModule = () => import('./chunks/cloudflare-kv-binding");
   });
   assertCheck(!kvChunkExists && manifestUsesLru, 'Worker bundle uses lru-cache session driver (no cloudflare-kv-binding chunk / SESSION KV)');
 
@@ -276,4 +284,4 @@ if (failures > 0) {
   process.exit(1);
 }
 
-console.log('\nCLOUDFLARE PRE-FLIGHT PASSED: Project is ready for Cloudflare Workers + Static Assets!');
+console.log('\nCLOUDFLARE PRE-FLIGHT PASSED: Project is ready for Cloudflare Workers + Static Assets (ASSETS-only)!');

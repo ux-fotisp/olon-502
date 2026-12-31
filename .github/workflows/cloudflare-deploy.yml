@@ -32,7 +32,6 @@ jobs:
     timeout-minutes: 30
     env:
       WP_GRAPHQL_URL: ${{ vars.WP_GRAPHQL_URL }}
-      PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
       PUBLIC_SITE_URL: https://olon502.com
       CF_NON_PROD: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
     steps:
@@ -52,14 +51,14 @@ jobs:
       - name: Type-check Astro & TypeScript
         run: npx astro check
 
-      - name: Verify contact & mail security
-        run: npm run test:contact
-
       - name: Build production bundle
         run: npm run build
 
-      - name: Verify Cloudflare artifact & binding invariants
+      - name: Verify Cloudflare artifact & ASSETS-only invariants
         run: npm run verify:cloudflare
+
+      - name: Verify form-free direct contact invariants
+        run: npm run test:contact
 
       - name: Verify SEO gates and bilingual parity
         run: npm run verify:seo

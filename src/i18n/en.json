@@ -96,7 +96,7 @@
     "voidBtn": "Preview  / Void ↗",
     "contactEyebrow": "06 / Contact",
     "contactTitle": "Let’s talk.",
-    "contactDesc": "Send a message directly through the hardened dispatch form."
+    "contactDesc": "No web forms or intermediaries — write directly to fotispastrakis@gmail.com."
   },
   "poems": {
     "eyebrow": "01 / Poetry Room",
@@ -167,7 +167,7 @@
     "colophon": "Colophon",
     "correspondenceEyebrow": "02 / Contact",
     "correspondenceTitle": "Write a Message",
-    "correspondenceCaption": "Protected delivery via CSRF cookie, Cloudflare Turnstile, and server-side rate limiting.",
+    "correspondenceCaption": "Direct email correspondence — zero web forms, CSRF cookies, or external verification.",
     "prevPhase": "Previous phase",
     "nextPhase": "Next phase"
   },
@@ -180,7 +180,7 @@
   "contact": {
     "eyebrow": "02 / Hardened Dispatch",
     "title": "Contact",
-    "subtitle": "Every submission passes stateless CSRF verification, Cloudflare Turnstile siteverify, and per-IP rate limiting.",
+    "subtitle": "No web forms or intermediaries — write directly to fotispastrakis@gmail.com.",
     "nameLabel": "01 / Name",
     "namePlaceholder": "Your name (2–100 chars)",
     "emailLabel": "02 / Email",
@@ -194,19 +194,6 @@
     "messagePlaceholder": "Write your message (10–2500 characters)…",
     "submit": "Send dispatch ↗",
     "sending": "Sending…",
-    "turnstileWait": "Complete human verification above to enable message submission.",
-    "sentSuccess": "Your message has been delivered securely. Thank you.",
-    "errorGeneric": "Unable to send your message. Please check the fields and try again.",
-    "unlockChecklist": "Fill all mandatory fields (*) with a verified email to unlock submit.",
-    "readyHint": "✓ Mandatory fields & email verified — ready to submit.",
-    "emailInvalid": "Enter a valid email address (e.g. name@domain.com).",
-    "dwellWait": "Security dwell check in progress… ready shortly.",
-    "turnstileConsentNeeded": "Turnstile is disabled by your cookie selection. Enable it or use direct correspondence below.",
-    "enableTurnstileBtn": "Enable Turnstile",
-    "fallbackTitle": "Direct Correspondence Fallback",
-    "fallbackDesc": "If your browser blocks verification or hits a rate limit, copy your drafted message or open a prefilled email directly.",
-    "copyDraftBtn": "Copy message",
-    "copiedDraftBtn": "✓ Copied",
     "directMailBtn": "Direct Email ↗"
   },
   "media": {
@@ -227,11 +214,11 @@
     "prefsBtnAria": "Cookie preferences and details",
     "modalEyebrow": "GDPR · Privacy & Storage",
     "modalTitle": "Cookie Preferences",
-    "modalIntro": "ΩΛΟΝ 502 uses zero advertising trackers or third-party analytics. We only use strictly necessary CSRF/preference storage and, optionally, external Turnstile anti-bot verification & media.",
+    "modalIntro": "ΩΛΟΝ 502 uses zero advertising trackers, third-party analytics, or web forms. We only use strictly necessary local preference storage and, optionally, external media embeds.",
     "catNecessaryTitle": "01 / Strictly Necessary (Always Active)",
-    "catNecessaryDesc": "Required for stateless CSRF security (__Host-olon_csrf / olon_csrf), active language (olon-lang), theme (cms502-theme), and storing your consent record (olon_cookie_consent).",
-    "catExternalTitle": "02 / External Security & Media (Optional)",
-    "catExternalDesc": "Allows loading Cloudflare Turnstile on contact forms, the embedded SoundCloud audio player, and live image refresh from the 500px CDN.",
+    "catNecessaryDesc": "Required for active language (olon-lang), theme (cms502-theme), and storing your consent record (olon_cookie_consent).",
+    "catExternalTitle": "02 / External Media (Optional)",
+    "catExternalDesc": "Allows loading the embedded SoundCloud audio player and live image refresh from the 500px CDN.",
     "policyLinksPrefix": "Full details:",
     "privacyLink": "Privacy Policy",
     "cookiesLink": "Cookie Policy",

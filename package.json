@@ -16,7 +16,7 @@
     "verify:cloudflare": "node ./scripts/verify-cloudflare-ready.mjs",
     "verify:seo": "node ./scripts/verify-seo.mjs",
     "verify": "npm run build && npm run verify:cloudflare && npm run verify:local",
-    "test:contact": "node --experimental-strip-types ./scripts/verify-contact-security.mjs",
+    "test:contact": "node ./scripts/verify-contact-security.mjs",
     "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
     "test:wlon": "node --test ./scripts/wlon-ingest.test.mjs ./scripts/wlon-phases.test.mjs",

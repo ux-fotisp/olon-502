@@ -61,7 +61,6 @@ export const GET: APIRoute = ({ site }) => {
     'Content-Usage: train-ai=n, search=y',
     'Allow: /',
     'Disallow: /preview',
-    'Disallow: /thank-you',
     '',
     `Sitemap: ${baseUrl}/sitemap-index.xml`,
     '',

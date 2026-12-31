@@ -89,51 +89,6 @@ const server = http.createServer(async (req, res) => {
   const reqUrl = req.url || '/';
   const cleanUrl = reqUrl.split('?')[0];
 
-  // Local preview emulation for GET /api/csrf
-  if (cleanUrl === '/api/csrf' && req.method === 'GET') {
-    const token = `preview-local-csrf.${Date.now()}`;
-    res.writeHead(200, {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-      'Set-Cookie': `olon_csrf=${token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600`,
-    });
-    res.end(JSON.stringify({ csrfToken: token, issuedAt: Date.now() }));
-    return;
-  }
-
-  // Local preview emulation for POST /api/contact (fail-closed without live Workers EMAIL binding)
-  if (cleanUrl === '/api/contact' && req.method === 'POST') {
-    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(
-      JSON.stringify({
-        ok: false,
-        code: 'MAIL_UNAVAILABLE',
-        message: {
-          en: 'Direct mail delivery requires the Cloudflare Workers EMAIL binding.',
-          el: 'Η άμεση αποστολή email απαιτεί το Cloudflare Workers EMAIL binding.',
-        },
-      }),
-    );
-    return;
-  }
-
-  // Local preview emulation for POST /api/newsletter (fail-closed transactional-only policy)
-  if (cleanUrl === '/api/newsletter' && req.method === 'POST') {
-    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(
-      JSON.stringify({
-        ok: false,
-        code: 'NEWSLETTER_DISABLED',
-        message: {
-          en: 'Email list subscriptions are disabled on the zero-cost transactional mail setup.',
-          el: 'Οι εγγραφές λίστας email είναι απενεργοποιημένες στο δωρεάν σχήμα συναλλακτικού ταχυδρομείου.',
-        },
-      }),
-    );
-    return;
-  }
-
   // Local preview emulation for GET /api/photos-500px
   if (cleanUrl === '/api/photos-500px' && req.method === 'GET') {
     try {
@@ -192,7 +147,7 @@ const server = http.createServer(async (req, res) => {
       'TDM-Reservation': '1',
       'TDM-Policy': 'https://olon502.com/terms',
       'Content-Security-Policy-Report-Only':
-        "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'",
     });
     createReadStream(resolved).pipe(res);
     return;

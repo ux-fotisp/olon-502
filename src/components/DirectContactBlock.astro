@@ -1,0 +1,220 @@
+---
+import type { Locale } from '../i18n';
+
+interface Props {
+  locale?: Locale;
+  showRssHint?: boolean;
+}
+
+const { locale = 'el', showRssHint = false } = Astro.props as Props;
+const isEn = locale === 'en';
+const email = 'fotispastrakis@gmail.com';
+---
+
+<div class="direct-contact-card" data-direct-contact>
+  <div class="direct-contact-head">
+    <span class="mono direct-eyebrow">
+      {isEn ? (
+        'Direct Email · No Web Forms'
+      ) : (
+        <>
+          <span data-lang-el>Άμεσο Email · Χωρίς Φόρμες</span>
+          <span data-lang-en lang="en" data-nosnippet>Direct Email · No Web Forms</span>
+        </>
+      )}
+    </span>
+    <span class="mono direct-meta" aria-hidden="true">mailto:</span>
+  </div>
+
+  <p class="direct-address-wrap">
+    <a class="direct-email-link" href={`mailto:${email}`}>{email}</a>
+  </p>
+
+  <p class="direct-note">
+    {isEn ? (
+      'No forms, no tracking, no third-party mail relay. Write directly from your own email client.'
+    ) : (
+      <>
+        <span data-lang-el>Χωρίς φόρμες, χωρίς ιχνηλάτηση, χωρίς διαμεσολαβητές. Γράψτε απευθείας από την εφαρμογή email σας.</span>
+        <span data-lang-en lang="en" data-nosnippet>No forms, no tracking, no third-party mail relay. Write directly from your own email client.</span>
+      </>
+    )}
+  </p>
+
+  <div class="direct-actions">
+    <a class="btn btn--md solid" href={`mailto:${email}`}>
+      {isEn ? (
+        'Send Email ↗'
+      ) : (
+        <>
+          <span data-lang-el>Αποστολή Email ↗</span>
+          <span data-lang-en lang="en" data-nosnippet>Send Email ↗</span>
+        </>
+      )}
+    </a>
+    <button
+      type="button"
+      class="btn btn--md"
+      data-copy-email={email}
+      data-copy-label-el="Αντιγραφή email"
+      data-copy-label-en="Copy address"
+      data-copied-label-el="Αντιγράφηκε"
+      data-copied-label-en="Copied"
+      hidden
+    >
+      {isEn ? (
+        'Copy address'
+      ) : (
+        <>
+          <span data-lang-el>Αντιγραφή email</span>
+          <span data-lang-en lang="en" data-nosnippet>Copy address</span>
+        </>
+      )}
+    </button>
+    <span class="mono copy-status" role="status" aria-live="polite" data-copy-status></span>
+  </div>
+
+  {showRssHint && (
+    <p class="mono direct-rss">
+      {isEn ? (
+        <>
+          Archive updates: <a href="/rss.xml">/rss.xml</a>
+        </>
+      ) : (
+        <>
+          <span data-lang-el>Ενημερώσεις αρχείου: <a href="/rss.xml">/rss.xml</a></span>
+          <span data-lang-en lang="en" data-nosnippet>Archive updates: <a href="/rss.xml">/rss.xml</a></span>
+        </>
+      )}
+    </p>
+  )}
+</div>
+
+<script>
+  function initDirectContactCopy() {
+    document.querySelectorAll<HTMLElement>('[data-direct-contact]').forEach((root) => {
+      const btn = root.querySelector<HTMLButtonElement>('[data-copy-email]');
+      const status = root.querySelector<HTMLElement>('[data-copy-status]');
+      if (!btn || !status || btn.dataset.bound === 'true') return;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        btn.hidden = false;
+      } else {
+        return;
+      }
+
+      btn.dataset.bound = 'true';
+      let resetTimer: number | undefined;
+
+      btn.addEventListener('click', async () => {
+        const address = btn.dataset.copyEmail || '';
+        const isEn = document.documentElement.lang === 'en';
+        const copiedMsg = isEn ? btn.dataset.copiedLabelEn || 'Copied' : btn.dataset.copiedLabelEl || 'Αντιγράφηκε';
+        try {
+          await navigator.clipboard.writeText(address);
+          status.textContent = copiedMsg;
+          status.dataset.state = 'ok';
+        } catch {
+          status.textContent = isEn ? 'Copy failed — use the link.' : 'Αποτυχία αντιγραφής — χρησιμοποιήστε τον σύνδεσμο.';
+          status.dataset.state = 'err';
+        }
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          status.textContent = '';
+          delete status.dataset.state;
+        }, 3200);
+      });
+    });
+  }
+
+  initDirectContactCopy();
+  document.addEventListener('astro:page-load', initDirectContactCopy);
+</script>
+
+<style>
+  .direct-contact-card {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg, 14px);
+    background: var(--surface-subtle);
+  }
+
+  .direct-contact-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .direct-eyebrow,
+  .direct-meta {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .direct-address-wrap {
+    margin: 0;
+  }
+
+  .direct-email-link {
+    display: inline-block;
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+    line-height: 1.2;
+    color: var(--ink-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    word-break: break-word;
+  }
+
+  .direct-email-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .direct-note {
+    margin: 0;
+    max-width: 58ch;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--mute);
+  }
+
+  .direct-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .copy-status {
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+    min-height: 1.2em;
+  }
+
+  .copy-status[data-state='ok'] {
+    color: var(--ink-primary);
+  }
+
+  .direct-rss {
+    margin: 0.25rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .direct-rss a {
+    color: var(--ink-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+</style>

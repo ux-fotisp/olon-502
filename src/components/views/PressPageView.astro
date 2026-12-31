@@ -146,7 +146,9 @@ function splitStanzas(text: string): string[][] {
         <div>
           <dt class="mono">{isEn ? 'Press Contact' : 'Επικοινωνία Τύπου'}</dt>
           <dd>
-            <a href={contactHref}>{isEn ? 'Protected Contact Form' : 'Προστατευμένη Φόρμα Επικοινωνίας'}</a>
+            <a href="mailto:fotispastrakis@gmail.com">fotispastrakis@gmail.com</a>
+            {' · '}
+            <a href={contactHref}>{isEn ? 'Direct Contact' : 'Άμεση Επικοινωνία'}</a>
           </dd>
         </div>
         <div class="press-fact-wide">
@@ -489,8 +491,11 @@ function splitStanzas(text: string): string[][] {
         )}
 
         <div class="card-actions">
-          <a class="btn btn--md solid" href={contactHref}>
-            {isEn ? 'Protected Contact Form' : 'Προστατευμένη Φόρμα Επικοινωνίας'}
+          <a class="btn btn--md solid" href="mailto:fotispastrakis@gmail.com">
+            fotispastrakis@gmail.com ↗
+          </a>
+          <a class="btn btn--md" href={contactHref}>
+            {isEn ? 'Direct Contact Page' : 'Σελίδα Επικοινωνίας'}
           </a>
           <a class="btn btn--md" href={aboutHref}>
             {isEn ? 'About & Double Diamond' : 'Σχετικά & Διπλό Διαμάντι'}

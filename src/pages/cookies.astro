@@ -46,12 +46,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <td>180 ημέρες</td>
               </tr>
               <tr>
-                <td><code>__Host-olon_csrf</code> (ή <code>olon_csrf</code> τοπικά)</td>
-                <td>Cookie <code>HttpOnly; Secure; SameSite=Strict</code></td>
-                <td>Κρυπτογραφικό token προστασίας από επιθέσεις CSRF στη φόρμα επικοινωνίας.</td>
-                <td>1 ώρα / Συνεδρία</td>
-              </tr>
-              <tr>
                 <td><code>olon-lang</code></td>
                 <td><code>localStorage</code></td>
                 <td>Διατηρεί την επιλεγμένη γλώσσα διεπαφής (<code>el</code> / <code>en</code>).</td>
@@ -68,9 +62,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
 
         <h2>3. Προαιρετικές Εξωτερικές Υπηρεσίες (Κατόπιν Συγκατάθεσης)</h2>
-        <p>Ενεργοποιούνται αποκλειστικά αν επιλέξετε «Αποδοχή» ή ενεργοποιήσετε την κατηγορία <strong>02 / Εξωτερική Επαλήθευση &amp; Πολυμέσα</strong>:</p>
+        <p>Ενεργοποιούνται αποκλειστικά αν επιλέξετε «Αποδοχή» ή ενεργοποιήσετε την κατηγορία <strong>02 / Εξωτερικά Πολυμέσα</strong>:</p>
         <ul>
-          <li><strong>Cloudflare Turnstile (<code>challenges.cloudflare.com</code>):</strong> Προστασία κατά αυτοματοποιημένων bots στη φόρμα επικοινωνίας.</li>
           <li><strong>SoundCloud (<code>w.soundcloud.com</code>):</strong> Ενσωματωμένο πρόγραμμα αναπαραγωγής ήχου στη σελίδα <code>/other-arts#music</code>.</li>
           <li><strong>500px (<code>500px.com</code>, <code>*.500px.cloud</code>, <code>api-neo.500px.com</code>):</strong> Προβολή και ζωντανή ανανέωση φωτογραφικού αρχείου <code>@Sipno</code>. Χωρίς συγκατάθεση εμφανίζεται τοπική εναλλακτική πλάκα χωρίς εξωτερικές συνδέσεις.</li>
         </ul>
@@ -83,7 +76,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         <h2>5. Έλεγχος μέσω Φυλλομετρητή &amp; Επικοινωνία</h2>
         <p>
-          Μπορείτε επιπλέον να διαγράψετε ή να μπλοκάρετε cookies και <code>localStorage</code> μέσα από τις ρυθμίσεις του φυλλομετρητή σας. Για οποιοδήποτε ερώτημα ή άσκηση δικαιωμάτων ανατρέξτε στην <a href="/privacy">Πολιτική Απορρήτου</a> ή χρησιμοποιήστε τη <a href="/about#contact">φόρμα επικοινωνίας</a>.
+          Μπορείτε επιπλέον να διαγράψετε ή να μπλοκάρετε cookies και <code>localStorage</code> μέσα από τις ρυθμίσεις του φυλλομετρητή σας. Για οποιοδήποτε ερώτημα ή άσκηση δικαιωμάτων ανατρέξτε στην <a href="/privacy">Πολιτική Απορρήτου</a> ή επικοινωνήστε στο <a href="mailto:fotispastrakis@gmail.com">fotispastrakis@gmail.com</a>.
         </p>
       </div>
 
@@ -122,12 +115,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <td>180 days</td>
               </tr>
               <tr>
-                <td><code>__Host-olon_csrf</code> (or <code>olon_csrf</code> locally)</td>
-                <td><code>HttpOnly; Secure; SameSite=Strict</code> cookie</td>
-                <td>Signed cryptographic token protecting the contact form against CSRF.</td>
-                <td>1 hour / Session</td>
-              </tr>
-              <tr>
                 <td><code>olon-lang</code></td>
                 <td><code>localStorage</code></td>
                 <td>Remembers your selected interface language (<code>el</code> / <code>en</code>).</td>
@@ -144,9 +131,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </div>
 
         <h2>3. Optional External Services (Consent-Gated)</h2>
-        <p>Activated strictly if you click "Accept" or enable category <strong>02 / External Security &amp; Media</strong>:</p>
+        <p>Activated strictly if you click "Accept" or enable category <strong>02 / External Media</strong>:</p>
         <ul>
-          <li><strong>Cloudflare Turnstile (<code>challenges.cloudflare.com</code>):</strong> Anti-bot verification on contact forms.</li>
           <li><strong>SoundCloud (<code>w.soundcloud.com</code>):</strong> Embedded audio player on <code>/other-arts#music</code>.</li>
           <li><strong>500px (<code>500px.com</code>, <code>*.500px.cloud</code>, <code>api-neo.500px.com</code>):</strong> Display and live refresh of the <code>@Sipno</code> photography archive. Without consent, a local fallback plate renders with zero external requests.</li>
         </ul>
@@ -159,7 +145,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         <h2>5. Browser Controls &amp; Contact</h2>
         <p>
-          You can also clear or restrict cookies and <code>localStorage</code> via your browser settings. For full data protection details and your GDPR rights, visit our <a href="/privacy">Privacy Policy</a> or use the <a href="/about#contact">contact form</a>.
+          You can also clear or restrict cookies and <code>localStorage</code> via your browser settings. For full data protection details and your GDPR rights, visit our <a href="/privacy">Privacy Policy</a> or email <a href="mailto:fotispastrakis@gmail.com">fotispastrakis@gmail.com</a>.
         </p>
       </div>
     </div>
