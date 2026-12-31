@@ -177,7 +177,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         </p>
         <p class="dispatch-fallback" data-dispatch-fallback hidden>
           <span class="mono" data-dispatch-ref>REF: DISPATCH_UNAVAILABLE</span>
-          <a class="btn btn--sm" data-dispatch-mailto href="mailto:fotispastrakis@gmail.com" data-i18n="contact.directMailBtn">
+          <a class="btn btn--sm" data-dispatch-mailto href={`mailto:${import.meta.env.PUBLIC_CONTACT_FALLBACK_EMAIL || 'contact@olon502.com'}`} data-fallback-email={import.meta.env.PUBLIC_CONTACT_FALLBACK_EMAIL || 'contact@olon502.com'} data-i18n="contact.directMailBtn">
             {t.contact.directMailBtn}
           </a>
         </p>
@@ -213,7 +213,6 @@ const emailHintId = `${idPrefix}-email-hint`;
       }
       form.dataset.bound = 'true';
 
-      const mountedAt = Date.now();
       let emailTouched = false;
       let isSubmitting = false;
 
@@ -307,47 +306,31 @@ const emailHintId = `${idPrefix}-email-hint`;
         updateMeterAndReadiness();
 
         try {
-          // 1. Dispatch via Netlify Forms (triggers submission-created.mts email relay)
-          const res = await fetch('/__forms.html', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: encoded.toString(),
-          });
-
-          // 2. Also attempt direct CSRF + /.netlify/functions/contact relay when note >= 10 chars
           const noteVal = noteInput.value.trim();
           const honeypot = form.querySelector<HTMLInputElement>('input[name="bot-field"]')?.value ?? '';
-          if (noteVal.length >= 10) {
-            try {
-              const csrfRes = await fetch('/.netlify/functions/csrf', { credentials: 'same-origin' });
-              if (csrfRes.ok) {
-                const { csrfToken } = (await csrfRes.json()) as { csrfToken?: string };
-                if (csrfToken) {
-                  await fetch('/.netlify/functions/contact', {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                      'Content-Type': 'application/json',
-                      'X-CSRF-Token': csrfToken,
-                    },
-                    body: JSON.stringify({
-                      name: nameInput.value.trim(),
-                      email: emailVal,
-                      subject: 'General',
-                      message: noteVal,
-                      website_url: honeypot,
-                      rendered_at: Math.min(mountedAt, Date.now() - 3500),
-                      'cf-turnstile-response': 'no-widget-configured',
-                    }),
-                  });
-                }
-              }
-            } catch {
-              // Ignore secondary fallback errors if /__forms.html succeeded
-            }
-          }
+          const csrfRes = await fetch('/api/csrf', { credentials: 'same-origin' });
+          const csrfData = csrfRes.ok ? ((await csrfRes.json()) as { csrfToken?: string }) : {};
+          const res = await fetch('/api/newsletter', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(csrfData.csrfToken ? { 'X-CSRF-Token': csrfData.csrfToken } : {}),
+            },
+            body: JSON.stringify({
+              name: nameInput.value.trim(),
+              email: emailVal,
+              note: noteVal,
+              bot_field: honeypot,
+            }),
+          });
+          const data = (await res.json().catch(() => ({}))) as {
+            ok?: boolean;
+            code?: string;
+            message?: { en?: string; el?: string };
+          };
 
-          if (res.ok) {
+          if (res.ok && data.ok) {
             feedback.dataset.state = 'success';
             feedback.textContent = isEl
               ? '[Παρελήφθη με επιτυχία. Ευχαριστούμε.]'
@@ -357,15 +340,18 @@ const emailHintId = `${idPrefix}-email-hint`;
             emailTouched = false;
           } else {
             feedback.dataset.state = 'error';
-            feedback.textContent = isEl
-              ? '[Αδυναμία αποστολής. Δοκιμάστε ξανά.]'
-              : '[Could not submit right now. Please try again.]';
+            feedback.textContent =
+              data.message?.[isEl ? 'el' : 'en'] ||
+              (isEl
+                ? '[Αδυναμία αποστολής. Ακολουθήστε το /rss.xml ή χρησιμοποιήστε τη φόρμα επικοινωνίας.]'
+                : '[Subscriptions unavailable. Follow /rss.xml or use the contact form.]');
             if (fallbackEl) fallbackEl.hidden = false;
-            if (fallbackRefEl) fallbackRefEl.textContent = `REF: HTTP_${res.status}`;
+            if (fallbackRefEl) fallbackRefEl.textContent = `REF: ${data.code || `HTTP_${res.status}`}`;
             if (fallbackMailtoEl) {
+              const fallbackEmail = fallbackMailtoEl.dataset.fallbackEmail || 'contact@olon502.com';
               const subject = encodeURIComponent(`ΩΛΟΝ 502 Dispatch — ${nameInput.value.trim()}`);
-              const body = encodeURIComponent(`${noteInput.value.trim()}\n\n— ${nameInput.value.trim()} (${emailVal})`);
-              fallbackMailtoEl.href = `mailto:fotispastrakis@gmail.com?subject=${subject}&body=${body}`;
+              const body = encodeURIComponent(`${noteVal}\n\n— ${nameInput.value.trim()} (${emailVal})`);
+              fallbackMailtoEl.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
             }
           }
         } catch {
@@ -376,9 +362,10 @@ const emailHintId = `${idPrefix}-email-hint`;
           if (fallbackEl) fallbackEl.hidden = false;
           if (fallbackRefEl) fallbackRefEl.textContent = 'REF: NETWORK_ERROR';
           if (fallbackMailtoEl) {
+            const fallbackEmail = fallbackMailtoEl.dataset.fallbackEmail || 'contact@olon502.com';
             const subject = encodeURIComponent(`ΩΛΟΝ 502 Dispatch — ${nameInput.value.trim()}`);
             const body = encodeURIComponent(`${noteInput.value.trim()}\n\n— ${nameInput.value.trim()} (${emailVal})`);
-            fallbackMailtoEl.href = `mailto:fotispastrakis@gmail.com?subject=${subject}&body=${body}`;
+            fallbackMailtoEl.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
           }
         } finally {
           isSubmitting = false;

@@ -13,9 +13,10 @@
     "build": "astro build",
     "preview": "node ./scripts/preview-dist.mjs",
     "verify:local": "node ./scripts/preview-dist.mjs --smoke-test",
-    "verify:netlify": "node ./scripts/verify-netlify-ready.mjs",
+    "verify:cloudflare": "node ./scripts/verify-cloudflare-ready.mjs",
     "verify:seo": "node ./scripts/verify-seo.mjs",
-    "verify": "npm run build && npm run verify:netlify && npm run verify:local",
+    "verify": "npm run build && npm run verify:cloudflare && npm run verify:local",
+    "test:contact": "node --experimental-strip-types ./scripts/verify-contact-security.mjs",
     "wlon:fetch": "node ./scripts/wlon-fetch.mjs",
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
     "test:wlon": "node --test ./scripts/wlon-ingest.test.mjs ./scripts/wlon-phases.test.mjs",
@@ -33,18 +34,24 @@
     "wp:backup": "powershell -NoProfile -ExecutionPolicy Bypass -File ./wordpress/scripts/backup-content.ps1"
   },
   "dependencies": {
-    "@astrojs/netlify": "^6.2.0",
+    "@astrojs/cloudflare": "^12.6.13",
     "@astrojs/rss": "^4.0.11",
     "@astrojs/sitemap": "^3.3.0",
     "@fontsource/gfs-neohellenic": "^5.3.1",
-    "@netlify/blobs": "^11.1.13",
-    "@netlify/functions": "^7.0.0",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^5.5.0",
     "satori": "^0.67.1",
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "typescript": "^5.8.2"
+    "@astrojs/check": "^0.9.6",
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "@astrojs/check": {
+      "@astrojs/language-server": "2.16.0"
+    }
   }
 }

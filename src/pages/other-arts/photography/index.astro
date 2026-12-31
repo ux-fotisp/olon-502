@@ -308,7 +308,7 @@ const cameras = Array.from(cameraCounts.entries()).sort((a, b) => b[1] - a[1]);
 
   async function fetchFresh500px(): Promise<{ photos: SipnoPhotoItem[] } | null> {
     if (!liveArchivePromise) {
-      liveArchivePromise = fetch('/.netlify/functions/photos-500px')
+      liveArchivePromise = fetch('/api/photos-500px')
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null);
     }

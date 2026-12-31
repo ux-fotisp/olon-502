@@ -53,7 +53,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: 'ΩΛΟΝ 502 · ΑΡΧΕΙΟ',
       title: 'Το Ώλον και το τίποτα',
       description: 'Σπονδυλωτό αρχείο ποίησης, δημοσιεύσεων, ήχου και μονοχρωματικής φωτογραφίας.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: null,
     }),
     makeCard({
@@ -63,7 +63,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '01 / ΑΡΧΙΚΗ · ΩΛΟΝ 502',
       title: 'Το Ώλον και το τίποτα',
       description: 'Ποιήματα, δημοσιεύσεις, ήχος και μονοχρωματική φωτογραφία από το Δωμάτιο 502.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: null,
     }),
     makeCard({
@@ -74,7 +74,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       title: 'The Whole and the Nothing',
       description:
         'Modular archive of bilingual poetry, unabridged publications, chamber sound, and monochrome photography.',
-      footer: `${CANONICAL_AUTHOR.en} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.en} · olon502.com`,
       symbolIndex: null,
     }),
     makeCard({
@@ -84,7 +84,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '03 / ΣΧΕΤΙΚΑ · ΔΩΜΑΤΙΟ 502',
       title: ABOUT_PAGE_META.titleEl,
       description: ABOUT_SEO_META.descriptionEl,
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 12,
     }),
     makeCard({
@@ -94,7 +94,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '03 / ABOUT · ROOM 502',
       title: ABOUT_PAGE_META.titleEn,
       description: ABOUT_SEO_META.descriptionEn,
-      footer: `${CANONICAL_AUTHOR.en} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.en} · olon502.com`,
       symbolIndex: 12,
     }),
     makeCard({
@@ -104,7 +104,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: 'ΦΑΚΕΛΟΣ ΤΥΠΟΥ · ΩΛΟΝ 502',
       title: PRESS_PAGE_META.titleEl,
       description: PRESS_SEO_META.descriptionEl,
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 14,
     }),
     makeCard({
@@ -114,7 +114,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: 'PRESS & CURATORIAL KIT · ΩΛΟΝ 502',
       title: PRESS_PAGE_META.titleEn,
       description: PRESS_SEO_META.descriptionEn,
-      footer: `${CANONICAL_AUTHOR.en} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.en} · olon502.com`,
       symbolIndex: 14,
     }),
     ...ORIGIN_ROOM_SUBPAGES.map((room) =>
@@ -125,7 +125,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
         eyebrow: `${room.indexLabel} / ΜΗΤΡΑ ΔΩΜΑΤΙΩΝ`,
         title: room.title.el,
         description: room.summary.el,
-        footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+        footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
         symbolIndex: room.symbolIndex,
       }),
     ),
@@ -136,7 +136,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '02 / ΠΟΙΗΤΙΚΟ ΔΩΜΑΤΙΟ',
       title: 'Ποιήματα',
       description: 'Δίγλωσσο αρχείο ποιημάτων (2017–2026) με αυστηρή διατήρηση στίχων και ρυθμού.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 11,
     }),
     ...POEM_CATALOG.map((poem) =>
@@ -147,7 +147,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
         eyebrow: `ΠΟΙΗΜΑ · ${poem.year}`,
         title: poem.title.el,
         description: poem.description.el,
-        footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+        footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
         symbolIndex: poem.symbolIndex,
       }),
     ),
@@ -158,7 +158,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '02 / ΔΗΜΟΣΙΕΥΣΕΙΣ',
       title: 'Δημοσιεύσεις',
       description: 'Δίγλωσσο αρχείο δημοσιεύσεων και κειμένων του Φωτίου Παστράκη.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 8,
     }),
     ...PUBLICATION_CATALOG.map((pub) =>
@@ -169,7 +169,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
         eyebrow: `ΔΗΜΟΣΙΕΥΣΗ · ${pub.year}`,
         title: pub.title.el,
         description: pub.description.el,
-        footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+        footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
         symbolIndex: pub.symbolIndex,
       }),
     ),
@@ -180,7 +180,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '02 / ΑΛΛΕΣ ΤΕΧΝΕΣ',
       title: 'Ήχος, Εικόνα & Λοιπά',
       description: 'Ηχητικές σπουδές δωματίου, φωτογραφικό αρχείο 500px και διανυσματικά συστήματα συμβόλων.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 10,
     }),
     ...MUSIC_CATALOG.map((work) =>
@@ -191,7 +191,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
         eyebrow: `ΗΧΟΣ · ${work.year} · ${work.duration}`,
         title: work.title.el,
         description: work.instrumentation.el,
-        footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+        footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
         symbolIndex: work.symbolIndex,
       }),
     ),
@@ -202,7 +202,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: 'ΕΙΚΟΝΑ · @SIPNO',
       title: 'Φωτογραφία',
       description: 'Μονοχρωματικές πλάκες αρχείου και συλλογή φωτογραφιών @Sipno με τεχνικά στοιχεία EXIF.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 5,
     }),
     ...PHOTOGRAPHY_CATALOG.map((plate) =>
@@ -213,7 +213,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
         eyebrow: `ΦΩΤΟΓΡΑΦΙΑ · ${plate.year}`,
         title: plate.title.el,
         description: plate.plateNote.el,
-        footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+        footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
         symbolIndex: plate.symbolIndex,
       }),
     ),
@@ -224,7 +224,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '06 / ΤΡΟΧΙΑΚΗ ΑΝΑΖΗΤΗΣΗ',
       title: 'Αναζήτηση',
       description: 'Ενοποιημένη δίγλωσση αναζήτηση με αναγνώριση ελληνικών χωρίς τόνους.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 0,
     }),
     makeCard({
@@ -234,7 +234,7 @@ export function getAllOgCardSpecs(): OgCardSpec[] {
       eyebrow: '01 / ΧΡΟΝΟΛΟΓΙΕΣ',
       title: 'Χρονολογίες & Θέματα',
       description: 'Χρονική και θεματική ταξινόμηση ποιημάτων και δημοσιεύσεων του αρχείου.',
-      footer: `${CANONICAL_AUTHOR.el} · olon502.gr`,
+      footer: `${CANONICAL_AUTHOR.el} · olon502.com`,
       symbolIndex: 7,
     }),
   ];

@@ -213,7 +213,7 @@ const emailHintId = `${idPrefix}-email-hint`;
         <button type="button" class="btn btn--sm" data-copy-draft data-i18n="contact.copyDraftBtn">
           {t.contact.copyDraftBtn}
         </button>
-        <a class="btn btn--sm" data-direct-mailto href="mailto:fotispastrakis@gmail.com" data-i18n="contact.directMailBtn">
+        <a class="btn btn--sm" data-direct-mailto href={`mailto:${import.meta.env.PUBLIC_CONTACT_FALLBACK_EMAIL || 'contact@olon502.com'}`} data-fallback-email={import.meta.env.PUBLIC_CONTACT_FALLBACK_EMAIL || 'contact@olon502.com'} data-i18n="contact.directMailBtn">
           {t.contact.directMailBtn}
         </a>
       </div>
@@ -315,13 +315,14 @@ const emailHintId = `${idPrefix}-email-hint`;
 
       const syncDirectMailto = () => {
         if (!directMailtoEl) return;
+        const fallbackEmail = directMailtoEl.dataset.fallbackEmail || 'contact@olon502.com';
         const subject = encodeURIComponent(
           `ΩΛΟΝ 502 (${subjectSelect?.value || 'General'}) — ${nameInput.value.trim() || 'Reader'}`,
         );
         const body = encodeURIComponent(
           `${messageInput.value.trim()}\n\n— ${nameInput.value.trim()} (${emailInput.value.trim()})`,
         );
-        directMailtoEl.href = `mailto:fotispastrakis@gmail.com?subject=${subject}&body=${body}`;
+        directMailtoEl.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
       };
 
       const showAdverseFallback = (refCode: string) => {
@@ -419,7 +420,7 @@ const emailHintId = `${idPrefix}-email-hint`;
 
       const fetchCsrf = async () => {
         try {
-          const res = await fetch('/.netlify/functions/csrf', {
+          const res = await fetch('/api/csrf', {
             method: 'GET',
             credentials: 'same-origin',
           });
@@ -580,32 +581,11 @@ const emailHintId = `${idPrefix}-email-hint`;
         const honeypotVal = honeypotInput?.value ?? '';
 
         try {
-          // 1. Native Netlify Forms capture (`olon-contact` in public/__forms.html -> submission-created.mts)
-          let netlifyFormsOk = false;
-          try {
-            const encoded = new URLSearchParams();
-            encoded.set('form-name', 'olon-contact');
-            encoded.set('website_url', honeypotVal);
-            encoded.set('name', nameVal);
-            encoded.set('email', emailVal);
-            encoded.set('subject', subjectVal);
-            encoded.set('message', msgVal);
-
-            const nfRes = await fetch('/__forms.html', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: encoded.toString(),
-            });
-            netlifyFormsOk = nfRes.ok;
-          } catch {
-            netlifyFormsOk = false;
-          }
-
-          // 2. Hardened CSRF + serverless contact endpoint (rate limit, Turnstile, direct transactional mail)
+          // Hardened CSRF + Cloudflare Workers contact endpoint (rate limit, Turnstile, send_email)
           let contactRes: Response | null = null;
           let body: { ok?: boolean; code?: string; message?: { en?: string; el?: string } } = {};
           try {
-            contactRes = await fetch('/.netlify/functions/contact', {
+            contactRes = await fetch('/api/contact', {
               method: 'POST',
               credentials: 'same-origin',
               headers: {
@@ -627,17 +607,13 @@ const emailHintId = `${idPrefix}-email-hint`;
             contactRes = null;
           }
 
-          const securityBlocked =
-            contactRes !== null &&
-            (contactRes.status === 400 || contactRes.status === 403 || contactRes.status === 429);
-
-          if ((contactRes?.ok && body.ok) || (netlifyFormsOk && !securityBlocked)) {
+          if (contactRes?.ok && body.ok) {
             statusEl.dataset.state = 'success';
             statusEl.textContent =
-              (contactRes?.ok && body.message?.[lang]) ||
+              body.message?.[lang] ||
               (lang === 'en'
-                ? 'Your message has been delivered via Netlify Forms. Thank you.'
-                : 'Το μήνυμά σας καταχωρήθηκε με επιτυχία μέσω Netlify Forms. Ευχαριστούμε.');
+                ? 'Your message has been delivered securely. Thank you.'
+                : 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.');
             if (adverseBox) adverseBox.hidden = true;
             form.reset();
             emailTouched = false;
@@ -660,9 +636,11 @@ const emailHintId = `${idPrefix}-email-hint`;
                 ? 'RATE_LIMITED'
                 : contactRes?.status === 403
                   ? 'CSRF_SESSION'
-                  : contactRes?.status === 400 && body.code === 'TURNSTILE_FAILED'
-                    ? 'TURNSTILE_FAILED'
-                    : 'DELIVERY_FAILED';
+                  : contactRes?.status === 503
+                    ? 'MAIL_UNAVAILABLE'
+                    : contactRes?.status === 400 && body.code === 'TURNSTILE_FAILED'
+                      ? 'TURNSTILE_FAILED'
+                      : 'DELIVERY_FAILED';
             showAdverseFallback(errRef);
           }
         } catch {

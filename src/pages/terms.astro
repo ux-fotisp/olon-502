@@ -30,8 +30,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <p>Η επιφύλαξη εφαρμόζεται ταυτόχρονα σε τέσσερα τεχνικά επίπεδα:</p>
         <ul>
           <li><strong>Επίπεδο 1 — <code>/robots.txt</code> (IETF RFC 9309 + AIPREF):</strong> Απαγόρευση (<code>Disallow: /</code>) για crawlers εκπαίδευσης AI (<code>GPTBot</code>, <code>ClaudeBot</code>, <code>Google-Extended</code>, <code>Applebot-Extended</code>, <code>CCBot</code>, <code>meta-externalagent</code>), προσθήκη <code>Content-Usage: train-ai=n, search=y</code>, και διατήρηση επιλεκτικής πρόσβασης για ευρετήρια αναζήτησης και παραπομπής.</li>
-          <li><strong>Επίπεδο 2 — <code>/.well-known/tdmrep.json</code>:</strong> Δήλωση W3C TDMRep με <code>"tdm-reservation": 1</code> και <code>"tdm-policy": "https://olon502.gr/terms"</code>.</li>
-          <li><strong>Επίπεδο 3 — Κεφαλίδες HTTP:</strong> Εκπομπή <code>TDM-Reservation: 1</code> και <code>TDM-Policy: https://olon502.gr/terms</code> σε όλες τις αποκρίσεις (συμπεριλαμβανομένων αρχείων εικόνας, ήχου και RSS).</li>
+          <li><strong>Επίπεδο 2 — <code>/.well-known/tdmrep.json</code>:</strong> Δήλωση W3C TDMRep με <code>"tdm-reservation": 1</code> και <code>"tdm-policy": "https://olon502.com/terms"</code>.</li>
+          <li><strong>Επίπεδο 3 — Κεφαλίδες HTTP:</strong> Εκπομπή <code>TDM-Reservation: 1</code> και <code>TDM-Policy: https://olon502.com/terms</code> σε όλες τις αποκρίσεις (συμπεριλαμβανομένων αρχείων εικόνας, ήχου και RSS).</li>
           <li><strong>Επίπεδο 4 — Μεταδεδομένα HTML:</strong> Εκπομπή <code>&lt;meta name="tdm-reservation" content="1"&gt;</code> και <code>&lt;meta name="tdm-policy" content="…/terms"&gt;</code> σε κάθε σελίδα.</li>
         </ul>
 
@@ -65,8 +65,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <p>This reservation is signaled simultaneously across four synchronized layers:</p>
         <ul>
           <li><strong>Layer 1 — <code>/robots.txt</code> (IETF RFC 9309 + AIPREF):</strong> Explicit <code>Disallow: /</code> for AI training crawlers (<code>GPTBot</code>, <code>ClaudeBot</code>, <code>Google-Extended</code>, <code>Applebot-Extended</code>, <code>CCBot</code>, <code>meta-externalagent</code>), additive lowercase <code>Content-Usage: train-ai=n, search=y</code>, while permitting standard search and citation crawlers.</li>
-          <li><strong>Layer 2 — <code>/.well-known/tdmrep.json</code>:</strong> Bare JSON array declaring W3C TDMRep <code>"tdm-reservation": 1</code> and <code>"tdm-policy": "https://olon502.gr/terms"</code>.</li>
-          <li><strong>Layer 3 — HTTP Response Headers:</strong> Global <code>TDM-Reservation: 1</code> and <code>TDM-Policy: https://olon502.gr/terms</code> headers across all responses (including non-HTML assets).</li>
+          <li><strong>Layer 2 — <code>/.well-known/tdmrep.json</code>:</strong> Bare JSON array declaring W3C TDMRep <code>"tdm-reservation": 1</code> and <code>"tdm-policy": "https://olon502.com/terms"</code>.</li>
+          <li><strong>Layer 3 — HTTP Response Headers:</strong> Global <code>TDM-Reservation: 1</code> and <code>TDM-Policy: https://olon502.com/terms</code> headers across all responses (including non-HTML assets).</li>
           <li><strong>Layer 4 — HTML <code>&lt;meta&gt;</code> Tags:</strong> <code>&lt;meta name="tdm-reservation" content="1"&gt;</code> and <code>&lt;meta name="tdm-policy" content="…/terms"&gt;</code> emitted on every page.</li>
         </ul>
 

@@ -1,0 +1,82 @@
+name: Cloudflare Deploy
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+  repository_dispatch:
+    types:
+      - wordpress-content-updated
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-deploy-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build, Verify & Deploy (Cloudflare Workers)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WP_GRAPHQL_URL: ${{ vars.WP_GRAPHQL_URL }}
+      PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.PUBLIC_TURNSTILE_SITE_KEY }}
+      PUBLIC_SITE_URL: https://olon502.com
+      CF_NON_PROD: ${{ github.event_name == 'pull_request' && 'true' || 'false' }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check Astro & TypeScript
+        run: npx astro check
+
+      - name: Verify contact & mail security
+        run: npm run test:contact
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify Cloudflare artifact & binding invariants
+        run: npm run verify:cloudflare
+
+      - name: Verify SEO gates and bilingual parity
+        run: npm run verify:seo
+
+      - name: Audit built content, i18n, links, and assets
+        run: node ./scripts/run-qa-audit.mjs
+
+      - name: Upload preview version (same-repo PR)
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler versions upload
+
+      - name: Deploy to Cloudflare Workers production
+        if: github.event_name == 'push' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy

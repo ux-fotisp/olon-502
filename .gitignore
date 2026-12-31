@@ -3,6 +3,8 @@ node_modules/
 dist/
 .astro/
 .netlify/
+.wrangler/
+worker-configuration.d.ts
 
 # Build-time mirrored WordPress media cache
 public/_wp-media/

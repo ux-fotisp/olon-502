@@ -1,24 +1,26 @@
 import crypto from 'node:crypto';
-import { getStore } from '@netlify/blobs';
-import type { Context } from '@netlify/functions';
 import { z } from 'zod';
 import {
-  LOCKED_RECIPIENT_EMAIL,
+  DEFAULT_SENDER_EMAIL,
+  MailUnavailableError,
   buildFormattedEmailPayload,
-  dispatchTransactionalEmail,
-} from './_shared/mail.mts';
+  dispatchCloudflareEmail,
+} from './mail.ts';
+import type { EmailBindingLike, EmailDispatchInput } from './mail.ts';
 import {
   CSRF_COOKIE_LOCAL,
   CSRF_COOKIE_PROD,
   PRODUCTION_ORIGIN,
   extractCookieValue,
+  hasHeaderControlChars,
   isAllowedRequestOrigin,
   isLocalHttpRequest,
+  issueSignedCsrfToken,
   jsonResponse,
   resolveCsrfSecret,
-  stripCrlf,
+  sanitizeHeaderValue,
   verifyDoubleSubmitCsrf,
-} from './_shared/security.mts';
+} from './security.ts';
 
 export const ALLOWED_SUBJECTS = ['General', 'Exhibition', 'Licensing', 'Collaboration'] as const;
 export type AllowedSubject = (typeof ALLOWED_SUBJECTS)[number];
@@ -31,30 +33,36 @@ const MAX_15M_REQUESTS = 3;
 const MAX_24H_REQUESTS = 10;
 const MIN_DWELL_MS = 3000;
 const MAX_DWELL_MS = 24 * 60 * 60 * 1000;
+const MAX_RATE_LIMIT_KEYS = 2000;
 
 export interface RateLimitStore {
-  get: (key: string, opts?: { type?: 'json' }) => Promise<unknown>;
-  setJSON: (key: string, value: unknown) => Promise<void>;
+  get: (key: string) => Promise<number[] | null>;
+  set: (key: string, value: number[]) => Promise<void>;
 }
 
-export interface EmailSendPayload {
-  recipient: string;
-  senderEmail?: string;
-  replyToEmail: string;
-  replyToName: string;
-  subjectLine: string;
-  textContent: string;
-  htmlContent: string;
-  fields: {
-    name: string;
-    email: string;
-    subject: AllowedSubject;
-    message: string;
+const isolateRateLimitMap = new Map<string, number[]>();
+
+export function createIsolateRateLimitStore(): RateLimitStore {
+  return {
+    get: async (key) => isolateRateLimitMap.get(key) ?? null,
+    set: async (key, value) => {
+      if (isolateRateLimitMap.size >= MAX_RATE_LIMIT_KEYS && !isolateRateLimitMap.has(key)) {
+        const oldestKey = isolateRateLimitMap.keys().next().value;
+        if (oldestKey) isolateRateLimitMap.delete(oldestKey);
+      }
+      isolateRateLimitMap.set(key, value);
+    },
   };
 }
 
+export interface CsrfHandlerDeps {
+  getEnv: (key: string) => string | undefined;
+  now?: () => number;
+}
+
 export interface ContactHandlerDeps {
-  getEnv?: (key: string) => string | undefined;
+  getEnv: (key: string) => string | undefined;
+  getEmailBinding: () => EmailBindingLike | undefined;
   now?: () => number;
   getRateLimitStore?: () => RateLimitStore;
   verifyTurnstile?: (args: {
@@ -63,9 +71,15 @@ export interface ContactHandlerDeps {
     remoteIp: string;
   }) => Promise<boolean>;
   sendEmail?: (
-    payload: EmailSendPayload,
-    env: { apiKey: string; provider: 'brevo' | 'resend'; mailProvider?: string },
-  ) => Promise<{ delivered?: boolean; needsActivation?: boolean; detail?: string } | void>;
+    emailBinding: EmailBindingLike | undefined,
+    payload: EmailDispatchInput,
+    options: { senderEmail?: string },
+  ) => Promise<{ delivered: true; transport: 'cloudflare'; messageId?: string }>;
+}
+
+export interface NewsletterHandlerDeps {
+  getEnv: (key: string) => string | undefined;
+  now?: () => number;
 }
 
 const ContactPayloadSchema = z.object({
@@ -75,31 +89,6 @@ const ContactPayloadSchema = z.object({
   message: z.string().trim().min(10).max(2500),
   turnstileToken: z.string().trim().max(2048).optional().default(''),
 });
-
-function defaultGetEnv(key: string): string | undefined {
-  const netlifyEnv = (globalThis as { Netlify?: { env?: { get?: (k: string) => string | undefined } } }).Netlify?.env;
-  return netlifyEnv?.get?.(key) ?? process.env[key];
-}
-
-function defaultGetRateLimitStore(): RateLimitStore {
-  try {
-    const store = getStore({ name: 'contact-rate-limits', consistency: 'strong' });
-    return {
-      get: (key) => store.get(key, { type: 'json' }),
-      setJSON: async (key, value) => {
-        await store.setJSON(key, value);
-      },
-    };
-  } catch {
-    const fallbackMem = new Map<string, unknown>();
-    return {
-      get: async (key) => fallbackMem.get(key) ?? null,
-      setJSON: async (key, value) => {
-        fallbackMem.set(key, value);
-      },
-    };
-  }
-}
 
 async function defaultVerifyTurnstile(args: {
   secret: string;
@@ -124,51 +113,91 @@ async function defaultVerifyTurnstile(args: {
   return data?.success === true;
 }
 
-async function defaultSendEmail(
-  payload: EmailSendPayload,
-  env: { apiKey: string; provider: 'brevo' | 'resend'; mailProvider?: string },
-) {
-  return dispatchTransactionalEmail(payload, {
-    mailApiKey: env.apiKey,
-    mailProvider: env.mailProvider || env.provider,
-    mailSenderEmail: payload.senderEmail,
-  });
-}
-
-function getClientIp(req: Request, context?: Context): string {
-  const nfIp = req.headers.get('x-nf-client-connection-ip')?.trim();
-  if (nfIp) return nfIp;
-  if (context?.ip) return context.ip;
+function getClientIp(req: Request): string {
+  const cfIp = req.headers.get('cf-connecting-ip')?.trim();
+  if (cfIp) return cfIp;
+  const xff = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
+  if (xff) return xff;
   return 'unknown';
 }
 
-/**
- * Hardened serverless contact handler with origin verification, signed CSRF cookie,
- * honeypot + dwell time gate, Netlify Blobs sliding-window rate limit, zod schema +
- * CRLF/HTML sanitization, Cloudflare Turnstile siteverify, and locked email recipient.
- */
-export function createContactHandler(deps: ContactHandlerDeps = {}) {
-  const getEnv = deps.getEnv ?? defaultGetEnv;
-  const allowRuntimeFallback = !deps.getEnv;
-  const now = deps.now ?? (() => Date.now());
-  const getRateLimitStore = deps.getRateLimitStore ?? defaultGetRateLimitStore;
-  const verifyTurnstile = deps.verifyTurnstile ?? defaultVerifyTurnstile;
-  const sendEmail = deps.sendEmail ?? defaultSendEmail;
+function isPreviewAllowed(getEnv: (key: string) => string | undefined): boolean {
+  return getEnv('ALLOW_WORKERS_PREVIEW') === 'true';
+}
 
-  return async (req: Request, context?: Context): Promise<Response> => {
+export function createCsrfHandler(deps: CsrfHandlerDeps) {
+  const now = deps.now ?? (() => Date.now());
+
+  return async (req: Request): Promise<Response> => {
+    if (req.method !== 'GET') {
+      return jsonResponse(405, { ok: false, error: 'Method Not Allowed' }, { Allow: 'GET' });
+    }
+
+    const allowedOrigin = deps.getEnv('ALLOWED_ORIGIN') || PRODUCTION_ORIGIN;
+    const localHttp = isLocalHttpRequest(req.url);
+    const allowLocalhost = deps.getEnv('ALLOW_LOCALHOST') === 'true' || localHttp;
+
+    if (
+      !isAllowedRequestOrigin(req, {
+        allowedOrigin,
+        allowLocalhost,
+        requireOriginHeader: false,
+        allowWorkersPreview: isPreviewAllowed(deps.getEnv),
+      })
+    ) {
+      return jsonResponse(403, { ok: false, error: 'Origin rejected' });
+    }
+
+    const csrfSecret = resolveCsrfSecret(deps.getEnv, localHttp);
+    if (!csrfSecret) {
+      return jsonResponse(500, { ok: false, error: 'Server CSRF configuration missing' });
+    }
+
+    const { token, issuedAt } = issueSignedCsrfToken(csrfSecret, now());
+    const cookieName = localHttp ? CSRF_COOKIE_LOCAL : CSRF_COOKIE_PROD;
+    const secureFlag = localHttp ? '' : ' Secure;';
+    const cookieHeader = `${cookieName}=${token}; HttpOnly;${secureFlag} SameSite=Strict; Path=/; Max-Age=3600`;
+
+    return jsonResponse(
+      200,
+      {
+        csrfToken: token,
+        issuedAt,
+      },
+      {
+        'Set-Cookie': cookieHeader,
+      },
+    );
+  };
+}
+
+/**
+ * Hardened Cloudflare Workers contact handler with origin verification,
+ * signed double-submit CSRF cookie, honeypot + dwell time gate, isolate-scoped
+ * sliding-window rate limit, zod schema + control-char/HTML sanitization,
+ * Turnstile verification, and fail-closed `env.EMAIL.send()`.
+ */
+export function createContactHandler(deps: ContactHandlerDeps) {
+  const now = deps.now ?? (() => Date.now());
+  const getRateLimitStore = deps.getRateLimitStore ?? createIsolateRateLimitStore;
+  const verifyTurnstile = deps.verifyTurnstile ?? defaultVerifyTurnstile;
+  const sendEmail = deps.sendEmail ?? dispatchCloudflareEmail;
+
+  return async (req: Request): Promise<Response> => {
     if (req.method !== 'POST') {
       return jsonResponse(405, { ok: false, error: 'Method Not Allowed' }, { Allow: 'POST' });
     }
 
-    const allowedOrigin = getEnv('ALLOWED_ORIGIN') || PRODUCTION_ORIGIN;
-    const allowLocalhost = getEnv('ALLOW_LOCALHOST') === 'true' || isLocalHttpRequest(req.url);
+    const allowedOrigin = deps.getEnv('ALLOWED_ORIGIN') || PRODUCTION_ORIGIN;
+    const localHttp = isLocalHttpRequest(req.url);
+    const allowLocalhost = deps.getEnv('ALLOW_LOCALHOST') === 'true' || localHttp;
 
-    // 1. Strict Origin check
     if (
       !isAllowedRequestOrigin(req, {
         allowedOrigin,
         allowLocalhost,
         requireOriginHeader: true,
+        allowWorkersPreview: isPreviewAllowed(deps.getEnv),
       })
     ) {
       return jsonResponse(403, {
@@ -181,8 +210,7 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    // 2. Stateless HMAC-SHA256 signed double-submit CSRF cookie check
-    const csrfSecret = resolveCsrfSecret(getEnv, allowRuntimeFallback);
+    const csrfSecret = resolveCsrfSecret(deps.getEnv, localHttp);
     if (!csrfSecret) {
       return jsonResponse(500, {
         ok: false,
@@ -209,7 +237,6 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    // Parse body safely
     let rawBody: Record<string, unknown>;
     try {
       rawBody = (await req.json()) as Record<string, unknown>;
@@ -221,7 +248,6 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    // 3. Honeypot + minimum form dwell check (before calling external APIs)
     const honeypot = typeof rawBody.website_url === 'string' ? rawBody.website_url.trim() : '';
     const renderedAt = Number(rawBody.rendered_at);
     const dwellMs = Number.isFinite(renderedAt) ? currentNow - renderedAt : -1;
@@ -237,11 +263,10 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    // 4. Server-side per-IP sliding-window rate limiting (3 / 15m, 10 / 24h)
-    const clientIp = getClientIp(req, context);
+    const clientIp = getClientIp(req);
     const ipKey = `ip_${crypto.createHash('sha256').update(clientIp).digest('hex')}`;
     const store = getRateLimitStore();
-    const existingRaw = await store.get(ipKey, { type: 'json' });
+    const existingRaw = await store.get(ipKey);
     const existingTimestamps = Array.isArray(existingRaw)
       ? existingRaw.filter((t): t is number => typeof t === 'number' && t > currentNow - TWENTY_FOUR_HOURS_MS)
       : [];
@@ -283,9 +308,8 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       );
     }
 
-    await store.setJSON(ipKey, [...existingTimestamps, currentNow]);
+    await store.set(ipKey, [...existingTimestamps, currentNow]);
 
-    // 5. Strip CRLF from header-bound fields and validate schema strictly
     const rawName = typeof rawBody.name === 'string' ? rawBody.name : '';
     const rawEmail = typeof rawBody.email === 'string' ? rawBody.email : '';
     const rawSubject = typeof rawBody.subject === 'string' ? rawBody.subject : '';
@@ -297,7 +321,7 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
           ? rawBody.turnstileToken
           : '';
 
-    if (/[\r\n\0]/.test(rawEmail) || /[\r\n\0]/.test(rawSubject)) {
+    if (hasHeaderControlChars(rawEmail) || hasHeaderControlChars(rawSubject)) {
       return jsonResponse(400, {
         ok: false,
         code: 'VALIDATION_ERROR',
@@ -308,9 +332,9 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    const cleanName = stripCrlf(rawName);
-    const cleanEmail = stripCrlf(rawEmail);
-    const cleanSubject = stripCrlf(rawSubject);
+    const cleanName = sanitizeHeaderValue(rawName);
+    const cleanEmail = sanitizeHeaderValue(rawEmail);
+    const cleanSubject = sanitizeHeaderValue(rawSubject);
     const cleanMessage = rawMessage.replace(/\0/g, '').trim();
 
     const parsed = ContactPayloadSchema.safeParse({
@@ -332,8 +356,7 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       });
     }
 
-    // 6. Server-side Cloudflare Turnstile siteverify (when TURNSTILE_SECRET_KEY is configured)
-    const turnstileSecret = getEnv('TURNSTILE_SECRET_KEY');
+    const turnstileSecret = deps.getEnv('TURNSTILE_SECRET_KEY');
     if (turnstileSecret) {
       if (!parsed.data.turnstileToken || parsed.data.turnstileToken === 'no-widget-configured') {
         return jsonResponse(400, {
@@ -363,15 +386,22 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       }
     }
 
-    // 7. Locked recipient + sanitized transactional email delivery (Resend / Brevo / FormSubmit relay)
-    const mailApiKey = getEnv('MAIL_API_KEY') ?? '';
-    const recipient = getEnv('CONTACT_RECIPIENT_EMAIL') || LOCKED_RECIPIENT_EMAIL;
-    const senderEmail = getEnv('MAIL_SENDER_EMAIL');
-    const providerEnv = getEnv('MAIL_PROVIDER')?.toLowerCase();
-    const provider: 'brevo' | 'resend' =
-      providerEnv === 'resend' || mailApiKey.startsWith('re_') ? 'resend' : 'brevo';
+    const recipient = (deps.getEnv('CONTACT_RECIPIENT_EMAIL') ?? '').trim();
+    const senderEmail = (deps.getEnv('CONTACT_SENDER_EMAIL') ?? '').trim() || DEFAULT_SENDER_EMAIL;
+    const emailBinding = deps.getEmailBinding();
 
-    const formatted = buildFormattedEmailPayload({
+    if (!emailBinding || !recipient) {
+      return jsonResponse(503, {
+        ok: false,
+        code: 'MAIL_UNAVAILABLE',
+        message: {
+          en: 'Direct mail delivery is temporarily unavailable. Please use the fallback email link or try again later.',
+          el: 'Η άμεση αποστολή email δεν είναι διαθέσιμη αυτή τη στιγμή. Χρησιμοποιήστε τον εναλλακτικό σύνδεσμο email ή δοκιμάστε αργότερα.',
+        },
+      });
+    }
+
+    const payload = buildFormattedEmailPayload({
       recipient,
       senderEmail,
       name: parsed.data.name,
@@ -380,34 +410,19 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
       message: parsed.data.message,
     });
 
-    const emailPayload: EmailSendPayload = {
-      ...formatted,
-      fields: {
-        name: formatted.fields.name,
-        email: formatted.fields.email,
-        subject: parsed.data.subject,
-        message: formatted.fields.message,
-      },
-    };
-
     try {
-      const dispatchResult = await sendEmail(emailPayload, {
-        apiKey: mailApiKey,
-        provider,
-        mailProvider: providerEnv,
-      });
-
-      if (dispatchResult && dispatchResult.needsActivation) {
-        return jsonResponse(202, {
+      await sendEmail(emailBinding, payload, { senderEmail });
+    } catch (err) {
+      if (err instanceof MailUnavailableError) {
+        return jsonResponse(503, {
           ok: false,
-          code: 'RELAY_ACTIVATION_REQUIRED',
+          code: 'MAIL_UNAVAILABLE',
           message: {
-            en: 'One-time confirmation required: an activation link was sent to fotispastrakis@gmail.com. Open it to activate inbox forwarding.',
-            el: 'Απαιτείται εφάπαξ επιβεβαίωση: στάλθηκε σύνδεσμος ενεργοποίησης στο fotispastrakis@gmail.com. Πατήστε τον για ενεργοποίηση παράδοσης.',
+            en: 'Direct mail delivery is temporarily unavailable. Please use the fallback email link or try again later.',
+            el: 'Η άμεση αποστολή email δεν είναι διαθέσιμη αυτή τη στιγμή. Χρησιμοποιήστε τον εναλλακτικό σύνδεσμο email ή δοκιμάστε αργότερα.',
           },
         });
       }
-    } catch {
       return jsonResponse(502, {
         ok: false,
         code: 'MAIL_FAILED',
@@ -428,4 +443,101 @@ export function createContactHandler(deps: ContactHandlerDeps = {}) {
   };
 }
 
-export default createContactHandler();
+/**
+ * Explicit fail-closed disposition for `/api/newsletter`.
+ * Cloudflare Workers Email Service Free is transactional-only (no bulk lists).
+ * Never calls `env.EMAIL.send()`.
+ */
+export function createNewsletterHandler(deps: NewsletterHandlerDeps) {
+  const now = deps.now ?? (() => Date.now());
+
+  return async (req: Request): Promise<Response> => {
+    if (req.method !== 'POST') {
+      return jsonResponse(405, { ok: false, error: 'Method Not Allowed' }, { Allow: 'POST' });
+    }
+
+    const allowedOrigin = deps.getEnv('ALLOWED_ORIGIN') || PRODUCTION_ORIGIN;
+    const localHttp = isLocalHttpRequest(req.url);
+    const allowLocalhost = deps.getEnv('ALLOW_LOCALHOST') === 'true' || localHttp;
+
+    if (
+      !isAllowedRequestOrigin(req, {
+        allowedOrigin,
+        allowLocalhost,
+        requireOriginHeader: true,
+        allowWorkersPreview: isPreviewAllowed(deps.getEnv),
+      })
+    ) {
+      return jsonResponse(403, {
+        ok: false,
+        code: 'INVALID_ORIGIN',
+        message: {
+          en: 'Request origin is not permitted.',
+          el: 'Η προέλευση του αιτήματος δεν επιτρέπεται.',
+        },
+      });
+    }
+
+    const csrfSecret = resolveCsrfSecret(deps.getEnv, localHttp);
+    if (!csrfSecret) {
+      return jsonResponse(500, {
+        ok: false,
+        code: 'MISCONFIGURED',
+        message: { en: 'Server configuration error.', el: 'Σφάλμα ρύθμισης διακομιστή.' },
+      });
+    }
+
+    const cookieToken = extractCookieValue(req.headers.get('cookie'), [
+      CSRF_COOKIE_PROD,
+      CSRF_COOKIE_LOCAL,
+    ]);
+    const headerToken = req.headers.get('x-csrf-token');
+    if (!verifyDoubleSubmitCsrf(cookieToken, headerToken, csrfSecret, now())) {
+      return jsonResponse(403, {
+        ok: false,
+        code: 'INVALID_CSRF',
+        message: {
+          en: 'Security token missing or expired. Please reload and try again.',
+          el: 'Το διακριτικό ασφαλείας λείπει ή έληξε. Ανανεώστε τη σελίδα και δοκιμάστε ξανά.',
+        },
+      });
+    }
+
+    let rawBody: Record<string, unknown> = {};
+    try {
+      rawBody = (await req.json()) as Record<string, unknown>;
+    } catch {
+      return jsonResponse(400, {
+        ok: false,
+        code: 'BAD_JSON',
+        message: { en: 'Invalid JSON payload.', el: 'Μη έγκυρη μορφή αιτήματος.' },
+      });
+    }
+
+    const honeypot =
+      typeof rawBody.bot_field === 'string'
+        ? rawBody.bot_field.trim()
+        : typeof rawBody.website_url === 'string'
+          ? rawBody.website_url.trim()
+          : '';
+    if (honeypot.length > 0) {
+      return jsonResponse(400, {
+        ok: false,
+        code: 'BOT_SIGNAL',
+        message: {
+          en: 'Submission could not be verified.',
+          el: 'Δεν κατέστη δυνατή η επαλήθευση της υποβολής.',
+        },
+      });
+    }
+
+    return jsonResponse(503, {
+      ok: false,
+      code: 'NEWSLETTER_DISABLED',
+      message: {
+        en: 'Email list subscriptions are disabled on the zero-cost transactional mail setup. Follow /rss.xml or send a note via /about#contact.',
+        el: 'Οι εγγραφές λίστας email είναι απενεργοποιημένες στο δωρεάν σχήμα συναλλακτικού ταχυδρομείου. Ακολουθήστε το /rss.xml ή στείλτε μήνυμα από το /about#contact.',
+      },
+    });
+  };
+}

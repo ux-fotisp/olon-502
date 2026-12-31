@@ -1,6 +1,8 @@
-# Hardened Contact Form Setup (`fotispastrakis@gmail.com`)
+# Hardened Contact Form Setup — Cloudflare Workers `send_email` (`olon502.com`)
 
-The `/about#contact` & `/contact` forms (`ContactDispatchForm.astro`) are protected by stateless signed double-submit CSRF cookies, Cloudflare Turnstile server-side `siteverify`, honeypot + minimum form dwell (`>= 3s`) gating, strict `zod` validation with CRLF/HTML neutralization, and sliding-window IP rate limiting (`3 / 15 min` and `10 / 24h`) backed by Netlify Blobs. In addition, `netlify/functions/submission-created.mts` forwards Netlify Forms (`quiet-dispatch`, `olon-contact`) through the same `_shared/mail.mts` dispatcher.
+> **Current Runtime (`feat/cloudflare-olon502-migration`):** `/api/contact` sends transactional mail via Cloudflare's native structured `env.EMAIL.send({ from, to, replyTo, subject, headers, text, html })` binding (`wrangler.jsonc`: `"send_email": [{ "name": "EMAIL" }]`, no hardcoded `destination_address`). Configure Worker vars/secrets: `ALLOWED_ORIGIN=https://olon502.com`, `CONTACT_RECIPIENT_EMAIL` (private verified inbox destination, never committed to Git), `CONTACT_SENDER_EMAIL` (`noreply@olon502.com`, domain onboarded under **Compute → Email Service → Email Sending**), `MAIL_PROVIDER=cloudflare`, `CSRF_SECRET`, `TURNSTILE_SECRET_KEY`, and `PUBLIC_TURNSTILE_SITE_KEY`. `/api/newsletter` fails closed (`503 NEWSLETTER_DISABLED`) per Cloudflare Free transactional-only limits. Historical Netlify setup notes follow below.
+
+The `/about#contact` & `/contact` forms (`ContactDispatchForm.astro`) are protected by stateless signed double-submit CSRF cookies, Cloudflare Turnstile server-side `siteverify`, honeypot + minimum form dwell (`>= 3s`) gating, strict `zod` validation with control-char/HTML neutralization, and isolate-scoped sliding-window IP rate limiting (`3 / 15 min` and `10 / 24h`).
 
 ## 1. Required Netlify Environment Variables
 

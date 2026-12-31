@@ -89,8 +89,8 @@ const server = http.createServer(async (req, res) => {
   const reqUrl = req.url || '/';
   const cleanUrl = reqUrl.split('?')[0];
 
-  // Local preview emulation for GET /.netlify/functions/csrf
-  if (cleanUrl === '/.netlify/functions/csrf' && req.method === 'GET') {
+  // Local preview emulation for GET /api/csrf
+  if (cleanUrl === '/api/csrf' && req.method === 'GET') {
     const token = `preview-local-csrf.${Date.now()}`;
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8',
@@ -102,101 +102,40 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Local preview emulation for POST /.netlify/functions/contact
-  if (cleanUrl === '/.netlify/functions/contact' && req.method === 'POST') {
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    try {
-      const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-      const nameOk = String(data.name || '').trim().length >= 2;
-      const emailOk = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(
-        String(data.email || '').trim(),
-      );
-      const subjectOk = ['General', 'Exhibition', 'Licensing', 'Collaboration'].includes(
-        String(data.subject || ''),
-      );
-      const messageOk = String(data.message || '').trim().length >= 10;
-      const hpEmpty = !String(data.website_url || '').trim();
-      const valid = nameOk && emailOk && subjectOk && messageOk && hpEmpty;
-      if (!valid) {
-        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(
-          JSON.stringify({
-            ok: false,
-            failed: { nameOk, emailOk, subjectOk, messageOk, hpEmpty },
-            message: {
-              en: 'Please fill mandatory fields with a verified email.',
-              el: 'Συμπληρώστε όλα τα υποχρεωτικά πεδία με έγκυρο email.',
-            },
-          }),
-        );
-        return;
-      }
-
-      if (process.env.MAIL_API_KEY) {
-        try {
-          const { buildFormattedEmailPayload, dispatchTransactionalEmail, LOCKED_RECIPIENT_EMAIL } =
-            await import('../netlify/functions/_shared/mail.mts');
-          const recipient = process.env.CONTACT_RECIPIENT_EMAIL || LOCKED_RECIPIENT_EMAIL;
-          const payload = buildFormattedEmailPayload({
-            recipient,
-            senderEmail: process.env.MAIL_SENDER_EMAIL,
-            name: String(data.name || '').trim(),
-            email: String(data.email || '').trim(),
-            subject: String(data.subject || 'General'),
-            message: String(data.message || '').trim(),
-          });
-          await dispatchTransactionalEmail(payload, {
-            mailApiKey: process.env.MAIL_API_KEY,
-            mailProvider: process.env.MAIL_PROVIDER,
-            mailSenderEmail: process.env.MAIL_SENDER_EMAIL,
-          });
-          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(
-            JSON.stringify({
-              ok: true,
-              message: {
-                en: 'Your message has been delivered securely. Thank you.',
-                el: 'Το μήνυμά σας παραδόθηκε με ασφάλεια. Ευχαριστούμε.',
-              },
-            }),
-          );
-          return;
-        } catch (err) {
-          res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-          res.end(
-            JSON.stringify({
-              ok: false,
-              message: {
-                en: `Email delivery failed: ${err instanceof Error ? err.message : 'Upstream error'}`,
-                el: 'Η αποστολή του email απέτυχε.',
-              },
-            }),
-          );
-          return;
-        }
-      }
-
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(
-        JSON.stringify({
-          ok: true,
-          localPreviewOnly: true,
-          message: {
-            en: 'Local preview validated cleanly. Deploy to Netlify (or set MAIL_API_KEY) to deliver to fotispastrakis@gmail.com.',
-            el: 'Επιτυχής τοπική επικύρωση (preview). Στο live site παραδίδεται στο fotispastrakis@gmail.com.',
-          },
-        }),
-      );
-    } catch {
-      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false }));
-    }
+  // Local preview emulation for POST /api/contact (fail-closed without live Workers EMAIL binding)
+  if (cleanUrl === '/api/contact' && req.method === 'POST') {
+    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(
+      JSON.stringify({
+        ok: false,
+        code: 'MAIL_UNAVAILABLE',
+        message: {
+          en: 'Direct mail delivery requires the Cloudflare Workers EMAIL binding.',
+          el: 'Η άμεση αποστολή email απαιτεί το Cloudflare Workers EMAIL binding.',
+        },
+      }),
+    );
     return;
   }
 
-  // Local preview emulation for GET /.netlify/functions/photos-500px
-  if (cleanUrl === '/.netlify/functions/photos-500px' && req.method === 'GET') {
+  // Local preview emulation for POST /api/newsletter (fail-closed transactional-only policy)
+  if (cleanUrl === '/api/newsletter' && req.method === 'POST') {
+    res.writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(
+      JSON.stringify({
+        ok: false,
+        code: 'NEWSLETTER_DISABLED',
+        message: {
+          en: 'Email list subscriptions are disabled on the zero-cost transactional mail setup.',
+          el: 'Οι εγγραφές λίστας email είναι απενεργοποιημένες στο δωρεάν σχήμα συναλλακτικού ταχυδρομείου.',
+        },
+      }),
+    );
+    return;
+  }
+
+  // Local preview emulation for GET /api/photos-500px
+  if (cleanUrl === '/api/photos-500px' && req.method === 'GET') {
     try {
       const { fetchSipnoFrom500pxGraphQL } = await import('../src/lib/fivehundredpx.ts');
       const liveArchive = await fetchSipnoFrom500pxGraphQL('sipno');
@@ -217,35 +156,6 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ error: '500px unavailable' }));
       }
     }
-    return;
-  }
-
-  // Local preview emulation for POST /__forms.html (quiet-dispatch & olon-contact)
-  if (cleanUrl === '/__forms.html' && req.method === 'POST') {
-    const chunks = [];
-    for await (const chunk of req) chunks.push(chunk);
-    const params = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
-    const formName = String(params.get('form-name') || 'quiet-dispatch').trim();
-    const emailOk = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(
-      String(params.get('email') || '').trim(),
-    );
-    let valid = false;
-    if (formName === 'olon-contact') {
-      valid =
-        String(params.get('name') || '').trim().length >= 2 &&
-        emailOk &&
-        String(params.get('subject') || '').trim().length >= 2 &&
-        String(params.get('message') || '').trim().length >= 10 &&
-        !String(params.get('website_url') || '').trim();
-    } else {
-      valid =
-        String(params.get('name') || '').trim().length >= 2 &&
-        emailOk &&
-        String(params.get('note') || '').trim().length >= 4 &&
-        !String(params.get('bot-field') || '').trim();
-    }
-    res.writeHead(valid ? 200 : 400, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end(valid ? 'OK' : 'Validation Error');
     return;
   }
 
@@ -280,7 +190,7 @@ const server = http.createServer(async (req, res) => {
       'X-Content-Type-Options': 'nosniff',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
       'TDM-Reservation': '1',
-      'TDM-Policy': 'https://olon502.gr/terms',
+      'TDM-Policy': 'https://olon502.com/terms',
       'Content-Security-Policy-Report-Only':
         "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'",
     });
@@ -351,7 +261,6 @@ if (isSmokeTest) {
       { path: '/rss.xml', expectStatus: 200, expectMatch: '<rss' },
       { path: '/robots.txt', expectStatus: 200, expectMatch: 'User-agent:' },
       { path: '/sitemap-index.xml', expectStatus: 200, expectMatch: 'sitemapindex' },
-      { path: '/__forms.html', expectStatus: 200, expectMatch: 'quiet-dispatch' },
       { path: '/non-existent-route-502', expectStatus: 404, expectMatch: '404' },
     ];
 

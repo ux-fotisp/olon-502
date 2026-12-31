@@ -6,7 +6,7 @@ interface Props {
   locale?: Locale;
 }
 
-const { locale = 'el' } = Astro.props;
+const { locale = 'el' } = Astro.props as Props;
 const t = translations[locale];
 ---
 

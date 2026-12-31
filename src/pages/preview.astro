@@ -9,7 +9,7 @@ import type { DraftPreviewData } from '../lib/wp/types';
 
 export const prerender = false;
 
-// Never cache unpublished draft previews on Netlify Edge or browser caches.
+// Never cache unpublished draft previews on Cloudflare edge or browser caches.
 Astro.response.headers.set('Cache-Control', 'private, no-store, no-cache, must-revalidate');
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
@@ -87,7 +87,12 @@ if (import.meta.env.DEV && (demoKind === 'poem' || demoKind === 'post')) {
   Astro.response.status = 401;
   errorMessage = 'Missing preview ID or secret token. Open previews using the "Preview" button inside WordPress Admin.';
 } else {
-  const expectedEnvSecret = (process.env.CMS_502_PREVIEW_SECRET ?? import.meta.env.CMS_502_PREVIEW_SECRET ?? '').trim();
+  const expectedEnvSecret = (
+  (Astro.locals as { runtime?: { env?: Record<string, string | undefined> } })?.runtime?.env?.CMS_502_PREVIEW_SECRET ??
+  process.env.CMS_502_PREVIEW_SECRET ??
+  import.meta.env.CMS_502_PREVIEW_SECRET ??
+  ''
+).trim();
   if (expectedEnvSecret && tokenParam !== expectedEnvSecret) {
     Astro.response.status = 403;
     errorMessage = 'Preview secret token does not match CMS_502_PREVIEW_SECRET.';

@@ -1,8 +1,7 @@
 import crypto from 'node:crypto';
 
-export const PRODUCTION_ORIGIN = 'https://olon.fotisp.gr';
-export const NETLIFY_PRODUCTION_ORIGIN = 'https://wlon.netlify.app';
-export const SECONDARY_PRODUCTION_ORIGIN = 'https://olon-502.netlify.app';
+export const PRODUCTION_ORIGIN = 'https://olon502.com';
+export const WWW_PRODUCTION_ORIGIN = 'https://www.olon502.com';
 export const CSRF_COOKIE_PROD = '__Host-olon_csrf';
 export const CSRF_COOKIE_LOCAL = 'olon_csrf';
 
@@ -18,6 +17,7 @@ export interface OriginPolicyOptions {
   allowedOrigin: string;
   allowLocalhost: boolean;
   requireOriginHeader: boolean;
+  allowWorkersPreview?: boolean;
 }
 
 function isLocalhostOrigin(origin: string): boolean {
@@ -32,16 +32,17 @@ function isLocalhostOrigin(origin: string): boolean {
   }
 }
 
-function isKnownNetlifyDeployOrigin(origin: string): boolean {
+function isAllowedCloudflareOrigin(origin: string, allowWorkersPreview: boolean): boolean {
   try {
     const u = new URL(origin);
     if (u.protocol !== 'https:') return false;
-    return (
-      u.origin === PRODUCTION_ORIGIN ||
-      u.origin === NETLIFY_PRODUCTION_ORIGIN ||
-      u.origin === SECONDARY_PRODUCTION_ORIGIN ||
-      /^[a-z0-9-]+--(?:wlon|olon-502)\.netlify\.app$/i.test(u.hostname)
-    );
+    if (u.origin === PRODUCTION_ORIGIN || u.origin === WWW_PRODUCTION_ORIGIN) {
+      return true;
+    }
+    if (allowWorkersPreview && /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.workers\.dev$/i.test(u.hostname)) {
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
@@ -60,18 +61,18 @@ export function isLocalHttpRequest(reqUrl: string): boolean {
 }
 
 /**
- * Resolves CSRF_SECRET from env; derives deterministic fallback only when running on default Netlify runtime without explicit secret.
+ * Resolves CSRF_SECRET from Worker env. Fails closed if missing outside local dev.
  */
 export function resolveCsrfSecret(
   getEnv: (key: string) => string | undefined,
-  allowRuntimeFallback: boolean,
+  allowLocalFallback: boolean,
 ): string | null {
   const configured = getEnv('CSRF_SECRET');
   if (configured && configured.length >= 16) {
     return configured;
   }
-  if (!allowRuntimeFallback) return null;
-  const seed = getEnv('SITE_ID') || getEnv('DEPLOY_ID') || 'olon-502-wlon-runtime-csrf-seed';
+  if (!allowLocalFallback) return null;
+  const seed = 'olon-502-local-dev-csrf-seed-only';
   return crypto.createHash('sha256').update(`olon502:${seed}`).digest('hex');
 }
 
@@ -95,7 +96,10 @@ export function isAllowedRequestOrigin(req: Request, opts: OriginPolicyOptions):
     return !opts.requireOriginHeader;
   }
 
-  if (candidate === opts.allowedOrigin || isKnownNetlifyDeployOrigin(candidate)) {
+  if (
+    candidate === opts.allowedOrigin ||
+    isAllowedCloudflareOrigin(candidate, Boolean(opts.allowWorkersPreview))
+  ) {
     return true;
   }
 
@@ -186,10 +190,24 @@ export function verifyDoubleSubmitCsrf(
 }
 
 /**
- * Strips CR, LF, and NUL characters to prevent SMTP / HTTP header injection.
+ * Strips CR, LF, NUL, and ASCII control characters to prevent SMTP / HTTP header injection.
+ */
+export function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\x00-\x1F\x7F]+/g, ' ').trim();
+}
+
+/**
+ * Backwards-compatible alias for CR/LF/NUL/control-char stripping.
  */
 export function stripCrlf(value: string): string {
-  return value.replace(/[\r\n\0]+/g, ' ').trim();
+  return sanitizeHeaderValue(value);
+}
+
+/**
+ * Returns true if a string contains CR, LF, NUL, or ASCII control characters.
+ */
+export function hasHeaderControlChars(value: string): boolean {
+  return /[\x00-\x1F\x7F]/.test(value);
 }
 
 /**

@@ -1,21 +1,31 @@
 import type { APIRoute } from 'astro';
 
 export const GET: APIRoute = ({ site }) => {
-  const isNetlifyNonProd =
-    process.env.NETLIFY === 'true' &&
-    Boolean(process.env.CONTEXT) &&
-    process.env.CONTEXT !== 'production';
+  const siteHost = (() => {
+    try {
+      return site ? new URL(site.toString()).hostname.toLowerCase() : '';
+    } catch {
+      return '';
+    }
+  })();
+  const isNonProdSite =
+    (process.env.CF_NON_PROD === 'true') ||
+    (Boolean(siteHost) &&
+      siteHost !== 'olon502.com' &&
+      siteHost !== 'www.olon502.com' &&
+      siteHost !== 'localhost' &&
+      siteHost !== '127.0.0.1');
 
-  if (isNetlifyNonProd) {
+  if (isNonProdSite) {
     return new Response(
-      ['# Block indexing on Netlify Deploy Previews & Branch Deploys', 'User-agent: *', 'Disallow: /', ''].join('\n'),
+      ['# Block indexing on preview and non-production deployments', 'User-agent: *', 'Disallow: /', ''].join('\n'),
       {
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
       },
     );
   }
 
-  const baseUrl = (site?.toString() || 'http://localhost:4321').replace(/\/$/, '');
+  const baseUrl = (site?.toString() || 'https://olon502.com').replace(/\/$/, '');
   const body = [
     '# AI model-training crawlers — disallowed (EU DSM Art. 4(3), GR Law 4996/2022 Art. 9 / Law 2121/1993 Art. 21B, EU AI Act Art. 53(1)(c))',
     'User-agent: GPTBot',

@@ -288,11 +288,13 @@ const clsOk = otherArtsImgs.length >= 4 && otherArtsImgs.every(
 );
 check(clsOk, '/other-arts images declare loading="lazy", decoding="async", width, and height', `${otherArtsImgs.length} photographs audited`);
 
-// Check netlify.toml headers
-const toml = readFileSync(path.join(root, 'netlify.toml'), 'utf8');
+// Check public/_headers (Cloudflare Workers Static Assets)
+const cfHeaders = readFileSync(path.join(root, 'public', '_headers'), 'utf8');
 check(
-  toml.includes('for = "/_astro/*"') && toml.includes('Cache-Control = "public, max-age=31536000, immutable"') && toml.includes('X-Content-Type-Options = "nosniff"'),
-  'netlify.toml configures immutable caching & security headers',
+  cfHeaders.includes('/_astro/*') &&
+    cfHeaders.includes('Cache-Control: public, max-age=31536000, immutable') &&
+    cfHeaders.includes('X-Content-Type-Options: nosniff'),
+  'public/_headers configures immutable caching & security headers',
 );
 
 

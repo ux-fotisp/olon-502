@@ -1,6 +1,8 @@
-# Backend, Serverless Functions & Data Architecture (`ΩΛΟΝ 502`)
+# Backend, Workers & Data Architecture (`ΩΛΟΝ 502` · `olon502.com`)
 
-This document details the serverless backend, security controls, third-party data integrations, headless WordPress bridge, and Netlify deployment runtime for **ΩΛΟΝ 502**.
+> **Cloudflare Workers Migration (`feat/cloudflare-olon502-migration`):** Production runtime moved from Netlify to **Cloudflare Workers + Static Assets** (`wrangler.jsonc`, `ASSETS` + unrestricted `send_email` binding `EMAIL`, `nodejs_compat`, `run_worker_first: false`, `session.driver: 'lru-cache'` with zero `SESSION` KV). On-demand routes: `/preview`, `/api/csrf`, `/api/contact` (structured `env.EMAIL.send()` reading `CONTACT_RECIPIENT_EMAIL` / `CONTACT_SENDER_EMAIL`), `/api/newsletter` (fail-closed `503 NEWSLETTER_DISABLED`, transactional-only policy), and `/api/photos-500px`. WordPress publishes trigger minimal GitHub `repository_dispatch` (`wordpress-content-updated`) → `.github/workflows/cloudflare-deploy.yml`. Legacy `netlify.toml` remains strictly as a one-time `wlon.netlify.app` → `https://olon502.com/:splat` `301` redirect stub.
+
+This document details the serverless backend, security controls, third-party data integrations, headless WordPress bridge, and historical Netlify deployment notes for **ΩΛΟΝ 502**.
 
 ---
 
