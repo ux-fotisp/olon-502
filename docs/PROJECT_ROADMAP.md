@@ -1,8 +1,20 @@
-# Project Roadmap — Olon 502 (`wp-jamstack-cms-502`)
+# Project Roadmap — Olon 502 (`olon502.com`)
 
-**Document Role:** Authoritative Cross-Functional Delivery Roadmap (BackEnd · FrontEnd · Design · QA)  
-**Target Release:** `v1.0` Public Launch (`ux-fotisp/olon-502` on Netlify Free + Headless WordPress)  
-**Source Baseline:** Completed Chunks 1–6 & Local/Netlify Transfer Chunks A–D; Remaining Scope: Chunk 7 (UX Art-Direction & Production Cutover)
+## Temporal Status Board (Past / Present / Future)
+
+> **Scope:** `Master Cross-Functional Roadmap` | **Last Harmonized:** `2027-01-01` | **Master Board:** `Self (Canonical Anchor)`
+
+| Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
+| :--- | :--- | :--- |
+| - **PRs #1–#8:** Core WordPress schema, `WPGraphQL`, `/about/[slug]`, `/privacy` & `/cookies`, SEO Option A (`verify:seo`), Pagefind retired (`284f609`) | - **Cloudflare Workers + Static Assets (`ASSETS`-only):** `wrangler.jsonc` (`workers_dev: false`, `preview_urls: true`, `run_worker_first: false`, `nodejs_compat`, `lru-cache` session driver) | - **Wave 3 (PR #14):** WLON Google Drive publication ingestion (`o-syllogikos-mas-karkinos`, folder `Poetry & Creative Writing` → `Wlon-Content — Ingestion-Ready`) |
+| - **PR #9 (`ac3f498`):** Phase 0A/0B (`/press`, `/en/press`, `/terms`, 4-layer TDM, 32 OG PNGs, `PairedDepthBand`, `/posts` retirement), Cloudflare migration, and full removal of forms, Turnstile, CSRF & `send_email` | - **Form-free direct contact:** `DirectContactBlock.astro` (`mailto:fotispastrakis@gmail.com` + progressive copy button + `/rss.xml`), CSP `form-action 'none'` | - **Wave 4 (PR #15):** `OBS-01` (Mobile About Orbit) & `OBS-02` (Category Gateway) |
+| - **PR #10 (`d3931b9`):** Migration reference cleanup & `class-jamstack-sync.php` rename | - **Single `@v7` CI workflow:** `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`, all 8 gates + `repository_dispatch`) | - **Optional:** Hosted WordPress Admin activation (`WP_GRAPHQL_URL`, `CMS_502_PREVIEW_SECRET`, `CMS_502_GITHUB_DISPATCH_TOKEN`) |
+| - **PR #11 (`e8804b2`):** Deleted `frontend-qa.yml`, `frontend-qa-triage.yml`; upgraded actions to `@v7` | - **13-doc Kanban harmonization:** All 9 `docs/*.md` + `README.md` + `AGENTS.md` + `.agent/rules/docs-steward.md` + `wordpress/README.md` aligned | - **Pre-launch polish:** Enforcing CSP after live report review; pause `wlon.netlify.app` auto-publishing before removing legacy `netlify.toml` stub |
+| - **PR #12 (`258dbd3`):** Fixed 8 `CMS_502_Netlify_Sync::` calls → `CMS_502_Jamstack_Sync::`, removed orphaned `test:triage`, cleaned stale Netlify code refs | - **Legacy stub preserved:** `netlify.toml` is a no-op `301` redirect host (`wlon.netlify.app` → `https://olon502.com/:splat`, `publish = "public"`) | - **Backlog:** Additional SoundCloud embeds, Figma 75/25 button material sync, Astro 5 → 6.x evaluation |
+
+**Document Role:** Authoritative Cross-Functional Delivery Roadmap (BackEnd · FrontEnd · Design · QA)
+**Target Release:** `v1.0` Public Launch (`ux-fotisp/olon-502` on **Cloudflare Workers Free (`ASSETS`-only)** + optional Headless WordPress)
+**Source Baseline:** PRs #1–#12 merged; active Wave 2 PR #13 (`docs/cloudflare-kanban-harmonization`)
 
 ---
 
@@ -10,9 +22,9 @@
 
 | Health Dimension | Status | Current Assessment |
 | :--- | :--- | :--- |
-| **Overall MVP Completion** | **~80% Complete (Green)** | Core WordPress schema, `WPGraphQL` API, Astro 5 SSG/SSR build, SHA-256 media mirror, lazy-loaded unified JSON search (Pagefind retired), Netlify Forms skeleton, and local/Netlify verification scripts are built and verified. |
-| **Remaining `v1.0` Scope** | **~20% Remaining (Chunk 7)** | Bespoke visual art-direction for **Home** and **About**, SVGO extraction of brand emblems (`symbols-images-draft/`), self-hosted WOFF2 typography/OG polish, live cloud WordPress + Netlify provisioning, and end-to-end cloud QA. |
-| **Monthly Run-Rate Budget** | **\$0.00–\$2.50/mo (On Target)** | Netlify Free (\$0.00), static `/api/search-index.json` search (\$0.00), `WPGraphQL` + `cms-502-core` (\$0.00), and WordPress Host Mode A/B/C (\$0.00 Docker/LocalWP + Tunnel or Free VPS; ~\$2.00–\$2.50/mo shared PHP host). |
+| **Overall MVP Completion** | **~90% Complete (Green)** | Cloudflare Workers + Static Assets (`ASSETS`-only, `workers_dev: false`, `preview_urls: true`), form-free direct email contact, 32 OG PNGs, `/press`, `/terms`, 4-layer TDM, lazy JSON search, and single `@v7` CI workflow are live on `main`. |
+| **Remaining `v1.0` Scope** | **Wave 3–4 + Cutover** | Wave 3 WLON Drive ingestion (`o-syllogikos-mas-karkinos`), Wave 4 `OBS-01` (Mobile About Orbit) & `OBS-02` (Category Gateway), manual Cloudflare/GitHub secrets cutover, and optional hosted WordPress Admin. |
+| **Monthly Run-Rate Budget** | **\$0.00/mo (Strict Free Tier)** | Cloudflare Workers Free (`$0.00`, `ASSETS`-only), static `/api/search-index.json` (`$0.00`), direct `mailto:` contact (`$0.00`), GitHub Actions public repo (`$0.00`), and optional local/free-VPS WordPress (`$0.00`). |
 | **Primary Schedule Gate** | **Design → FrontEnd → Integration** | `FE-01`, `FE-02`, and `FE-03` depend directly on `DS-01`..`DS-03`; cloud QA (`QA-01`..`QA-03`) gates on `BE-02`..`BE-04` and `FE-04`. |
 
 ### Critical-Path & Cross-Team Dependency Graph
@@ -183,14 +195,14 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **QA-01** | Live WP ↔ Astro Build & Image/Audio Media-Mirror Verification | **P0** | `BE-04`, `FE-04` | `src/lib/wp/client.ts`, `src/lib/wp/media-mirror.ts`, `public/_wp-media/`, Netlify Build logs | Production Netlify build pulls live WordPress entities (confirming zero Seed Studio fallback leakage); every featured image, inline image, and Poem `.mp3`/`.m4a` file resolves from `/_wp-media/<sha256>-<name>.<ext>` with `200 OK` and `immutable` cache headers and zero references to the WordPress origin hostname in rendered HTML. |
 | **QA-02** | Live WordPress → `/preview` & *Publish* → Netlify CDN Loop Verification | **P0** | `BE-03`, `FE-04` | `src/pages/preview.astro`, `wordpress/plugins/cms-502-core/`, `wordpress/themes/cms-502-headless/index.php` | Valid `/preview?id=<id>&token=<secret>` renders unpublished drafts and `wp_get_post_autosave()` edits with `Cache-Control: private, no-store, no-cache, must-revalidate` and `X-Robots-Tag: noindex, nofollow`; invalid/missing token returns `403`; clicking *Publish* or **⚡ Publish to Netlify** triggers PHP `shutdown` hook (`HTTP 200`) and updates live Netlify CDN in ~30–60s; logged-out visit to WP root redirects cleanly to Netlify. |
-| **QA-03** | Live Netlify Forms `quiet-dispatch`, `/thank-you` & Honeypot Check | **P0** | `FE-04` | `public/__forms.html`, `src/components/NewsletterDispatchForm.astro`, `src/pages/thank-you.astro` | Live AJAX submission from Home/About records an entry under `quiet-dispatch` in Netlify **Forms**; non-JS form submit routes cleanly to `/thank-you`; test submission populating `bot-field` (`netlify-honeypot`) is silently filtered as spam. |
+| **QA-03** | Form-Free Direct Contact Invariants (`npm run test:contact`) | **DONE (PR #9)** | `src/components/DirectContactBlock.astro`, `scripts/verify-contact-security.mjs` | **RETIRED:** Netlify Forms `quiet-dispatch` & `/thank-you` permanently removed. **REPLACED BY:** `DirectContactBlock.astro` (`mailto:fotispastrakis@gmail.com` + copy button + `aria-live="polite"`) verified by `npm run test:contact` and CSP `form-action 'none'`. |
 | **QA-04** | WCAG 2.2 AA Accessibility & Mobile (`320px–414px`) Verse Fidelity Audit | **P0** | `FE-01`, `FE-02`, `FE-03`, `FE-05` | All routes (`/`..`/404`), `src/styles/tokens.css`, `src/components/ArchiveSearchModal.astro`, `scripts/preview-dist.mjs` | Zero WCAG 2.2 AA contrast failures across Light Paper, Dark Evening, and all 5 `[data-accent="*"]` pills; full keyboard navigation (`Tab`, focus rings, `Cmd/Ctrl + K` ArchiveSearchModal focus trap/Escape, audio player controls); Poem `.verse-column` (`54ch`) & `.verse-canvas` (`white-space: pre-wrap`) preserve stanza breaks and leading indents without horizontal overflow across `320px–414px`; `npm run verify` passes 100% post-Chunk 7A edits. |
 | **QA-05** | Lighthouse ≥ 98 Core Web Vitals & Staging `robots.txt` Audit | **P1** | `FE-01`, `FE-02`, `FE-05`, `QA-01` | Production & Deploy Preview URLs, `src/pages/robots.txt.ts`, `sitemap-index.xml`, `/rss.xml` | Lighthouse mobile/desktop scores ≥ 98 across Performance, Accessibility, Best Practices, and SEO on `/`, `/about`, `/posts/[slug]`, and `/poems/[slug]`; Netlify Deploy Preview URL serves `Disallow: /` from `/robots.txt`; Production `/robots.txt` advertises `Allow: /` and `Sitemap:` pointing to valid `sitemap-index.xml`; `/rss.xml` validates cleanly. |
 
 ### 5.3 Post-`v1.0` Backlog
 
 * **`QA-06` — Backup & Disaster-Recovery Restore Drill:** Execute a timed end-to-end recovery rehearsal using `npm run wp:backup` and `wordpress/scripts/restore-content.ps1 -NewSiteUrl` between local Docker and cloud WordPress, verifying zero content, meta, or media loss.
-* **`QA-07` — Hosted Frontend CI Failure Triage:** `.github/workflows/frontend-qa.yml` runs contact security, content intake, triage-unit, build/smoke, and built-site audit checks. `.github/workflows/frontend-qa-triage.yml` best-effort posts or updates a run-ID-marked summary comment on the exact open PR associated with a failed `Frontend QA` run; it reports failed check areas and reproduction commands, not a root-cause claim or log excerpts. It checks the latest 100 PR comments for a prior marker; this bounded lookup and same-run concurrency reduce duplicates but are not an atomic upsert, so an overlapping delivery or marker outside the lookup window may still create one. The triage job checks out only the trusted default branch and does not rerun or modify code. Unit tests cover PR matching and comment updates; its first hosted failure/comment and repository Actions settings still need confirmation. Copilot Automations remain unavailable for this public repository. Measure maintainer-confirmed diagnosis time and corrected/noisy comments before considering a separate proposal-only feedback reviewer. The documented desktop/mobile browser matrix remains manual.
+* **`QA-07` — Hosted Frontend CI Failure Triage *(RETIRED — PR #11)*:** `.github/workflows/frontend-qa.yml`, `.github/workflows/frontend-qa-triage.yml`, and `npm run test:triage` were deleted in PRs #11–#12. All CI verification now runs inside the single `@v7` workflow `.github/workflows/cloudflare-deploy.yml`.
 
 ---
 
@@ -267,11 +279,12 @@ To guarantee a hard **`$0.00/month`** ceiling on the backend with zero overage r
 | :--- | :--- | :--- |
 | Two more SoundCloud embeds in `/other-arts#music` | Planned | Append two objects to `MUSIC_EMBEDS` in `src/data/music-embeds.ts`; no template or CSS work. Needs the player URLs and attribution links. |
 | Google Drive content intake and publication boundary | Guard implemented; workflow improvements remain | Human-started exports keep Drive as the source; importer emits only `published` entries, and published content reaches the site through a reviewed pull request. Stable entry IDs, TXT/Markdown alignment, batch auditing, atomic/recoverable staging, Drive revision preconditions, catalog enrichment and legacy-draft remediation remain open. No live Drive revision behavior or write access was verified. |
-| Promote `Content-Security-Policy-Report-Only` to enforcing | Planned (pre-launch) | Watch production reports first; the policy is in `netlify.toml` (see [SECURITY_GDPR.md](./SECURITY_GDPR.md)). |
-| Netlify environment variables for contact delivery | Needs live account access | `MAIL_API_KEY` (or the one-time FormSubmit activation), `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY`, `CSRF_SECRET`. The Netlify tooling used during development was read-only. See [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md). |
+| Promote `Content-Security-Policy-Report-Only` to enforcing | Planned (pre-launch) | Watch production reports first; the policy is in `public/_headers` and `src/middleware.ts` (`form-action 'none'`, see [SECURITY_GDPR.md](./SECURITY_GDPR.md)). |
+| Cloudflare & GitHub cutover credentials | Needs live account access | Only `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` in GitHub Secrets (plus optional `WP_GRAPHQL_URL` / `CMS_502_PREVIEW_SECRET` for live WordPress). Zero form/mail/Turnstile/CSRF/KV credentials needed. |
 | Figma sync of the 75/25 button material | Open | The Figma frame defines geometry only; see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md). |
-| Hosting decision (Section 7) and zero-cost backend plan (Section 8) | Awaiting "ready for pre-launch" | No hosting migration is started until requested. |
-| Remaining backend items (cloud WordPress host, production settings and secrets, launch content, scheduled off-site backups) | Open | Originally tracked as `BE-02` to `BE-05` above. |
+| Wave 3 WLON Drive publication (`o-syllogikos-mas-karkinos`) | Queued (after PR #13) | Target `Poetry & Creative Writing` → `Wlon-Content — Ingestion-Ready` (verify `[status]` before promoting). |
+| Wave 4 `OBS-01` (Mobile About Orbit) & `OBS-02` (Category Gateway) | Queued (after PR #14) | Branch `feat/obs-01-obs-02` after PR #14 merges. |
+| Remaining optional backend items (hosted WordPress, scheduled off-site backups) | Optional | Tracked under `BE-02`–`BE-05`; `CMS_502_Jamstack_Sync` bug fixed in PR #12. |
 
 ## 10. Documentation Governance
 
@@ -287,11 +300,11 @@ Cross-checked against the Google Doc **`ΩΛΟΝ 502 Technical Migration Audit`*
 
 | # | Decision | Status | Verified Repo Note |
 | :--- | :--- | :--- | :--- |
-| **1** | Dedicated apex domain (`olon502.gr` or `olon502.org`) over `olon.fotisp.gr` | **Open (Phase 1)** | Avoids HSTS `includeSubDomains` blast radius, RFC 9989 DMARC/sender coupling, cookie scope overlap, and enterprise UX brand dilution with `fotisp.gr`. |
-| **2** | Stay on **Astro 5.x** through DNS cutover; defer **Astro 6.4.x / 7.x** to Phase 2 | **Adopted** | Avoids compounding Node `22.12+`, Zod 4 (`astro/zod`), Content Layer, and Rust-compiler changes with domain cutover & GSC Change of Address. |
-| **3** | Retire **Pagefind** in favor of lazy-loaded `/api/search-index.json` with deterministic Greek folding | **DONE (`2026-12-28`, `284f609`)** | `pagefind` uninstalled, `dist/pagefind/` removed, `'wasm-unsafe-eval'` dropped from CSP, `src/lib/search-fold.ts` (`8/8` tests) added. Measured at **78 items**: `120.1 KB` raw / `31.0 KB` gzip / `25.3 KB` brotli (vs. audit's `~19.0 KB` estimate at 73 items); `dist/search/index.html` dropped `-104.8 KB` raw / `-38.4 KB` gzip. |
-| **4** | **Umami Cloud Hobby (EU region, `$0/mo`)** for 7 custom Membrane KPI events | **Open (Phase 0B)** | Chosen over Cloudflare Web Analytics (no custom events, non-EEA processing). Disclose in `/privacy` before enabling. |
-| **5** | **Netlify 300-credit governance** (`build.ignore`, ≤4 merges/mo, R2 audio offload, Workers contingency) | **Open (Phase 0B–2)** | `media.olon502.gr` on Cloudflare R2 (`$0/GB` egress) keeps audio off Netlify's 20 cr/GB meter; standby `wrangler.jsonc` ready for Cloudflare Workers Static Assets if burn nears `220/300` credits. |
+| **1** | Dedicated apex domain **`olon502.com`** over `olon.fotisp.gr` | **Adopted (PR #9)** | Canonical origin locked to `https://olon502.com` in `astro.config.mjs`, `public/_headers`, `public/.well-known/tdmrep.json`, `src/middleware.ts`, and `cloudflare-deploy.yml`. |
+| **2** | Stay on **Astro 5.x** through DNS cutover; defer **Astro 6.4.x / 7.x** to Phase 2 | **Adopted** | Avoids compounding Node `22.12+`, Zod 4 (`astro/zod`), Content Layer, and Rust-compiler changes with domain cutover. |
+| **3** | Retire **Pagefind** in favor of lazy-loaded `/api/search-index.json` with deterministic Greek folding | **DONE (`2026-12-28`, `284f609`)** | `pagefind` uninstalled, `dist/pagefind/` removed, `'wasm-unsafe-eval'` dropped from CSP, `src/lib/search-fold.ts` (`8/8` tests) added. Measured at **78 items**: `120.1 KB` raw / `31.0 KB` gzip / `25.3 KB` brotli. |
+| **4** | **Umami Cloud Hobby (EU region, `$0/mo`)** for 7 custom Membrane KPI events | **Deferred / Open** | Disclose in `/privacy` before enabling; zero analytics currently active. |
+| **5** | **Cloudflare Workers Free (`ASSETS`-only)** instead of Netlify 300-credit plan | **DONE (PR #9)** | Migrated to `@astrojs/cloudflare` + `wrangler.jsonc` (`ASSETS`-only, `workers_dev: false`, `preview_urls: true`, `244.75 KiB` gzipped Worker). Legacy `netlify.toml` reduced to no-op `301` redirect stub. |
 
 ### 11.2 Audit Findings — Already Closed vs. Open
 
@@ -314,9 +327,9 @@ Cross-checked against the Google Doc **`ΩΛΟΝ 502 Technical Migration Audit`*
   - [x] **Build-time `1200×630` monochrome OG cards *(local working tree)*:** `src/pages/og/[...slug].png.ts`, `src/lib/og-cards.ts`, and `src/lib/og-render.ts` (`satori` + `@resvg/resvg-js`, 6 static `GFS Neohellenic` `.woff` subsets in `src/assets/og-fonts/`, `loadSystemFonts: false`, NFC normalization, SHA-256 disk cache). Emits `30` verified `1200×630` PNGs (`1706.1 KB` total, max `63.9 KB`); visually inspected Greek diacritics on `proi-on.png`, `eterofotoi-ilioi.png`, `gama-to-amvourgo-kai-erotefsou.png`, and `en.png`.
   - [x] **WCAG 2.2 AA polish *(local working tree)*:** poetry `<span class="verse-line">` hanging indents, dual-ring `:focus-visible` + `scroll-padding-block-end` (`C43`), `44×44px` orbital menu targets collapsing cleanly below `480px`, `OrbitalCanvasBackdrop` `prefers-reduced-motion`/visibility static frame gating, Safari `<dialog>` explicit `triggerEl` focus return (`OrbitalMenuModal`, `photo-inspector-dialog`, `gdpr-preferences-dialog`), and explicit Turnstile `astro:before-swap` teardown / `astro:page-load` remount. *(Automated Playwright + `@axe-core/playwright` remains in the 12-point browser QA handoff.)*
   - [ ] Wire **Umami Cloud Hobby (EU)** (7 events, disclosed in `/privacy`), offload audio to Cloudflare R2 (`media.olon502.gr`), add `build.ignore` in `netlify.toml`, and consider extending `/api/search-index.json` `Cache-Control` to `public, max-age=3600, stale-while-revalidate=86400` if desired.
-- **Phase 1 (Domain Cutover — 1 batched merge, `15` credits):**
-  - [ ] Provision `olon502.gr` (or `olon502.org`) on Cloudflare DNS + DNSSEC (Alg 13) + SPF/DKIM/RFC 9989 DMARC (`p=none; sp=reject; np=reject`).
-  - [ ] Add `https://wlon.netlify.app/*` and `www` `301` rules in `netlify.toml`; set `PUBLIC_SITE_URL` & Turnstile allowlist in Netlify UI; ramp HSTS (`300 → 604800 → 2592000 → 31536000`).
+- **Phase 1 (Domain Cutover on `olon502.com`):**
+  - [ ] Confirm `olon502.com` SSL/TLS is **Full (strict)** + DNSSEC + optional 1 Cloudflare Free WAF rule on `/api/*` and `/preview`.
+  - [ ] Pause `wlon.netlify.app` auto-publishing once legacy `301` redirect to `https://olon502.com/:splat` is verified live, then optionally remove `netlify.toml`.
   - [ ] Run post-cutover `curl -sI` suite, verify GSC Domain + URL-Prefix properties, submit Change of Address (`180-day` window) and `sitemap-index.xml`.
 - **Phase 2 (Automation & Upgrade Gate — Weeks 6+):**
   - [ ] Keyless GitHub Actions `ingest-wlon-content.yml` (GCP WIF OIDC) + 5 CI gates + `slug-lock.json`.

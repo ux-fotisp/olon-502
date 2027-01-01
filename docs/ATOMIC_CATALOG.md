@@ -1,5 +1,13 @@
 # Atomic Design Catalog (`ΩΛΟΝ 502`)
 
+## Temporal Status Board (Past / Present / Future)
+
+> **Scope:** `Atomic Component Catalog` | **Last Harmonized:** `2027-01-01` | **Master Board:** `docs/PROJECT_ROADMAP.md`
+
+| Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
+| :--- | :--- | :--- |
+| - `ContactDispatchForm`, `NewsletterDispatchForm`, and `ThankYouPage` retired (PR #9) | - `DirectContactBlock` (`src/components/DirectContactBlock.astro`) replaces all web forms | - `Icon.astro`, `OBS-01` (`<olon-about-orbit>`), `OBS-02` (`<olon-category-gateway>`) |
+
 Canonical visual component inventory, subatomic foundation tokens, Brad Frost Atomic Design V1 classification, Design-System Layer architecture, YAML pattern contracts, and safe naming/duplication audit for **ΩΛΟΝ 502**.
 
 - **Classification discipline:** Existing directory structure is preserved (no forced Atomic folder dogma). Components are classified strictly by **interface responsibility** (`Atom`, `Molecule`, `Organism`, `Template`, `Page`).
@@ -41,7 +49,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | :--- | :--- | :--- |
 | `src/components/SiteFooter.astro` | `#141414`, `#e8e7e2`, `#22221f`, `#f0efea`, `#ffffff`, dark `rgba(...)` button shadows | **Intentional inverted surface** (permanent `#141414` dark footer re-scopes `--btn-*`). Candidate to alias from `:root[data-theme="dark"]` tokens instead of duplicating raw values. |
 | `src/pages/index.astro` | `#282828`, `#e8e7e2`, `#141414`, `#ffffff`, `#22221f`, `#f0efea`, `#eae9e4`, `#111111`, `#E8E7E2`, `rgba(...)` | **Intentional inverted surfaces** (`.state` and `.row.on` active matrix card). Same duplication opportunity. |
-| `src/components/ContactDispatchForm.astro` | `#e8e7e2`, `rgba(24,24,24,.74)`, `rgba(255,255,255,.58)`, `rgba(18,18,18,.72)`, etc. | **Token drift** — bypasses `--frosted-*` / `--glass-*` tokens. |
+| `src/components/DirectContactBlock.astro` | Uses `--line`, `--surface-subtle`, `--ink-primary`, `--ink-muted`, `--mute`, `--font-serif` | **Token-compliant** — zero hardcoded theme hex literals. |
 | `src/components/CraftCategoryTile.astro` | `#141414`, `#e8e7e2`, scrim gradients `rgba(20,20,20,.12/.05/.56)` and `rgba(232,231,226,.08/.04/.58)` | **Partial token drift** — overlay pills duplicate canvas hex values. |
 | `src/components/SiteHeader.astro` | `#b8b7b1`, `rgba(232,231,226,.8)`, `rgba(20,20,20,.82)` | **Token drift** — scrolled glass backdrop & hairline literal. |
 | `src/components/GdprCookieNotice.astro` | `rgba(20,20,20,.12/.45/.22)` | **Minor shadow/backdrop literals** (surface uses `--frosted-card-*`). |
@@ -74,8 +82,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `ArchiveLedgerSection` | `src/components/ArchiveLedgerSection.astro` | `Organism` | `Smart` | Cross-domain `04 / Archive ledger` section accepting optional `rows?: LedgerRow[]` prop with safe default catalog rollup (`MUSIC_CATALOG.length > 0` guarded) | `index.astro`, `search.astro` | `OK` |
 | `ArchiveSearchPanel` | `src/components/ArchiveSearchPanel.astro` | `Organism` | `Smart` | Unified archive search input, lazy `/api/search-index.json` loader (zero inline payload), deterministic Greek diacritic/final-sigma folding (`src/lib/search-fold.ts`), Tags/Categories/Time facet pills, live count, and bilingual SSR cards | `ArchiveSearchModal`, `search.astro` | `OK` |
 | `ArchiveSearchModal` | `src/components/ArchiveSearchModal.astro` | `Organism` | `Smart` | `<dialog>` wrapper for `ArchiveSearchPanel` with `/` shortcut and `olon:open-search` event | *(0 consumers — orphaned)* | `OK` |
-| `ContactDispatchForm` | `src/components/ContactDispatchForm.astro` | `Organism` | `Smart` | Hardened contact form with CSRF cookie fetch, consent-gated Turnstile (`6s` watchdog), `~3s` dwell timer, frozen/unfrozen submit, and `REF:` copy/`mailto:` fallback | `about.astro`, `contact.astro` | `OK` |
-| `NewsletterDispatchForm` | `src/components/NewsletterDispatchForm.astro` | `Organism` | `Smart` | Home `quiet-dispatch` Netlify Form (`name`, `email`, `note`) with 40-symbol orbital completion meter and frozen/unfrozen submit | `index.astro` | `RENAME PROPOSED` |
+| `DirectContactBlock` | `src/components/DirectContactBlock.astro` | `Organism` | `Core` | Bilingual monochrome orbital direct-email card (`mailto:fotispastrakis@gmail.com`) with progressive clipboard copy button (`aria-live="polite"`) and optional `/rss.xml` hint | `HomePageView`, `AboutPageView`, `contact.astro` | `OK` |
 | `DoubleDiamondJourney` | `src/components/DoubleDiamondJourney.astro` | `Organism` | `Smart` | Interactive 4-phase landscape (`960×360`) / mobile stacked (`360×568`) SVG diagram synchronized with reading track and keyboard arrows | `about.astro` | `RENAME PROPOSED` |
 | `GdprCookieNotice` | `src/components/GdprCookieNotice.astro` | `Organism` | `Smart` | `<=5%` viewport floating cookie capsule + `<dialog id="gdpr-preferences-dialog">` with granular toggle and withdrawal hook | `BaseLayout` | `OK` |
 | `MusicEmbedStack` | `src/components/MusicEmbedStack.astro` | `Organism` | `Smart` | Vertical stack of `locale`-aware consent-gated SoundCloud facades swapping to lazy `<iframe>` on `hasExternalConsent()` or `olon:consent-change` | `other-arts/index.astro`, `PressPageView` | `OK` |
@@ -92,10 +99,10 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 
 | Canonical Name | Observed File Path | Atomic Level | System Layer & Class | Responsibility | Naming Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `HomePage` | `src/pages/index.astro` | `Page` | `Snowflake` | Houses inline `HomeHeroSection`, `ResonanceDialSection` (`#loop`), `OriginRoomsMatrix` (`#systems` with `.wheel-portrait` grayscale/contrast filter), `ArchiveLedgerSection`, `HomeStateStrip`, and `NewsletterDispatchForm` | `OK` |
-| `AboutPage` | `src/pages/about.astro` | `Page` | `Smart` | Hosts `DoubleDiamondJourney` and `ContactDispatchForm` (`#contact`) | `OK` |
+| `HomePage` | `src/pages/index.astro` | `Page` | `Snowflake` | Houses `HomePageView`: `HomeHeroSection`, `ResonanceDialSection` (`#loop`), `OriginRoomsMatrix` (`#systems` with `.wheel-portrait`), `ArchiveLedgerSection`, `HomeStateStrip`, and `DirectContactBlock` | `OK` |
+| `AboutPage` | `src/pages/about.astro` | `Page` | `Smart` | Hosts `DoubleDiamondJourney` and `DirectContactBlock` (`#contact`) | `OK` |
 | `OriginRoomDossierPage` | `src/pages/about/[slug].astro` | `Page` | `Smart` | Static deep-dive subpages (`/about/olon`, `/about/origin-philosophy`) with chapters, symbol specimens, and sibling switcher | `OK` |
-| `ContactPage` | `src/pages/contact.astro` | `Page` | `Smart` | Standalone contact wrapper (currently shadowed in production by `netlify.toml` `301 /contact -> /about#contact`) | `OK` |
+| `ContactPage` | `src/pages/contact.astro` | `Page` | `Core` | Standalone direct-contact wrapper (shadowed on edge by `public/_redirects` `301 /contact /about#contact`) | `OK` |
 | `PoemsIndexPage` | `src/pages/poems/index.astro` | `Page` | `Smart` | Bilingual poetry archive index | `OK` |
 | `PoemDetailPage` | `src/pages/poems/[slug].astro` | `Page` | `Smart` | `54ch` verse reading sheet with optional `VerseAudioPlayer` and cross-domain links | `OK` |
 | `PublicationsIndexPage` | `src/pages/publications/index.astro` | `Page` | `Smart` | Bilingual publications archive index | `OK` |
@@ -107,7 +114,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `PhotographyGalleryPage` | `src/pages/other-arts/photography/index.astro` | `Page` | `Snowflake` | `@Sipno` 500px gallery with filters, live search, deduplicated refresh, SVG fallback, and inline `PhotoInspectorDialog` | `OK` |
 | `PhotographyDetailPage` | `src/pages/other-arts/photography/[slug].astro` | `Page` | `Smart` | Individual 500px / archival photography detail sheet | `OK` |
 | `SearchPage` | `src/pages/search.astro` | `Page` | `Smart` | Full-page `ArchiveSearchPanel` + `ArchiveLedgerSection` | `OK` |
-| `ThankYouPage` | `src/pages/thank-you.astro` | `Page` | `Core` | Non-JS Netlify Forms redirect destination | `OK` |
+| `ThankYouPage` | *(retired)* | `Page` | `Retired` | Removed in PR #9 along with all web forms | `RETIRED` |
 | `NotFoundPage` | `src/pages/404.astro` | `Page` | `Snowflake` | Branded 404 screen with orbital ring SVG | `OK` |
 | `DraftPreviewPage` | `src/pages/preview.astro` | `Page` | `Smart` | On-demand SSR WordPress draft preview (`prerender = false`) | `OK` |
 | `PrivacyPolicyPage` | `src/pages/privacy.astro` | `Page` | `Core` | Bilingual GDPR / Greek Law 4624/2019 & 3471/2006 Privacy Policy (excluded from archive search & sitemap) with `[data-open-cookie-settings]` trigger | `OK` |
@@ -378,13 +385,13 @@ responsive:
 ### 4.1 Exact Duplicates & Orphaned Units (`[OBSERVED]`)
 - **`PillButton.astro` vs raw CSS `.btn` / `.figma-pill` / `.glass-anchor-pill`:** `PillButton.astro` has `0` imports across `src/`; raw elements carry the CSS classes directly. `GdprCookieNotice.astro` also declares a parallel `.cookie-pill-btn` micro-button.
 - **`ArchiveSearchModal.astro` (orphaned):** Exists in `src/components/` with `0` imports while `/search` mounts `ArchiveSearchPanel.astro` directly.
-- **`src/pages/contact.astro` (shadowed):** Built statically into `dist/contact/index.html`, but `netlify.toml` redirects `/contact` → `/about#contact` with HTTP `301`.
+- **`src/pages/contact.astro` (shadowed):** Built statically into `dist/contact.html`, while `public/_redirects` redirects `/contact` → `/about#contact` with HTTP `301`.
 
 ### 4.2 Near-Duplicates (Visual Similarity vs. Semantic Equivalence)
 | Pair | Similarities | Semantic Difference | Action |
 | :--- | :--- | :--- | :--- |
 | `ArchiveEntryCard.astro` vs `ArchiveLedgerSection.astro` (`.j` row) | Both list dated literary entries with `OrbitalSymbolIcon` and arrow hover rotation | `ArchiveEntryCard` is a multi-line editorial WP entry card with categories/epigraph; `.j` is a single-row cross-domain pill summary | **Keep distinct** (only pass `rows` prop into `ArchiveLedgerSection`). |
-| `ContactDispatchForm.astro` vs `NewsletterDispatchForm.astro` | Both share frozen → unfrozen `.btn--lg` submit UX and email validation | `ContactDispatchForm` is a hardened serverless Turnstile/CSRF/rate-limit form; `NewsletterDispatchForm` is a static Netlify `quiet-dispatch` form with an orbital completion meter | **Keep distinct**; consider renaming `NewsletterDispatchForm` (below). |
+| `DirectContactBlock.astro` | Unified single direct-contact organism used across `/`, `/en`, `/about`, `/en/about`, and `/contact` | Replaces retired `ContactDispatchForm.astro` and `NewsletterDispatchForm.astro` | **Active baseline** (zero forms, zero server state). |
 | `OrbitalCanvasBackdrop.astro` vs `SystemVoidModal.astro` vs `src/pages/404.astro` | All three render the `2687×2687` 40-symbol orbital ring SVG | Ambient persistent backdrop vs interactive `502` Easter-egg dialog vs static HTTP 404 screen | **Optional later extraction** of shared `<OrbitalRingSvg />` Atom only if geometry diverges. |
 
 ### 4.3 Safe Migration / Rename Proposal Table (NO Breaking Changes Executed)
@@ -394,7 +401,7 @@ responsive:
 | `src/components/ui/PillButton.astro` | Named after geometric shape (`Pill`) instead of trigger responsibility | `src/components/ui/ActionButton.astro` | Medium | No (currently `0` consumers) |
 | `src/components/CategoryBadgePill.astro` | Shape suffix (`Pill`) + conflates badge vs navigable link | `src/components/CategoryTagLink.astro` | Low | Yes (4 consumers) |
 | `src/components/symbols/MenuHexagramIcon.astro` | Named after SVG geometry (`Hexagram`) instead of navigation role | `src/components/symbols/MenuTriggerGlyph.astro` | Low | Yes (1 consumer) |
-| `src/components/NewsletterDispatchForm.astro` | Collects `name`, `email`, and free-text `note` prompt — not an email-only newsletter signup | `src/components/QuietDispatchForm.astro` | Medium | Yes (1 consumer) |
+| `DirectContactBlock.astro` *(completed)* | Replaced retired `NewsletterDispatchForm` & `ContactDispatchForm` | `src/components/DirectContactBlock.astro` | Done | PR #9 |
 | `src/components/DoubleDiamondJourney.astro` | Named after diagram metaphor rather than biographical narrative role | `src/components/BiographyPhaseDiagram.astro` | Low (optional) | Yes (1 consumer) |
 | `src/components/SystemVoidModal.astro` | Metaphor `Void` instead of dialog responsibility | `src/components/SystemInterruptionDialog.astro` | Low (optional) | Yes (1 consumer) |
 
@@ -407,7 +414,7 @@ Decisions requiring explicit human approval before any implementation or refacto
 1. **Breaking file renames (§4.3):** Confirm which (if any) of the 6 rename proposals should be executed.
 2. **Orphaned `ArchiveSearchModal.astro` (`F-21`):** Choose to mount in `BaseLayout.astro` (enabling global `/` shortcut) or delete cleanly.
 3. **Global button Atom strategy (§2.3):** Decide whether to migrate raw `.btn` markup to `PillButton` / `ActionButton` incrementally or keep CSS `.btn` as the official primitive and retire the unused Astro wrapper.
-4. **Token cleanup & `preview.astro`:** Approve introducing `--radius-card-*` tokens (`22px`–`40px`), replacing raw hex literals in `ContactDispatchForm.astro`, `CraftCategoryTile.astro`, and `SiteHeader.astro`, and updating `src/pages/preview.astro` from legacy `#faf8f5`/`#1c1b19` to `--bg`/`--fg`.
+4. **Token cleanup & `preview.astro`:** Approve introducing `--radius-card-*` tokens (`22px`–`40px`), replacing raw hex literals in `CraftCategoryTile.astro` and `SiteHeader.astro`, and updating `src/pages/preview.astro` from legacy `#faf8f5`/`#1c1b19` to `--bg`/`--fg`.
 5. **Bilingual label fix in `VerseAudioPlayer.astro`:** Approve adding Greek `data-i18n` for `"Spoken-word reading"`.
 6. **Legal & GDPR handoff (`F-19`, `F-20`):** Confirm production `{{SITE_URL}}`, `{{CONTACT_EMAIL}}`, `{{MAIL_PROVIDER_NAME}}`, `__Host-wlon_csrf` copy parity, `/cookies` target, footer `/privacy` link placement, and whether to gate `500px` images behind `hasExternalConsent()`.
 7. **Missing automated stress fixtures:** No Playwright/axe-core automated test currently asserts missing-translation fallback, ultra-long Greek string wrapping (`<= 390px`), or `prefers-reduced-motion` runtime snapshots (the browser matrix in [QA_TESTING.md](./QA_TESTING.md) remains manual).

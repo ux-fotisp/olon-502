@@ -1,189 +1,83 @@
 # Backend, Workers & Data Architecture (`ΩΛΟΝ 502` · `olon502.com`)
 
-> **Cloudflare Workers Migration (`feat/cloudflare-olon502-migration`):** Production runtime moved from Netlify to **Cloudflare Workers + Static Assets** with a minimal **`ASSETS`-only** binding (`wrangler.jsonc`: `nodejs_compat`, `run_worker_first: false`, `not_found_handling: "404-page"`, `session.driver: 'lru-cache'` — zero `EMAIL` binding, zero `SESSION` KV, zero Images binding). All contact/newsletter forms, Turnstile, CSRF, and mail endpoints have been retired in favor of direct `mailto:fotispastrakis@gmail.com` (`DirectContactBlock.astro`). On-demand Worker routes are strictly `/preview` and `/api/photos-500px` plus `src/middleware.ts`. WordPress publishes trigger minimal GitHub `repository_dispatch` (`wordpress-content-updated`) → `.github/workflows/cloudflare-deploy.yml`. Legacy `netlify.toml` remains strictly as a one-time `wlon.netlify.app` → `https://olon502.com/:splat` `301` redirect stub.
+## Temporal Status Board (Past / Present / Future)
 
-This document details the serverless backend, security controls, third-party data integrations, headless WordPress bridge, and historical Netlify deployment notes for **ΩΛΟΝ 502**.
+> **Scope:** `Backend, Workers & Edge Runtime` | **Last Harmonized:** `2027-01-01` | **Master Board:** `docs/PROJECT_ROADMAP.md`
 
----
+| Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
+| :--- | :--- | :--- |
+| - Netlify Functions (`csrf.mts`, `contact.mts`, `submission-created.mts`), Netlify Blobs, Netlify Forms (`/__forms.html`), Brevo/Resend/FormSubmit, and Cloudflare `send_email` retired (PRs #9–#10) | - **Cloudflare Workers + Static Assets** (`wrangler.jsonc`: `ASSETS`-only, `workers_dev: false`, `preview_urls: true`, `run_worker_first: false`, `nodejs_compat`, `session.driver: 'lru-cache'`) | - Optional hosted WordPress Admin (`WP_GRAPHQL_URL`, `CMS_502_PREVIEW_SECRET`, `CMS_502_GITHUB_DISPATCH_TOKEN`) |
+| - `CMS_502_Netlify_Sync` renamed & fixed to `CMS_502_Jamstack_Sync` (PRs #10 & #12) | - On-demand routes: `/preview`, `/api/photos-500px`, `src/middleware.ts`; direct `mailto:` contact; GitHub `repository_dispatch` (`wordpress-content-updated`) | - Wave 3 WLON ingestion (`o-syllogikos-mas-karkinos`) |
 
-## 1. Runtime & Serverless Topology
-
-The production site deploys to **Cloudflare Workers + Static Assets** using only the `ASSETS` binding:
-- **Static assets (`dist/`):** Serve pre-rendered HTML, CSS/JS bundles, fonts, SVG assets, and `/api/search-index.json`.
-- **On-demand Worker routes:** `/preview` serves passwordless WordPress draft previews, and `/api/photos-500px` refreshes consent-gated 500px metadata/CDN URLs. `src/middleware.ts` supplies application headers.
-- **Contact:** The public contact route uses direct `mailto:` correspondence; no form service, email binding, KV, R2, D1, Queues, or Durable Objects are configured.
-- **WordPress publishing:** The plugin sends `repository_dispatch` (`wordpress-content-updated`) to the existing GitHub Actions deployment workflow.
-- **Legacy redirect:** `netlify.toml` remains a one-time `wlon.netlify.app` → `https://olon502.com/:splat` redirect stub.
+This document details the Cloudflare Workers edge runtime, third-party data integrations, and optional headless WordPress bridge for **ΩΛΟΝ 502**.
 
 ---
 
-## 2. Hardened Contact Form Backend (`csrf.mts` & `contact.mts`)
+## 1. Runtime & Edge Topology
 
-Designed for zero-cost production operation on Netlify Free Tier with defense-in-depth security:
-
-### 2.1 Security Control Pipeline
-1. **Strict Origin & Transport Enforcement:**
-   - `netlify.toml` enforces HTTPS, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and strict CSP/frame headers.
-   - `POST /.netlify/functions/contact` accepts trusted production origins (`wlon.netlify.app`, `olon-502.netlify.app`, optional `ALLOWED_ORIGIN`), `netlify.app` deploy previews, or local preview origins in dev, and rejects untrusted origins with HTTP `403`.
-2. **Stateless Signed Double-Submit CSRF (`csrf.mts` → `contact.mts`):**
-   - `GET /.netlify/functions/csrf` generates a random nonce signed via `HMAC-SHA256` using `CSRF_SECRET` (or deterministic process runtime fallback via `resolveCsrfSecret` when unconfigured on Netlify, preventing live `500`s), sets an `HttpOnly; Secure; SameSite=Strict; Path=/` cookie (`olon_csrf`), and returns the token in JSON.
-   - Frontend echoes the token in `X-CSRF-Token`. Server validates both HMAC signature and constant-time equality (`crypto.timingSafeEqual`) between cookie and header; mismatches return HTTP `403`.
-3. **Human Verification & Bot Traps:**
-   - **Cloudflare Turnstile:** Server verifies `cf-turnstile-response` against `https://challenges.cloudflare.com/turnstile/v0/siteverify` using `TURNSTILE_SECRET_KEY` before any email dispatch (`400 TURNSTILE_FAILED` on failure).
-   - **Honeypot (`website_url`):** Non-empty submission is rejected (`400`).
-   - **Minimum Dwell Time:** Submissions faster than `3000ms` from form render timestamp are rejected (`400`).
-4. **Strict Validation & Injection Prevention:**
-   - `zod` schema validates `name` (`2–100` chars), `email` (strict RFC email, max `254` chars), `subject` (allowlisted enum: `General` / `Exhibition` / `Licensing` / `Collaboration`), and `message` (`10–2500` chars).
-   - Rejects/strips CRLF (`\r`, `\n`) on header-bound fields to prevent SMTP/header injection and HTML-escapes all user inputs prior to email construction.
-   - Recipient address is server-locked via `CONTACT_RECIPIENT_EMAIL` (default `fotispastrakis@gmail.com`) and can never be overridden by client payloads.
-5. **Sliding-Window Per-IP Rate Limiting:**
-   - Enforces `max 3 requests / 15 minutes` and `10 requests / 24 hours` keyed by `x-nf-client-connection-ip`.
-   - Persists counters via **Netlify Blobs** (or Upstash Redis if configured), with in-memory fallback in local test mode. Exceeding limits returns HTTP `429 Too Many Requests` with `Retry-After` header.
-6. **Transactional & Relay Email Delivery (`netlify/functions/_shared/mail.mts`):**
-   - Supports **Resend** (free tier: 3,000/month, auto-using `onboarding@resend.dev` when sender is unset or `.netlify.app`) and **Brevo** (free tier: 300/day, defaulting sender to `CONTACT_RECIPIENT_EMAIL`) when `MAIL_API_KEY` is configured.
-   - When `MAIL_API_KEY` is absent in Netlify production, automatically falls back to the zero-API-key **FormSubmit** AJAX relay (`https://formsubmit.co/ajax/fotispastrakis@gmail.com`), surfacing a clear `202` prompt only for the one-time FormSubmit inbox activation confirmation. Full setup steps are documented in [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md).
+The production site deploys to **Cloudflare Workers + Static Assets** using strictly the **`ASSETS`** binding (`wrangler.jsonc`):
+- **`workers_dev: false`** disables the public `*.workers.dev` production alias so static HTML cannot be indexed on a duplicate hostname.
+- **`preview_urls: true`** preserves immutable per-PR preview URLs uploaded by `npx wrangler versions upload` on non-draft same-repo PRs.
+- **Static assets (`dist/`):** Serve pre-rendered HTML (`94` pages), CSS/JS bundles, fonts, `32` `1200×630` OG PNGs, and `/api/search-index.json` directly from the edge (`run_worker_first: false`, `not_found_handling: "404-page"`). Static headers and `301` redirects live in `public/_headers` and `public/_redirects`; `public/.assetsignore` excludes `_worker.js`, `_routes.json`, `server`, and `*.map`.
+- **On-demand Worker routes (`dist/_worker.js/index.js`):** `/preview` serves passwordless WordPress draft previews, and `/api/photos-500px` refreshes consent-gated 500px metadata/CDN URLs. `src/middleware.ts` applies security and TDM headers to dynamic responses and sets `X-Robots-Tag: noindex, nofollow` on non-production hosts.
+- **Contact:** Public contact uses direct `mailto:fotispastrakis@gmail.com` (`DirectContactBlock.astro`). Zero form endpoints, zero email bindings, and zero KV, R2, D1, Queues, or Durable Objects are configured.
+- **WordPress publishing:** `CMS_502_Jamstack_Sync` (`wordpress/plugins/cms-502-core/includes/class-jamstack-sync.php`) dispatches minimal secret-free GitHub `repository_dispatch` (`{"event_type":"wordpress-content-updated"}`) to `.github/workflows/cloudflare-deploy.yml`.
+- **Legacy redirect:** `netlify.toml` remains strictly as a no-op `wlon.netlify.app` → `https://olon502.com/:splat` `301` redirect stub (`publish = "public"`). Do not delete until Netlify auto-publishing is confirmed paused.
 
 ---
 
-## 3. 500px Photography Integration (`src/lib/fivehundredpx.ts` & `src/pages/api/photos-500px.ts`)
+## 2. 500px Photography Integration (`src/lib/fivehundredpx.ts` & `src/pages/api/photos-500px.ts`)
 
 - **Upstream Source:** Official public GraphQL endpoint `https://api-neo.500px.com/graphql` queried for `getUser(username: "sipno")` with paginated `pageResources` (`55` photos + EXIF metadata: camera, lens, focal length, aperture, ISO, shutter speed, category, capture date, location, description, dimensions, and multi-size CDN URLs).
 - **Resilient 3-Layer Fallback:**
   1. **Build-Time Fetch + Offline Snapshot:** `scripts/sync-500px-sipno.mjs` snapshots all `55` photos into `src/data/sipno-500px-snapshot.json` so builds never break if upstream rate-limits or goes offline.
-  2. **Runtime Refresh (`/api/photos-500px`):** Because 500px image CDN URLs carry time-limited signatures, the photography pages refresh signed URLs on demand through the Astro API route (also emulated locally in `scripts/preview-dist.mjs`).
+  2. **Runtime Refresh (`/api/photos-500px`):** Because 500px image CDN URLs carry time-limited signatures, the photography pages refresh signed URLs on demand through the Astro Worker route (also emulated locally in `scripts/preview-dist.mjs`).
   3. **Search Indexing:** All photography titles, descriptions, cameras, and locations are merged into `src/data/catalog.ts` and exposed in `/api/search-index.json`.
 
 ---
 
-## 4. Headless WordPress Studio & Seed Fallback (`src/lib/wp/` & `wordpress/`)
+## 3. Headless WordPress Studio & Seed Fallback (`src/lib/wp/` & `wordpress/`)
 
-- **Live Mode:** When `WP_GRAPHQL_ENDPOINT` is reachable, `src/lib/wp/client.ts` queries `WPGraphQL`, validates payloads with `zod`, and mirrors remote media assets locally into `public/_wp-media/` with SHA-256 content hashing.
-- **Offline Seed Studio & Google Drive MDX Pipeline:** When WordPress is offline, the client seamlessly falls back to the local dataset hydrated from `src/content/{about,poems,publications}/*.mdx` (`src/content.config.ts`, `src/data/catalog.ts`, `src/data/about-double-diamond.ts`). Google Drive remains the source of truth for this collection; a human starts export and review through the modular 4-phase skills (`.agent/skills/wlon-p0-conflict-check/`, `wlon-p1-extract-audit/`, `wlon-p2-repair-translate/`, `wlon-p3-review-commit/`, orchestrated by `.agent/workflows/wlon-latest-entry.md` and `.agent/skills/wlon-latest-entry/`). The scripts `scripts/wlon-phases.mjs`, `scripts/wlon-fetch.mjs`, and `scripts/wlon-ingest.mjs` stage and validate the exported content. Only `published` entries are emitted to repository MDX; unpublished entries remain in Drive. Ingested public changes go through pull-request review before merge/deploy. The manifest tracks SHA-256 block hashes, immutable published slugs, and `301` slug redirects in `netlify.toml`. The already tracked `choris-titlo.mdx` is a legacy exception requiring a separate remediation decision.
-- **Draft Previews (`/preview`):** Verifies `CMS_502_PREVIEW_SECRET` using constant-time comparison before fetching unpublished WordPress revisions.
-- **WordPress Bundle (`wordpress/`):** Includes `cms-502-core` plugin, `cms-502-headless` theme, Docker Compose stack, WP-CLI configuration scripts, and backup/restore tooling.
+- **Live Mode:** When `WP_GRAPHQL_URL` is reachable, `src/lib/wp/client.ts` queries `WPGraphQL`, validates payloads with `zod`, and mirrors remote media assets locally into `public/_wp-media/` with SHA-256 content hashing (skipping disk writes on edge/serverless runtimes).
+- **Offline Seed Studio & Google Drive MDX Pipeline:** When WordPress is unset or unreachable, the client falls back to the local dataset hydrated from `src/content/{about,poems,publications}/*.mdx` (`src/content.config.ts`, `src/data/catalog.ts`, `src/data/about-double-diamond.ts`). Google Drive remains the authoring source; exports are staged via `.agent/skills/wlon-p0-conflict-check/`, `wlon-p1-extract-audit/`, `wlon-p2-repair-translate/`, and `wlon-p3-review-commit/` (`scripts/wlon-phases.mjs`, `wlon-fetch.mjs`, `wlon-ingest.mjs`). Only `published` entries are emitted to repository MDX; drafts remain in Drive.
+- **Draft Previews (`/preview`):** Reads `CMS_502_PREVIEW_SECRET` from `Astro.locals.runtime.env` (falling back to `process.env` / `import.meta.env`) and validates against WordPress `cms502DraftPreview(id, token)` (`hash_equals()`).
+- **WordPress Bundle (`wordpress/`):** Includes `cms-502-core` plugin (`CMS_502_Jamstack_Sync` + `CMS_502_GraphQL_API`), `cms-502-headless` theme, Docker Compose stack, WP-CLI scripts, and backup/restore tooling. See `wordpress/README.md`.
 
 ---
 
-## 5. Environment Variables Reference
+## 4. Environment Variables Reference
 
-| Variable | Scope | Required | Purpose |
+| Variable / Secret | Scope | Required | Purpose |
 | :--- | :--- | :--- | :--- |
-| `CSRF_SECRET` | Server (Netlify) | Production | 32+ byte random secret for HMAC-SHA256 CSRF signing |
-| `TURNSTILE_SECRET_KEY` | Server (Netlify) | Production | Cloudflare Turnstile server-side verification secret |
-| `PUBLIC_TURNSTILE_SITE_KEY` | Client + Build | Production | Cloudflare Turnstile public site key rendered in contact form |
-| `MAIL_PROVIDER` | Server (Netlify) | Production | `brevo` or `resend` |
-| `MAIL_API_KEY` | Server (Netlify) | Production | API key for transactional email delivery |
-| `MAIL_FROM_EMAIL` | Server (Netlify) | Production | Verified sender email address |
-| `CONTACT_RECIPIENT_EMAIL` | Server (Netlify) | Production | Locked destination inbox (`fotispastrakis@gmail.com`) |
-| `WP_GRAPHQL_ENDPOINT` | Build / SSR | Optional | Live headless WordPress GraphQL endpoint (falls back to Seed Studio if unset) |
-| `CMS_502_PREVIEW_SECRET` | SSR (`/preview`) | Optional | Shared secret for passwordless WordPress draft previews |
-| `WLON_GDOC_ID` | Local CLI (`wlon:fetch` / `wlon:ingest`) | Optional | Google Drive file ID for `"Wlon-Content — Ingestion-Ready"` (auto-resolved via `gdrive readonly search` when omitted) |
+| `CLOUDFLARE_API_TOKEN` | GitHub Actions Secret | Production / PR Previews | Deploy & `wrangler versions upload` authentication |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions Secret | Production / PR Previews | Target Cloudflare account |
+| `WP_GRAPHQL_URL` | GitHub Variable + Worker Var | Optional | Live headless WordPress `/graphql` URL (defaults to Seed Studio fallback if unset) |
+| `CMS_502_PREVIEW_SECRET` | Worker Secret + WordPress | Optional | Shared secret for passwordless `/preview` draft rendering |
+| `CMS_502_GITHUB_DISPATCH_TOKEN` | WordPress `wp-config.php` | Optional | Fine-grained PAT sending `repository_dispatch` (`wordpress-content-updated`) |
+| `PUBLIC_SITE_URL`, `CF_NON_PROD`, `WP_FORCE_SEED` | Build / CI | Optional | Canonical origin (`https://olon502.com`), preview `robots.txt` toggle, force seed mode |
+| `WLON_GDOC_ID` | Local CLI (`wlon:fetch` / `wlon:ingest`) | Optional | Google Drive document ID for `"Wlon-Content — Ingestion-Ready"` |
 
+*(Zero Email Service, Turnstile, CSRF, or KV credentials are required.)*
 
 ---
 
-## 6. Netlify Forms & Dual Submission
-
-Two native forms are registered for Netlify's deploy-time parser in `public/__forms.html` (required because the SSR adapter would otherwise intercept `POST /`): `quiet-dispatch` (honeypot `bot-field`) and `olon-contact` (honeypot `website_url`).
-
-- **`olon-contact` (`ContactDispatchForm.astro`):** on submit the browser sends the URL-encoded payload to `POST /__forms.html` (so Netlify records the submission) **and** the JSON payload to `POST /.netlify/functions/contact` (CSRF, Turnstile, rate limit, direct mail). Security rejections from the function (`400`/`403`/`429`) are surfaced to the reader with the fallback panel; if Netlify Forms succeeded and the function returned something else (for example `202` activation pending, or no mail key), the reader sees a success message because the entry is stored in Netlify.
-- **`quiet-dispatch` (`NewsletterDispatchForm.astro`):** posts to `/__forms.html`; a secondary function relay runs when the note has at least 10 characters.
-- **`submission-created.mts`:** Netlify triggers this function for every native form entry and forwards it through `_shared/mail.mts` to the locked recipient.
-- **Local preview:** `scripts/preview-dist.mjs` emulates both forms on `POST /__forms.html` (`olon-contact`: name ≥ 2, valid email, subject, message ≥ 10, empty `website_url`; `quiet-dispatch`: name ≥ 2, valid email, note ≥ 4, empty `bot-field`). `scripts/verify-netlify-ready.mjs` asserts that `dist/__forms.html` registers both forms.
-
-Netlify Forms' free plan caps submissions per month; the function path (Resend/Brevo/FormSubmit) is the primary delivery mechanism.
-
----
-
-## 7. System Topology & Architecture Decisions
+## 5. System Topology
 
 ```mermaid
 flowchart LR
-  subgraph WP["Private authoring (headless WordPress, optional)"]
+  subgraph WP["Optional authoring (headless WordPress)"]
     Admin["wp-admin writing studio"] --> GQL["WPGraphQL /graphql"]
-    Plugin["cms-502-core plugin"] --> GQL
+    Plugin["cms-502-core (CMS_502_Jamstack_Sync)"] --> GQL
   end
-  subgraph Build["Build (Astro 5)"]
-    Client["Typed GraphQL client + Zod + Seed Studio"] --> SSG["Static HTML, RSS, sitemap, /api/search-index.json"]
-    Mirror["SHA-256 media mirror (/_wp-media/)"] --> SSG
+  subgraph CI["GitHub Actions (cloudflare-deploy.yml @v7)"]
+    Build["Astro 5 build + verify gates"]
   end
-  subgraph Edge["Delivery (Netlify free tier)"]
-    CDN["Edge CDN"]
-    Fn["Functions: csrf, contact, submission-created, photos-500px, SSR /preview"]
-    Forms["Netlify Forms (/__forms.html)"]
+  subgraph Edge["Cloudflare Workers Free ($0, ASSETS-only)"]
+    Assets["Static Assets (dist/, 94 HTML + 32 OG PNGs)"]
+    Worker["Worker: /preview, /api/photos-500px, middleware.ts"]
   end
-  GQL --> Client
-  GQL --> Mirror
-  Plugin -- "shutdown build hook" --> Build
-  SSG --> CDN
+  Plugin -- "repository_dispatch (wordpress-content-updated)" --> Build
+  GQL -. "optional build fetch" .-> Build
+  Build --> Assets
+  Build --> Worker
 ```
-
-**Publish lifecycle:** Publish in Gutenberg → plugin queues a non-blocking POST to the Netlify build hook on PHP `shutdown` (15s cooldown) → Netlify runs `npm run build` (GraphQL fetch, media mirroring to `public/_wp-media/<sha256>-<name>.<ext>`, static render, `/api/search-index.json`) → atomic deploy.
-**Draft preview:** Preview in WordPress → `/preview?id=…&token=…` → SSR function queries `cms502DraftPreview(id, token)` (constant-time token check, autosave overlay) → private, `noindex` response.
-
-| ADR | Decision | Rationale |
-| :--- | :--- | :--- |
-| 001 | Astro 5 static-first + WordPress as a private studio | Readers never touch PHP/MySQL; only `/preview` and the functions run on demand |
-| 002 | Netlify Free over Vercel Hobby | Commercial use allowed, hard caps (no surprise bills), built-in forms |
-| 003 | One external WP plugin (`WPGraphQL`) + in-repo `cms-502-core` / `cms-502-headless` | No paid plugins; schema reproducible from Git |
-| 004 | PHP `shutdown` webhook instead of `WP-Cron` | Builds fire reliably even with zero traffic to WordPress |
-| 005 | Build-time media mirroring | Independent of WordPress uptime; backend hostname never leaks |
-| 006 | Token-based draft preview | No WordPress credentials stored in the frontend host |
-| 007 | CSS custom properties over utility CSS | Tokens mirror Figma variables; fast builds (see [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)) |
-
-**Cost:** Netlify free tier, static `/api/search-index.json` client search and in-repo WPGraphQL extensions are `$0`; WordPress hosting is `$0` locally or roughly `$2.50/month` on shared PHP. See the zero-cost roadmap in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md).
-
----
-
-## 8. WordPress Content Model
-
-All backend code is in `wordpress/` (see also `wordpress/README.md`, the bundle quickstart, which is intentionally kept next to the code).
-
-| Entity | Fields (GraphQL) | Notes |
-| :--- | :--- | :--- |
-| `post` | `readingTimeMins` (auto from word count), `isFeatured` | Prose via standard Gutenberg blocks |
-| `poem` (CPT) | `epigraph`, `compositionNote`, `audioUrl` (`.mp3`/`.m4a`), `preserveWhitespace` (default `true`), `isFeatured` | Opens in a `core/verse` block; line breaks and indents preserved |
-| `category` (shared) | `accentToken` (`neutral`/`terracotta`/`sage`/`slate`/`ink`), `totalEntriesCount` | Shared by posts and poems |
-| Home (`cms502HomePage`) | hero headline/subheadline, `whatThisIs`, `howItStarted`, CTA label/path, `extraContent`, `curatedEntries` | Falls back to featured/recent entries |
-| About (`cms502AboutPage`) | `title`, `leadStatement`, `content`, featured image, `colophonNote` | Page with slug `about` |
-
-Studio hardening: comments, pingbacks and XML-RPC disabled; admin dashboard replaced with a writing-studio widget; internal Gutenberg permalinks are rewritten to relative routes during GraphQL queries while `/wp-content/uploads/...` URLs remain intact for mirroring. Ready-to-run queries: `wordpress/graphql-queries.graphql`.
-
----
-
-## 9. Local Run & Cloudflare Deployment
-
-| Mode | Command | Result |
-| :--- | :--- | :--- |
-| Smart launcher | `npm run local` | Provisions `.env` files, starts Docker WordPress if Docker is running (otherwise Seed Studio), launches Astro on `http://localhost:4321` |
-| Frontend only | `npm run local:frontend` or `npm run dev` | Seed Studio or live WordPress if reachable |
-| Production preview | `npm run build` then `npm run preview` (`node ./scripts/preview-dist.mjs --port <n>`) | Serves the built `dist/` assets and locally emulates `/api/photos-500px` |
-| Full gate | `npm run verify` | Build + Cloudflare ASSETS-only pre-flight + local smoke test |
-| Cloudflare deploy | GitHub Actions (`Cloudflare Deploy`) | Deploys the Worker + Static Assets bundle with `npx wrangler deploy` |
-
-Draft previews can be inspected offline in dev at `/preview?demo=poem` and `/preview?demo=post`.
-
-WordPress can request a rebuild through GitHub `repository_dispatch` (`wordpress-content-updated`). Configure `GITHUB_DISPATCH_URL` to this repository's `/dispatches` API URL and set `CMS_502_GITHUB_DISPATCH_TOKEN` privately in `wp-config.php`. For WordPress, set permalinks to *Post name*, activate `WPGraphQL`, upload the zips from `npm run wp:package`, and configure the dispatch URL and frontend URL in **Settings → Jamstack 502**.
-
-**WordPress operations:**
-
-| Task | Command |
-| :--- | :--- |
-| Start local studio | `cd wordpress` then `docker compose up -d` (`http://localhost:8080/wp-admin`) |
-| Package plugin/theme zips (POSIX-safe) | `npm run wp:package` |
-| Configure Settings → Jamstack 502 | `npm run wp:configure` |
-| GraphQL + preview smoke test | `npm run wp:verify` (and `npm run wp:verify:be03`) |
-| Backup (SQL, WXR, uploads) | `npm run wp:backup` |
-| Restore (optional domain rewrite) | `powershell -File ./wordpress/scripts/restore-content.ps1 -NewSiteUrl "<url>"` |
-
-Use the packager rather than `Compress-Archive`: Windows zips can contain backslash entries that Linux PHP hosts fail to unpack.
-
----
-
-## 10. WordPress Backend QA Record (2026-12-08)
-
-The headless backend passed its local audit after five defects were fixed: stale preview secret and Docker stderr handling in `verify-graphql.ps1`; secret sync in `bootstrap-wp.sh`; UTF-16 output and container targeting in the backup/restore scripts; `xmlrpc.php` returning `200` (now `403`); permissive GraphQL CORS (now scoped with `Vary: Origin`).
-
-Verified: PHP 8.3 lint on all plugin/theme files, PowerShell AST checks on all scripts, valid `theme.json` and Compose config, `ABSPATH` guards, nonces and capability checks, `hash_equals()` on preview, POSIX-clean zips, idempotent bootstrap, all GraphQL schema checks, XML-RPC `403`, CORS scoping, permalink normalization, a live WordPress → Astro build with zero Seed fallback, and a backup/restore round trip. Not tested locally: a live Netlify build-hook delivery and the public redirect (static review only); these belong to cloud cutover.
-
-Remaining backend work (cloud host provisioning, production settings and secrets, launch content, scheduled off-site backups) is tracked in [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md).
