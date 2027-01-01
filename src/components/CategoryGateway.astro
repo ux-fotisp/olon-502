@@ -1,0 +1,684 @@
+---
+import {
+  MUSIC_CATALOG,
+  OTHER_CRAFTS_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  POEM_CATALOG,
+  PUBLICATION_CATALOG,
+} from '../data/catalog';
+import { symbolIndexFromSlug } from '../data/orbital-symbols';
+import sipnoSnapshot from '../data/sipno-500px-snapshot.json' with { type: 'json' };
+import { translations, type Locale } from '../i18n';
+import type { CategoryDetail } from '../lib/wp/types';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
+
+interface Props {
+  locale?: Locale;
+  monolingual?: boolean;
+  variant?: 'compact' | 'full';
+  categories?: CategoryDetail[];
+  sectionId?: string;
+}
+
+const {
+  locale = 'el',
+  monolingual = false,
+  variant = 'full',
+  categories = [],
+  sectionId = 'gateway',
+} = Astro.props;
+
+const isEn = locale === 'en';
+const tEl = translations.el;
+const tEn = translations.en;
+const t = isEn ? tEn : tEl;
+
+interface GatewayRoomCard {
+  id: string;
+  indexLabel: string;
+  href: string;
+  group: 'literary' | 'arts';
+  count: number;
+  symbolIndex: number;
+  titleEl: string;
+  titleEn: string;
+  descEl: string;
+  descEn: string;
+}
+
+const photoCount = PHOTOGRAPHY_CATALOG.length + (sipnoSnapshot.photos?.length ?? 0);
+
+const rooms: GatewayRoomCard[] = [
+  {
+    id: 'poems',
+    indexLabel: '01',
+    href: '/poems',
+    group: 'literary',
+    count: POEM_CATALOG.length,
+    symbolIndex: 11,
+    titleEl: tEl.nav.poems,
+    titleEn: tEn.nav.poems,
+    descEl: tEl.gateway.poemsDesc,
+    descEn: tEn.gateway.poemsDesc,
+  },
+  {
+    id: 'publications',
+    indexLabel: '02',
+    href: '/publications',
+    group: 'literary',
+    count: PUBLICATION_CATALOG.length,
+    symbolIndex: 8,
+    titleEl: tEl.nav.publications,
+    titleEn: tEn.nav.publications,
+    descEl: tEl.gateway.publicationsDesc,
+    descEn: tEn.gateway.publicationsDesc,
+  },
+  {
+    id: 'music',
+    indexLabel: '03',
+    href: '/other-arts#music',
+    group: 'arts',
+    count: MUSIC_CATALOG.length,
+    symbolIndex: 10,
+    titleEl: tEl.nav.music,
+    titleEn: tEn.nav.music,
+    descEl: tEl.gateway.musicDesc,
+    descEn: tEn.gateway.musicDesc,
+  },
+  {
+    id: 'photography',
+    indexLabel: '04',
+    href: '/other-arts/photography',
+    group: 'arts',
+    count: photoCount,
+    symbolIndex: 5,
+    titleEl: tEl.nav.photography,
+    titleEn: tEn.nav.photography,
+    descEl: tEl.gateway.photographyDesc,
+    descEn: tEn.gateway.photographyDesc,
+  },
+  {
+    id: 'crafts',
+    indexLabel: '05',
+    href: '/other-arts#loipa',
+    group: 'arts',
+    count: OTHER_CRAFTS_CATALOG.length,
+    symbolIndex: 14,
+    titleEl: tEl.otherArts.loipaTitle,
+    titleEn: tEn.otherArts.loipaTitle,
+    descEl: tEl.gateway.craftsDesc,
+    descEn: tEn.gateway.craftsDesc,
+  },
+];
+
+const hasYears = categories.length > 0;
+const totalRoomWorks = rooms.reduce((sum, room) => sum + room.count, 0);
+const initialReadoutEl = `${rooms.length + categories.length} ενότητες · ${totalRoomWorks} έργα`;
+const initialReadoutEn = `${rooms.length + categories.length} rooms · ${totalRoomWorks} works`;
+const headingId = `${sectionId}-heading`;
+---
+
+<olon-category-gateway
+  class:list={['gateway-root', `gateway-root--${variant}`]}
+  id={sectionId}
+  data-locale={locale}
+  data-monolingual={monolingual ? 'true' : 'false'}
+  aria-labelledby={headingId}
+>
+  <header class="gateway-header">
+    <div class="gateway-head-copy">
+      {monolingual ? (
+        <>
+          <p class="mono gateway-eyebrow" data-i18n="gateway.eyebrow">{t.gateway.eyebrow}</p>
+          <h2 id={headingId} class="gateway-title" data-i18n="gateway.title">{t.gateway.title}</h2>
+          <p class="gateway-subtitle" data-i18n="gateway.subtitle">{t.gateway.subtitle}</p>
+        </>
+      ) : (
+        <>
+          <p class="mono gateway-eyebrow">
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.eyebrow}</span>
+            <span data-lang-el>{tEl.gateway.eyebrow}</span>
+          </p>
+          <h2 id={headingId} class="gateway-title">
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.title}</span>
+            <span data-lang-el>{tEl.gateway.title}</span>
+          </h2>
+          <p class="gateway-subtitle">
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.subtitle}</span>
+            <span data-lang-el>{tEl.gateway.subtitle}</span>
+          </p>
+        </>
+      )}
+    </div>
+
+    {variant === 'compact' && (
+      <a href="/categories" class="btn btn--sm gateway-all-link">
+        {monolingual ? (
+          <span data-i18n="gateway.allCategoriesLink">{t.gateway.allCategoriesLink}</span>
+        ) : (
+          <>
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.allCategoriesLink}</span>
+            <span data-lang-el>{tEl.gateway.allCategoriesLink}</span>
+          </>
+        )}
+      </a>
+    )}
+  </header>
+
+  <div class="gateway-toolbar-row">
+    <div
+      class="gateway-toolbar"
+      role="toolbar"
+      aria-label={isEn ? 'Filter archive rooms' : 'Φιλτράρισμα δωματίων αρχείου'}
+      data-gw-toolbar
+    >
+      <button
+        type="button"
+        class="btn btn--sm is-selected"
+        data-gw-filter="all"
+        aria-pressed="true"
+      >
+        {monolingual ? (
+          <span data-i18n="gateway.filterAll">{t.gateway.filterAll}</span>
+        ) : (
+          <>
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.filterAll}</span>
+            <span data-lang-el>{tEl.gateway.filterAll}</span>
+          </>
+        )}
+      </button>
+
+      <button
+        type="button"
+        class="btn btn--sm"
+        data-gw-filter="literary"
+        aria-pressed="false"
+      >
+        {monolingual ? (
+          <span data-i18n="gateway.filterLiterary">{t.gateway.filterLiterary}</span>
+        ) : (
+          <>
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.filterLiterary}</span>
+            <span data-lang-el>{tEl.gateway.filterLiterary}</span>
+          </>
+        )}
+      </button>
+
+      <button
+        type="button"
+        class="btn btn--sm"
+        data-gw-filter="arts"
+        aria-pressed="false"
+      >
+        {monolingual ? (
+          <span data-i18n="gateway.filterArts">{t.gateway.filterArts}</span>
+        ) : (
+          <>
+            <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.filterArts}</span>
+            <span data-lang-el>{tEl.gateway.filterArts}</span>
+          </>
+        )}
+      </button>
+
+      {hasYears && (
+        <button
+          type="button"
+          class="btn btn--sm"
+          data-gw-filter="years"
+          aria-pressed="false"
+        >
+          {monolingual ? (
+            <span data-i18n="gateway.filterYears">{t.gateway.filterYears}</span>
+          ) : (
+            <>
+              <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.filterYears}</span>
+              <span data-lang-el>{tEl.gateway.filterYears}</span>
+            </>
+          )}
+        </button>
+      )}
+    </div>
+
+    <span class="mono gateway-readout" data-gw-readout aria-live="polite">
+      {isEn ? initialReadoutEn : initialReadoutEl}
+    </span>
+  </div>
+
+  <div class="gateway-grid">
+    {rooms.map((room) => (
+      <a
+        href={room.href}
+        class="gateway-card"
+        data-gw-card
+        data-gw-group={room.group}
+        data-gw-count={room.count}
+      >
+        <div class="gateway-card-top">
+          <div class="gateway-meta-group">
+            <span class="mono gateway-index">{room.indexLabel}</span>
+            <span class="mono gateway-count-pill">
+              {monolingual ? (
+                <span>{room.count} {isEn ? (room.count === 1 ? 'work' : 'works') : (room.count === 1 ? 'έργο' : 'έργα')}</span>
+              ) : (
+                <>
+                  <span data-lang-en lang="en" data-nosnippet>{room.count} {room.count === 1 ? 'work' : 'works'}</span>
+                  <span data-lang-el>{room.count} {room.count === 1 ? 'έργο' : 'έργα'}</span>
+                </>
+              )}
+            </span>
+          </div>
+          <span class="gateway-glyph-wrap" aria-hidden="true">
+            <OrbitalSymbolIcon index={room.symbolIndex} class="gateway-glyph" />
+          </span>
+        </div>
+
+        <h3 class="gateway-card-title">
+          {monolingual ? (
+            isEn ? room.titleEn : room.titleEl
+          ) : (
+            <>
+              <span data-lang-en lang="en" data-nosnippet>{room.titleEn}</span>
+              <span data-lang-el>{room.titleEl}</span>
+            </>
+          )}
+        </h3>
+
+        <p class="gateway-card-desc">
+          {monolingual ? (
+            isEn ? room.descEn : room.descEl
+          ) : (
+            <>
+              <span data-lang-en lang="en" data-nosnippet>{room.descEn}</span>
+              <span data-lang-el>{room.descEl}</span>
+            </>
+          )}
+        </p>
+
+        <span class="mono gateway-card-cta" aria-hidden="true">
+          {monolingual ? (
+            <span data-i18n="gateway.openRoom">{t.gateway.openRoom}</span>
+          ) : (
+            <>
+              <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.openRoom}</span>
+              <span data-lang-el>{tEl.gateway.openRoom}</span>
+            </>
+          )}
+        </span>
+      </a>
+    ))}
+
+    {categories.map((cat) => (
+      <a
+        href={`/categories/${cat.slug}`}
+        class="gateway-card gateway-card--year"
+        data-accent={cat.accentToken}
+        data-gw-card
+        data-gw-group="years"
+        data-gw-count={cat.totalEntriesCount}
+      >
+        <div class="gateway-card-top">
+          <div class="gateway-meta-group">
+            <span class="gateway-accent-dot" aria-hidden="true"></span>
+            <span class="mono gateway-count-pill">
+              {monolingual ? (
+                <span>
+                  {cat.totalEntriesCount}{' '}
+                  {isEn
+                    ? cat.totalEntriesCount === 1
+                      ? 'entry'
+                      : 'entries'
+                    : cat.totalEntriesCount === 1
+                      ? 'εγγραφή'
+                      : 'εγγραφές'}
+                </span>
+              ) : (
+                <>
+                  <span data-lang-en lang="en" data-nosnippet>
+                    {cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}
+                  </span>
+                  <span data-lang-el>
+                    {cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'εγγραφή' : 'εγγραφές'}
+                  </span>
+                </>
+              )}
+            </span>
+          </div>
+          <span class="gateway-glyph-wrap" aria-hidden="true">
+            <OrbitalSymbolIcon index={symbolIndexFromSlug(cat.slug)} class="gateway-glyph" />
+          </span>
+        </div>
+
+        <h3 class="gateway-card-title">{cat.name}</h3>
+
+        {cat.description && <p class="gateway-card-desc">{cat.description}</p>}
+
+        <span class="mono gateway-card-cta" aria-hidden="true">
+          {monolingual ? (
+            <span data-i18n="gateway.openRoom">{t.gateway.openRoom}</span>
+          ) : (
+            <>
+              <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.openRoom}</span>
+              <span data-lang-el>{tEl.gateway.openRoom}</span>
+            </>
+          )}
+        </span>
+      </a>
+    ))}
+  </div>
+</olon-category-gateway>
+
+<script>
+  class OlonCategoryGateway extends HTMLElement {
+    private bound = false;
+
+    connectedCallback() {
+      if (this.bound) return;
+      this.bound = true;
+
+      const buttons = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-gw-filter]'));
+      const cards = Array.from(this.querySelectorAll<HTMLAnchorElement>('[data-gw-card]'));
+      const readout = this.querySelector<HTMLElement>('[data-gw-readout]');
+
+      const getActiveLang = (): 'el' | 'en' => {
+        if (this.dataset.monolingual === 'true') {
+          return this.dataset.locale === 'en' ? 'en' : 'el';
+        }
+        return document.documentElement.lang === 'en' ? 'en' : 'el';
+      };
+
+      const applyFilter = (target: string, focusBtn = false) => {
+        buttons.forEach((btn) => {
+          const active = btn.dataset.gwFilter === target;
+          btn.setAttribute('aria-pressed', String(active));
+          btn.classList.toggle('is-selected', active);
+          if (active && focusBtn) btn.focus();
+        });
+
+        let visibleCards = 0;
+        let visibleWorks = 0;
+        cards.forEach((card) => {
+          const group = card.dataset.gwGroup ?? '';
+          const match = target === 'all' || group === target;
+          card.hidden = !match;
+          if (match) {
+            visibleCards++;
+            if (target === 'years' || group !== 'years') {
+              visibleWorks += Number(card.dataset.gwCount ?? 0);
+            }
+          }
+        });
+
+        if (readout) {
+          const lang = getActiveLang();
+          if (lang === 'en') {
+            readout.textContent =
+              target === 'years'
+                ? `${visibleCards} years · ${visibleWorks} entries`
+                : `${visibleCards} rooms · ${visibleWorks} works`;
+          } else {
+            readout.textContent =
+              target === 'years'
+                ? `${visibleCards} έτη · ${visibleWorks} εγγραφές`
+                : `${visibleCards} ενότητες · ${visibleWorks} έργα`;
+          }
+        }
+      };
+
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          applyFilter(btn.dataset.gwFilter ?? 'all', false);
+        });
+
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = buttons[(idx + 1) % buttons.length];
+            applyFilter(next.dataset.gwFilter ?? 'all', true);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+            applyFilter(prev.dataset.gwFilter ?? 'all', true);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            applyFilter(buttons[0].dataset.gwFilter ?? 'all', true);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            applyFilter(buttons[buttons.length - 1].dataset.gwFilter ?? 'all', true);
+          }
+        });
+      });
+
+      const observer = new MutationObserver(() => {
+        const current =
+          buttons.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.gwFilter ?? 'all';
+        applyFilter(current, false);
+      });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+      applyFilter('all', false);
+    }
+  }
+
+  if (!customElements.get('olon-category-gateway')) {
+    customElements.define('olon-category-gateway', OlonCategoryGateway);
+  }
+</script>
+
+<style>
+  .gateway-root {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .gateway-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .gateway-head-copy {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 44rem;
+  }
+
+  .gateway-eyebrow {
+    margin: 0;
+    color: var(--ink-muted);
+  }
+
+  .gateway-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(var(--text-2xl), 3.6vw, var(--text-3xl));
+    line-height: 1.12;
+  }
+
+  .gateway-subtitle {
+    margin: 0;
+    color: var(--mute);
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  .gateway-toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .gateway-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .gateway-readout {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gateway-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .gateway-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.35rem 1.45rem;
+    border-radius: var(--radius-card-md);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    color: var(--fg);
+    transition:
+      transform 0.28s var(--e),
+      border-color 0.28s var(--e),
+      background-color 0.28s var(--e);
+  }
+
+  .gateway-card[hidden] {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .gateway-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      color: var(--fg);
+    }
+
+    .gateway-card--year:hover {
+      border-color: var(--cat-dot);
+    }
+
+    .gateway-card:hover :global(.gateway-glyph) {
+      rotate: 90deg;
+      opacity: 1;
+    }
+
+    .gateway-card:hover .gateway-card-cta {
+      color: var(--fg);
+      transform: translateX(3px);
+    }
+  }
+
+  .gateway-card:focus-visible {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 3px;
+    border-radius: var(--radius-card-md);
+  }
+
+  .gateway-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .gateway-meta-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .gateway-index {
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .gateway-accent-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--cat-dot);
+    box-shadow: 0 0 0 4px var(--cat-bg);
+  }
+
+  .gateway-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    font-size: var(--text-2xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .gateway-glyph-wrap {
+    width: 2.35rem;
+    height: 2.35rem;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    display: grid;
+    place-items: center;
+  }
+
+  .gateway-glyph-wrap :global(.gateway-glyph) {
+    width: 1.35rem;
+    height: 1.35rem;
+    fill: currentColor;
+    opacity: 0.78;
+    transition: rotate 0.45s var(--e), opacity 0.25s var(--e);
+  }
+
+  .gateway-card-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .gateway-card-desc {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--mute);
+    flex: 1 1 auto;
+  }
+
+  .gateway-card-cta {
+    margin-top: 0.25rem;
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+    transition: color 0.22s var(--e), transform 0.22s var(--e);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gateway-card,
+    .gateway-glyph-wrap :global(.gateway-glyph),
+    .gateway-card-cta {
+      transition: none;
+      transform: none !important;
+      rotate: none !important;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .gateway-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--surface-card);
+    }
+  }
+</style>

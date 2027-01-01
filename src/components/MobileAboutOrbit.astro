@@ -1,0 +1,419 @@
+---
+import { DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
+import { translations, type Locale } from '../i18n';
+import BrandPhiMark from './symbols/BrandPhiMark.astro';
+import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = 'el' } = Astro.props;
+const t = translations[locale];
+const isEn = locale === 'en';
+const glyphIndices = [10, 11, 4, 12];
+const initialPhase = DOUBLE_DIAMOND_PHASES[0];
+---
+
+<olon-about-orbit
+  class="about-orbit"
+  data-locale={locale}
+  data-active="0"
+  style="--orbit-step: 0;"
+>
+  <div class="orbit-stage" data-orbit-swipe>
+    <!-- Concentric dotted orbital guide & phase progress ring -->
+    <svg class="orbit-svg" viewBox="0 0 240 240" aria-hidden="true">
+      <circle class="orbit-halo" cx="120" cy="120" r="106" />
+      <circle class="orbit-halo orbit-halo--inner" cx="120" cy="120" r="68" />
+      <circle
+        class="orbit-progress"
+        cx="120"
+        cy="120"
+        r="106"
+        pathLength="4"
+      />
+    </svg>
+
+    <!-- Rotating 4-node cardinal tablist -->
+    <div
+      class="orbit-ring"
+      role="tablist"
+      aria-label={t.aboutOrbit.label}
+      data-i18n-aria="aboutOrbit.label"
+    >
+      {DOUBLE_DIAMOND_PHASES.map((phase, i) => {
+        const angleRad = (i * 90 * Math.PI) / 180;
+        const radiusPct = 44;
+        const left = `${(50 + radiusPct * Math.sin(angleRad)).toFixed(2)}%`;
+        const top = `${(50 - radiusPct * Math.cos(angleRad)).toFixed(2)}%`;
+        const modeText = isEn ? phase.modeEn : phase.modeEl;
+        const labelText = isEn ? phase.labelEn : phase.labelEl;
+        const headingText = isEn ? phase.headingEn : phase.headingEl;
+        const romanText = isEn ? phase.romanEn : phase.romanEl;
+
+        return (
+          <button
+            type="button"
+            role="tab"
+            id={`orbit-tab-${i}`}
+            class:list={['orbit-node', { 'is-active': i === 0 }]}
+            aria-controls={`dd-panel-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            aria-label={headingText}
+            tabindex={i === 0 ? '0' : '-1'}
+            data-orbit-node={i}
+            data-phase-mode={modeText}
+            data-phase-title={labelText}
+            style={`left:${left};top:${top};`}
+          >
+            <span class="orbit-node-inner">
+              <OrbitalSymbolIcon index={glyphIndices[i]} class="orbit-node-glyph" />
+              <span class="orbit-node-roman mono" aria-hidden="true">{romanText}</span>
+            </span>
+          </button>
+        );
+      })}
+    </div>
+
+    <!-- Center orbital hub readout -->
+    <div class="orbit-hub">
+      <BrandPhiMark class="orbit-phi" />
+      <span class="mono orbit-mode" data-orbit-mode>
+        {isEn ? initialPhase.modeEn : initialPhase.modeEl}
+      </span>
+      <span class="orbit-title" data-orbit-title>
+        {isEn ? initialPhase.labelEn : initialPhase.labelEl}
+      </span>
+      <span class="mono orbit-counter" data-orbit-counter aria-live="polite">
+        01 / 04
+      </span>
+    </div>
+  </div>
+
+  <p class="mono orbit-hint" data-i18n="aboutOrbit.swipeHint">
+    {t.aboutOrbit.swipeHint}
+  </p>
+</olon-about-orbit>
+
+<script>
+  interface SetPhaseOptions {
+    focus?: boolean;
+    emit?: boolean;
+  }
+
+  class OlonAboutOrbit extends HTMLElement {
+    private active = 0;
+    private swipeStartX: number | null = null;
+    private swipeStartY: number | null = null;
+    private bound = false;
+
+    connectedCallback() {
+      if (this.bound) return;
+      this.bound = true;
+
+      const nodes = this.getNodes();
+      nodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          const idx = Number(node.dataset.orbitNode ?? 0);
+          this.setPhase(idx, { focus: false, emit: true });
+        });
+
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            this.setPhase(this.active + 1, { focus: true, emit: true });
+          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            this.setPhase(this.active - 1, { focus: true, emit: true });
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            this.setPhase(0, { focus: true, emit: true });
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            this.setPhase(3, { focus: true, emit: true });
+          }
+        });
+      });
+
+      const swipeEl = this.querySelector<HTMLElement>('[data-orbit-swipe]');
+      if (swipeEl) {
+        swipeEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          this.swipeStartX = e.clientX;
+          this.swipeStartY = e.clientY;
+        });
+
+        swipeEl.addEventListener('pointerup', (e) => {
+          if (this.swipeStartX === null || this.swipeStartY === null) return;
+          const dx = e.clientX - this.swipeStartX;
+          const dy = e.clientY - this.swipeStartY;
+          this.swipeStartX = null;
+          this.swipeStartY = null;
+
+          if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) {
+            this.setPhase(dx < 0 ? this.active + 1 : this.active - 1, { focus: false, emit: true });
+          }
+        });
+
+        swipeEl.addEventListener('pointercancel', () => {
+          this.swipeStartX = null;
+          this.swipeStartY = null;
+        });
+      }
+
+      this.setPhase(Number(this.dataset.active ?? 0), { focus: false, emit: false });
+    }
+
+    private getNodes(): HTMLButtonElement[] {
+      return Array.from(this.querySelectorAll<HTMLButtonElement>('[data-orbit-node]'));
+    }
+
+    public setPhase(nextIndex: number, opts: SetPhaseOptions = {}) {
+      const nodes = this.getNodes();
+      const total = nodes.length || 4;
+      const clamped = ((nextIndex % total) + total) % total;
+      this.active = clamped;
+      this.dataset.active = String(clamped);
+      this.style.setProperty('--orbit-step', String(clamped));
+
+      const modeEl = this.querySelector<HTMLElement>('[data-orbit-mode]');
+      const titleEl = this.querySelector<HTMLElement>('[data-orbit-title]');
+      const counterEl = this.querySelector<HTMLElement>('[data-orbit-counter]');
+
+      nodes.forEach((node, idx) => {
+        const isSel = idx === clamped;
+        node.classList.toggle('is-active', isSel);
+        node.setAttribute('aria-selected', String(isSel));
+        node.setAttribute('tabindex', isSel ? '0' : '-1');
+        if (isSel) {
+          if (modeEl) modeEl.textContent = node.dataset.phaseMode ?? '';
+          if (titleEl) titleEl.textContent = node.dataset.phaseTitle ?? '';
+          if (opts.focus) node.focus();
+        }
+      });
+
+      if (counterEl) {
+        counterEl.textContent = `0${clamped + 1} / 0${total}`;
+      }
+
+      if (opts.emit !== false) {
+        this.dispatchEvent(
+          new CustomEvent('olon:about-phase-change', {
+            bubbles: true,
+            detail: { index: clamped },
+          }),
+        );
+      }
+    }
+  }
+
+  if (!customElements.get('olon-about-orbit')) {
+    customElements.define('olon-about-orbit', OlonAboutOrbit);
+  }
+</script>
+
+<style>
+  .about-orbit {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding-block: var(--space-2);
+  }
+
+  .orbit-stage {
+    position: relative;
+    width: min(78vw, 296px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .orbit-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .orbit-halo {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 1;
+    stroke-dasharray: 2 6;
+    opacity: 0.22;
+  }
+
+  .orbit-halo--inner {
+    stroke-dasharray: 1 7;
+    opacity: 0.16;
+  }
+
+  .orbit-progress {
+    fill: none;
+    stroke: var(--fg);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 4;
+    stroke-dashoffset: calc(3 - var(--orbit-step, 0));
+    transform: rotate(-90deg);
+    transform-origin: 120px 120px;
+    transition: stroke-dashoffset 480ms var(--e);
+  }
+
+  .orbit-ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(calc(var(--orbit-step, 0) * -90deg));
+    transition: transform 520ms var(--e);
+  }
+
+  .orbit-node {
+    appearance: none;
+    position: absolute;
+    min-width: 3rem;
+    min-height: 3rem;
+    width: 3.15rem;
+    height: 3.15rem;
+    transform: translate(-50%, -50%);
+    padding: 0;
+    border-radius: 50%;
+    background: var(--btn-bg);
+    backdrop-filter: var(--btn-blur);
+    -webkit-backdrop-filter: var(--btn-blur);
+    border: 1px solid var(--btn-border);
+    box-shadow: var(--btn-shadow-md);
+    color: var(--btn-ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition:
+      background 0.24s var(--e),
+      color 0.24s var(--e),
+      border-color 0.24s var(--e),
+      box-shadow 0.24s var(--e);
+  }
+
+  .orbit-node-inner {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    transform: rotate(calc(var(--orbit-step, 0) * 90deg));
+    transition: transform 520ms var(--e);
+  }
+
+  .orbit-node-inner :global(.orbit-node-glyph) {
+    width: 1.05rem;
+    height: 1.05rem;
+    fill: currentColor;
+  }
+
+  .orbit-node-roman {
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+  }
+
+  .orbit-node.is-active,
+  .orbit-node[aria-selected='true'] {
+    background: var(--btn-cta-bg);
+    color: var(--btn-cta-ink);
+    border-color: var(--btn-cta-border);
+    box-shadow: var(--btn-cta-shadow);
+  }
+
+  .orbit-node:focus-visible {
+    outline: 2px solid var(--btn-focus-ring);
+    outline-offset: 3px;
+    border-radius: 50%;
+  }
+
+  .orbit-hub {
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.2rem;
+    padding: 0.65rem;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .orbit-hub :global(.orbit-phi) {
+    width: 1.35rem;
+    height: 1.45rem;
+    fill: currentColor;
+    opacity: 0.82;
+  }
+
+  .orbit-mode {
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .orbit-title {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--fg);
+  }
+
+  .orbit-counter {
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+  }
+
+  .orbit-hint {
+    margin: 0;
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+    text-align: center;
+    max-width: 30ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orbit-ring,
+    .orbit-node-inner {
+      transform: none;
+      transition: none;
+    }
+
+    .orbit-progress,
+    .orbit-node {
+      transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .orbit-node {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--btn-bg-solid-fallback);
+    }
+
+    .orbit-node.is-active,
+    .orbit-node[aria-selected='true'] {
+      background: var(--btn-cta-bg);
+    }
+
+    .orbit-hub {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: var(--surface-card);
+    }
+  }
+</style>

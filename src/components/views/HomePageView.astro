@@ -1,5 +1,6 @@
 ---
 import ArchiveLedgerSection from '../ArchiveLedgerSection.astro';
+import CategoryGateway from '../CategoryGateway.astro';
 import DirectContactBlock from '../DirectContactBlock.astro';
 import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
 import {
@@ -183,6 +184,13 @@ const homeJsonLd = {
           </article>
         ))}
       </div>
+    </div>
+  </section>
+
+  <!-- 02.5 / Category Gateway (OBS-02) -->
+  <section class="s" id="gateway" aria-label={isEn ? 'Archive Category Gateway' : 'Πύλη Κατηγοριών Αρχείου'}>
+    <div class="wrap">
+      <CategoryGateway locale={locale} monolingual={true} variant="compact" sectionId="home-gateway" />
     </div>
   </section>
 

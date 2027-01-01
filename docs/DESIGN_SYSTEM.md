@@ -6,7 +6,7 @@
 
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
-| - External runtime font fetches replaced by self-hosted `GFS Neohellenic` WOFF2 | - Monochrome orbital tokens (`tokens.css`), `1.200` Minor Third scale (`18px` root), 75/25 neumorphic/glassmorphic button material | - `Icon.astro` SVG migration, `OBS-01` Mobile About Orbit & `OBS-02` Category Gateway |
+| - External runtime font fetches replaced by self-hosted `GFS Neohellenic` WOFF2 | - Monochrome orbital tokens (`tokens.css`), `1.200` Minor Third scale (`18px` root), 75/25 neumorphic/glassmorphic button material, `OBS-01` Mobile About Orbit & `OBS-02` Category Gateway | - `Icon.astro` SVG migration |
 
 Single reference for the visual language: monochrome orbital palette, typography, spacing, the **75% neumorphism / 25% glassmorphism** button material, frosted surfaces, and the Figma mapping (`olon-502`). Route/component structure lives in [FRONTEND_ARCHITECTURE.md](./FRONTEND_ARCHITECTURE.md); security and consent behavior in [SECURITY_GDPR.md](./SECURITY_GDPR.md).
 

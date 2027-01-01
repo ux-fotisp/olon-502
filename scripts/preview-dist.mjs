@@ -181,7 +181,8 @@ if (isSmokeTest) {
     const base = `http://127.0.0.1:${port}`;
 
     const checks = [
-      { path: '/', expectStatus: 200, expectMatch: '502' },
+      { path: '/', expectStatus: 200, expectMatch: 'olon-category-gateway' },
+      { path: '/en', expectStatus: 200, expectMatch: 'olon-category-gateway' },
       { path: '/posts', expectStatus: 301, expectLocation: '/publications', expectMatch: '' },
       { path: '/posts/fota-kamera-pame', expectStatus: 301, expectLocation: '/publications/fota-kamera-pame', expectMatch: '' },
       { path: '/poems', expectStatus: 200, expectMatch: 'Ποιήματα' },
@@ -201,10 +202,11 @@ if (isSmokeTest) {
       { path: '/contact', expectStatus: 200, expectMatch: 'Επικοινωνήστε' },
       { path: '/search', expectStatus: 200, expectMatch: 'Αναζητήστε' },
       { path: '/api/search-index.json', expectStatus: 200, expectMatch: 'POEM' },
-      { path: '/categories', expectStatus: 200, expectMatch: 'Categories' },
+      { path: '/categories', expectStatus: 200, expectMatch: 'olon-category-gateway' },
       { path: '/categories/y2027', expectStatus: 200, expectMatch: '2027' },
       { path: '/categories/y2017', expectStatus: 200, expectMatch: '2017' },
-      { path: '/about', expectStatus: 200, expectMatch: 'Σχετικά με εμένα' },
+      { path: '/about', expectStatus: 200, expectMatch: 'olon-about-orbit' },
+      { path: '/en/about', expectStatus: 200, expectMatch: 'olon-about-orbit' },
       { path: '/about/olon', expectStatus: 200, expectMatch: 'The Room Ώλον (olon)' },
       { path: '/about/origin-philosophy', expectStatus: 200, expectMatch: 'Origin / Philosophy' },
       { path: '/press', expectStatus: 200, expectMatch: 'Φάκελος Τύπου' },

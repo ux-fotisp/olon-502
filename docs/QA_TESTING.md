@@ -6,7 +6,7 @@
 
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
-| - `frontend-qa.yml`, `frontend-qa-triage.yml`, `npm run test:triage`, `verify:netlify`, and `/__forms.html` retired (PRs #9, #11 & #12) | - Single `@v7` workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) running all 8 gates | - Desktop/mobile browser QA for `OBS-01` Mobile About Orbit & `OBS-02` Category Gateway (PR #15) |
+| - `frontend-qa.yml`, `frontend-qa-triage.yml`, `npm run test:triage`, `verify:netlify`, and `/__forms.html` retired (PRs #9, #11 & #12) | - Single `@v7` workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) running all 8 gates; smoke assertions verify `<olon-about-orbit>` (`OBS-01`) & `<olon-category-gateway>` (`OBS-02`) | - Manual desktop/mobile visual & screen-reader QA of Cloudflare Preview for `OBS-01` & `OBS-02` (PR #15) |
 
 This document records the automated test suites, static audits, live browser checks, and release gates that validate every build of **ΩΛΟΝ 502**.
 

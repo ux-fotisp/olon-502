@@ -1,6 +1,5 @@
 ---
-import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
-import { symbolIndexFromSlug } from '../../data/orbital-symbols';
+import CategoryGateway from '../../components/CategoryGateway.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories } from '../../lib/wp/client';
 
@@ -13,52 +12,35 @@ const categories = await getAllCategories();
   description="Thematic threads shared across prose posts and poems."
   descriptionEl="Θεματικές ενότητες και χρονολογίες που συνδέουν πεζά κείμενα και ποιήματα."
 >
-  <div class="site-container">
+  <div class="site-container gateway-page">
     <header class="archive-header reading-column">
-      <p class="mono eyebrow" data-lang-en lang="en" data-nosnippet>01 / Shared Themes</p>
-      <p class="mono eyebrow" data-lang-el>01 / Κοινές Θεματικές</p>
+      <p class="mono eyebrow" data-lang-en lang="en" data-nosnippet>01 / Shared Themes &amp; Gateway</p>
+      <p class="mono eyebrow" data-lang-el>01 / Κοινές Θεματικές &amp; Πύλη</p>
       <h1>
         <span data-lang-en lang="en" data-nosnippet>Categories</span>
         <span data-lang-el>Κατηγορίες</span>
       </h1>
       <p class="archive-subtitle" data-lang-en lang="en" data-nosnippet>
-        Themes and moods connecting both prose posts and poems.
+        Navigate across reconciled disciplines and chronological archive years.
       </p>
       <p class="archive-subtitle" data-lang-el>
-        Θέματα και διαθέσεις που συνδέουν πεζά κείμενα και ποιήματα.
+        Πλοηγηθείτε στα ενημερωμένα θεματικά δωμάτια και στις χρονολογίες του αρχείου.
       </p>
     </header>
 
-    <section class="categories-grid reading-column" aria-label="All categories">
-      {categories.map((cat) => (
-        <a
-          href={`/categories/${cat.slug}`}
-          class="category-card"
-          data-accent={cat.accentToken}
-        >
-          <div class="card-top">
-            <span class="card-badge">
-              <span class="accent-swatch" aria-hidden="true"></span>
-              <span class="mono entry-count">
-                <span data-lang-el>{cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'εγγραφή' : 'εγγραφές'}</span>
-                <span data-lang-en lang="en" data-nosnippet>{cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}</span>
-              </span>
-            </span>
-            <OrbitalSymbolIcon index={symbolIndexFromSlug(cat.slug)} class="cat-glyph" />
-          </div>
-          <h2>{cat.name}</h2>
-          {cat.description && <p>{cat.description}</p>}
-        </a>
-      ))}
-    </section>
+    <CategoryGateway locale="el" monolingual={false} variant="full" categories={categories} />
   </div>
 </BaseLayout>
 
 <style>
+  .gateway-page {
+    display: grid;
+    gap: var(--space-6);
+  }
+
   .archive-header {
-    padding-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
     border-bottom: 1px solid var(--line);
-    margin-bottom: var(--space-6);
   }
 
   .eyebrow {
@@ -79,82 +61,5 @@ const categories = await getAllCategories();
     margin: 0;
     color: var(--mute);
     font-size: var(--text-lg);
-  }
-
-  .categories-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.25rem;
-  }
-
-  .category-card {
-    display: flex;
-    flex-direction: column;
-    padding: 1.45rem 1.55rem;
-    border-radius: 20px;
-    background-color: var(--surface-card);
-    border: 1px solid var(--line);
-    box-shadow: var(--shadow-card);
-    text-decoration: none;
-    transition: transform 0.3s var(--e), border-color 0.3s var(--e), background-color 0.3s var(--e);
-  }
-
-  .category-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--cat-dot);
-    color: var(--fg);
-  }
-
-  .card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.9rem;
-  }
-
-  .card-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .accent-swatch {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background-color: var(--cat-dot);
-    box-shadow: 0 0 0 4px var(--cat-bg);
-  }
-
-  .entry-count {
-    color: var(--ink-muted);
-  }
-
-  .category-card :global(.cat-glyph) {
-    width: 28px;
-    height: 28px;
-    fill: currentColor;
-    opacity: 0.72;
-    transition: rotate 0.5s var(--e), opacity 0.3s var(--e);
-  }
-
-  .category-card:hover :global(.cat-glyph) {
-    rotate: 90deg;
-    opacity: 1;
-  }
-
-  .category-card h2 {
-    margin: 0 0 0.45rem;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: var(--text-xl);
-    line-height: 1.25;
-  }
-
-  .category-card p {
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: 1.6;
-    color: var(--mute);
   }
 </style>
