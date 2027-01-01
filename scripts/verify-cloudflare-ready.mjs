@@ -95,9 +95,10 @@ if (existsSync(tomlPath)) {
   assertCheck(
     toml.includes('wlon.netlify.app/*') &&
       toml.includes('https://olon502.com/:splat') &&
-      !toml.includes('[build]') &&
+      toml.includes('publish = "public"') &&
+      !toml.includes('npm run build') &&
       !toml.includes('[functions]'),
-    'netlify.toml reduced solely to one-time wlon.netlify.app -> https://olon502.com 301 stub',
+    'netlify.toml is a no-op wlon.netlify.app -> https://olon502.com 301 redirect stub',
   );
 } else {
   assertCheck(false, 'netlify.toml exists as legacy 301 stub');

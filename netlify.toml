@@ -1,6 +1,10 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 # One-time legacy domain redirect stub (olon502.com is hosted on Cloudflare Workers + Static Assets).
+[build]
+  command = "echo 'Legacy redirect stub — hosted on Cloudflare Workers'"
+  publish = "public"
+
 [[redirects]]
   from = "https://wlon.netlify.app/*"
   to = "https://olon502.com/:splat"
