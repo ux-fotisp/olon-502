@@ -270,7 +270,7 @@ query GetCategories {
   }
 }
 
-# 10. Passwordless Token-Verified Draft Preview (Used by Netlify `/preview` Function)
+# 10. Passwordless Token-Verified Draft Preview (Used by Cloudflare Workers `/preview` Route)
 query GetDraftPreview($id: Int!, $token: String!) {
   cms502DraftPreview(id: $id, token: $token) {
     databaseId

@@ -202,7 +202,7 @@ class CMS_502_Studio_UX {
 					<?php echo $has_graphql ? '&#9989; Active' : '&#9888; Install WPGraphQL'; ?>
 				</span>
 				<span>
-					<strong>Netlify Webhook:</strong>
+					<strong>GitHub Dispatch Webhook:</strong>
 					<?php if ( $has_hook ) : ?>
 						&#9989; Connected
 					<?php else : ?>

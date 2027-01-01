@@ -2,9 +2,9 @@
 /**
  * Local Production Static Preview & HTTP Smoke Verifier (`dist/`)
  *
- * Replaces `astro preview` (which @astrojs/netlify does not implement) so
+ * Replaces `astro preview` (which @astrojs/cloudflare does not run identically offline) so
  * you can preview the exact built `dist/` folder—including `/api/search-index.json`,
- * RSS, Sitemap, robots.txt, and Netlify-style Pretty URLs—100% offline.
+ * RSS, Sitemap, robots.txt, and extensionless Pretty URLs—100% offline.
  *
  * Usage:
  *   node scripts/preview-dist.mjs              # Serves dist/ on http://localhost:4321
@@ -72,7 +72,7 @@ function resolveStaticFile(urlPathname) {
     }
   }
 
-  // Netlify Pretty URL fallback (`/about` -> `dist/about/index.html` or `dist/about.html`)
+  // Extensionless Pretty URL fallback (`/about` -> `dist/about/index.html` or `dist/about.html`)
   const dirIndex = path.join(candidate, 'index.html');
   if (existsSync(dirIndex)) {
     return dirIndex;
@@ -153,7 +153,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Netlify 404.html fallback
+  // Static 404.html fallback
   const notFoundPage = path.join(distDir, '404.html');
   if (existsSync(notFoundPage)) {
     const html = await readFile(notFoundPage);

@@ -427,7 +427,7 @@ class CMS_502_GraphQL_API {
 		register_graphql_object_type(
 			'Cms502DraftPreviewPayload',
 			array(
-				'description' => __( 'Token-verified live draft or autosave snapshot for Netlify `/preview`.', 'cms-502-core' ),
+				'description' => __( 'Token-verified live draft or autosave snapshot for Jamstack `/preview`.', 'cms-502-core' ),
 				'fields'      => array(
 					'databaseId'         => array( 'type' => array( 'non_null' => 'Int' ) ),
 					'entityType'         => array(
@@ -481,7 +481,7 @@ class CMS_502_GraphQL_API {
 					),
 				),
 				'resolve'     => static function ( $root, array $args ): ?array {
-					$opts     = CMS_502_Netlify_Sync::get_settings();
+					$opts     = CMS_502_Jamstack_Sync::get_settings();
 					$expected = ! empty( $opts['preview_secret'] ) ? (string) $opts['preview_secret'] : '';
 					$provided = isset( $args['token'] ) ? (string) $args['token'] : '';
 
@@ -524,7 +524,7 @@ class CMS_502_GraphQL_API {
 					$thumb_url = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'large' ) : null;
 					$thumb_alt = $thumb_id ? (string) get_post_meta( $thumb_id, '_wp_attachment_image_alt', true ) : null;
 
-					$rendered_content = CMS_502_Netlify_Sync::rewrite_html_internal_anchors(
+					$rendered_content = CMS_502_Jamstack_Sync::rewrite_html_internal_anchors(
 						apply_filters( 'the_content', $raw_content )
 					);
 
@@ -552,8 +552,8 @@ class CMS_502_GraphQL_API {
 						'preserveWhitespace' => 'poem' === $post->post_type ? ( ( '' === $raw_preserve ) ? true : (bool) $raw_preserve ) : null,
 						'heroHeadline'       => 'home' === $entity_type ? ( (string) get_post_meta( $post->ID, '_cms502_hero_headline', true ) ?: null ) : null,
 						'heroSubheadline'    => 'home' === $entity_type ? ( (string) get_post_meta( $post->ID, '_cms502_hero_subheadline', true ) ?: null ) : null,
-						'whatThisIs'         => ( 'home' === $entity_type && '' !== trim( $what_raw ) ) ? CMS_502_Netlify_Sync::rewrite_html_internal_anchors( wpautop( $what_raw ) ) : null,
-						'howItStarted'       => ( 'home' === $entity_type && '' !== trim( $how_raw ) ) ? CMS_502_Netlify_Sync::rewrite_html_internal_anchors( wpautop( $how_raw ) ) : null,
+						'whatThisIs'         => ( 'home' === $entity_type && '' !== trim( $what_raw ) ) ? CMS_502_Jamstack_Sync::rewrite_html_internal_anchors( wpautop( $what_raw ) ) : null,
+						'howItStarted'       => ( 'home' === $entity_type && '' !== trim( $how_raw ) ) ? CMS_502_Jamstack_Sync::rewrite_html_internal_anchors( wpautop( $how_raw ) ) : null,
 						'primaryCtaLabel'    => 'home' === $entity_type ? ( (string) get_post_meta( $post->ID, '_cms502_primary_cta_label', true ) ?: null ) : null,
 						'primaryCtaPath'     => 'home' === $entity_type ? ( (string) get_post_meta( $post->ID, '_cms502_primary_cta_path', true ) ?: null ) : null,
 						'leadStatement'      => 'about' === $entity_type ? ( (string) get_post_meta( $post->ID, '_cms502_lead_statement', true ) ?: null ) : null,
@@ -662,11 +662,11 @@ class CMS_502_GraphQL_API {
 			'title'           => get_the_title( $page ),
 			'heroHeadline'    => (string) get_post_meta( $page->ID, '_cms502_hero_headline', true ) ?: get_bloginfo( 'name' ),
 			'heroSubheadline' => (string) get_post_meta( $page->ID, '_cms502_hero_subheadline', true ) ?: get_bloginfo( 'description' ),
-			'whatThisIs'      => '' !== trim( $what_raw ) ? CMS_502_Netlify_Sync::rewrite_html_internal_anchors( wpautop( $what_raw ) ) : null,
-			'howItStarted'    => '' !== trim( $how_raw ) ? CMS_502_Netlify_Sync::rewrite_html_internal_anchors( wpautop( $how_raw ) ) : null,
+			'whatThisIs'      => '' !== trim( $what_raw ) ? CMS_502_Jamstack_Sync::rewrite_html_internal_anchors( wpautop( $what_raw ) ) : null,
+			'howItStarted'    => '' !== trim( $how_raw ) ? CMS_502_Jamstack_Sync::rewrite_html_internal_anchors( wpautop( $how_raw ) ) : null,
 			'primaryCtaLabel' => (string) get_post_meta( $page->ID, '_cms502_primary_cta_label', true ) ?: null,
 			'primaryCtaPath'  => (string) get_post_meta( $page->ID, '_cms502_primary_cta_path', true ) ?: null,
-			'extraContent'    => CMS_502_Netlify_Sync::rewrite_html_internal_anchors( apply_filters( 'the_content', $page->post_content ) ),
+			'extraContent'    => CMS_502_Jamstack_Sync::rewrite_html_internal_anchors( apply_filters( 'the_content', $page->post_content ) ),
 			'curatedEntries'  => $summaries,
 		);
 	}
@@ -689,7 +689,7 @@ class CMS_502_GraphQL_API {
 			'pageId'           => (int) $page->ID,
 			'title'            => get_the_title( $page ),
 			'leadStatement'    => '' !== $lead ? $lead : null,
-			'content'          => CMS_502_Netlify_Sync::rewrite_html_internal_anchors( apply_filters( 'the_content', $page->post_content ) ),
+			'content'          => CMS_502_Jamstack_Sync::rewrite_html_internal_anchors( apply_filters( 'the_content', $page->post_content ) ),
 			'colophonNote'     => '' !== $colophon ? $colophon : null,
 			'featuredImageUrl' => $thumb_url ?: null,
 			'featuredImageAlt' => $thumb_alt ?: null,

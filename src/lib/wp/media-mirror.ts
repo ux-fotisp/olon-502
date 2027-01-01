@@ -8,7 +8,7 @@ import path from 'node:path';
  *
  * Downloads WordPress `/wp-content/uploads/...` images AND Poem spoken-word
  * audio files (`.mp3`, `.m4a`, `.wav`, `.ogg`) during static builds into
- * `public/_wp-media/` so Netlify serves 100% of media directly from its Edge CDN.
+ * `public/_wp-media/` so Cloudflare Static Assets serves 100% of media directly from the edge.
  *
  * Result: Even if WordPress runs locally ($0 Docker/LocalWP) or on a slow ~$2
  * shared host, readers never hotlink `wp-content/uploads/`.
@@ -79,8 +79,8 @@ export async function mirrorMediaUrl(rawUrl: string | null | undefined): Promise
     return rawUrl;
   }
 
-  // On serverless runtime (e.g. live `/preview` function on Netlify Lambda), skip disk writes.
-  if (process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY_LOCAL === 'false') {
+  // On edge/serverless runtime (e.g. live `/preview` on Cloudflare Workers), skip disk writes.
+  if (typeof process === 'undefined' || !process.cwd || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     return rawUrl;
   }
 

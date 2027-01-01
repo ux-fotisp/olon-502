@@ -3,7 +3,7 @@
   "type": "module",
   "version": "1.0.0",
   "private": true,
-  "description": "Near-zero-cost Headless WordPress + Astro 5 Jamstack CMS for Posts & Poems on Netlify",
+  "description": "Near-zero-cost Headless WordPress + Astro 5 Jamstack CMS for Posts & Poems on Cloudflare Workers",
   "scripts": {
     "local": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1",
     "local:frontend": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-local.ps1 -FrontendOnly",
@@ -21,7 +21,6 @@
     "wlon:ingest": "node ./scripts/wlon-ingest.mjs",
     "test:wlon": "node --test ./scripts/wlon-ingest.test.mjs ./scripts/wlon-phases.test.mjs",
     "test:search": "node --experimental-strip-types --test ./scripts/search-fold.test.mjs",
-    "test:triage": "node --test ./scripts/triage-frontend-qa.test.mjs",
     "wlon:p0": "node ./scripts/wlon-phases.mjs p0",
     "wlon:p1": "node ./scripts/wlon-phases.mjs p1",
     "astro": "astro",
