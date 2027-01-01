@@ -114,7 +114,7 @@ query SmokeTestAll {
     slug
     entityType
   }
-  post(id: "on-keeping-a-small-notebook", idType: SLUG) {
+  post(id: "fota-kamera-pame", idType: SLUG) {
     databaseId
     title
     postFields {
@@ -122,7 +122,7 @@ query SmokeTestAll {
       isFeatured
     }
   }
-  poem(id: "room-502-after-rain", idType: SLUG) {
+  poem(id: "eterofotoi-ilioi", idType: SLUG) {
     databaseId
     title
     content

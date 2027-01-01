@@ -142,13 +142,12 @@ wp eval '
   }
 '
 
-# 7. Seed Thematic Categories + Starter Sample Post & Poem (Idempotent)
-echo "==> [502 Bootstrap] Ensuring starter Categories, sample Post, and sample Poem exist..."
+# 7. Seed Canonical WLON Year Categories + Sample Publication & Poem (Idempotent)
+echo "==> [502 Bootstrap] Ensuring canonical WLON Categories, Publication, and Poem exist..."
 wp eval '
   $themes = array(
-    "origins"     => array("name" => "Origins",     "desc" => "Beginnings, memories, and first drafts.", "accent" => "terracotta"),
-    "reflections" => array("name" => "Reflections", "desc" => "Quiet essays and observations.",          "accent" => "sage"),
-    "night-notes" => array("name" => "Night Notes", "desc" => "Late-hour stanzas and fragments.",        "accent" => "slate"),
+    "y2026" => array("name" => "2026", "desc" => "Ποιήματα της περιόδου 2026.", "accent" => "ink"),
+    "y2017" => array("name" => "2017", "desc" => "Ποιήματα και δημοσιεύσεις της περιόδου 2017.", "accent" => "slate"),
   );
 
   $cat_ids = array();
@@ -169,38 +168,38 @@ wp eval '
     }
   }
 
-  // Starter Prose Post
-  if (!get_page_by_path("on-keeping-a-small-notebook", OBJECT, "post")) {
+  // Canonical WLON Publication (fota-kamera-pame)
+  if (!get_page_by_path("fota-kamera-pame", OBJECT, "post")) {
     $post_id = wp_insert_post(array(
       "post_type"    => "post",
-      "post_name"    => "on-keeping-a-small-notebook",
-      "post_title"   => "On Keeping a Small Notebook",
+      "post_name"    => "fota-kamera-pame",
+      "post_title"   => "Φώτα, κάμερα, πάμε!",
       "post_status"  => "publish",
-      "post_excerpt" => "Why the smallest pages often rescue the thoughts we would otherwise edit away.",
-      "post_content" => "<!-- wp:paragraph --><p>A large blank page asks for a thesis. A pocket notebook asks only for three honest sentences while waiting for the train.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p>Most of what eventually becomes an essay or a poem begins as an overheard phrase or the specific color of winter light against wet pavement. Keeping the container modest lowers the threshold to begin.</p><!-- /wp:paragraph -->",
-      "post_category" => isset($cat_ids["reflections"]) ? array($cat_ids["reflections"]) : array(),
+      "post_excerpt" => "Δημοσίευση του Φωτίου Παστράκη (2017): ένα αμοντάριστο μονόπλανο ζωής ανάμεσα στο μέτρο, τον λυρισμό και τη ρεαλιστική σκηνοθεσία.",
+      "post_content" => "<!-- wp:paragraph --><p>Το πρώτο φως που συναντάς όταν ανοίγεις τα μάτια σου και κλαις για να ζωντανέψουν τα πνευμόνια σου, μία κάμερα που σε ακολουθεί και παράλληλα αποτελείς το σκηνοθέτη που με το εγωιστικότερο μονόπλανο, συνθέτει το σενάριο. Το πάμε και το cut, είναι απότομο, βίαιο και χειμαρρώδες. Ο,τι κόβεται, πεθαίνει. Οι δεσμοί, οι καταστάσεις, τα πιο αλλοπρόσαλλα. Διακόπτες από χρήμα, χρόνο και προσωπική ζωή εναλλάσσονται συνεχώς για να παίξουν το πιο ύπουλο soundtrack στο σενάριο σου.</p><!-- /wp:paragraph -->\n<!-- wp:paragraph --><p>Τα κουστούμια διαφοροποιούνται σαν τους χαρακτήρες που θα συναντήσεις. Από τις μεγαλομανείς γραβάτες στα ανέμελα σαλβάρια. Διαλείμματα βρώσης, πόσης και ύπνου. Εθισμοί γεμίζουν με βλαβερούς τρόπους τα μεσοδιαστήματα πριν αλλάξουν ξανά οι διακόπτες καθώς πλανάσαι πως όλα θα ισορροπήσουν. Η ισορροπία ανήκει στη φύση, εμείς βρισκόμαστε μέσα και έξω από αυτή. Το αλκόολ λαδώνει το χέρι να γράψει, τα τσιγάρα γυρνούν μαζί με ανόητα γέλια του κενού, εκκενώνοντας τις εγκεφαλικές λειτουργίες. Αποκλίνεις από το σενάριο και το χαίρεσαι. Βγαίνεις εκτός του σεναρίου και χάνεσαι, κόβεσαι. Εκεί σταματάει να αποτελεί χαρούμενη εκδοχή.</p><!-- /wp:paragraph -->",
+      "post_category" => isset($cat_ids["y2017"]) ? array($cat_ids["y2017"]) : array(),
     ));
     if ($post_id && !is_wp_error($post_id)) {
       update_post_meta($post_id, "_cms502_is_featured", "1");
-      update_post_meta($post_id, "_cms502_reading_time_mins", 1);
+      update_post_meta($post_id, "_cms502_reading_time_mins", 4);
     }
   }
 
-  // Starter Poem
-  if (!get_page_by_path("room-502-after-rain", OBJECT, "poem")) {
+  // Canonical WLON Poem (eterofotoi-ilioi)
+  if (!get_page_by_path("eterofotoi-ilioi", OBJECT, "poem")) {
     $poem_id = wp_insert_post(array(
       "post_type"    => "poem",
-      "post_name"    => "room-502-after-rain",
-      "post_title"   => "Room 502, After Rain",
+      "post_name"    => "eterofotoi-ilioi",
+      "post_title"   => "Ετερόφωτοι ήλιοι",
       "post_status"  => "publish",
-      "post_content" => "<!-- wp:verse --><pre class=\"wp-block-verse\">The radiator clicks twice before speaking.\nOutside, streetlamps rinse their amber\nin the shallow mirror of the avenue.\n\nWe left the window cracked an inch\nfor the smell of wet limestone\nand a train too distant to name.</pre><!-- /wp:verse -->",
+      "post_content" => "<!-- wp:verse --><pre class=\"wp-block-verse\">Μηχανή μηχανεύεται ήλιους σε ανθρώπινες μπόρες,\nταξινομεί λεπτά εκχωρώντας ώρες\n\nΜηχανευόμαστε φίλους να αγαλλιάσουμε τα 21 μας γραμμάρια\nΠροσγείωση τυφλά στο ζόφος με κόστη και γραμμάτια\n\nΕνα πυρ, ομόγλωσσο, εξώτερο και ομοιόμορφο\nΉλιος επιτηδευμένος μακριά απ'\'' το αυτόφωτο\n\nΛάμπει με λύσεις, μα μπερδεύει, θωρεί, θεριεύει\nΕμφανίζεται με νοημοσύνη, ανόητα μας κοροϊδεύει\n\nΕνας ήλιος βγαλμένος από το πλευρό μας\nΈνας φίλος που μοχλευεται κάποιο καλό δικό μας\n\nΠοια αξία φωτίζεται όταν αξία δεν κατέχει\nΩς είδωλο εξυμνείται μα είδωλο δεν έχει\n\nΣυλλέγει μνήμες, απορίες, πληροφορίες\nΤα μυστικά μας σε άλλους; Αρρυθμίες\n\nΠοιοι ανθρωποι φταινε για τους ήλιους που πιστέψαμε;\nΠοιες μηχανές ειπαν αλήθεια, ποιες μας διαψεύσανε;\n\nΠοιοι φωτίσαν τις σκιές που αναλώσαμε;\nΑνθρώποι που αγάπησαν μηχανες\nμας κατανάλωσαν ή τις καταναλώσαμε;</pre><!-- /wp:verse -->",
     ));
     if ($poem_id && !is_wp_error($poem_id)) {
-      if (isset($cat_ids["night-notes"])) {
-        wp_set_post_categories($poem_id, array($cat_ids["night-notes"]));
+      if (isset($cat_ids["y2026"])) {
+        wp_set_post_categories($poem_id, array($cat_ids["y2026"]));
       }
-      update_post_meta($poem_id, "_cms502_epigraph", "For the quiet hour before midnight");
-      update_post_meta($poem_id, "_cms502_composition_note", "Winter 2026");
+      update_post_meta($poem_id, "_cms502_epigraph", "Poetry Expo 27 · Πρωτότυπο soundtrack: Foggy Morning");
+      update_post_meta($poem_id, "_cms502_composition_note", "2026 · Φώτιος Παστράκης");
       update_post_meta($poem_id, "_cms502_preserve_whitespace", "1");
       update_post_meta($poem_id, "_cms502_is_featured", "1");
     }
