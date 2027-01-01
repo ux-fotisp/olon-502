@@ -3,7 +3,7 @@
  * CMS 502 Headless Theme — Public Fallback & Headless Redirect Router
  *
  * When `redirect_public_frontend` is enabled in Settings -> Jamstack 502,
- * stray visitors to the WordPress URL are redirected cleanly to the Netlify site.
+ * stray visitors to the WordPress URL are redirected cleanly to the Jamstack site.
  * During local setup (or when viewing backend status), displays a calm API status card.
  *
  * @package CMS_502_Headless

@@ -2,7 +2,7 @@
 Theme Name: CMS 502 Headless Studio
 Theme URI: https://example.com/cms-502
 Author: 502 Editorial
-Description: Minimalist headless WordPress theme for wp-jamstack-cms-502. Provides a calm, distraction-free Gutenberg writing studio for Posts and Poems while routing public frontend traffic to the Netlify Jamstack site.
+Description: Minimalist headless WordPress theme for wp-jamstack-cms-502. Provides a calm, distraction-free Gutenberg writing studio for Posts and Poems while routing public frontend traffic to the Cloudflare Workers Jamstack site.
 Version: 1.0.0
 Requires at least: 6.4
 Tested up to: 6.7

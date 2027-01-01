@@ -182,7 +182,7 @@ export const SEED_ABOUT_PAGE: AboutPageData = {
   leadStatement: 'The archive of Φ (Fotios Pastrakis)—dedicated to raw verse, unabridged publications, and Arts & Crafts.',
   content:
     '<p>Olon 502 preserves Fotios Pastrakis’s 2017–2026 poems and publications alongside chamber sound works and monochrome photography plates.</p><p>Designed as a quiet, enduring Jamstack publication powered by GFS Neohellenic typography and orbital geometry.</p>',
-  colophonNote: 'Set in GFS Neohellenic. Published headlessly via Astro, WordPress & Netlify.',
+  colophonNote: 'Set in GFS Neohellenic. Published headlessly via Astro, WordPress & Cloudflare Workers.',
   featuredImageUrl: null,
   featuredImageAlt: null,
 };
