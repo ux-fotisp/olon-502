@@ -367,9 +367,15 @@ check(
 );
 const robotsTxtPath = path.join(distDir, 'robots.txt');
 const robotsTxt = existsSync(robotsTxtPath) ? readFileSync(robotsTxtPath, 'utf8') : '';
+const robotsPolicyValid =
+  process.env.CF_NON_PROD === 'true'
+    ? /^User-agent: \*\s*\nDisallow: \/$/m.test(robotsTxt)
+    : robotsTxt.includes('User-agent: GPTBot') && robotsTxt.includes('Content-Usage: train-ai=n, search=y');
 check(
-  robotsTxt.includes('User-agent: GPTBot') && robotsTxt.includes('Content-Usage: train-ai=n, search=y'),
-  'Gate E robots.txt declares AI training opt-out and lowercase AIPREF Content-Usage',
+  robotsPolicyValid,
+  process.env.CF_NON_PROD === 'true'
+    ? 'Gate E robots.txt blocks crawling on non-production builds'
+    : 'Gate E robots.txt declares AI training opt-out and lowercase AIPREF Content-Usage',
 );
 
 const ogPngFiles = walkFiles(path.join(distDir, 'og'), (n) => n.endsWith('.png'));
