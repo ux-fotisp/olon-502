@@ -129,7 +129,7 @@ class CMS_502_Studio_UX {
 		$about_page = get_page_by_path( 'about' );
 
 		$opts        = get_option( 'cms_502_settings', array() );
-		$has_hook    = ! empty( $opts['netlify_build_hook'] );
+		$has_hook    = ! empty( $opts['github_dispatch_url'] );
 		$has_graphql = class_exists( 'WPGraphQL' );
 		?>
 		<style>

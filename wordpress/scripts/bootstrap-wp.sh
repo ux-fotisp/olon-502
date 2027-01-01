@@ -56,7 +56,7 @@ wp plugin activate cms-502-core
 wp eval '
   $existing = get_option("cms_502_settings", array());
   $env_frontend = getenv("JAMSTACK_FRONTEND_URL");
-  $env_hook     = getenv("NETLIFY_BUILD_HOOK_URL");
+  $env_dispatch_url = getenv("GITHUB_DISPATCH_URL");
   $env_secret   = getenv("CMS_502_PREVIEW_SECRET");
 
   if (!empty($env_frontend)) {
@@ -65,8 +65,8 @@ wp eval '
     $existing["frontend_url"] = "http://localhost:4321";
   }
 
-  if (!empty($env_hook)) {
-    $existing["netlify_build_hook"] = $env_hook;
+  if (!empty($env_dispatch_url)) {
+    $existing["github_dispatch_url"] = $env_dispatch_url;
   }
 
   if (!empty($env_secret)) {

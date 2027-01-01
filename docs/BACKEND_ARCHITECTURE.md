@@ -8,15 +8,12 @@ This document details the serverless backend, security controls, third-party dat
 
 ## 1. Runtime & Serverless Topology
 
-The site deploys to **Netlify** as a hybrid static + serverless application (`@astrojs/netlify`):
-- **Static Edge CDN (`dist/`):** Serves all `93` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, and the lazy-loaded unified `/api/search-index.json` index at zero compute cost (Pagefind retired).
-- **Netlify Functions (`netlify/functions/`):**
-  1. `GET /.netlify/functions/csrf` (`netlify/functions/csrf.mts`) — Issues signed double-submit CSRF tokens (`resolveCsrfSecret` in `_shared/security.mts`).
-  2. `POST /.netlify/functions/contact` (`netlify/functions/contact.mts`) — Hardened, rate-limited contact form delivery to `fotispastrakis@gmail.com` via `_shared/mail.mts`.
-  3. `POST /.netlify/functions/submission-created` (`netlify/functions/submission-created.mts`) — Event-triggered forwarder for Netlify Forms (`quiet-dispatch`, `olon-contact`) routing dispatches to `fotispastrakis@gmail.com`.
-  4. `GET /.netlify/functions/photos-500px` (`netlify/functions/photos-500px.mts`) — Live zero-expiry proxy for `@Sipno` 500px photography metadata and signed CDN URLs.
-- **Pre-Launch Hosting Decision:** See Section 7 of [PROJECT_ROADMAP.md](./PROJECT_ROADMAP.md) for the GitHub Pages vs. Netlify / Cloudflare Pages custom-domain comparison table.
-- **Astro On-Demand SSR Function (`.netlify/v1/functions/ssr`):** Powers `/preview` for passwordless WordPress draft previews.
+The production site deploys to **Cloudflare Workers + Static Assets** using only the `ASSETS` binding:
+- **Static assets (`dist/`):** Serve pre-rendered HTML, CSS/JS bundles, fonts, SVG assets, and `/api/search-index.json`.
+- **On-demand Worker routes:** `/preview` serves passwordless WordPress draft previews, and `/api/photos-500px` refreshes consent-gated 500px metadata/CDN URLs. `src/middleware.ts` supplies application headers.
+- **Contact:** The public contact route uses direct `mailto:` correspondence; no form service, email binding, KV, R2, D1, Queues, or Durable Objects are configured.
+- **WordPress publishing:** The plugin sends `repository_dispatch` (`wordpress-content-updated`) to the existing GitHub Actions deployment workflow.
+- **Legacy redirect:** `netlify.toml` remains a one-time `wlon.netlify.app` → `https://olon502.com/:splat` redirect stub.
 
 ---
 
@@ -48,12 +45,12 @@ Designed for zero-cost production operation on Netlify Free Tier with defense-in
 
 ---
 
-## 3. 500px Photography Integration (`src/lib/fivehundredpx.ts` & `photos-500px.mts`)
+## 3. 500px Photography Integration (`src/lib/fivehundredpx.ts` & `src/pages/api/photos-500px.ts`)
 
 - **Upstream Source:** Official public GraphQL endpoint `https://api-neo.500px.com/graphql` queried for `getUser(username: "sipno")` with paginated `pageResources` (`55` photos + EXIF metadata: camera, lens, focal length, aperture, ISO, shutter speed, category, capture date, location, description, dimensions, and multi-size CDN URLs).
 - **Resilient 3-Layer Fallback:**
   1. **Build-Time Fetch + Offline Snapshot:** `scripts/sync-500px-sipno.mjs` snapshots all `55` photos into `src/data/sipno-500px-snapshot.json` so builds never break if upstream rate-limits or goes offline.
-  2. **Runtime Zero-Expiry Refresh (`/.netlify/functions/photos-500px`):** Because 500px image CDN URLs carry time-limited signatures, the photography pages can refresh fresh signed URLs on demand via `netlify/functions/photos-500px.mts` (also emulated locally in `scripts/preview-dist.mjs`).
+  2. **Runtime Refresh (`/api/photos-500px`):** Because 500px image CDN URLs carry time-limited signatures, the photography pages refresh signed URLs on demand through the Astro API route (also emulated locally in `scripts/preview-dist.mjs`).
   3. **Search Indexing:** All photography titles, descriptions, cameras, and locations are merged into `src/data/catalog.ts` and exposed in `/api/search-index.json`.
 
 ---
@@ -154,23 +151,19 @@ Studio hardening: comments, pingbacks and XML-RPC disabled; admin dashboard repl
 
 ---
 
-## 9. Local Run & Netlify Transfer
+## 9. Local Run & Cloudflare Deployment
 
 | Mode | Command | Result |
 | :--- | :--- | :--- |
 | Smart launcher | `npm run local` | Provisions `.env` files, starts Docker WordPress if Docker is running (otherwise Seed Studio), launches Astro on `http://localhost:4321` |
 | Frontend only | `npm run local:frontend` or `npm run dev` | Seed Studio or live WordPress if reachable |
-| Production preview | `npm run build` then `npm run preview` (`node ./scripts/preview-dist.mjs --port <n>`) | Serves `dist/` with `/api/search-index.json`, headers, and local emulation of the CSRF, contact, 500px and Netlify Forms endpoints |
-| Full gate | `npm run verify` | Build + Netlify pre-flight + 31-route smoke test |
-| Netlify runtime | `npm run netlify:dev` | Functions and headers via Netlify CLI (`http://localhost:8888`) |
+| Production preview | `npm run build` then `npm run preview` (`node ./scripts/preview-dist.mjs --port <n>`) | Serves the built `dist/` assets and locally emulates `/api/photos-500px` |
+| Full gate | `npm run verify` | Build + Cloudflare ASSETS-only pre-flight + local smoke test |
+| Cloudflare deploy | GitHub Actions (`Cloudflare Deploy`) | Deploys the Worker + Static Assets bundle with `npx wrangler deploy` |
 
 Draft previews can be inspected offline in dev at `/preview?demo=poem` and `/preview?demo=post`.
 
-**Deploying to Netlify** (`netlify.toml` already sets `publish = "dist"`, `command = "npm run build"`, Node 22, esbuild bundler):
-1. Import the GitHub repository (or use the Deploy button / `npm run netlify:transfer`).
-2. Add environment variables (`WP_GRAPHQL_URL` optional on first deploy; `CMS_502_PREVIEW_SECRET`; contact variables per [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md)).
-3. Enable **Forms → form detection** once, then redeploy.
-4. For WordPress: set permalinks to *Post name*, activate `WPGraphQL`, upload the zips from `npm run wp:package`, create a Netlify build hook and paste it, with the frontend URL and the matching preview secret, in **Settings → Jamstack 502**; enable *Headless Public Redirect* once hosted publicly.
+WordPress can request a rebuild through GitHub `repository_dispatch` (`wordpress-content-updated`). Configure `GITHUB_DISPATCH_URL` to this repository's `/dispatches` API URL and set `CMS_502_GITHUB_DISPATCH_TOKEN` privately in `wp-config.php`. For WordPress, set permalinks to *Post name*, activate `WPGraphQL`, upload the zips from `npm run wp:package`, and configure the dispatch URL and frontend URL in **Settings → Jamstack 502**.
 
 **WordPress operations:**
 

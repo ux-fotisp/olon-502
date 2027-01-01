@@ -34,7 +34,7 @@ Implemented in `src/components/GdprCookieNotice.astro` and `src/lib/cookie-conse
 ### 1.4 Gated third-party content
 - **Turnstile:** without consent the form shows an inline "Enable Turnstile" action plus the direct-correspondence fallback (`REF: CONSENT_NECESSARY_ONLY`).
 - **SoundCloud:** `MusicEmbedStack.astro` ships only a facade (artist, collection, consent notice, enable button, link to SoundCloud). The static HTML contains no iframe. Enabling media (facade button or cookie dialog) creates the iframe in place; revoking consent and reloading restores the facade with zero SoundCloud requests (verified in browser).
-- **500px:** `/other-arts#photography`, `/other-arts/photography`, and `/other-arts/photography/[slug]` ship `plate-fallback.svg` with `[data-500px-consent-bar]` and hold CDN URLs in `data-500px-src`; external loads and `/.netlify/functions/photos-500px` refresh execute only when `hasExternalConsent()` is `true`.
+- **500px:** `/other-arts#photography`, `/other-arts/photography`, and `/other-arts/photography/[slug]` ship `plate-fallback.svg` with `[data-500px-consent-bar]` and hold CDN URLs in `data-500px-src`; external loads and `/api/photos-500px` refresh execute only when `hasExternalConsent()` is `true`.
 - **Legal pages & notices:** Bilingual `/privacy`, `/cookies`, and `/terms` pages (excluded from `/api/search-index.json` and sitemap) document `https://olon502.com`, zero web forms / zero form-PII collection, public direct email (`fotispastrakis@gmail.com`), Cloudflare `ASSETS`-only edge hosting, local preference storage (`olon_cookie_consent`, `olon-lang`, `cms502-theme`), optional consent-gated embeds (SoundCloud, 500px), and copyright/TDM opt-out terms. CSP enforces `form-action 'none'` with zero `challenges.cloudflare.com`.
 - **4-Layer EU/Greek TDM Opt-Out Stack:** Expressly reserves rights under **EU DSM Directive 2019/790 Art. 4(3)**, **Greek Law 2121/1993 Art. 21B (added by Art. 9 Law 4996/2022)**, and **EU AI Act Art. 53(1)(c)** via: (1) `src/pages/robots.txt.ts` (`Disallow: /` for `GPTBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `CCBot`, `meta-externalagent`; selective `Allow: /` for `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`; additive lowercase `Content-Usage: train-ai=n, search=y`), (2) `public/.well-known/tdmrep.json` (bare JSON array with strict integer `"tdm-reservation": 1`), (3) global `TDM-Reservation: 1` & `TDM-Policy: https://olon502.gr/terms` headers in `netlify.toml` (and `scripts/preview-dist.mjs`), and (4) `<meta name="tdm-reservation" content="1">` + `<meta name="tdm-policy">` in `BaseLayout.astro`.
 
@@ -85,9 +85,9 @@ object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 | Draft-preview timing attacks / credential leakage | `cms502DraftPreview(id, token)` validated with `hash_equals()`; no WP passwords on Netlify | `class-graphql-api.php`, `src/pages/preview.astro` |
 | CDN caching of drafts | `/preview` sends `Cache-Control: private, no-store` and `X-Robots-Tag: noindex, nofollow` | `src/pages/preview.astro` |
 | Indexing of deploy previews | `robots.txt` emits `Disallow: /` for non-production `CONTEXT` | `src/pages/robots.txt.ts` |
-| Unsanitized admin meta | Nonces + capability checks + sanitizers on every meta box | `class-content-meta.php`, `class-netlify-sync.php` |
+| Unsanitized admin meta | Nonces + capability checks + sanitizers on every meta box | `class-content-meta.php`, `class-jamstack-sync.php` |
 | Form spam | Contact: CSRF + Turnstile + honeypot + dwell + rate limit; newsletter: Netlify honeypot (`bot-field`) | `netlify/functions/contact.mts`, `public/__forms.html` |
-| Cross-origin GraphQL access | Scoped CORS (`Vary: Origin`; untrusted origins get no ACAO) | `class-netlify-sync.php` |
+| Cross-origin GraphQL access | Scoped CORS (`Vary: Origin`; untrusted origins get no ACAO) | `class-jamstack-sync.php` |
 | Secrets in the client bundle | Only `PUBLIC_*` variables reach the client; QA audit scans `dist/_astro` for secrets | `scripts`, QA suite |
 
 ---
@@ -100,7 +100,7 @@ House rules: never put secrets in `netlify.toml` (it is committed and does not r
 | :--- | :--- | :--- | :--- |
 | `WP_GRAPHQL_URL` | Build + Functions | No | WordPress `/graphql` URL; unset falls back to Seed Studio |
 | `CMS_502_PREVIEW_SECRET` | Functions + WordPress | **Yes** | Token for `/preview`; scope to Builds + Functions |
-| `NETLIFY_BUILD_HOOK_URL` | WordPress option | **Yes** | Stored in WordPress (Settings → Jamstack 502), never exposed publicly |
+| `GITHUB_DISPATCH_URL` | WordPress option | No | GitHub `repository_dispatch` endpoint; only GitHub API or local verifier URLs are accepted |
 | `PUBLIC_SITE_URL`, `WP_FORCE_SEED` | Build / dev | No | Canonical origin fallback; force local seed content |
 | `CSRF_SECRET`, `TURNSTILE_SECRET_KEY`, `MAIL_API_KEY`, `MAIL_PROVIDER`, `MAIL_SENDER_EMAIL`, `CONTACT_RECIPIENT_EMAIL`, `ALLOWED_ORIGIN`, `PUBLIC_TURNSTILE_SITE_KEY` | Functions / Build | See [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md) | Contact delivery and anti-bot configuration |
 
