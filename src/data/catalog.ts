@@ -181,6 +181,8 @@ function formatInlineMarkdown(line: string): string {
     /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g,
     '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
   );
+  escaped = escaped.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  escaped = escaped.replace(/\*([^*]+)\*/g, '<em>$1</em>');
   return escaped;
 }
 
@@ -197,13 +199,13 @@ function convertPublicationProseToHtml(markdown: string): string {
       if (lines.length === 0) return '';
 
       // Bold subheading (`**"..."**`)
-      if (lines.length === 1 && lines[0].startsWith('**') && lines[0].endsWith('**')) {
+      if (lines.length === 1 && /^\*\*[^*]+\*\*$/.test(lines[0])) {
         const inner = escapeHtml(lines[0].slice(2, -2));
         return `<h4>${inner}</h4>`;
       }
 
       // Italicized verse blockquote (`*line*`)
-      if (lines.every((l) => l.startsWith('*') && l.endsWith('*') && !l.startsWith('**'))) {
+      if (lines.every((l) => /^\*[^*]+\*$/.test(l))) {
         const verseHtml = lines.map((l) => escapeHtml(l.slice(1, -1))).join('<br>');
         return `<blockquote><p><em>${verseHtml}</em></p></blockquote>`;
       }
@@ -373,8 +375,9 @@ function mapMdxToPoemCatalogItem(rec: WlonMdxRecord): PoemCatalogItem {
 }
 
 const PUB_ORDER: Record<string, number> = {
-  'fota-kamera-pame': 0,
-  'gama-to-amvourgo-kai-erotefsou': 1,
+  'o-syllogikos-mas-karkinos': 0,
+  'fota-kamera-pame': 1,
+  'gama-to-amvourgo-kai-erotefsou': 2,
 };
 
 const PUB_ENRICHMENT: Record<
@@ -390,6 +393,33 @@ const PUB_ENRICHMENT: Record<
     relatedPhotoSlugs: string[];
   }
 > = {
+  'o-syllogikos-mas-karkinos': {
+    kind: 'edition',
+    kindLabel: { el: 'Δημοσίευση · Σχόλιο', en: 'Publication · Dispatch' },
+    subtitle: {
+      el: 'Φώτιος Παστράκης · Κοινωνικός ατομισμός, βάρος συνύπαρξης, pop ψυχοθεραπεία και ντετερμινισμός του AI',
+      en: 'Fotios Pastrakis · Social atomism, burden of co-existence, pop psychotherapy, and AI determinism',
+    },
+    synopsis: {
+      el: 'Δημοσίευση του Φωτίου Παστράκη (2027) για τον κοινωνικό ατομισμό, το βάρος της συνύπαρξης, την pop ψυχοθεραπεία και τον ντετερμινισμό του AI.',
+      en: 'Publication by Fotios Pastrakis (2027) on social atomism, the burden of co-existence, pop psychotherapy, metacognition, and AI determinism.',
+    },
+    contents: {
+      el: [
+        'Ι. Ατομισμός & συλλογικός καρκίνος',
+        'ΙΙ. Pop ψυχοθεραπεία & Βαρδάρης',
+        'ΙΙΙ. Μεταγνώση, AI & τοξική θετικότητα',
+      ],
+      en: [
+        'I. Atomism & collective cancer',
+        'II. Pop psychotherapy & Vardaris',
+        'III. Metacognition, AI & toxic positivity',
+      ],
+    },
+    relatedPoemSlugs: ['eterofotoi-ilioi', 'ekdidomenos', 'neo-kostoumi'],
+    relatedMusicSlugs: ['three-variations-on-erasure'],
+    relatedPhotoSlugs: ['stairwell-room-502', 'athens-sodium-rain'],
+  },
   'fota-kamera-pame': {
     kind: 'monograph',
     kindLabel: { el: 'Δημοσίευση', en: 'Publication' },
@@ -763,11 +793,11 @@ export const OTHER_CRAFTS_CATALOG: OtherCraftWorkItem[] = [
   },
 ];
 
-export const ESSAY_CATALOG: EssayCatalogItem[] = PUBLICATION_CATALOG.map((pub, idx) => ({
+export const ESSAY_CATALOG: EssayCatalogItem[] = PUBLICATION_CATALOG.map((pub) => ({
   slug: pub.slug,
   uri: `/publications/${pub.slug}`,
   year: pub.year,
-  readingTimeMins: idx === 0 ? 4 : 5,
+  readingTimeMins: pub.slug === 'fota-kamera-pame' ? 4 : 5,
   symbolIndex: pub.symbolIndex,
   author: pub.author,
   title: pub.title,

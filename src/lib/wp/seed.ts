@@ -18,12 +18,24 @@ import type {
 
 export const SEED_CATEGORIES: CategoryDetail[] = [
   {
+    databaseId: 99,
+    name: '2027',
+    slug: 'y2027',
+    description: 'Δημοσιεύσεις και κείμενα της περιόδου 2027.',
+    accentToken: 'sage',
+    totalEntriesCount:
+      POEM_CATALOG.filter((p) => p.categorySlug === 'y2027').length +
+      PUBLICATION_CATALOG.filter((pub) => pub.year === '2027').length,
+  },
+  {
     databaseId: 100,
     name: '2026',
     slug: 'y2026',
     description: 'Ποιήματα της περιόδου 2026.',
     accentToken: 'ink',
-    totalEntriesCount: POEM_CATALOG.filter((p) => p.categorySlug === 'y2026').length,
+    totalEntriesCount:
+      POEM_CATALOG.filter((p) => p.categorySlug === 'y2026').length +
+      PUBLICATION_CATALOG.filter((pub) => pub.year === '2026').length,
   },
   {
     databaseId: 101,
@@ -31,7 +43,9 @@ export const SEED_CATEGORIES: CategoryDetail[] = [
     slug: 'y2018',
     description: 'Κείμενα και ποιήματα της περιόδου 2018.',
     accentToken: 'terracotta',
-    totalEntriesCount: POEM_CATALOG.filter((p) => p.categorySlug === 'y2018').length,
+    totalEntriesCount:
+      POEM_CATALOG.filter((p) => p.categorySlug === 'y2018').length +
+      PUBLICATION_CATALOG.filter((pub) => pub.year === '2018').length,
   },
   {
     databaseId: 102,
@@ -40,26 +54,39 @@ export const SEED_CATEGORIES: CategoryDetail[] = [
     description: 'Ποιήματα και δημοσιεύσεις της περιόδου 2017.',
     accentToken: 'slate',
     totalEntriesCount:
-      POEM_CATALOG.filter((p) => p.categorySlug === 'y2017').length + PUBLICATION_CATALOG.length,
+      POEM_CATALOG.filter((p) => p.categorySlug === 'y2017').length +
+      PUBLICATION_CATALOG.filter((pub) => pub.year === '2017').length,
   },
 ];
 
-export const SEED_POSTS: PostDetail[] = PUBLICATION_CATALOG.map((pub, idx) => ({
-  databaseId: 201 + idx,
-  slug: pub.slug,
-  title: pub.title.el,
-  date: idx === 0 ? '2017-09-14T19:30:00Z' : '2017-07-14T18:00:00Z',
-  modified: idx === 0 ? '2017-09-14T19:30:00Z' : '2017-07-14T18:00:00Z',
-  excerpt: pub.synopsis.el,
-  readingTimeMins: idx === 0 ? 4 : 5,
-  isFeatured: true,
-  authorName: pub.author.el,
-  featuredImageUrl: null,
-  featuredImageAlt: null,
-  featuredImageCaption: null,
-  categories: [{ name: '2017', slug: 'y2017', accentToken: 'slate' }],
-  content: pub.bodyHtml.el,
-}));
+export const SEED_POSTS: PostDetail[] = PUBLICATION_CATALOG.map((pub, idx) => {
+  const pubDate =
+    pub.year === '2027'
+      ? '2027-01-01T12:00:00Z'
+      : pub.slug === 'fota-kamera-pame'
+        ? '2017-09-14T19:30:00Z'
+        : '2017-07-14T18:00:00Z';
+  const cat =
+    pub.year === '2027'
+      ? { name: '2027', slug: 'y2027', accentToken: 'sage' as const }
+      : { name: pub.year, slug: `y${pub.year}`, accentToken: 'slate' as const };
+  return {
+    databaseId: 201 + idx,
+    slug: pub.slug,
+    title: pub.title.el,
+    date: pubDate,
+    modified: pubDate,
+    excerpt: pub.synopsis.el,
+    readingTimeMins: pub.slug === 'fota-kamera-pame' ? 4 : 5,
+    isFeatured: true,
+    authorName: pub.author.el,
+    featuredImageUrl: null,
+    featuredImageAlt: null,
+    featuredImageCaption: null,
+    categories: [cat],
+    content: pub.bodyHtml.el,
+  };
+});
 
 export const SEED_POEMS: PoemDetail[] = POEM_CATALOG.map((poem, idx) => ({
   databaseId: 301 + idx,
@@ -181,7 +208,7 @@ export const SEED_ABOUT_PAGE: AboutPageData = {
   title: 'About Φ',
   leadStatement: 'The archive of Φ (Fotios Pastrakis)—dedicated to raw verse, unabridged publications, and Arts & Crafts.',
   content:
-    '<p>Olon 502 preserves Fotios Pastrakis’s 2017–2026 poems and publications alongside chamber sound works and monochrome photography plates.</p><p>Designed as a quiet, enduring Jamstack publication powered by GFS Neohellenic typography and orbital geometry.</p>',
+    '<p>Olon 502 preserves Fotios Pastrakis’s 2017–2027 poems and publications alongside chamber sound works and monochrome photography plates.</p><p>Designed as a quiet, enduring Jamstack publication powered by GFS Neohellenic typography and orbital geometry.</p>',
   colophonNote: 'Set in GFS Neohellenic. Published headlessly via Astro, WordPress & Cloudflare Workers.',
   featuredImageUrl: null,
   featuredImageAlt: null,

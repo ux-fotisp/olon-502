@@ -12,8 +12,9 @@ create a second root `GEMINI.md` with duplicate rules.
 
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
-| - `netlify/` functions, `verify:netlify`, `frontend-qa.yml`, `frontend-qa-triage.yml`, and `npm run test:triage` retired | - Single `@v7` CI workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) | - Wave 3 WLON publication ingestion (`o-syllogikos-mas-karkinos`) |
-| - Contact/newsletter forms, CSRF, Turnstile, and `send_email` binding retired | - `ASSETS`-only Cloudflare Workers (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: true`) + direct email contact | - Wave 4 `OBS-01` & `OBS-02` frontend roadmap |
+| - `netlify/` functions, `verify:netlify`, `frontend-qa.yml`, `frontend-qa-triage.yml`, and `npm run test:triage` retired | - Single `@v7` CI workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) | - Wave 3 `OBS-01` & `OBS-02` frontend roadmap |
+| - Contact/newsletter forms, CSRF, Turnstile, and `send_email` binding retired; PR #13 merged (`adcb510`) | - `ASSETS`-only Cloudflare Workers (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: true`) + direct email contact | - |
+| - Non-document WP starter fixtures replaced & `o-syllogikos-mas-karkinos` promoted (PR #14) | - Canonical WLON catalog (`about`, `8` poems, `3` publications; `choris-titlo` kept `unpublished`) | - |
 
 ## Project map
 

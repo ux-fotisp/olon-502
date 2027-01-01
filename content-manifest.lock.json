@@ -5,7 +5,7 @@
     "el": "Φώτιος Παστράκης",
     "en": "Fotios Pastrakis"
   },
-  "lastSyncedAt": "2026-12-25T06:32:57.465Z",
+  "lastSyncedAt": "2027-01-01T15:26:30.755Z",
   "entries": {
     "about": {
       "type": "about",
@@ -126,6 +126,16 @@
       "sha256": "065e42818f3fcd095ae00bc141fe09aa645f27dee118f6648a0fe3f924a77b0b",
       "immutableSlug": true,
       "updatedAt": "2026-12-25T06:32:57.465Z"
+    },
+    "o-syllogikos-mas-karkinos": {
+      "type": "publication",
+      "status": "published",
+      "year": 2027,
+      "hasEnglishTranslation": true,
+      "filePath": "src/content/publications/o-syllogikos-mas-karkinos.mdx",
+      "sha256": "949635772a90e7d98f272c2d75995c8a7e9575806472b137765a846156bcb606",
+      "immutableSlug": true,
+      "updatedAt": "2027-01-01T15:26:30.755Z"
     }
   }
 }

@@ -109,14 +109,14 @@ export const PRESS_CREDITS: PressCreditItem[] = [
   },
   {
     id: 'olon-502-archive',
-    year: '2017–2026',
+    year: '2017–2027',
     venue: 'ΩΛΟΝ 502',
     workTitleEl: 'Ανεξάρτητο δίγλωσσο αρχείο',
     workTitleEn: 'Independent bilingual literary & audiovisual archive',
     summaryEl:
-      '8 δημοσιευμένα ποιήματα, 2 πλήρεις δημοσιεύσεις, 3 ηχητικές σπουδές δωματίου, 4 αρχειακές μονοχρωματικές πλάκες & 55 φωτογραφίες EXIF (@Sipno) και σύστημα 40 τροχιακών συμβόλων.',
+      '8 δημοσιευμένα ποιήματα, 3 πλήρεις δημοσιεύσεις, 3 ηχητικές σπουδές δωματίου, 4 αρχειακές μονοχρωματικές πλάκες & 55 φωτογραφίες EXIF (@Sipno) και σύστημα 40 τροχιακών συμβόλων.',
     summaryEn:
-      '8 published poems, 2 unabridged prose publications, 3 chamber sound studies, 4 archival monochrome plates & 55 EXIF photographs (@Sipno), and a 40-symbol orbital system.',
+      '8 published poems, 3 unabridged prose publications, 3 chamber sound studies, 4 archival monochrome plates & 55 EXIF photographs (@Sipno), and a 40-symbol orbital system.',
     internalHref: '/poems',
     internalLabelEl: 'Ποιήματα',
     internalLabelEn: 'Poems',
