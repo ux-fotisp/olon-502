@@ -1,8 +1,13 @@
 ---
 import ArchiveLedgerSection from '../ArchiveLedgerSection.astro';
-import CategoryGateway from '../CategoryGateway.astro';
 import DirectContactBlock from '../DirectContactBlock.astro';
 import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
+import {
+  MUSIC_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  POEM_CATALOG,
+  PUBLICATION_CATALOG,
+} from '../../data/catalog';
 import { ORIGIN_ROOMS } from '../../data/origin-rooms';
 import { translations, type Locale } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -20,6 +25,45 @@ const t = translations[locale];
 const [home, site] = await Promise.all([getHomePage(), getSiteOverview()]);
 
 const primaryCtaPath = home.primaryCtaPath || '/poems';
+
+const dialWorks = [
+  ...POEM_CATALOG.slice(0, 2).map((p, idx) => ({
+    uri: p.uri,
+    entityKey: 'poem' as const,
+    symbolIndex: p.symbolIndex,
+    title: p.title,
+    blurb: p.epigraph ?? p.compositionNote,
+    metaEn: `0${idx + 1} / Poem / ${p.category.en}`,
+    metaEl: `0${idx + 1} / Ποίημα / ${p.category.el}`,
+  })),
+  ...PUBLICATION_CATALOG.slice(0, 2).map((pub, idx) => ({
+    uri: pub.uri,
+    entityKey: 'publication' as const,
+    symbolIndex: pub.symbolIndex,
+    title: pub.title,
+    blurb: pub.subtitle,
+    metaEn: `0${idx + 3} / Publication / ${pub.kindLabel.en}`,
+    metaEl: `0${idx + 3} / Δημοσίευση / ${pub.kindLabel.el}`,
+  })),
+  {
+    uri: MUSIC_CATALOG[0].uri,
+    entityKey: 'music' as const,
+    symbolIndex: MUSIC_CATALOG[0].symbolIndex,
+    title: MUSIC_CATALOG[0].title,
+    blurb: MUSIC_CATALOG[0].instrumentation,
+    metaEn: `05 / Music / ${MUSIC_CATALOG[0].duration}`,
+    metaEl: `05 / Μουσική / ${MUSIC_CATALOG[0].duration}`,
+  },
+  {
+    uri: PHOTOGRAPHY_CATALOG[0].uri,
+    entityKey: 'photography' as const,
+    symbolIndex: PHOTOGRAPHY_CATALOG[0].symbolIndex,
+    title: PHOTOGRAPHY_CATALOG[0].title,
+    blurb: PHOTOGRAPHY_CATALOG[0].location,
+    metaEn: `06 / Photography / ${PHOTOGRAPHY_CATALOG[0].year}`,
+    metaEl: `06 / Φωτογραφία / ${PHOTOGRAPHY_CATALOG[0].year}`,
+  },
+];
 
 const hasGreek = (val: string | null | undefined) =>
   Boolean(val && /[\u0370-\u03FF\u1F00-\u1FFF]/.test(val));
@@ -82,7 +126,7 @@ const homeJsonLd = {
         {t.home.heroSub}
       </p>
       <div class="ctas">
-        <a class="btn btn--lg solid" href="#gateway" data-i18n="home.ctaExplore">{t.home.ctaExplore}</a>
+        <a class="btn btn--lg solid" href="#work" data-i18n="home.ctaExplore">{t.home.ctaExplore}</a>
         <a class="btn btn--lg" href={primaryCtaPath} data-i18n="home.ctaPoems">{t.home.ctaPoems}</a>
       </div>
     </div>
@@ -92,10 +136,53 @@ const homeJsonLd = {
     </div>
   </header>
 
-  <!-- 02 / Category Gateway (OBS-02 — 3-Tile Orbital Triptych) -->
-  <section class="s s--gateway" id="gateway" data-home-slot="curated-entries" aria-labelledby="gateway-heading">
+  <!-- 02 / Query Loop — Circular Orbital Dials -->
+  <section class="s" id="work" data-home-slot="curated-entries" aria-labelledby="work-heading">
     <div class="wrap">
-      <CategoryGateway locale={locale} sectionId="gateway" />
+      <div class="head">
+        <div>
+          <div class="mono" data-i18n="home.workEyebrow">{t.home.workEyebrow}</div>
+          <h2 id="work-heading" data-i18n="home.workTitle">{t.home.workTitle}</h2>
+        </div>
+        <p data-i18n="home.workDesc">{t.home.workDesc}</p>
+      </div>
+
+      <div class="filters" id="filters" role="toolbar" aria-label={isEn ? 'Filter orbital work dials' : 'Φιλτράρισμα τροχιακών δίσκων έργων'}>
+        <button type="button" class="btn btn--sm chip" data-filter="all" data-i18n="filters.all" aria-pressed="true">{t.filters.all}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="poem" data-i18n="filters.poem" aria-pressed="false">{t.filters.poem}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="publication" data-i18n="filters.publication" aria-pressed="false">{t.filters.publication}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="music" data-i18n="filters.music" aria-pressed="false">{t.filters.music}</button>
+        <button type="button" class="btn btn--sm chip" data-filter="photography" data-i18n="filters.photography" aria-pressed="false">{t.filters.photography}</button>
+      </div>
+
+      <div class="grid" id="grid">
+        {dialWorks.map((item) => (
+          <article class="work" data-entity-type={item.entityKey}>
+            <a href={item.uri} class="dial" aria-label={isEn ? item.title.en : item.title.el}>
+              <svg class="d" viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="98" />
+              </svg>
+              <div class="sat" aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5].map((j) => (
+                  <span class="sat-arm" style={`transform: rotate(${j * 60}deg)`}>
+                    <span class="sat-pos">
+                      <span class="sat-glyph">
+                        <OrbitalSymbolIcon index={(item.symbolIndex + j * 3 + 1) % 20} />
+                      </span>
+                    </span>
+                  </span>
+                ))}
+              </div>
+              <OrbitalSymbolIcon index={item.symbolIndex} class="g" />
+            </a>
+            <h3>
+              <a href={item.uri}>{isEn ? item.title.en : item.title.el}</a>
+            </h3>
+            <p>{isEn ? item.blurb.en : item.blurb.el}</p>
+            <div class="mono">{isEn ? item.metaEn : item.metaEl}</div>
+          </article>
+        ))}
+      </div>
     </div>
   </section>
 
@@ -229,6 +316,31 @@ const homeJsonLd = {
 
 <script>
   function initHomeInteractions() {
+    const filtersEl = document.getElementById('filters');
+    const gridEl = document.getElementById('grid');
+    if (filtersEl && gridEl && filtersEl.dataset.bound !== 'true') {
+      filtersEl.dataset.bound = 'true';
+      const chips = Array.from(filtersEl.querySelectorAll<HTMLButtonElement>('.chip'));
+      const works = Array.from(gridEl.querySelectorAll<HTMLElement>('.work'));
+
+      filtersEl.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        const btn = target?.closest<HTMLButtonElement>('.chip');
+        if (!btn) return;
+
+        const filter = btn.dataset.filter || 'all';
+        chips.forEach((c) => {
+          const active = c === btn;
+          c.setAttribute('aria-pressed', String(active));
+          c.classList.toggle('is-selected', active);
+        });
+
+        works.forEach((work) => {
+          work.classList.toggle('off', filter !== 'all' && work.dataset.entityType !== filter);
+        });
+      });
+    }
+
     const spin = document.getElementById('spin');
     const rowsContainer = document.getElementById('rows');
     if (spin && rowsContainer && spin.dataset.bound !== 'true') {
@@ -368,8 +480,166 @@ const homeJsonLd = {
     text-wrap: balance;
   }
 
-  .s--gateway {
-    overflow-x: clip;
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .head p {
+    margin: 0;
+    max-width: 36ch;
+    color: var(--mute);
+  }
+
+  .filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 3.25rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5.5rem 3.25rem;
+    margin-top: 5rem;
+  }
+
+  .work {
+    text-align: center;
+    transition: opacity 0.4s var(--e), scale 0.4s var(--e);
+  }
+
+  .work.off {
+    opacity: 0.14;
+    scale: 0.93;
+  }
+
+  .dial {
+    position: relative;
+    width: min(100%, 290px);
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    color: var(--fg);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.45s var(--e), color 0.45s var(--e), border-color 0.45s var(--e);
+    perspective: 600px;
+  }
+
+  .dial .d {
+    position: absolute;
+    inset: 11%;
+    width: 78%;
+    height: 78%;
+    transition: rotate 1.2s var(--e);
+  }
+
+  .dial .d circle {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 7;
+  }
+
+  .sat {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    rotate: -90deg;
+    transition: opacity 0.45s var(--e), rotate 1.2s var(--e);
+  }
+
+  .sat-arm {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .sat-pos {
+    position: absolute;
+    left: 50%;
+    top: 11%;
+  }
+
+  .sat-glyph {
+    position: absolute;
+    left: -13px;
+    top: -13px;
+    width: 26px;
+    height: 26px;
+    display: block;
+  }
+
+  .sat-glyph :global(svg) {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .dial > :global(.g) {
+    width: 31%;
+    height: 31%;
+    fill: currentColor;
+    transition: rotate 0.8s var(--e);
+  }
+
+  .work:hover .dial,
+  .work:focus-within .dial {
+    background: var(--fg);
+    color: var(--bg);
+    border-color: var(--fg);
+  }
+
+  .work:hover .d,
+  .work:focus-within .d {
+    rotate: 60deg;
+  }
+
+  .work:hover .sat,
+  .work:focus-within .sat {
+    opacity: 1;
+    rotate: 30deg;
+  }
+
+  .work:hover .dial > :global(.g),
+  .work:focus-within .dial > :global(.g) {
+    rotate: 45deg;
+  }
+
+  .work h3 {
+    font-family: var(--font-primary);
+    font-weight: 700;
+    font-size: var(--text-xl);
+    line-height: 1.24;
+    margin: var(--space-5) 0 var(--space-2);
+  }
+
+  .work h3 a {
+    text-decoration: none;
+  }
+
+  .work h3 a:hover {
+    color: var(--fg);
+    text-decoration: underline;
+  }
+
+  .work p {
+    margin: 0 auto 12px;
+    max-width: 30ch;
+    color: var(--mute);
+    font-size: var(--text-sm);
   }
 
   .cap {
@@ -691,6 +961,10 @@ const homeJsonLd = {
   }
 
   @media (max-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .cap {
       grid-template-columns: 1fr;
     }
@@ -710,6 +984,12 @@ const homeJsonLd = {
   }
 
   @media (max-width: 620px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 3.75rem;
+      margin-top: 3.5rem;
+    }
+
     .hint {
       display: none;
     }

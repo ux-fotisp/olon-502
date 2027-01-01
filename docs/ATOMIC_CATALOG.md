@@ -6,7 +6,7 @@
 
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
-| - `ContactDispatchForm`, `NewsletterDispatchForm`, and `ThankYouPage` retired (PR #9) | - `DirectContactBlock` (`src/components/DirectContactBlock.astro`), `MobileAboutOrbit` (`<olon-about-orbit>`, `OBS-01`), `CategoryGateway` (`<olon-category-gateway>`, `OBS-02`) | - `Icon.astro` SVG migration |
+| - `ContactDispatchForm`, `NewsletterDispatchForm`, and `ThankYouPage` retired (PR #9) | - `DirectContactBlock` (`src/components/DirectContactBlock.astro`) replaces all web forms | - `Icon.astro`, `OBS-01` (`<olon-about-orbit>`), `OBS-02` (`<olon-category-gateway>`) |
 
 Canonical visual component inventory, subatomic foundation tokens, Brad Frost Atomic Design V1 classification, Design-System Layer architecture, YAML pattern contracts, and safe naming/duplication audit for **ΩΛΟΝ 502**.
 
@@ -64,7 +64,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 
 ## 2. Atomic Inventory Table
 
-**Totals (`[OBSERVED]`):** `28` reusable Astro files (`5` Atoms, `3` Molecules, `19` Organisms/Views, `1` Template) + `24` route files under `src/pages/` (`20` `.astro` pages including `/press`, `/en/press`, `/privacy`, `/cookies`, `/terms` + `4` `.ts` endpoints including `/og/[...slug].png.ts`; `/posts` routes removed and `301`-redirected to `/publications`).
+**Totals (`[OBSERVED]`):** `26` reusable Astro files (`5` Atoms, `3` Molecules, `17` Organisms/Views, `1` Template) + `24` route files under `src/pages/` (`20` `.astro` pages including `/press`, `/en/press`, `/privacy`, `/cookies`, `/terms` + `4` `.ts` endpoints including `/og/[...slug].png.ts`; `/posts` routes removed and `301`-redirected to `/publications`).
 
 ### 2.1 Components & Layout Template (`src/components/`, `src/layouts/`)
 
@@ -76,7 +76,6 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `MenuTriggerGlyph` | `src/components/symbols/MenuHexagramIcon.astro` | `Atom` | `Core` | Decorative `Group 55` menu button glyph (`17.27×23.935`, `currentColor`) | `SiteHeader` | `RENAME PROPOSED` |
 | `OrbitalSymbolIcon` | `src/components/symbols/OrbitalSymbolIcon.astro` | `Atom` | `Core` | Renders any indexed symbol (`0..39`) from `ORBITAL_SYMBOLS` rotated upright at `144×144` `viewBox` | `ArchiveEntryCard`, `ArchiveLedgerSection`, `ArchiveSearchPanel`, `CraftCategoryTile`, `DoubleDiamondJourney`, `OrbitalMenuModal`, `about.astro`, `about/[slug].astro`, `categories/index.astro`, `contact.astro`, `index.astro`, `other-arts/index.astro`, `other-arts/music/[slug].astro`, `other-arts/photography/index.astro`, `other-arts/photography/[slug].astro`, `poems/index.astro`, `publications/index.astro`, `publications/[slug].astro` | `OK` |
 | `CategoryTagLink` | `src/components/CategoryBadgePill.astro` | `Molecule` | `Recipe` | Navigable `/categories/[slug]` pill tinted by `[data-accent]` with optional item count (imports `AccentToken` from `src/types/design-tokens.ts` — layer violation resolved) | `ArchiveEntryCard`, `poems/[slug].astro`, `preview.astro` | `RENAME PROPOSED` |
-| `CategoryGateway` | `src/components/CategoryGateway.astro` | `Organism` | `Recipe` | `<olon-category-gateway>` Home Section `02` 3-tile Orbital Triptych (replacing deleted `id="work"`) with arch/capsule silhouette (`999px 999px 24px 24px`), `[↗]` icons, concentric orbital ring backdrop, parametric container-query grid, and `IntersectionObserver`+`rAF` `--p ∈ [-1, +1]` counter-directional scroll kinematics | `HomePageView` | `OK` |
 | `CraftCategoryTile` | `src/components/CraftCategoryTile.astro` | `Molecule` | `Recipe` | Full-bleed `10:16` desktop / `4:3` mobile craft portal card with SVG backdrop, scrim, index pill, glyph orb, title, subtitle, and CTA | `src/pages/other-arts/index.astro` | `OK` |
 | `VerseAudioPlayer` | `src/components/VerseAudioPlayer.astro` | `Molecule` | `Recipe` | Styled HTML5 `<audio controls preload="metadata">` spoken-word reading block with title aria-label | `poems/[slug].astro`, `preview.astro` | `OK` |
 | `ArchiveEntryCard` | `src/components/ArchiveEntryCard.astro` | `Organism` | `Recipe` | Bilingual/editorial archive card for `post` or `poem` `EntrySummary` with glyph, metadata, epigraph, summary, categories, and composition note | `categories/[slug].astro` | `OK` |
@@ -84,8 +83,7 @@ Source files: `src/styles/tokens.css` (definitions), `src/styles/global.css` (ba
 | `ArchiveSearchPanel` | `src/components/ArchiveSearchPanel.astro` | `Organism` | `Smart` | Unified archive search input, lazy `/api/search-index.json` loader (zero inline payload), deterministic Greek diacritic/final-sigma folding (`src/lib/search-fold.ts`), Tags/Categories/Time facet pills, live count, and bilingual SSR cards | `ArchiveSearchModal`, `search.astro` | `OK` |
 | `ArchiveSearchModal` | `src/components/ArchiveSearchModal.astro` | `Organism` | `Smart` | `<dialog>` wrapper for `ArchiveSearchPanel` with `/` shortcut and `olon:open-search` event | *(0 consumers — orphaned)* | `OK` |
 | `DirectContactBlock` | `src/components/DirectContactBlock.astro` | `Organism` | `Core` | Bilingual monochrome orbital direct-email card (`mailto:fotispastrakis@gmail.com`) with progressive clipboard copy button (`aria-live="polite"`) and optional `/rss.xml` hint | `HomePageView`, `AboutPageView`, `contact.astro` | `OK` |
-| `DoubleDiamondJourney` | `src/components/DoubleDiamondJourney.astro` | `Organism` | `Smart` | Interactive 4-phase landscape (`960×360`) SVG diagram on desktop (`>= 768px`) + `<olon-about-orbit>` (`MobileAboutOrbit`) below `768px` | `about.astro`, `en/about.astro` | `RENAME PROPOSED` |
-| `MobileAboutOrbit` | `src/components/MobileAboutOrbit.astro` | `Organism` | `Smart` | `<olon-about-orbit>` fluid `min-height: 75dvh` mobile stage with Sticky Q1 band (`clamp(148px, 25dvh, 210px)`), 4 circular triggers (`44×44px` hitbox, `56px` center-to-center), `active`/`visited`/`unvisited` state machine (`data-state`), Greek-first 5-line `-webkit-line-clamp` + `Περισσότερα`/`Read more` disclosure, and opacity cross-fade (`0ms` under reduced motion) | `DoubleDiamondJourney` | `OK` |
+| `DoubleDiamondJourney` | `src/components/DoubleDiamondJourney.astro` | `Organism` | `Smart` | Interactive 4-phase landscape (`960×360`) / mobile stacked (`360×568`) SVG diagram synchronized with reading track and keyboard arrows | `about.astro` | `RENAME PROPOSED` |
 | `GdprCookieNotice` | `src/components/GdprCookieNotice.astro` | `Organism` | `Smart` | `<=5%` viewport floating cookie capsule + `<dialog id="gdpr-preferences-dialog">` with granular toggle and withdrawal hook | `BaseLayout` | `OK` |
 | `MusicEmbedStack` | `src/components/MusicEmbedStack.astro` | `Organism` | `Smart` | Vertical stack of `locale`-aware consent-gated SoundCloud facades swapping to lazy `<iframe>` on `hasExternalConsent()` or `olon:consent-change` | `other-arts/index.astro`, `PressPageView` | `OK` |
 | `PressPageView` | `src/components/views/PressPageView.astro` | `Organism` | `Smart` | Single-locale Press & Curatorial Kit view (`locale: 'el' \| 'en'`) with copy-to-clipboard statement/100-word bio, credits, monochrome stills & downloads, verbatim sample poems, SoundCloud links + `MusicEmbedStack`, and editorial reuse/TDM notice | `src/pages/press.astro`, `src/pages/en/press.astro` | `OK` |
@@ -265,26 +263,6 @@ accessibility:
   - Uses fill="currentColor"
 responsive:
   - Scales cleanly to any square container via viewBox
-```
-
-```yaml
-id: category-gateway
-canonical_name: CategoryGateway
-observed_path: src/components/CategoryGateway.astro
-atomic_level: Organism
-system_layer: Recipe
-purpose: Progressive <olon-category-gateway> Home Section 02 3-tile Orbital Triptych replacing retired #work with live reconciled counts (Poems, Publications, Other Arts) and counter-directional scroll kinematics.
-props:
-  locale: "'el' | 'en' (default 'el')"
-  sectionId: "string (default 'gateway')"
-slots: []
-events:
-  - IntersectionObserver + rAF passive scroll driver computing --p in [-1, +1] (disabled under prefers-reduced-motion)
-accessibility:
-  - Single semantic <a> arch/capsule tiles with role="listitem" inside role="list", zero nested interactive elements, crisp :focus-visible outline
-  - Decorative concentric SVG backdrop and [↗] glyph marked aria-hidden="true"
-responsive:
-  - "Parametric CSS grid + @container gateway (max-width: 560px) staggered trio (zero hardcoded tablet breakpoint)"
 ```
 
 ### Recipe Components (`4`)

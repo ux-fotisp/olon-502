@@ -6,7 +6,7 @@
 
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
-| - External runtime font fetches replaced by self-hosted `GFS Neohellenic` WOFF2 | - Monochrome orbital tokens (`tokens.css`), `1.200` Minor Third scale (`18px` root), 75/25 neumorphic/glassmorphic button material, `OBS-01` Sticky Q1 Mobile About (`<olon-about-orbit>`) & `OBS-02` 3-Tile Orbital Triptych (`<olon-category-gateway>`) | - `Icon.astro` SVG migration |
+| - External runtime font fetches replaced by self-hosted `GFS Neohellenic` WOFF2 | - Monochrome orbital tokens (`tokens.css`), `1.200` Minor Third scale (`18px` root), 75/25 neumorphic/glassmorphic button material | - `Icon.astro` SVG migration, `OBS-01` Mobile About Orbit & `OBS-02` Category Gateway |
 
 Single reference for the visual language: monochrome orbital palette, typography, spacing, the **75% neumorphism / 25% glassmorphism** button material, frosted surfaces, and the Figma mapping (`olon-502`). Route/component structure lives in [FRONTEND_ARCHITECTURE.md](./FRONTEND_ARCHITECTURE.md); security and consent behavior in [SECURITY_GDPR.md](./SECURITY_GDPR.md).
 
@@ -119,6 +119,8 @@ Invisible hit targets (SVG `.dd-hit-node`), full-bleed card links, accordion row
 - **Embeds:** external media (SoundCloud) sit in a `--btn-*` framed stage with a consent facade; see FRONTEND_ARCHITECTURE.
 
 ## 6. Figma Mapping (`olon-502`, frame `Main-Page-Rev-1`)
+
+> **HARD LOCK (All Devices):** The sticky top menu bar (`SiteHeader.astro`) and orbital navigation overlay (`OrbitalMenuModal.astro`) are permanently locked across all viewports. Do not alter them.
 
 - **File:** `olon-502` (`nZlRLM1AkE6YLpbFAZ28lR`); frame `Main-Page-Rev-1` (`104:1450`); header node `104:1451`.
 - Header: sticky, `max-width: 1440px`, `min-height: 76px`, `padding: 12px clamp(16px, 4.44vw, 64px)`, three-zone grid (`1fr auto 1fr`).

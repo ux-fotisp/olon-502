@@ -12,8 +12,8 @@ create a second root `GEMINI.md` with duplicate rules.
 
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
-| - `netlify/` functions, `verify:netlify`, `frontend-qa.yml`, `frontend-qa-triage.yml`, and `npm run test:triage` retired | - Single `@v7` CI workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) | - Pre-launch CSP enforcement & optional hosted WordPress Admin |
-| - Contact/newsletter forms, CSRF, Turnstile, and `send_email` binding retired; PRs #13 (`adcb510`) & #14 (`d422d24`) merged | - `ASSETS`-only Cloudflare Workers (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: true`) + direct email contact + `OBS-01` Sticky Q1 (`<olon-about-orbit>`) & `OBS-02` 3-Tile Orbital Triptych (`<olon-category-gateway>`) | - |
+| - `netlify/` functions, `verify:netlify`, `frontend-qa.yml`, `frontend-qa-triage.yml`, and `npm run test:triage` retired | - Single `@v7` CI workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) | - Wave 3 `OBS-01` & `OBS-02` frontend roadmap |
+| - Contact/newsletter forms, CSRF, Turnstile, and `send_email` binding retired; PR #13 merged (`adcb510`) | - `ASSETS`-only Cloudflare Workers (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: true`) + direct email contact | - |
 | - Non-document WP starter fixtures replaced & `o-syllogikos-mas-karkinos` promoted (PR #14) | - Canonical WLON catalog (`about`, `8` poems, `3` publications; `choris-titlo` kept `unpublished`) | - |
 
 ## Project map
@@ -31,6 +31,7 @@ Astro, TypeScript, lazy-loaded bilingual JSON search, **Cloudflare Workers + Sta
 
 ## Working rules
 
+- **HARD LOCK — Main Menu (All Devices):** NEVER modify, restyle, resize, reposition, or alter the Main Menu (`src/components/SiteHeader.astro`, `src/components/OrbitalMenuModal.astro`, `src/components/symbols/BrandOrbitRingIcon.astro`, `src/components/symbols/MenuHexagramIcon.astro`) on desktop, tablet, or mobile at any cost, and never mount sticky sub-bars that visually interfere with or alter the sticky top menu bar. Only an explicit human directive unlocking the Main Menu may override this rule.
 - Inspect the current code, relevant docs/tests, and `git status` before editing. Preserve unrelated user changes and make focused, reviewable changes.
 - Keep Greek and English interfaces aligned. Preserve source-language literary wording, poem lineation, punctuation, and paragraph breaks unless a human explicitly requests edits.
 - Preserve the privacy-first product contract: no analytics or ad trackers; no web forms or form PII collection; external media stays consent-gated; do not weaken security, consent, or accessibility checks to make a test pass.
