@@ -1,7 +1,6 @@
 ---
 import { DOUBLE_DIAMOND_PHASES } from '../data/about-double-diamond';
 import { translations, type Locale } from '../i18n';
-import BrandPhiMark from './symbols/BrandPhiMark.astro';
 import OrbitalSymbolIcon from './symbols/OrbitalSymbolIcon.astro';
 
 interface Props {
@@ -16,195 +15,333 @@ const initialPhase = DOUBLE_DIAMOND_PHASES[0];
 ---
 
 <olon-about-orbit
-  class="about-orbit"
+  class="about-stage"
   data-locale={locale}
   data-active="0"
-  style="--orbit-step: 0;"
+  data-state-active={t.aboutOrbit.stateActive}
+  data-state-visited={t.aboutOrbit.stateVisited}
+  data-state-unvisited={t.aboutOrbit.stateUnvisited}
 >
-  <div class="orbit-stage" data-orbit-swipe>
-    <!-- Concentric dotted orbital guide & phase progress ring -->
-    <svg class="orbit-svg" viewBox="0 0 240 240" aria-hidden="true">
-      <circle class="orbit-halo" cx="120" cy="120" r="106" />
-      <circle class="orbit-halo orbit-halo--inner" cx="120" cy="120" r="68" />
-      <circle
-        class="orbit-progress"
-        cx="120"
-        cy="120"
-        r="106"
-        pathLength="4"
-      />
-    </svg>
+  <!-- Sticky Q1 Header Band: portrait/orbital visual anchor + horizontal 4-trigger strip -->
+  <div class="q1-sticky">
+    <div class="q1-anchor-row">
+      <div class="q1-portrait-wrap" aria-hidden="true">
+        <span class="q1-portrait-ring"></span>
+        <img
+          src="/media/about/fotis-portrait.png"
+          alt=""
+          width="52"
+          height="52"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
 
-    <!-- Rotating 4-node cardinal tablist -->
+      <div class="q1-readout">
+        <span class="mono q1-mode" data-orbit-mode>
+          {isEn ? initialPhase.modeEn : initialPhase.modeEl}
+        </span>
+        <span class="q1-title" data-orbit-title>
+          {isEn ? initialPhase.labelEn : initialPhase.labelEl}
+        </span>
+      </div>
+
+      <span class="mono q1-counter" data-orbit-counter aria-live="polite">
+        01 / 04
+      </span>
+    </div>
+
     <div
-      class="orbit-ring"
+      class="q1-tablist"
       role="tablist"
       aria-label={t.aboutOrbit.label}
       data-i18n-aria="aboutOrbit.label"
     >
       {DOUBLE_DIAMOND_PHASES.map((phase, i) => {
-        const angleRad = (i * 90 * Math.PI) / 180;
-        const radiusPct = 44;
-        const left = `${(50 + radiusPct * Math.sin(angleRad)).toFixed(2)}%`;
-        const top = `${(50 - radiusPct * Math.cos(angleRad)).toFixed(2)}%`;
         const modeText = isEn ? phase.modeEn : phase.modeEl;
         const labelText = isEn ? phase.labelEn : phase.labelEl;
         const headingText = isEn ? phase.headingEn : phase.headingEl;
         const romanText = isEn ? phase.romanEn : phase.romanEl;
+        const initialState = i === 0 ? 'active' : 'unvisited';
+        const stateLabel = i === 0 ? t.aboutOrbit.stateActive : t.aboutOrbit.stateUnvisited;
 
         return (
           <button
             type="button"
             role="tab"
             id={`orbit-tab-${i}`}
-            class:list={['orbit-node', { 'is-active': i === 0 }]}
-            aria-controls={`dd-panel-${i}`}
+            class="q1-tab"
+            aria-controls={`orbit-panel-${i}`}
             aria-selected={i === 0 ? 'true' : 'false'}
-            aria-label={headingText}
+            aria-label={`${headingText} — ${stateLabel}`}
             tabindex={i === 0 ? '0' : '-1'}
-            data-orbit-node={i}
+            data-orbit-tab={i}
+            data-state={initialState}
+            data-phase-heading={headingText}
             data-phase-mode={modeText}
             data-phase-title={labelText}
-            style={`left:${left};top:${top};`}
           >
-            <span class="orbit-node-inner">
-              <OrbitalSymbolIcon index={glyphIndices[i]} class="orbit-node-glyph" />
-              <span class="orbit-node-roman mono" aria-hidden="true">{romanText}</span>
-            </span>
+            <span class="q1-tab-roman mono" aria-hidden="true">{romanText}</span>
           </button>
         );
       })}
     </div>
-
-    <!-- Center orbital hub readout -->
-    <div class="orbit-hub">
-      <BrandPhiMark class="orbit-phi" />
-      <span class="mono orbit-mode" data-orbit-mode>
-        {isEn ? initialPhase.modeEn : initialPhase.modeEl}
-      </span>
-      <span class="orbit-title" data-orbit-title>
-        {isEn ? initialPhase.labelEn : initialPhase.labelEl}
-      </span>
-      <span class="mono orbit-counter" data-orbit-counter aria-live="polite">
-        01 / 04
-      </span>
-    </div>
   </div>
 
-  <p class="mono orbit-hint" data-i18n="aboutOrbit.swipeHint">
-    {t.aboutOrbit.swipeHint}
-  </p>
+  <!-- Q2/Q3 Fluid Copy Stage: zero nested scroll-traps, Greek-first 5-line clamp + disclosure -->
+  <div class="q23-stage">
+    {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
+      <article
+        role="tabpanel"
+        id={`orbit-panel-${i}`}
+        aria-labelledby={`orbit-tab-${i}`}
+        class:list={['q23-panel', { 'is-visible': i === 0 }]}
+        hidden={i !== 0}
+        data-orbit-panel={i}
+      >
+        <div class="q23-panel-top">
+          <span class="mono q23-mode-badge">
+            {isEn ? `${phase.romanEn} · ${phase.modeEn}` : `${phase.romanEl} · ${phase.modeEl}`}
+          </span>
+          <OrbitalSymbolIcon index={glyphIndices[i]} class="q23-panel-glyph" />
+        </div>
+
+        <h2 class="q23-heading">{isEn ? phase.headingEn : phase.headingEl}</h2>
+
+        <p
+          id={`orbit-copy-${i}`}
+          class="q23-copy is-clamped"
+          data-orbit-copy
+        >
+          {isEn ? phase.bodyEn : phase.bodyEl}
+        </p>
+
+        <button
+          type="button"
+          class="btn btn--sm q23-toggle"
+          data-orbit-toggle
+          aria-expanded="false"
+          aria-controls={`orbit-copy-${i}`}
+          data-label-more={t.aboutOrbit.readMore}
+          data-label-less={t.aboutOrbit.showLess}
+        >
+          {t.aboutOrbit.readMore}
+        </button>
+      </article>
+    ))}
+  </div>
 </olon-about-orbit>
 
 <script>
-  interface SetPhaseOptions {
+  interface SelectOptions {
     focus?: boolean;
-    emit?: boolean;
   }
 
   class OlonAboutOrbit extends HTMLElement {
     private active = 0;
-    private swipeStartX: number | null = null;
-    private swipeStartY: number | null = null;
+    private visited = new Set<number>([0]);
     private bound = false;
+    private fadeTimer: number | null = null;
+    private resizeObserver: ResizeObserver | null = null;
 
     connectedCallback() {
       if (this.bound) return;
       this.bound = true;
 
-      const nodes = this.getNodes();
-      nodes.forEach((node) => {
-        node.addEventListener('click', () => {
-          const idx = Number(node.dataset.orbitNode ?? 0);
-          this.setPhase(idx, { focus: false, emit: true });
+      const tabs = this.getTabs();
+      const panels = this.getPanels();
+
+      tabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          this.selectPhase(idx, { focus: false });
         });
 
-        node.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
             e.preventDefault();
-            this.setPhase(this.active + 1, { focus: true, emit: true });
-          } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+            this.selectPhase(this.active + 1, { focus: true });
+          } else if (e.key === 'ArrowLeft') {
             e.preventDefault();
-            this.setPhase(this.active - 1, { focus: true, emit: true });
+            this.selectPhase(this.active - 1, { focus: true });
           } else if (e.key === 'Home') {
             e.preventDefault();
-            this.setPhase(0, { focus: true, emit: true });
+            this.selectPhase(0, { focus: true });
           } else if (e.key === 'End') {
             e.preventDefault();
-            this.setPhase(3, { focus: true, emit: true });
+            this.selectPhase(tabs.length - 1, { focus: true });
           }
         });
       });
 
-      const swipeEl = this.querySelector<HTMLElement>('[data-orbit-swipe]');
-      if (swipeEl) {
-        swipeEl.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          this.swipeStartX = e.clientX;
-          this.swipeStartY = e.clientY;
-        });
+      panels.forEach((panel) => {
+        const toggle = panel.querySelector<HTMLButtonElement>('[data-orbit-toggle]');
+        const copy = panel.querySelector<HTMLElement>('[data-orbit-copy]');
+        if (!toggle || !copy) return;
 
-        swipeEl.addEventListener('pointerup', (e) => {
-          if (this.swipeStartX === null || this.swipeStartY === null) return;
-          const dx = e.clientX - this.swipeStartX;
-          const dy = e.clientY - this.swipeStartY;
-          this.swipeStartX = null;
-          this.swipeStartY = null;
-
-          if (Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy)) {
-            this.setPhase(dx < 0 ? this.active + 1 : this.active - 1, { focus: false, emit: true });
-          }
+        toggle.addEventListener('click', () => {
+          const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+          const nextExpanded = !isExpanded;
+          copy.classList.toggle('is-clamped', !nextExpanded);
+          toggle.setAttribute('aria-expanded', String(nextExpanded));
+          toggle.textContent = nextExpanded
+            ? toggle.dataset.labelLess ?? 'Show less'
+            : toggle.dataset.labelMore ?? 'Read more';
         });
+      });
 
-        swipeEl.addEventListener('pointercancel', () => {
-          this.swipeStartX = null;
-          this.swipeStartY = null;
+      if ('ResizeObserver' in window) {
+        this.resizeObserver = new ResizeObserver(() => {
+          this.updateDisclosureVisibility(panels[this.active]);
         });
+        this.resizeObserver.observe(this);
       }
 
-      this.setPhase(Number(this.dataset.active ?? 0), { focus: false, emit: false });
+      this.syncTabStates(false);
+      requestAnimationFrame(() => this.updateDisclosureVisibility(panels[this.active]));
     }
 
-    private getNodes(): HTMLButtonElement[] {
-      return Array.from(this.querySelectorAll<HTMLButtonElement>('[data-orbit-node]'));
+    disconnectedCallback() {
+      if (this.fadeTimer !== null) {
+        window.clearTimeout(this.fadeTimer);
+        this.fadeTimer = null;
+      }
+      this.resizeObserver?.disconnect();
+      this.resizeObserver = null;
     }
 
-    public setPhase(nextIndex: number, opts: SetPhaseOptions = {}) {
-      const nodes = this.getNodes();
-      const total = nodes.length || 4;
-      const clamped = ((nextIndex % total) + total) % total;
-      this.active = clamped;
-      this.dataset.active = String(clamped);
-      this.style.setProperty('--orbit-step', String(clamped));
+    private getTabs(): HTMLButtonElement[] {
+      return Array.from(this.querySelectorAll<HTMLButtonElement>('[data-orbit-tab]'));
+    }
 
+    private getPanels(): HTMLElement[] {
+      return Array.from(this.querySelectorAll<HTMLElement>('[data-orbit-panel]'));
+    }
+
+    private syncTabStates(focusActive: boolean) {
+      const tabs = this.getTabs();
       const modeEl = this.querySelector<HTMLElement>('[data-orbit-mode]');
       const titleEl = this.querySelector<HTMLElement>('[data-orbit-title]');
       const counterEl = this.querySelector<HTMLElement>('[data-orbit-counter]');
 
-      nodes.forEach((node, idx) => {
-        const isSel = idx === clamped;
-        node.classList.toggle('is-active', isSel);
-        node.setAttribute('aria-selected', String(isSel));
-        node.setAttribute('tabindex', isSel ? '0' : '-1');
-        if (isSel) {
-          if (modeEl) modeEl.textContent = node.dataset.phaseMode ?? '';
-          if (titleEl) titleEl.textContent = node.dataset.phaseTitle ?? '';
-          if (opts.focus) node.focus();
+      const labelActive = this.dataset.stateActive ?? 'Current phase';
+      const labelVisited = this.dataset.stateVisited ?? 'Visited phase';
+      const labelUnvisited = this.dataset.stateUnvisited ?? 'Unvisited phase';
+
+      tabs.forEach((tab, idx) => {
+        const isActive = idx === this.active;
+        const state = isActive ? 'active' : this.visited.has(idx) ? 'visited' : 'unvisited';
+        const stateLabel =
+          state === 'active' ? labelActive : state === 'visited' ? labelVisited : labelUnvisited;
+
+        tab.dataset.state = state;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.setAttribute('tabindex', isActive ? '0' : '-1');
+        tab.setAttribute('aria-label', `${tab.dataset.phaseHeading ?? ''} — ${stateLabel}`);
+
+        if (isActive) {
+          if (modeEl) modeEl.textContent = tab.dataset.phaseMode ?? '';
+          if (titleEl) titleEl.textContent = tab.dataset.phaseTitle ?? '';
+          if (focusActive) tab.focus();
         }
       });
 
       if (counterEl) {
-        counterEl.textContent = `0${clamped + 1} / 0${total}`;
+        counterEl.textContent = `0${this.active + 1} / 0${tabs.length}`;
+      }
+    }
+
+    private resetPanelCollapsed(panel: HTMLElement | undefined) {
+      if (!panel) return;
+      const copy = panel.querySelector<HTMLElement>('[data-orbit-copy]');
+      const toggle = panel.querySelector<HTMLButtonElement>('[data-orbit-toggle]');
+      if (copy) copy.classList.add('is-clamped');
+      if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.textContent = toggle.dataset.labelMore ?? 'Read more';
+      }
+    }
+
+    private updateDisclosureVisibility(panel: HTMLElement | undefined) {
+      if (!panel || panel.hidden) return;
+      const copy = panel.querySelector<HTMLElement>('[data-orbit-copy]');
+      const toggle = panel.querySelector<HTMLButtonElement>('[data-orbit-toggle]');
+      if (!copy || !toggle) return;
+
+      const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+      if (isExpanded) {
+        toggle.hidden = false;
+        return;
       }
 
-      if (opts.emit !== false) {
-        this.dispatchEvent(
-          new CustomEvent('olon:about-phase-change', {
-            bubbles: true,
-            detail: { index: clamped },
-          }),
-        );
+      const overflows = copy.scrollHeight > copy.clientHeight + 2;
+      toggle.hidden = !overflows;
+    }
+
+    public selectPhase(nextIndex: number, opts: SelectOptions = {}) {
+      const tabs = this.getTabs();
+      const panels = this.getPanels();
+      const total = tabs.length || 4;
+      const clamped = ((nextIndex % total) + total) % total;
+
+      if (clamped === this.active) {
+        if (opts.focus) tabs[clamped]?.focus();
+        return;
       }
+
+      if (this.fadeTimer !== null) {
+        window.clearTimeout(this.fadeTimer);
+        this.fadeTimer = null;
+      }
+
+      const prevPanel = panels[this.active];
+      const nextPanel = panels[clamped];
+
+      this.visited.add(this.active);
+      this.active = clamped;
+      this.visited.add(clamped);
+      this.dataset.active = String(clamped);
+
+      this.syncTabStates(Boolean(opts.focus));
+
+      const reducedMotion =
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      panels.forEach((p, idx) => {
+        if (idx !== clamped && p !== prevPanel) {
+          p.classList.remove('is-visible');
+          p.hidden = true;
+          this.resetPanelCollapsed(p);
+        }
+      });
+
+      this.resetPanelCollapsed(nextPanel);
+
+      if (reducedMotion || !prevPanel) {
+        if (prevPanel) {
+          prevPanel.classList.remove('is-visible');
+          prevPanel.hidden = true;
+          this.resetPanelCollapsed(prevPanel);
+        }
+        if (nextPanel) {
+          nextPanel.hidden = false;
+          nextPanel.classList.add('is-visible');
+          this.updateDisclosureVisibility(nextPanel);
+        }
+        return;
+      }
+
+      prevPanel.classList.remove('is-visible');
+      this.fadeTimer = window.setTimeout(() => {
+        prevPanel.hidden = true;
+        this.resetPanelCollapsed(prevPanel);
+        if (nextPanel) {
+          nextPanel.hidden = false;
+          void nextPanel.offsetWidth;
+          nextPanel.classList.add('is-visible');
+          this.updateDisclosureVisibility(nextPanel);
+        }
+        this.fadeTimer = null;
+      }, 150);
     }
   }
 
@@ -214,203 +351,267 @@ const initialPhase = DOUBLE_DIAMOND_PHASES[0];
 </script>
 
 <style>
-  .about-orbit {
-    display: grid;
-    justify-items: center;
-    gap: var(--space-3);
+  .about-stage {
+    --about-sticky-top: calc(69px + env(safe-area-inset-top, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 75dvh;
     width: 100%;
-    padding-block: var(--space-2);
   }
 
-  .orbit-stage {
+  /* Sticky Q1 Header Band: pins compact visual anchor + 4-trigger strip */
+  .q1-sticky {
+    position: sticky;
+    top: var(--about-sticky-top);
+    z-index: 6;
+    height: clamp(148px, 25dvh, 210px);
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius-card-md);
+    background: var(--glass-bg-strong);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .q1-anchor-row {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .q1-portrait-wrap {
     position: relative;
-    width: min(78vw, 296px);
-    aspect-ratio: 1;
+    width: 52px;
+    height: 52px;
+    flex: none;
     border-radius: 50%;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
+    padding: 3px;
   }
 
-  .orbit-svg {
+  .q1-portrait-ring {
     position: absolute;
     inset: 0;
+    border-radius: 50%;
+    border: 1px dotted var(--fg);
+    opacity: 0.45;
+  }
+
+  .q1-portrait-wrap img {
     width: 100%;
     height: 100%;
-    pointer-events: none;
-    overflow: visible;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    filter: grayscale(0.7) contrast(1.1);
   }
 
-  .orbit-halo {
-    fill: none;
-    stroke: var(--fg);
-    stroke-width: 1;
-    stroke-dasharray: 2 6;
-    opacity: 0.22;
+  .q1-readout {
+    display: grid;
+    gap: 0.15rem;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
-  .orbit-halo--inner {
-    stroke-dasharray: 1 7;
-    opacity: 0.16;
+  .q1-mode {
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .orbit-progress {
-    fill: none;
-    stroke: var(--fg);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 4;
-    stroke-dashoffset: calc(3 - var(--orbit-step, 0));
-    transform: rotate(-90deg);
-    transform-origin: 120px 120px;
-    transition: stroke-dashoffset 480ms var(--e);
+  .q1-title {
+    font-size: var(--text-base);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .orbit-ring {
-    position: absolute;
-    inset: 0;
-    transform: rotate(calc(var(--orbit-step, 0) * -90deg));
-    transition: transform 520ms var(--e);
+  .q1-counter {
+    flex: none;
+    font-size: var(--text-2xs);
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
   }
 
-  .orbit-node {
+  /* Horizontal circular trigger strip: 44px hitbox + 12px gap = 56px center-to-center */
+  .q1-tablist {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .q1-tab {
     appearance: none;
-    position: absolute;
-    min-width: 3rem;
-    min-height: 3rem;
-    width: 3.15rem;
-    height: 3.15rem;
-    transform: translate(-50%, -50%);
+    position: relative;
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border-radius: 50%;
-    background: var(--btn-bg);
-    backdrop-filter: var(--btn-blur);
-    -webkit-backdrop-filter: var(--btn-blur);
-    border: 1px solid var(--btn-border);
-    box-shadow: var(--btn-shadow-md);
-    color: var(--btn-ink);
     display: grid;
     place-items: center;
     cursor: pointer;
+    flex: none;
     transition:
-      background 0.24s var(--e),
-      color 0.24s var(--e),
-      border-color 0.24s var(--e),
-      box-shadow 0.24s var(--e);
+      background-color 0.2s var(--e),
+      color 0.2s var(--e),
+      border-color 0.2s var(--e),
+      box-shadow 0.2s var(--e);
   }
 
-  .orbit-node-inner {
-    display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 1px;
-    transform: rotate(calc(var(--orbit-step, 0) * 90deg));
-    transition: transform 520ms var(--e);
-  }
-
-  .orbit-node-inner :global(.orbit-node-glyph) {
-    width: 1.05rem;
-    height: 1.05rem;
-    fill: currentColor;
-  }
-
-  .orbit-node-roman {
+  .q1-tab-roman {
     font-size: var(--text-2xs);
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.04em;
   }
 
-  .orbit-node.is-active,
-  .orbit-node[aria-selected='true'] {
+  /* State 1: unvisited — open hairline ring */
+  .q1-tab[data-state='unvisited'] {
+    background: var(--btn-bg);
+    color: var(--ink-muted);
+    border: 1px solid var(--border-hairline);
+  }
+
+  /* State 2: visited — muted filled surface + crisp corner indicator dot */
+  .q1-tab[data-state='visited'] {
+    background: var(--surface-hover);
+    color: var(--fg);
+    border: 1.5px solid var(--border-strong);
+  }
+
+  .q1-tab[data-state='visited']::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--fg);
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+
+  /* State 3: active — solid inverted high-contrast circle */
+  .q1-tab[data-state='active'] {
     background: var(--btn-cta-bg);
     color: var(--btn-cta-ink);
-    border-color: var(--btn-cta-border);
+    border: 1.5px solid var(--btn-cta-border);
     box-shadow: var(--btn-cta-shadow);
   }
 
-  .orbit-node:focus-visible {
+  .q1-tab:focus-visible {
     outline: 2px solid var(--btn-focus-ring);
     outline-offset: 3px;
     border-radius: 50%;
   }
 
-  .orbit-hub {
-    position: absolute;
-    inset: 22%;
-    border-radius: 50%;
+  /* Q2/Q3 Fluid Copy Stage — zero nested scroll-traps */
+  .q23-stage {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    align-content: start;
+  }
+
+  .q23-panel {
+    padding: 1.35rem 1.25rem;
+    border-radius: var(--radius-card-md);
     background: var(--frosted-card-bg);
     backdrop-filter: var(--frosted-blur);
     -webkit-backdrop-filter: var(--frosted-blur);
     border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
     display: grid;
-    justify-items: center;
-    align-content: center;
-    gap: 0.2rem;
-    padding: 0.65rem;
-    text-align: center;
-    pointer-events: none;
+    justify-items: start;
+    gap: 0.85rem;
+    opacity: 0;
+    transition: opacity 220ms var(--e);
   }
 
-  .orbit-hub :global(.orbit-phi) {
-    width: 1.35rem;
-    height: 1.45rem;
+  .q23-panel.is-visible {
+    opacity: 1;
+  }
+
+  .q23-panel[hidden] {
+    display: none;
+  }
+
+  .q23-panel-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .q23-mode-badge {
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  .q23-panel-top :global(.q23-panel-glyph) {
+    width: 1.5rem;
+    height: 1.5rem;
     fill: currentColor;
-    opacity: 0.82;
+    opacity: 0.72;
   }
 
-  .orbit-mode {
-    font-size: var(--text-2xs);
-    color: var(--ink-muted);
-    letter-spacing: 0.1em;
-  }
-
-  .orbit-title {
-    font-size: var(--text-sm);
-    font-weight: 700;
-    line-height: 1.15;
-    color: var(--fg);
-  }
-
-  .orbit-counter {
-    font-size: var(--text-2xs);
-    color: var(--ink-muted);
-  }
-
-  .orbit-hint {
+  .q23-heading {
     margin: 0;
-    font-size: var(--text-2xs);
-    color: var(--ink-muted);
-    text-align: center;
-    max-width: 30ch;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    line-height: 1.22;
+  }
+
+  .q23-copy {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  /* Greek-first 5-line collapsed copy budget (~45-55 words) */
+  .q23-copy.is-clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+  }
+
+  .q23-toggle[hidden] {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .orbit-ring,
-    .orbit-node-inner {
-      transform: none;
-      transition: none;
-    }
-
-    .orbit-progress,
-    .orbit-node {
+    .q1-tab,
+    .q23-panel {
       transition: none;
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
-    .orbit-node {
+    .q1-sticky {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      background: var(--btn-bg-solid-fallback);
+      background: var(--surface-card);
     }
 
-    .orbit-node.is-active,
-    .orbit-node[aria-selected='true'] {
-      background: var(--btn-cta-bg);
-    }
-
-    .orbit-hub {
+    .q23-panel {
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
       background: var(--surface-card);

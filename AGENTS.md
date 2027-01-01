@@ -13,7 +13,7 @@ create a second root `GEMINI.md` with duplicate rules.
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
 | - `netlify/` functions, `verify:netlify`, `frontend-qa.yml`, `frontend-qa-triage.yml`, and `npm run test:triage` retired | - Single `@v7` CI workflow `.github/workflows/cloudflare-deploy.yml` (Node 24 actions, `node-version: 22`, `package-manager-cache: false`) | - Pre-launch CSP enforcement & optional hosted WordPress Admin |
-| - Contact/newsletter forms, CSRF, Turnstile, and `send_email` binding retired; PRs #13 (`adcb510`) & #14 (`d422d24`) merged | - `ASSETS`-only Cloudflare Workers (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: true`) + direct email contact + `OBS-01` (`<olon-about-orbit>`) & `OBS-02` (`<olon-category-gateway>`) | - |
+| - Contact/newsletter forms, CSRF, Turnstile, and `send_email` binding retired; PRs #13 (`adcb510`) & #14 (`d422d24`) merged | - `ASSETS`-only Cloudflare Workers (`wrangler.jsonc`: `workers_dev: false`, `preview_urls: true`) + direct email contact + `OBS-01` Sticky Q1 (`<olon-about-orbit>`) & `OBS-02` 3-Tile Orbital Triptych (`<olon-category-gateway>`) | - |
 | - Non-document WP starter fixtures replaced & `o-syllogikos-mas-karkinos` promoted (PR #14) | - Canonical WLON catalog (`about`, `8` poems, `3` publications; `choris-titlo` kept `unpublished`) | - |
 
 ## Project map

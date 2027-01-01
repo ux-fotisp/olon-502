@@ -1,39 +1,160 @@
 ---
-import CategoryGateway from '../../components/CategoryGateway.astro';
+import OrbitalSymbolIcon from '../../components/symbols/OrbitalSymbolIcon.astro';
+import {
+  MUSIC_CATALOG,
+  OTHER_CRAFTS_CATALOG,
+  PHOTOGRAPHY_CATALOG,
+  POEM_CATALOG,
+  PUBLICATION_CATALOG,
+} from '../../data/catalog';
+import { symbolIndexFromSlug } from '../../data/orbital-symbols';
+import sipnoSnapshot from '../../data/sipno-500px-snapshot.json' with { type: 'json' };
+import { translations } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllCategories } from '../../lib/wp/client';
 
 const categories = await getAllCategories();
+const tEl = translations.el;
+const tEn = translations.en;
+
+const photoCount = PHOTOGRAPHY_CATALOG.length + (sipnoSnapshot.photos?.length ?? 0);
+
+const rooms = [
+  {
+    index: '01',
+    href: '/poems',
+    count: POEM_CATALOG.length,
+    symbolIndex: 11,
+    titleEl: tEl.nav.poems,
+    titleEn: tEn.nav.poems,
+    descEl: tEl.gateway.poemsDesc,
+    descEn: tEn.gateway.poemsDesc,
+  },
+  {
+    index: '02',
+    href: '/publications',
+    count: PUBLICATION_CATALOG.length,
+    symbolIndex: 8,
+    titleEl: tEl.nav.publications,
+    titleEn: tEn.nav.publications,
+    descEl: tEl.gateway.publicationsDesc,
+    descEn: tEn.gateway.publicationsDesc,
+  },
+  {
+    index: '03',
+    href: '/other-arts#music',
+    count: MUSIC_CATALOG.length,
+    symbolIndex: 10,
+    titleEl: tEl.nav.music,
+    titleEn: tEn.nav.music,
+    descEl: tEl.gateway.musicDesc,
+    descEn: tEn.gateway.musicDesc,
+  },
+  {
+    index: '04',
+    href: '/other-arts/photography',
+    count: photoCount,
+    symbolIndex: 5,
+    titleEl: tEl.nav.photography,
+    titleEn: tEn.nav.photography,
+    descEl: tEl.gateway.photographyDesc,
+    descEn: tEn.gateway.photographyDesc,
+  },
+  {
+    index: '05',
+    href: '/other-arts#loipa',
+    count: OTHER_CRAFTS_CATALOG.length,
+    symbolIndex: 14,
+    titleEl: tEl.otherArts.loipaTitle,
+    titleEn: tEn.otherArts.loipaTitle,
+    descEl: tEl.gateway.craftsDesc,
+    descEn: tEn.gateway.craftsDesc,
+  },
+];
 ---
 
 <BaseLayout
   title="Categories"
   titleEl="Θεματικές Κατηγορίες"
-  description="Thematic threads shared across prose posts and poems."
-  descriptionEl="Θεματικές ενότητες και χρονολογίες που συνδέουν πεζά κείμενα και ποιήματα."
+  description="Complete directory of archive rooms and chronological years connecting poems, publications, sound, image, and crafts."
+  descriptionEl="Πλήρης κατάλογος δωματίων αρχείου και χρονολογιών που συνδέουν ποιήματα, δημοσιεύσεις, ήχο, εικόνα και λοιπές κατασκευές."
 >
-  <div class="site-container gateway-page">
+  <div class="site-container dir-page">
     <header class="archive-header reading-column">
-      <p class="mono eyebrow" data-lang-en lang="en" data-nosnippet>01 / Shared Themes &amp; Gateway</p>
-      <p class="mono eyebrow" data-lang-el>01 / Κοινές Θεματικές &amp; Πύλη</p>
+      <p class="mono eyebrow" data-lang-en lang="en" data-nosnippet>01 / Archive Directory</p>
+      <p class="mono eyebrow" data-lang-el>01 / Κατάλογος Αρχείου</p>
       <h1>
         <span data-lang-en lang="en" data-nosnippet>Categories</span>
         <span data-lang-el>Κατηγορίες</span>
       </h1>
       <p class="archive-subtitle" data-lang-en lang="en" data-nosnippet>
-        Navigate across reconciled disciplines and chronological archive years.
+        Full directory across disciplines and chronological archive years.
       </p>
       <p class="archive-subtitle" data-lang-el>
-        Πλοηγηθείτε στα ενημερωμένα θεματικά δωμάτια και στις χρονολογίες του αρχείου.
+        Πλήρης κατάλογος θεματικών δωματίων και χρονολογιών του αρχείου.
       </p>
     </header>
 
-    <CategoryGateway locale="el" monolingual={false} variant="full" categories={categories} />
+    <section class="dir-section" aria-label="Archive disciplines">
+      <div class="dir-grid">
+        {rooms.map((room) => (
+          <a href={room.href} class="dir-card">
+            <div class="card-top">
+              <span class="card-badge">
+                <span class="mono room-idx">{room.index}</span>
+                <span class="mono entry-count">
+                  <span data-lang-el>{room.count} {room.count === 1 ? 'έργο' : 'έργα'}</span>
+                  <span data-lang-en lang="en" data-nosnippet>{room.count} {room.count === 1 ? 'work' : 'works'}</span>
+                </span>
+              </span>
+              <OrbitalSymbolIcon index={room.symbolIndex} class="cat-glyph" />
+            </div>
+            <h2>
+              <span data-lang-en lang="en" data-nosnippet>{room.titleEn}</span>
+              <span data-lang-el>{room.titleEl}</span>
+            </h2>
+            <p>
+              <span data-lang-en lang="en" data-nosnippet>{room.descEn}</span>
+              <span data-lang-el>{room.descEl}</span>
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="dir-section" aria-labelledby="years-dir-heading">
+      <h2 id="years-dir-heading" class="dir-subhead">
+        <span data-lang-en lang="en" data-nosnippet>{tEn.gateway.yearsHeading}</span>
+        <span data-lang-el>{tEl.gateway.yearsHeading}</span>
+      </h2>
+      <div class="dir-grid">
+        {categories.map((cat) => (
+          <a
+            href={`/categories/${cat.slug}`}
+            class="dir-card"
+            data-accent={cat.accentToken}
+          >
+            <div class="card-top">
+              <span class="card-badge">
+                <span class="accent-swatch" aria-hidden="true"></span>
+                <span class="mono entry-count">
+                  <span data-lang-el>{cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'εγγραφή' : 'εγγραφές'}</span>
+                  <span data-lang-en lang="en" data-nosnippet>{cat.totalEntriesCount} {cat.totalEntriesCount === 1 ? 'entry' : 'entries'}</span>
+                </span>
+              </span>
+              <OrbitalSymbolIcon index={symbolIndexFromSlug(cat.slug)} class="cat-glyph" />
+            </div>
+            <h3>{cat.name}</h3>
+            {cat.description && <p>{cat.description}</p>}
+          </a>
+        ))}
+      </div>
+    </section>
   </div>
 </BaseLayout>
 
 <style>
-  .gateway-page {
+  .dir-page {
     display: grid;
     gap: var(--space-6);
   }
@@ -61,5 +182,103 @@ const categories = await getAllCategories();
     margin: 0;
     color: var(--mute);
     font-size: var(--text-lg);
+  }
+
+  .dir-section {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .dir-subhead {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .dir-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .dir-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.45rem 1.55rem;
+    border-radius: var(--radius-card-md);
+    background: var(--frosted-card-bg);
+    backdrop-filter: var(--frosted-blur);
+    -webkit-backdrop-filter: var(--frosted-blur);
+    border: 1px solid var(--frosted-card-border);
+    box-shadow: var(--shadow-card);
+    text-decoration: none;
+    transition: transform 0.3s var(--e), border-color 0.3s var(--e);
+  }
+
+  .dir-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--cat-dot);
+    color: var(--fg);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.9rem;
+  }
+
+  .card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .room-idx {
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .accent-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--cat-dot);
+    box-shadow: 0 0 0 4px var(--cat-bg);
+  }
+
+  .entry-count {
+    color: var(--ink-muted);
+    font-size: var(--text-2xs);
+  }
+
+  .dir-card :global(.cat-glyph) {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+    opacity: 0.72;
+    transition: rotate 0.5s var(--e), opacity 0.3s var(--e);
+  }
+
+  .dir-card:hover :global(.cat-glyph) {
+    rotate: 90deg;
+    opacity: 1;
+  }
+
+  .dir-card h2,
+  .dir-card h3 {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: var(--text-xl);
+    line-height: 1.25;
+  }
+
+  .dir-card p {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--mute);
   }
 </style>

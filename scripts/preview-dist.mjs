@@ -202,7 +202,7 @@ if (isSmokeTest) {
       { path: '/contact', expectStatus: 200, expectMatch: 'Επικοινωνήστε' },
       { path: '/search', expectStatus: 200, expectMatch: 'Αναζητήστε' },
       { path: '/api/search-index.json', expectStatus: 200, expectMatch: 'POEM' },
-      { path: '/categories', expectStatus: 200, expectMatch: 'olon-category-gateway' },
+      { path: '/categories', expectStatus: 200, expectMatch: 'Categories' },
       { path: '/categories/y2027', expectStatus: 200, expectMatch: '2027' },
       { path: '/categories/y2017', expectStatus: 200, expectMatch: '2017' },
       { path: '/about', expectStatus: 200, expectMatch: 'olon-about-orbit' },

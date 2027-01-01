@@ -22,153 +22,155 @@ const desktopSegments = [
 ---
 
 <section class="dd-root" data-double-diamond aria-label={isEn ? 'Double Diamond Narrative' : 'Αφήγηση Διπλού Διαμαντιού'}>
-  <!-- Interactive Landscape Double Diamond SVG (Desktop & Tablet >= 768px) -->
-  <div class="dd-diagram-wrap">
-    <svg
-      class="dd-svg dd-svg--desktop"
-      viewBox="0 0 960 360"
-      role="img"
-      aria-labelledby="dd-desktop-title dd-desktop-desc"
-    >
-      <title id="dd-desktop-title">
-        {isEn ? 'ΩΛΟΝ 502 — Landscape Double Diamond Method' : 'ΩΛΟΝ 502 — Οριζόντιο Διπλό Διαμάντι'}
-      </title>
-      <desc id="dd-desktop-desc">
-        {isEn
-          ? 'Four sequential stages across two linked diamonds: I. Origins diverge from a single point, II. Method converges to central focus, III. Friction diverges into exploration, and IV. Synthesis converges into finished form.'
-          : 'Τέσσερις διαδοχικές φάσεις σε δύο συνδεδεμένα διαμάντια: Ι. Αφετηρίες, ΙΙ. Μέθοδος, ΙΙΙ. Τριβή και IV. Σύνθεση.'}
-      </desc>
-      <!-- Concentric dotted orbital halos centered on both diamond cores -->
-      <g class="dd-halos" aria-hidden="true">
-        <circle cx="280" cy="180" r="78" />
-        <circle cx="280" cy="180" r="134" />
-        <circle cx="280" cy="180" r="192" />
-        <circle cx="680" cy="180" r="78" />
-        <circle cx="680" cy="180" r="134" />
-        <circle cx="680" cy="180" r="192" />
-        <line x1="80" y1="180" x2="880" y2="180" class="dd-axis" />
-      </g>
+  <!-- Desktop & Tablet Landscape Double Diamond SVG (>= 768px) -->
+  <div class="dd-desktop-stage">
+    <div class="dd-diagram-wrap">
+      <svg
+        class="dd-svg dd-svg--desktop"
+        viewBox="0 0 960 360"
+        role="img"
+        aria-labelledby="dd-desktop-title dd-desktop-desc"
+      >
+        <title id="dd-desktop-title">
+          {isEn ? 'ΩΛΟΝ 502 — Landscape Double Diamond Method' : 'ΩΛΟΝ 502 — Οριζόντιο Διπλό Διαμάντι'}
+        </title>
+        <desc id="dd-desktop-desc">
+          {isEn
+            ? 'Four sequential stages across two linked diamonds: I. Origins diverge from a single point, II. Method converges to central focus, III. Friction diverges into exploration, and IV. Synthesis converges into finished form.'
+            : 'Τέσσερις διαδοχικές φάσεις σε δύο συνδεδεμένα διαμάντια: Ι. Αφετηρίες, ΙΙ. Μέθοδος, ΙΙΙ. Τριβή και IV. Σύνθεση.'}
+        </desc>
+        <!-- Concentric dotted orbital halos centered on both diamond cores -->
+        <g class="dd-halos" aria-hidden="true">
+          <circle cx="280" cy="180" r="78" />
+          <circle cx="280" cy="180" r="134" />
+          <circle cx="280" cy="180" r="192" />
+          <circle cx="680" cy="180" r="78" />
+          <circle cx="680" cy="180" r="134" />
+          <circle cx="680" cy="180" r="192" />
+          <line x1="80" y1="180" x2="880" y2="180" class="dd-axis" />
+        </g>
 
-      <!-- Unvisited 16% dotted hairline guides -->
-      <g class="dd-guides" aria-hidden="true">
-        {desktopSegments.map((seg) => (
-          <>
-            <path d={seg.top} />
-            <path d={seg.bottom} />
-          </>
-        ))}
-      </g>
+        <!-- Unvisited 16% dotted hairline guides -->
+        <g class="dd-guides" aria-hidden="true">
+          {desktopSegments.map((seg) => (
+            <>
+              <path d={seg.top} />
+              <path d={seg.bottom} />
+            </>
+          ))}
+        </g>
 
-      <!-- Foreground animated 4 segments (left-to-right stroke-dashoffset) -->
-      <g class="dd-strokes">
-        {desktopSegments.map((seg, i) => (
-          <g
-            class:list={['dd-seg', { 'is-active': i === 0 }]}
-            data-dd-seg={i}
-          >
-            <path class="dd-line" pathLength="1" d={seg.top} />
-            <path class="dd-line" pathLength="1" d={seg.bottom} />
-            <circle
-              class="dd-hit-node"
-              cx={seg.cx}
-              cy={seg.cy}
-              r="18"
-              data-dd-select={i}
-              tabindex="-1"
-              aria-hidden="true"
-            />
-            <circle class="dd-core-dot" cx={seg.cx} cy={seg.cy} r="5" />
-          </g>
-        ))}
-      </g>
+        <!-- Foreground animated 4 segments (left-to-right stroke-dashoffset) -->
+        <g class="dd-strokes">
+          {desktopSegments.map((seg, i) => (
+            <g
+              class:list={['dd-seg', { 'is-active': i === 0 }]}
+              data-dd-seg={i}
+            >
+              <path class="dd-line" pathLength="1" d={seg.top} />
+              <path class="dd-line" pathLength="1" d={seg.bottom} />
+              <circle
+                class="dd-hit-node"
+                cx={seg.cx}
+                cy={seg.cy}
+                r="18"
+                data-dd-select={i}
+                tabindex="-1"
+                aria-hidden="true"
+              />
+              <circle class="dd-core-dot" cx={seg.cx} cy={seg.cy} r="5" />
+            </g>
+          ))}
+        </g>
 
-      <!-- Vertex pins -->
-      <g class="dd-vertices" aria-hidden="true">
-        <circle cx="80" cy="180" r="4" />
-        <circle cx="280" cy="56" r="4" />
-        <circle cx="280" cy="304" r="4" />
-        <circle cx="480" cy="180" r="4.5" />
-        <circle cx="680" cy="56" r="4" />
-        <circle cx="680" cy="304" r="4" />
-        <circle cx="880" cy="180" r="4" />
-      </g>
-    </svg>
-
-    <!-- Mobile About Orbit (OBS-01, < 768px) -->
-    <div class="dd-mobile-orbit">
-      <MobileAboutOrbit locale={locale} />
+        <!-- Vertex pins -->
+        <g class="dd-vertices" aria-hidden="true">
+          <circle cx="80" cy="180" r="4" />
+          <circle cx="280" cy="56" r="4" />
+          <circle cx="280" cy="304" r="4" />
+          <circle cx="480" cy="180" r="4.5" />
+          <circle cx="680" cy="56" r="4" />
+          <circle cx="680" cy="304" r="4" />
+          <circle cx="880" cy="180" r="4" />
+        </g>
+      </svg>
     </div>
-  </div>
 
-  <!-- Phase Selector Pills (`role="tablist"`) -->
-  <div class="dd-controls-row">
-    <div class="dd-tablist" role="tablist" aria-label={isEn ? 'Double Diamond Phases' : 'Φάσεις Διπλού Διαμαντιού'}>
-      {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
+    <!-- Phase Selector Pills (`role="tablist"`) -->
+    <div class="dd-controls-row">
+      <div class="dd-tablist" role="tablist" aria-label={isEn ? 'Double Diamond Phases' : 'Φάσεις Διπλού Διαμαντιού'}>
+        {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`dd-tab-${i}`}
+            aria-controls={`dd-panel-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? '0' : '-1'}
+            class="dd-tab btn btn--sm"
+            data-dd-tab={i}
+          >
+            <span class="dd-tab-glyph" aria-hidden="true">
+              <OrbitalSymbolIcon index={glyphIndices[i]} />
+            </span>
+            <span class="dd-tab-label">{isEn ? phase.labelEn : phase.labelEl}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="dd-arrows">
         <button
           type="button"
-          role="tab"
-          id={`dd-tab-${i}`}
-          aria-controls={`dd-panel-${i}`}
-          aria-selected={i === 0 ? 'true' : 'false'}
-          tabindex={i === 0 ? '0' : '-1'}
-          class="dd-tab btn btn--sm"
-          data-dd-tab={i}
+          class="dd-arrow-btn btn btn--md"
+          data-dd-prev
+          data-i18n-aria="about.prevPhase"
+          aria-label={t.about.prevPhase}
         >
-          <span class="dd-tab-glyph" aria-hidden="true">
-            <OrbitalSymbolIcon index={glyphIndices[i]} />
-          </span>
-          <span class="dd-tab-label">{isEn ? phase.labelEn : phase.labelEl}</span>
+          <span aria-hidden="true">&larr;</span>
         </button>
-      ))}
+        <span class="mono dd-counter" data-dd-counter>01 / 04</span>
+        <button
+          type="button"
+          class="dd-arrow-btn btn btn--md"
+          data-dd-next
+          data-i18n-aria="about.nextPhase"
+          aria-label={t.about.nextPhase}
+        >
+          <span aria-hidden="true">&rarr;</span>
+        </button>
+      </div>
     </div>
 
-    <div class="dd-arrows">
-      <button
-        type="button"
-        class="dd-arrow-btn btn btn--md"
-        data-dd-prev
-        data-i18n-aria="about.prevPhase"
-        aria-label={t.about.prevPhase}
-      >
-        <span aria-hidden="true">&larr;</span>
-      </button>
-      <span class="mono dd-counter" data-dd-counter>01 / 04</span>
-      <button
-        type="button"
-        class="dd-arrow-btn btn btn--md"
-        data-dd-next
-        data-i18n-aria="about.nextPhase"
-        aria-label={t.about.nextPhase}
-      >
-        <span aria-hidden="true">&rarr;</span>
-      </button>
+    <!-- Synchronized Frosted Monochrome Glass Card Viewport -->
+    <div class="dd-viewport" style="--active-phase: 0;" data-dd-viewport>
+      <div class="dd-track">
+        {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
+          <article
+            id={`dd-panel-${i}`}
+            role="tabpanel"
+            aria-labelledby={`dd-tab-${i}`}
+            class:list={['dd-card', { 'is-active': i === 0 }]}
+            data-dd-panel={i}
+          >
+            <div class="dd-card-top">
+              <span class="mono dd-mode-badge">
+                {isEn ? `${phase.romanEn} · ${phase.modeEn}` : `${phase.romanEl} · ${phase.modeEl}`}
+              </span>
+              <OrbitalSymbolIcon index={glyphIndices[i]} class="dd-panel-glyph" />
+            </div>
+
+            <h2 class="dd-card-heading">{isEn ? phase.headingEn : phase.headingEl}</h2>
+
+            <p class="dd-card-body">{isEn ? phase.bodyEn : phase.bodyEl}</p>
+          </article>
+        ))}
+      </div>
     </div>
   </div>
 
-  <!-- Synchronized Frosted Monochrome Glass Card Viewport -->
-  <div class="dd-viewport" style="--active-phase: 0;" data-dd-viewport>
-    <div class="dd-track">
-      {DOUBLE_DIAMOND_PHASES.map((phase, i) => (
-        <article
-          id={`dd-panel-${i}`}
-          role="tabpanel"
-          aria-labelledby={`dd-tab-${i}`}
-          class:list={['dd-card', { 'is-active': i === 0 }]}
-          data-dd-panel={i}
-        >
-          <div class="dd-card-top">
-            <span class="mono dd-mode-badge">
-              {isEn ? `${phase.romanEn} · ${phase.modeEn}` : `${phase.romanEl} · ${phase.modeEl}`}
-            </span>
-            <OrbitalSymbolIcon index={glyphIndices[i]} class="dd-panel-glyph" />
-          </div>
-
-          <h2 class="dd-card-heading">{isEn ? phase.headingEn : phase.headingEl}</h2>
-
-          <p class="dd-card-body">{isEn ? phase.bodyEn : phase.bodyEl}</p>
-        </article>
-      ))}
-    </div>
+  <!-- Mobile About Stage (OBS-01: Sticky Q1 + Progressive Disclosure, < 768px) -->
+  <div class="dd-mobile-stage">
+    <MobileAboutOrbit locale={locale} />
   </div>
 </section>
 
@@ -187,13 +189,9 @@ const desktopSegments = [
       const prevBtn = root.querySelector<HTMLButtonElement>('[data-dd-prev]');
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-dd-next]');
 
-      const orbitEl = root.querySelector<
-        HTMLElement & { setPhase?: (idx: number, opts?: { focus?: boolean; emit?: boolean }) => void }
-      >('olon-about-orbit');
-
       let active = 0;
 
-      const setPhase = (nextIndex: number, focusTab = false, syncOrbit = true) => {
+      const setPhase = (nextIndex: number, focusTab = false) => {
         const clamped = ((nextIndex % 4) + 4) % 4;
         active = clamped;
 
@@ -219,42 +217,7 @@ const desktopSegments = [
         panels.forEach((panel, idx) => {
           panel.classList.toggle('is-active', idx === clamped);
         });
-
-        if (syncOrbit) {
-          orbitEl?.setPhase?.(clamped, { focus: false, emit: false });
-        }
       };
-
-      root.addEventListener('olon:about-phase-change', (ev) => {
-        const customEv = ev as CustomEvent<{ index?: number }>;
-        if (typeof customEv.detail?.index === 'number') {
-          setPhase(customEv.detail.index, false, false);
-        }
-      });
-
-      if (viewport) {
-        let swipeX: number | null = null;
-        let swipeY: number | null = null;
-        viewport.addEventListener('pointerdown', (e) => {
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          swipeX = e.clientX;
-          swipeY = e.clientY;
-        });
-        viewport.addEventListener('pointerup', (e) => {
-          if (swipeX === null || swipeY === null) return;
-          const dx = e.clientX - swipeX;
-          const dy = e.clientY - swipeY;
-          swipeX = null;
-          swipeY = null;
-          if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-            setPhase(dx < 0 ? active + 1 : active - 1, false);
-          }
-        });
-        viewport.addEventListener('pointercancel', () => {
-          swipeX = null;
-          swipeY = null;
-        });
-      }
 
       tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
@@ -296,8 +259,16 @@ const desktopSegments = [
 
 <style>
   .dd-root {
+    display: block;
+  }
+
+  .dd-desktop-stage {
     display: grid;
     gap: var(--space-5);
+  }
+
+  .dd-mobile-stage {
+    display: none;
   }
 
   .dd-diagram-wrap {
@@ -312,10 +283,6 @@ const desktopSegments = [
     height: auto;
     overflow: visible;
     display: block;
-  }
-
-  .dd-mobile-orbit {
-    display: none;
   }
 
   .dd-halos circle,
@@ -437,7 +404,6 @@ const desktopSegments = [
     margin-top: -1.4rem;
     width: 100%;
     overflow: hidden;
-    touch-action: pan-y;
     min-height: 20rem;
     border-radius: 24px;
     background: var(--frosted-card-bg);
@@ -497,22 +463,12 @@ const desktopSegments = [
   }
 
   @media (max-width: 767px) {
-    .dd-svg--desktop,
-    .dd-tablist {
+    .dd-desktop-stage {
       display: none;
     }
 
-    .dd-mobile-orbit {
+    .dd-mobile-stage {
       display: block;
-    }
-
-    .dd-viewport {
-      margin-top: 0;
-      min-height: 22rem;
-    }
-
-    .dd-controls-row {
-      justify-content: center;
     }
   }
 
