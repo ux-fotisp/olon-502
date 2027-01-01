@@ -1,86 +1,18 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
+# One-time legacy domain redirect stub (olon502.com is hosted on Cloudflare Workers + Static Assets).
 [build]
-  command = "npm run build"
-  publish = "dist"
-  environment = { NODE_VERSION = "22" }
-
-[functions]
-  node_bundler = "esbuild"
-
-# Local Netlify CLI (`npx netlify dev`) emulation settings
-[dev]
-  command = "npm run dev"
-  targetPort = 4321
-  port = 8888
-  framework = "#custom"
-
-# 1-Click "Deploy to Netlify" template configuration (auto-provisions a WordPress Build Hook)
-[template]
-  incoming-hooks = ["WordPress"]
-
-[template.environment]
-  WP_GRAPHQL_URL = "Optional on first deploy: Your Headless WordPress /graphql URL (falls back to Seed Studio if blank)"
-  CMS_502_PREVIEW_SECRET = "Shared secret token from WordPress -> Settings -> Jamstack 502"
+  command = "echo 'Legacy redirect stub — hosted on Cloudflare Workers'"
+  publish = "public"
 
 [[redirects]]
-  from = "http://wlon.netlify.app/*"
-  to = "https://wlon.netlify.app/:splat"
+  from = "https://wlon.netlify.app/*"
+  to = "https://olon502.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
-  from = "/contact"
-  to = "/about#contact"
+  from = "http://wlon.netlify.app/*"
+  to = "https://olon502.com/:splat"
   status = 301
-
-[[redirects]]
-  from = "/publications/gama-to-amvourgo-kai-erotepsou"
-  to = "/publications/gama-to-amvourgo-kai-erotefsou"
-  status = 301
-
-[[redirects]]
-  from = "/posts/gama-to-amvourgo-kai-erotepsou"
-  to = "/posts/gama-to-amvourgo-kai-erotefsou"
-  status = 301
-
-[[redirects]]
-  from = "/rooms/about-me"
-  to = "/about"
-  status = 301
-
-[[redirects]]
-  from = "/rooms/olon"
-  to = "/about/olon"
-  status = 301
-
-[[redirects]]
-  from = "/rooms/origin-philosophy"
-  to = "/about/origin-philosophy"
-  status = 301
-
-# Immutable edge caching for content-hashed Astro bundles and SHA-256 mirrored WordPress media
-[[headers]]
-  for = "/_astro/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/_wp-media/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
-
-[[headers]]
-  for = "/api/search-index.json"
-  [headers.values]
-    Cache-Control = "public, max-age=0, must-revalidate"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
-    X-Frame-Options = "SAMEORIGIN"
-    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://challenges.cloudflare.com https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  force = true

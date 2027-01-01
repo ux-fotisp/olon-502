@@ -1,6 +1,6 @@
 ---
 import ArchiveLedgerSection from '../ArchiveLedgerSection.astro';
-import NewsletterDispatchForm from '../NewsletterDispatchForm.astro';
+import DirectContactBlock from '../DirectContactBlock.astro';
 import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
@@ -309,7 +309,7 @@ const homeJsonLd = {
           {t.home.contactDesc}
         </p>
       </div>
-      <NewsletterDispatchForm idPrefix="home" locale={locale} />
+      <DirectContactBlock locale={locale} showRssHint={true} />
     </div>
   </section>
 </BaseLayout>

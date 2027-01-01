@@ -39,9 +39,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Verify contact form security
-        run: node ./scripts/verify-contact-security.mjs
-
       - name: Verify content intake safeguards
         run: npm run test:wlon
 
@@ -51,8 +48,11 @@ jobs:
       - name: Test failed CI triage summary
         run: npm run test:triage
 
-      - name: Build, Netlify pre-flight, and local smoke test
+      - name: Build, Cloudflare pre-flight, and local smoke test
         run: npm run verify
+
+      - name: Verify form-free direct contact invariants
+        run: npm run test:contact
 
       - name: Verify SEO gates and bilingual parity
         run: npm run verify:seo

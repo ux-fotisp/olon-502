@@ -1,13 +1,15 @@
-# Backend, Serverless Functions & Data Architecture (`ΩΛΟΝ 502`)
+# Backend, Workers & Data Architecture (`ΩΛΟΝ 502` · `olon502.com`)
 
-This document details the serverless backend, security controls, third-party data integrations, headless WordPress bridge, and Netlify deployment runtime for **ΩΛΟΝ 502**.
+> **Cloudflare Workers Migration (`feat/cloudflare-olon502-migration`):** Production runtime moved from Netlify to **Cloudflare Workers + Static Assets** with a minimal **`ASSETS`-only** binding (`wrangler.jsonc`: `nodejs_compat`, `run_worker_first: false`, `not_found_handling: "404-page"`, `session.driver: 'lru-cache'` — zero `EMAIL` binding, zero `SESSION` KV, zero Images binding). All contact/newsletter forms, Turnstile, CSRF, and mail endpoints have been retired in favor of direct `mailto:fotispastrakis@gmail.com` (`DirectContactBlock.astro`). On-demand Worker routes are strictly `/preview` and `/api/photos-500px` plus `src/middleware.ts`. WordPress publishes trigger minimal GitHub `repository_dispatch` (`wordpress-content-updated`) → `.github/workflows/cloudflare-deploy.yml`. Legacy `netlify.toml` remains strictly as a one-time `wlon.netlify.app` → `https://olon502.com/:splat` `301` redirect stub.
+
+This document details the serverless backend, security controls, third-party data integrations, headless WordPress bridge, and historical Netlify deployment notes for **ΩΛΟΝ 502**.
 
 ---
 
 ## 1. Runtime & Serverless Topology
 
 The site deploys to **Netlify** as a hybrid static + serverless application (`@astrojs/netlify`):
-- **Static Edge CDN (`dist/`):** Serves all `96` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, and the lazy-loaded unified `/api/search-index.json` index at zero compute cost (Pagefind retired).
+- **Static Edge CDN (`dist/`):** Serves all `93` pre-rendered HTML pages, CSS/JS bundles, WOFF2 fonts, SVG assets, and the lazy-loaded unified `/api/search-index.json` index at zero compute cost (Pagefind retired).
 - **Netlify Functions (`netlify/functions/`):**
   1. `GET /.netlify/functions/csrf` (`netlify/functions/csrf.mts`) — Issues signed double-submit CSRF tokens (`resolveCsrfSecret` in `_shared/security.mts`).
   2. `POST /.netlify/functions/contact` (`netlify/functions/contact.mts`) — Hardened, rate-limited contact form delivery to `fotispastrakis@gmail.com` via `_shared/mail.mts`.

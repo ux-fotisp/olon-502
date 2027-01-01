@@ -107,24 +107,6 @@ check(existsSync(searchIdxPath), 'dist/api/search-index.json exists');
 const searchIdx = existsSync(searchIdxPath) ? JSON.parse(readFileSync(searchIdxPath, 'utf8')) : [];
 check(Array.isArray(searchIdx) && searchIdx.length >= 16, 'Unified search index populated', `${searchIdx.length} items`);
 
-const badSearchItems = [];
-for (const item of searchIdx) {
-  if (!item?.el?.title || !item?.en?.title || !item?.uri) {
-    badSearchItems.push(item?.id || 'unknown');
-  }
-  const cleanUri = item.uri.split('#')[0].split('?')[0].replace(/^\//, '');
-  const htmlTarget = cleanUri ? path.join(distDir, cleanUri, 'index.html') : path.join(distDir, 'index.html');
-  if (!existsSync(htmlTarget)) {
-    badSearchItems.push(`${item.id} (missing HTML at ${item.uri})`);
-  }
-}
-check(badSearchItems.length === 0, 'All search index URIs resolve to built HTML pages', badSearchItems.join('; ') || 'all resolved');
-
-// Validate catalog cross-references via regex/TS parsing or direct inspection of dist HTML
-const htmlFiles = walkFiles(distDir, (name) => name.endsWith('.html'));
-report.metrics.htmlCount = htmlFiles.length;
-check(htmlFiles.length >= 30, 'Built HTML page count', `${htmlFiles.length} HTML files in dist/`);
-
 function resolveDistTarget(refPath) {
   const clean = refPath.split('#')[0].split('?')[0];
   if (!clean || clean === '/') return path.join(distDir, 'index.html');
@@ -137,6 +119,22 @@ function resolveDistTarget(refPath) {
   if (existsSync(htmlExt) && statSync(htmlExt).isFile()) return htmlExt;
   return null;
 }
+
+const badSearchItems = [];
+for (const item of searchIdx) {
+  if (!item?.el?.title || !item?.en?.title || !item?.uri) {
+    badSearchItems.push(item?.id || 'unknown');
+  }
+  if (!resolveDistTarget(item.uri)) {
+    badSearchItems.push(`${item.id} (missing HTML at ${item.uri})`);
+  }
+}
+check(badSearchItems.length === 0, 'All search index URIs resolve to built HTML pages', badSearchItems.join('; ') || 'all resolved');
+
+// Validate catalog cross-references via regex/TS parsing or direct inspection of dist HTML
+const htmlFiles = walkFiles(distDir, (name) => name.endsWith('.html'));
+report.metrics.htmlCount = htmlFiles.length;
+check(htmlFiles.length >= 30, 'Built HTML page count', `${htmlFiles.length} HTML files in dist/`);
 
 const brokenRefs = [];
 const jsonLdErrors = [];
@@ -226,7 +224,7 @@ check(rssXml.includes('<rss') && rssItems >= 6, 'dist/rss.xml valid with items',
 const sitemapIndex = readFileSync(path.join(distDir, 'sitemap-index.xml'), 'utf8');
 const sitemap0Path = path.join(distDir, 'sitemap-0.xml');
 const sitemap0 = existsSync(sitemap0Path) ? readFileSync(sitemap0Path, 'utf8') : '';
-const requiredSitemapRoutes = ['/en', '/en/about', '/poems', '/publications', '/other-arts', '/about', '/search'];
+const requiredSitemapRoutes = ['/en', '/en/about', '/press', '/en/press', '/poems', '/publications', '/other-arts', '/about', '/search'];
 const missingFromSitemap = requiredSitemapRoutes.filter((r) => !sitemap0.includes(r));
 check(
   sitemapIndex.includes('<sitemapindex') && missingFromSitemap.length === 0,
@@ -259,13 +257,15 @@ const searchIndexSummary = {
   rawKB: (searchIndexBuf.length / 1024).toFixed(1),
   gzipKB: (gzipSync(searchIndexBuf, { level: 6 }).length / 1024).toFixed(1),
 };
-report.metrics.assets = { cssSummary, jsSummary, woff2Summary, svgSummary, searchIndexSummary };
+const ogPngSummary = summarizeSizes(walkFiles(path.join(distDir, 'og'), (n) => n.endsWith('.png')));
+report.metrics.assets = { cssSummary, jsSummary, woff2Summary, svgSummary, searchIndexSummary, ogPngSummary };
 
 console.log(`  HTML pages: ${htmlFiles.length} files`);
 console.log(`  CSS bundles: ${cssSummary.count} files, total ${cssSummary.totalKB} KB (largest: ${cssSummary.maxName} = ${cssSummary.maxKB} KB)`);
 console.log(`  JS bundles: ${jsSummary.count} files, total ${jsSummary.totalKB} KB (largest: ${jsSummary.maxName} = ${jsSummary.maxKB} KB)`);
 console.log(`  WOFF2 fonts: ${woff2Summary.count} files, total ${woff2Summary.totalKB} KB (largest: ${woff2Summary.maxName} = ${woff2Summary.maxKB} KB)`);
 console.log(`  SVG media/icons: ${svgSummary.count} files, total ${svgSummary.totalKB} KB (largest: ${svgSummary.maxName} = ${svgSummary.maxKB} KB)`);
+console.log(`  OG PNG cards: ${ogPngSummary.count} files, total ${ogPngSummary.totalKB} KB (largest: ${ogPngSummary.maxName} = ${ogPngSummary.maxKB} KB)`);
 console.log(`  Unified search index: ${searchIndexSummary.items} items, raw ${searchIndexSummary.rawKB} KB, gzip ${searchIndexSummary.gzipKB} KB`);
 
 const greekFonts = woff2Summary.items.filter((x) => x.name.includes('greek'));
@@ -279,19 +279,22 @@ check(
 const oversizedSvgs = svgSummary.items.filter((x) => x.bytes > 8192);
 check(oversizedSvgs.length === 0, 'All SVG plates & icons strictly lightweight (< 8 KB)', `max SVG: ${svgSummary.maxKB} KB`);
 
-// Check CLS / lazy attributes on /other-arts/index.html
-const otherArtsHtml = readFileSync(path.join(distDir, 'other-arts', 'index.html'), 'utf8');
+// Check CLS / lazy attributes on /other-arts
+const otherArtsTarget = resolveDistTarget('/other-arts');
+const otherArtsHtml = otherArtsTarget ? readFileSync(otherArtsTarget, 'utf8') : '';
 const otherArtsImgs = [...otherArtsHtml.matchAll(/<img\b([^>]+)>/g)].map((m) => m[1]);
 const clsOk = otherArtsImgs.length >= 4 && otherArtsImgs.every(
   (attrs) => attrs.includes('loading="lazy"') && attrs.includes('decoding="async"') && /width="\d+"/.test(attrs) && /height="\d+"/.test(attrs),
 );
 check(clsOk, '/other-arts images declare loading="lazy", decoding="async", width, and height', `${otherArtsImgs.length} photographs audited`);
 
-// Check netlify.toml headers
-const toml = readFileSync(path.join(root, 'netlify.toml'), 'utf8');
+// Check public/_headers (Cloudflare Workers Static Assets)
+const cfHeaders = readFileSync(path.join(root, 'public', '_headers'), 'utf8');
 check(
-  toml.includes('for = "/_astro/*"') && toml.includes('Cache-Control = "public, max-age=31536000, immutable"') && toml.includes('X-Content-Type-Options = "nosniff"'),
-  'netlify.toml configures immutable caching & security headers',
+  cfHeaders.includes('/_astro/*') &&
+    cfHeaders.includes('Cache-Control: public, max-age=31536000, immutable') &&
+    cfHeaders.includes('X-Content-Type-Options: nosniff'),
+  'public/_headers configures immutable caching & security headers',
 );
 
 

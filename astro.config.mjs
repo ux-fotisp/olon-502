@@ -1,17 +1,14 @@
 // @ts-check
 import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
-import netlify from '@astrojs/netlify';
+import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
 
-// Resolve canonical site URL accurately across Netlify Production, Deploy Previews, Branch Deploys, and Local Dev
+// Resolve canonical site URL accurately across Cloudflare Workers, previews, and local dev
 const resolvedSite =
-  process.env.CONTEXT === 'production'
-    ? process.env.URL || process.env.PUBLIC_SITE_URL || 'http://localhost:4321'
-    : process.env.DEPLOY_PRIME_URL ||
-      process.env.URL ||
-      process.env.PUBLIC_SITE_URL ||
-      'http://localhost:4321';
+  process.env.CF_PAGES_URL ||
+  process.env.PUBLIC_SITE_URL ||
+  'https://olon502.com';
 
 // Load @Sipno 500px snapshot URIs so thin single-language photo detail pages stay out of the sitemap
 const sipnoSnapshot = JSON.parse(
@@ -54,11 +51,18 @@ const isLiveWp = await detectLiveWordPress();
 export default defineConfig({
   site: resolvedSite,
   output: 'static',
-  adapter: netlify(),
+  adapter: cloudflare({
+    imageService: 'passthrough',
+    platformProxy: { enabled: true },
+  }),
+  session: {
+    driver: 'lru-cache',
+  },
   integrations: [
     sitemap({
       filter: (page) => {
-        const p = new URL(page).pathname.replace(/\/+$/, '') || '/';
+        const rawPath = new URL(page).pathname.replace(/(\/index)?\.html$/i, '');
+        const p = rawPath.replace(/\/+$/, '') || '/';
         if (
           p === '/preview' ||
           p.startsWith('/preview/') ||
@@ -66,7 +70,8 @@ export default defineConfig({
           p === '/404' ||
           p === '/contact' ||
           p === '/privacy' ||
-          p === '/cookies'
+          p === '/cookies' ||
+          p === '/terms'
         ) {
           return false;
         }
@@ -85,6 +90,11 @@ export default defineConfig({
   ],
   trailingSlash: 'never',
   build: {
-    format: 'directory',
+    format: 'file',
+  },
+  vite: {
+    ssr: {
+      external: ['@resvg/resvg-js'],
+    },
   },
 });

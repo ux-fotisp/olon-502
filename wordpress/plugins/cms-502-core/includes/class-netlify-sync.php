@@ -396,19 +396,38 @@ class CMS_502_Netlify_Sync {
 
 		delete_transient( self::PENDING_FLAG_KEY );
 
+		$is_github_dispatch = (bool) preg_match( '#^https://api\.github\.com/repos/[^/]+/[^/]+/dispatches$#i', $hook );
+		$headers            = array(
+			'Content-Type' => 'application/json',
+		);
+		$payload            = array(
+			'trigger_title' => 'CMS 502 WordPress Publish',
+		);
+
+		if ( $is_github_dispatch ) {
+			// Minimal secret-free GitHub repository_dispatch payload for Cloudflare Workers CI deploy.
+			$payload = array(
+				'event_type' => 'wordpress-content-updated',
+			);
+			$headers['Accept'] = 'application/vnd.github+json';
+			$token             = '';
+			if ( defined( 'CMS_502_GITHUB_DISPATCH_TOKEN' ) && is_string( CMS_502_GITHUB_DISPATCH_TOKEN ) ) {
+				$token = trim( CMS_502_GITHUB_DISPATCH_TOKEN );
+			} elseif ( ! empty( $opts['github_dispatch_token'] ) ) {
+				$token = trim( (string) $opts['github_dispatch_token'] );
+			}
+			if ( '' !== $token ) {
+				$headers['Authorization'] = 'Bearer ' . $token;
+			}
+		}
+
 		$response = wp_remote_post(
 			$hook,
 			array(
 				'timeout'  => $blocking ? 10 : 3,
 				'blocking' => $blocking,
-				'body'     => wp_json_encode(
-					array(
-						'trigger_title' => 'CMS 502 WordPress Publish',
-					)
-				),
-				'headers'  => array(
-					'Content-Type' => 'application/json',
-				),
+				'body'     => wp_json_encode( $payload ),
+				'headers'  => $headers,
 			)
 		);
 

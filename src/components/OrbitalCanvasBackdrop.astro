@@ -358,9 +358,33 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
       if (rB) rB.dataset.positioned = 'true';
     }
 
+    let rafId: number | null = null;
+
+    function stopFrame() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
     function frame(now: number) {
+      rafId = null;
       applyPositions(now);
-      requestAnimationFrame(frame);
+      if (!rm.matches && !document.hidden) {
+        rafId = requestAnimationFrame(frame);
+      }
+    }
+
+    function scheduleFrame() {
+      if (rm.matches || document.hidden) {
+        stopFrame();
+        applyPositions(performance.now());
+        return;
+      }
+      if (rafId === null) {
+        last = performance.now();
+        rafId = requestAnimationFrame(frame);
+      }
     }
 
     function bindPageControls() {
@@ -388,11 +412,12 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
       }
 
       const hero = document.getElementById('hero');
-      if (hero && hero.dataset.orbitalBound !== 'true') {
+      if (hero && rA && hero.dataset.orbitalBound !== 'true') {
         hero.dataset.orbitalBound = 'true';
+        const ringA = rA;
 
         const polar = (e: PointerEvent): [number, number] => {
-          const b = rA.getBoundingClientRect();
+          const b = ringA.getBoundingClientRect();
           const dx = e.clientX - b.left - b.width / 2;
           const dy = e.clientY - b.top - b.height / 2;
           return [Math.atan2(dx, -dy) * (180 / Math.PI), Math.hypot(dx, dy) / (b.width / 2687)];
@@ -469,9 +494,20 @@ const externalParticles = Array.from({ length: 36 }, (_, i) => {
         }
       });
 
+      window.addEventListener('scroll', () => {
+        if (rm.matches || document.hidden) {
+          applyPositions(performance.now());
+        }
+      }, { passive: true });
+      rm.addEventListener('change', () => {
+        paused = rm.matches;
+        scheduleFrame();
+      });
+      document.addEventListener('visibilitychange', scheduleFrame);
+
       document.addEventListener('astro:page-load', bindPageControls);
       bindPageControls();
-      requestAnimationFrame(frame);
+      scheduleFrame();
     } else {
       bindPageControls();
     }

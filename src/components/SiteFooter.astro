@@ -14,6 +14,7 @@ const isEn = locale === 'en';
 const homeHref = isEn ? '/en' : '/';
 const aboutHref = isEn ? '/en/about' : '/about';
 const contactHref = isEn ? '/en/about#contact' : '/about#contact';
+const pressHref = isEn ? '/en/press' : '/press';
 ---
 
 <footer class="orbital-footer">
@@ -69,6 +70,12 @@ const contactHref = isEn ? '/en/about#contact' : '/about#contact';
         data-i18n="home.contactEyebrow"
       >{t.home.contactEyebrow}</a>
       <a href="/rss.xml">RSS</a>
+      <a
+        href={pressHref}
+        data-locale-href-el={!isEn ? '/press' : undefined}
+        data-locale-href-en={!isEn ? '/en/press' : undefined}
+        data-i18n="nav.press"
+      >{t.nav.press}</a>
       <a href="/categories" data-i18n="nav.categories">{t.nav.categories}</a>
     </div>
 
@@ -80,6 +87,7 @@ const contactHref = isEn ? '/en/about#contact' : '/about#contact';
       <button type="button" class="btn btn--md" data-open-void data-i18n="footer.voidBtn">{t.footer.voidBtn}</button>
       <a href="/privacy" data-i18n="footer.privacyPolicy">{t.footer.privacyPolicy}</a>
       <a href="/cookies" data-i18n="footer.cookiePolicy">{t.footer.cookiePolicy}</a>
+      <a href="/terms" data-i18n="footer.termsOfUse">{t.footer.termsOfUse}</a>
       <button type="button" class="btn btn--sm" data-open-cookie-settings data-i18n="cookies.footerManage">{t.cookies.footerManage}</button>
     </div>
   </div>

@@ -1,4 +1,5 @@
 ---
+import PairedDepthBand from '../../../components/PairedDepthBand.astro';
 import OrbitalSymbolIcon from '../../../components/symbols/OrbitalSymbolIcon.astro';
 import {
   MUSIC_CATALOG,
@@ -102,6 +103,8 @@ const { work } = Astro.props;
         })}
       </div>
     </section>
+
+    <PairedDepthBand class="reading-column" />
   </article>
 </BaseLayout>
 

@@ -1,0 +1,8 @@
+/contact /about#contact 301
+/publications/gama-to-amvourgo-kai-erotepsou /publications/gama-to-amvourgo-kai-erotefsou 301
+/posts/gama-to-amvourgo-kai-erotepsou /publications/gama-to-amvourgo-kai-erotefsou 301
+/posts /publications 301
+/posts/* /publications/:splat 301
+/rooms/about-me /about 301
+/rooms/olon /about/olon 301
+/rooms/origin-philosophy /about/origin-philosophy 301

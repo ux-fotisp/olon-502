@@ -6,7 +6,7 @@ interface Props {
   locale?: Locale;
 }
 
-const { locale = 'el' } = Astro.props;
+const { locale = 'el' } = Astro.props as Props;
 const t = translations[locale];
 ---
 
@@ -144,6 +144,8 @@ const t = translations[locale];
     saveCookieConsent,
   } from '../lib/cookie-consent';
 
+  let lastCookieTrigger: HTMLElement | null = null;
+
   function initGdprCookieNotice() {
     const bar = document.getElementById('gdpr-cookie-bar');
     const dialog = document.getElementById('gdpr-preferences-dialog') as HTMLDialogElement | null;
@@ -167,13 +169,21 @@ const t = translations[locale];
         bar.hidden = true;
       });
 
-      bar.querySelector('[data-cookie-prefs]')?.addEventListener('click', () => {
+      bar.querySelector('[data-cookie-prefs]')?.addEventListener('click', (event) => {
+        lastCookieTrigger = event.currentTarget as HTMLElement | null;
         openCookiePreferences();
       });
     }
 
     if (dialog.dataset.bound !== 'true') {
       dialog.dataset.bound = 'true';
+
+      dialog.addEventListener('close', () => {
+        if (lastCookieTrigger?.isConnected) {
+          lastCookieTrigger.focus();
+        }
+        lastCookieTrigger = null;
+      });
 
       if (externalToggle) {
         externalToggle.checked = hasExternalConsent();
@@ -219,7 +229,10 @@ const t = translations[locale];
     document.querySelectorAll<HTMLElement>('[data-open-cookie-settings]').forEach((trigger) => {
       if (trigger.dataset.cookieBound === 'true') return;
       trigger.dataset.cookieBound = 'true';
-      trigger.addEventListener('click', () => openCookiePreferences());
+      trigger.addEventListener('click', (event) => {
+        lastCookieTrigger = (event.currentTarget as HTMLElement | null) ?? trigger;
+        openCookiePreferences();
+      });
     });
   }
 

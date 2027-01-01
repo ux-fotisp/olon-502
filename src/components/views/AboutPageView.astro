@@ -1,5 +1,5 @@
 ---
-import ContactDispatchForm from '../ContactDispatchForm.astro';
+import DirectContactBlock from '../DirectContactBlock.astro';
 import DoubleDiamondJourney from '../DoubleDiamondJourney.astro';
 import BrandPhiMark from '../symbols/BrandPhiMark.astro';
 import OrbitalSymbolIcon from '../symbols/OrbitalSymbolIcon.astro';
@@ -59,7 +59,7 @@ const aboutJsonLd = {
     <DoubleDiamondJourney locale={locale} />
 
     <section class="about-contact" id="contact" aria-label={isEn ? 'Contact section' : 'Ενότητα επικοινωνίας'}>
-      <ContactDispatchForm idPrefix="about-contact" locale={locale} />
+      <DirectContactBlock locale={locale} />
     </section>
   </article>
 </BaseLayout>

@@ -1,12 +1,15 @@
 ---
 import { MUSIC_EMBEDS } from '../data/music-embeds';
 import type { MusicEmbed } from '../data/music-embeds';
+import { translations, type Locale } from '../i18n';
 
 interface Props {
   embeds?: MusicEmbed[];
+  locale?: Locale;
 }
 
-const { embeds = MUSIC_EMBEDS } = Astro.props;
+const { embeds = MUSIC_EMBEDS, locale = 'el' } = Astro.props;
+const t = translations[locale];
 ---
 
 {embeds.length > 0 && (
@@ -15,14 +18,14 @@ const { embeds = MUSIC_EMBEDS } = Astro.props;
       <figure class="embed-frame" data-embed-frame data-embed-src={embed.playerSrc} data-embed-height={embed.height}>
         <div class="embed-stage" style={`min-height: ${embed.height}px;`} data-embed-stage>
           <div class="embed-facade" data-embed-facade>
-            <span class="mono embed-eyebrow" data-i18n="media.soundcloudEyebrow">Ηχητικά Ντοσιέ · SoundCloud</span>
+            <span class="mono embed-eyebrow" data-i18n="media.soundcloudEyebrow">{t.media.soundcloudEyebrow}</span>
             <h3 class="embed-title">{embed.artist} · {embed.collectionTitle}</h3>
             <p class="embed-notice" data-i18n="media.consentNotice">
-              Αυτό το πρόγραμμα αναπαραγωγής φορτώνεται από το SoundCloud (τρίτος πάροχος). Δεν γίνεται καμία σύνδεση μέχρι να επιτρέψετε τα εξωτερικά πολυμέσα.
+              {t.media.consentNotice}
             </p>
             <div class="embed-actions">
               <button type="button" class="btn btn--md solid" data-embed-enable data-i18n="media.enableBtn">
-                Ενεργοποίηση εξωτερικών πολυμέσων
+                {t.media.enableBtn}
               </button>
               <a
                 class="btn btn--md"
@@ -31,7 +34,7 @@ const { embeds = MUSIC_EMBEDS } = Astro.props;
                 rel="noopener noreferrer"
                 data-i18n="media.openExternal"
               >
-                Άνοιγμα στο SoundCloud ↗
+                {t.media.openExternal}
               </a>
             </div>
           </div>

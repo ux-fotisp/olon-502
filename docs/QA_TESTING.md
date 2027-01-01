@@ -84,12 +84,12 @@ infer root cause, rerun checks, edit code, or comment on push runs. The first
 hosted failure remains to be verified after merge.
 
 ### 2.4 Build, Netlify Pre-Flight & Local Smoke Test (`npm run verify`)
-1. **`npm run build` (`astro build`):** Compiles all `96` static HTML pages, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and unified `/api/search-index.json` with `0` errors (Pagefind retired).
-2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml`, required static pages (including `/about/olon`, `/about/origin-philosophy`, `/privacy`, `/cookies`), `dist/api/search-index.json`, absence of `dist/pagefind/`, `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
-3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **31 live routes** (`/`, `/posts`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/about/olon`, `/about/origin-philosophy`, `/privacy`, `/cookies`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, plus `/non-existent-route-502` returning `404`).
+1. **`npm run build` (`astro build`):** Compiles all `96` static HTML pages, `32` `1200×630` OG PNG cards, `@astrojs/netlify` SSR bundle, CSS/JS chunks, and unified `/api/search-index.json` with `0` errors (Pagefind and `src/pages/posts/` retired).
+2. **`npm run verify:netlify` (`scripts/verify-netlify-ready.mjs`):** Validates `netlify.toml` (including `/posts` → `/publications` and `/posts/:slug` → `/publications/:slug` `301` redirects), required static pages (including `/about/olon`, `/about/origin-philosophy`, `/press`, `/en/press`, `/privacy`, `/cookies`, `/terms`), `dist/api/search-index.json`, `dist/og/*.png` (including `/og/press.png` & `/og/en/press.png`), absence of `dist/pagefind/` and `dist/posts/`, `__forms.html`, `rss.xml`, `robots.txt`, `sitemap-index.xml`, `.netlify/v1/` SSR bundle, and portable WordPress bundles.
+3. **`npm run verify:local` (`scripts/preview-dist.mjs --smoke-test`):** Probes **37 live routes** (`/`, `/posts` → `301 /publications`, `/posts/fota-kamera-pame` → `301 /publications/fota-kamera-pame`, `/poems`, 4 poem slugs, `/publications`, 2 publication slugs, `/other-arts`, `/other-arts/photography`, 500px & archival photo slugs, music slug, `/contact`, `/search`, `/api/search-index.json`, `/categories`, `/about`, `/about/olon`, `/about/origin-philosophy`, `/press`, `/en/press`, `/privacy`, `/cookies`, `/terms`, `/.well-known/tdmrep.json`, `/og/poems/eterofotoi-ilioi.png`, `/og/press.png`, `/rss.xml`, `/robots.txt`, `/sitemap-index.xml`, `/__forms.html`, plus `/non-existent-route-502` returning `404`).
 
 ### 2.5 Content, i18n, Asset Budget & Integrity Audit
-Verified across all `94` built HTML files in `dist/`:
+Verified across all `96` built HTML files in `dist/`:
 - **i18n Parity:** Full 1:1 key parity verified between `src/i18n/el.json` and `src/i18n/en.json`; zero empty values; all `data-i18n*` attributes resolve in both locales.
 - **Search Index & Taxonomy Hygiene:** `dist/api/search-index.json` indexes all domain items (`POEM`, `PUBLICATION`, `MUSIC_WORK`, `PHOTOGRAPHY_WORK`, `OTHER_CRAFT`, `ABOUT`) with 100% resolvable URIs; zero `ISBN`, `σελ.`/`pp`, or `Δοκίμιο`/`Essay` markers emitted on publications/posts.
 - **Link & Asset Hygiene:** `0` broken internal links, images, CSS, or JS references; `0` secrets in `dist/_astro/`; valid JSON-LD structured data blocks, RSS `<item>` entries, and sitemap URLs.
@@ -161,21 +161,23 @@ kept in `.agent/rules/docs-steward.md`). The canonical-file checks run in
 `verify-contact-security.mjs`: 11 assertions. `npm run test:wlon`: 7 content
 intake safety tests. `npm run test:search`: 8 Greek diacritic/final-sigma
 folding, highlighting, and snippet tests. `npm run test:triage`: 9 failed-run
-selection/comment tests. `npm run verify`: 96 HTML pages, 31 smoke routes,
-unified `/api/search-index.json` (`120.1 KB` raw / `31.0 KB` gzip / `25.3 KB`
-brotli across 78 items; `dist/search/index.html` reduced from `625.9 KB` raw /
-`174.3 KB` gzip to `521.1 KB` raw / `135.9 KB` gzip with inline payload
-removed; Pagefind bundle `32` files / `745.8 KB` raw retired). `npm run
-verify:seo`: 26 passed, 0 failed (`483` `[data-lang-en]` tags verified, 32
-sitemap URLs, zero `data-pagefind*`). QA audit (`scripts/run-qa-audit.mjs`): 23
-checks, 229 matching i18n keys per language (183 distinct keys across 49
-`.astro` files), 78 search items, 18 JSON-LD blocks, 10 RSS items, 32 sitemap
-URLs. WLON Google Drive 4-phase pipeline (`npm run wlon:p0`, `npm run wlon:p1`,
-`scripts/wlon-phases.mjs`, `npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX
-entries tracked in `content-manifest.lock.json` (11 published including
-`ekdidomenos`, 1 legacy unpublished entry still tracked in Git). New unpublished
-entries remain in the Drive source and are not written into the public
-repository by the importer.
+selection/comment tests. `npm run verify`: 96 HTML pages, 32 OG PNGs (`1829.1 KB`
+total, max `63.9 KB`), 37 smoke routes (including `/press`, `/en/press`,
+`/og/press.png`, `/posts` → `301 /publications` and `/posts/fota-kamera-pame` →
+`301 /publications/fota-kamera-pame`), unified `/api/search-index.json`
+(`120.1 KB` raw / `31.0 KB` gzip / `25.3 KB` brotli across 78 items; `/press`,
+`/en/press`, and legal routes explicitly excluded; Pagefind retired).
+`npm run verify:seo`: 36 passed, 0 failed (`34` sitemap URLs incl. `/press` &
+`/en/press`, `dist/posts/` absent, zero `data-pagefind*`, zero `.html` leaks,
+reciprocal `hreflang` on `/`↔`/en`, `/about`↔`/en/about`, `/press`↔`/en/press`).
+QA audit (`scripts/run-qa-audit.mjs`): 23 checks, 233 matching i18n keys per
+language (185 distinct keys across 52 `.astro` files), 78 search items, 18
+JSON-LD blocks, 10 RSS items, 34 sitemap URLs. WLON Google Drive 4-phase
+pipeline (`npm run wlon:p0`, `npm run wlon:p1`, `scripts/wlon-phases.mjs`,
+`npm run wlon:fetch`, `npm run wlon:ingest`): 12 MDX entries tracked in
+`content-manifest.lock.json` (11 published including `ekdidomenos`, 1 legacy
+unpublished entry still tracked in Git). New unpublished entries remain in the
+Drive source and are not written into the public repository by the importer.
 
 ## 5. WordPress Backend QA
 

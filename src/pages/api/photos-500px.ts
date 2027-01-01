@@ -1,17 +1,12 @@
-import type { Context } from '@netlify/functions';
-import { fetchSipnoFrom500pxGraphQL } from '../../src/lib/fivehundredpx.ts';
+import type { APIRoute } from 'astro';
+import { fetchSipnoFrom500pxGraphQL } from '../../lib/fivehundredpx.ts';
+
+export const prerender = false;
 
 /**
  * Live 500px GraphQL proxy for https://500px.com/p/sipno so signed CDN URLs refresh automatically.
  */
-export default async function handler(req: Request, _context?: Context): Promise<Response> {
-  if (req.method !== 'GET') {
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
-      status: 405,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
-    });
-  }
-
+export const GET: APIRoute = async () => {
   try {
     const archive = await fetchSipnoFrom500pxGraphQL('sipno');
     return new Response(JSON.stringify(archive), {
@@ -31,4 +26,4 @@ export default async function handler(req: Request, _context?: Context): Promise
       },
     });
   }
-}
+};
