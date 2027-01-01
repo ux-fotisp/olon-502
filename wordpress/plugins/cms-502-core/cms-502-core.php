@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       CMS 502 — Headless Blog & Poetry Core
  * Plugin URI:        https://example.com/cms-502
- * Description:       Minimalist headless CMS architecture for wp-jamstack-cms-502. Registers the Poems entity, structured Home (Origin Story) & About fields, WPGraphQL schema extensions, a distraction-free writing studio, and Netlify build/preview integration.
+ * Description:       Minimalist headless CMS architecture for wp-jamstack-cms-502. Registers the Poems entity, structured Home (Origin Story) & About fields, WPGraphQL schema extensions, a distraction-free writing studio, and GitHub-dispatched builds with draft previews.
  * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
@@ -24,7 +24,7 @@ require_once CMS_502_PLUGIN_DIR . 'includes/class-cpt-poems.php';
 require_once CMS_502_PLUGIN_DIR . 'includes/class-content-meta.php';
 require_once CMS_502_PLUGIN_DIR . 'includes/class-graphql-api.php';
 require_once CMS_502_PLUGIN_DIR . 'includes/class-studio-ux.php';
-require_once CMS_502_PLUGIN_DIR . 'includes/class-netlify-sync.php';
+require_once CMS_502_PLUGIN_DIR . 'includes/class-jamstack-sync.php';
 
 /**
  * Boot all CMS 502 modules.
@@ -34,7 +34,7 @@ function cms_502_boot_plugin(): void {
 	CMS_502_Content_Meta::init();
 	CMS_502_GraphQL_API::init();
 	CMS_502_Studio_UX::init();
-	CMS_502_Netlify_Sync::init();
+	CMS_502_Jamstack_Sync::init();
 }
 add_action( 'plugins_loaded', 'cms_502_boot_plugin' );
 
@@ -84,7 +84,7 @@ function cms_502_check_wpgraphql_dependency(): void {
 	<div class="notice notice-warning">
 		<p>
 			<strong>CMS 502 Headless Core:</strong>
-			Please install and activate the free <strong>WPGraphQL</strong> plugin so your Jamstack frontend on Netlify can fetch Posts, Poems, Home, and About content.
+			Please install and activate the free <strong>WPGraphQL</strong> plugin so your Jamstack frontend can fetch Posts, Poems, Home, and About content.
 			<a href="<?php echo esc_url( $install_url ); ?>">Install WPGraphQL &rarr;</a>
 		</p>
 	</div>

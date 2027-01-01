@@ -204,7 +204,7 @@ if (props.kind === 'sipno') {
           }
           img.dataset.retried = 'true';
           try {
-            const res = await fetch('/.netlify/functions/photos-500px');
+            const res = await fetch('/api/photos-500px');
             if (res.ok) {
               const data = (await res.json()) as { photos?: SipnoPhotoItem[] };
               const match = data.photos?.find((p) => p.id === id);

@@ -1,13 +1,13 @@
 <?php
 /**
- * Netlify Jamstack Publishing Bridge, Link Normalizer & Draft Preview Router
+ * Jamstack Publishing Bridge, Link Normalizer & Draft Preview Router
  *
- * Connects WordPress to Netlify Free Tier:
+ * Connects WordPress to the Jamstack frontend:
  * - Settings -> Jamstack 502 configuration screen
- * - Shutdown-dispatched automatic Build Hook trigger (covers block & `_cms502_*`
+ * - Shutdown-dispatched automatic GitHub repository_dispatch trigger (covers block & `_cms502_*`
  *   meta updates without relying on passive `WP-Cron` traffic on a headless server)
- * - 1-click "Publish to Netlify" button in the top WordPress Admin Bar
- * - Smart Draft Preview URL rewrite pointing to Netlify's `/preview` function
+ * - 1-click "Publish to Jamstack" button in the top WordPress Admin Bar
+ * - Smart Draft Preview URL rewrite pointing to Jamstack's `/preview` function
  * - Internal Gutenberg permalink rewriting to relative Jamstack routes during GraphQL queries
  * - Scoped `/graphql` CORS headers for the Jamstack frontend
  *
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class CMS_502_Netlify_Sync {
+class CMS_502_Jamstack_Sync {
 
 	public const OPTION_KEY       = 'cms_502_settings';
 	public const CRON_HOOK        = 'cms_502_execute_debounced_deploy';
@@ -47,9 +47,9 @@ class CMS_502_Netlify_Sync {
 
 		// 2. Dispatch webhook on PHP `shutdown` (after all DB writes complete) + fallback cron check.
 		add_action( 'shutdown', array( __CLASS__, 'dispatch_deploy_on_shutdown' ) );
-		add_action( self::CRON_HOOK, array( __CLASS__, 'fire_netlify_build_hook' ) );
+		add_action( self::CRON_HOOK, array( __CLASS__, 'fire_github_dispatch' ) );
 
-		// 3. Top Admin Bar 1-click "Publish to Netlify" button + handler.
+		// 3. Top Admin Bar 1-click "Publish to Jamstack" button + handler.
 		add_action( 'admin_bar_menu', array( __CLASS__, 'add_admin_bar_publish_button' ), 90 );
 		add_action( 'admin_post_cms502_trigger_deploy', array( __CLASS__, 'handle_manual_deploy_action' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'render_deploy_feedback_notice' ) );
@@ -60,7 +60,7 @@ class CMS_502_Netlify_Sync {
 		// 5. Normalize internal Gutenberg `<a href>` links during GraphQL resolution (preserving `/wp-content/uploads/`).
 		add_filter( 'the_content', array( __CLASS__, 'normalize_internal_links_for_graphql' ), 99 );
 
-		// 6. Add scoped CORS headers on GraphQL requests for local dev & Netlify frontend.
+		// 6. Add scoped CORS headers on GraphQL requests for local dev & Jamstack frontend.
 		add_filter( 'graphql_response_headers_to_send', array( __CLASS__, 'filter_graphql_cors_headers' ) );
 	}
 
@@ -72,7 +72,7 @@ class CMS_502_Netlify_Sync {
 	public static function get_settings(): array {
 		$defaults = array(
 			'frontend_url'             => 'http://localhost:4321',
-			'netlify_build_hook'       => '',
+			'github_dispatch_url'      => '',
 			'preview_secret'           => '',
 			'auto_deploy_on_publish'   => 1,
 			'deploy_debounce_seconds'  => 15,
@@ -83,11 +83,21 @@ class CMS_502_Netlify_Sync {
 	}
 
 	/**
+	 * Allow only GitHub repository_dispatch endpoints and the local BE-03 test receiver.
+	 */
+	private static function is_allowed_dispatch_url( string $url ): bool {
+		return (bool) preg_match(
+			'#^(?:https://api\.github\.com/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/dispatches|http://host\.docker\.internal:\d+/build_hooks/[A-Za-z0-9_-]+)$#D',
+			$url
+		);
+	}
+
+	/**
 	 * Register Settings -> Jamstack 502 submenu.
 	 */
 	public static function register_settings_page(): void {
 		add_options_page(
-			__( 'Jamstack 502 & Netlify Settings', 'cms-502-core' ),
+			__( 'Jamstack 502 Settings', 'cms-502-core' ),
 			__( 'Jamstack 502', 'cms-502-core' ),
 			'manage_options',
 			'cms-502-jamstack',
@@ -119,7 +129,15 @@ class CMS_502_Netlify_Sync {
 		$existing = self::get_settings();
 
 		$frontend_url = isset( $input['frontend_url'] ) ? untrailingslashit( esc_url_raw( trim( (string) $input['frontend_url'] ) ) ) : '';
-		$build_hook   = isset( $input['netlify_build_hook'] ) ? esc_url_raw( trim( (string) $input['netlify_build_hook'] ) ) : '';
+		$dispatch_url = isset( $input['github_dispatch_url'] ) ? esc_url_raw( trim( (string) $input['github_dispatch_url'] ) ) : '';
+		if ( '' !== $dispatch_url && ! self::is_allowed_dispatch_url( $dispatch_url ) ) {
+			add_settings_error(
+				self::OPTION_KEY,
+				'invalid_github_dispatch_url',
+				__( 'Use a GitHub repository_dispatch API URL or the local BE-03 test receiver URL.', 'cms-502-core' )
+			);
+			$dispatch_url = '';
+		}
 		$secret       = isset( $input['preview_secret'] ) ? sanitize_text_field( trim( (string) $input['preview_secret'] ) ) : '';
 
 		if ( '' === $secret ) {
@@ -131,7 +149,7 @@ class CMS_502_Netlify_Sync {
 
 		return array(
 			'frontend_url'             => $frontend_url,
-			'netlify_build_hook'       => $build_hook,
+			'github_dispatch_url'      => $dispatch_url,
 			'preview_secret'           => $secret,
 			'auto_deploy_on_publish'   => ! empty( $input['auto_deploy_on_publish'] ) ? 1 : 0,
 			'deploy_debounce_seconds'  => $debounce,
@@ -151,8 +169,8 @@ class CMS_502_Netlify_Sync {
 		$trigger_url = wp_nonce_url( admin_url( 'admin-post.php?action=cms502_trigger_deploy' ), 'cms502_manual_deploy' );
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Jamstack 502 & Netlify Integration', 'cms-502-core' ); ?></h1>
-			<p><?php esc_html_e( 'Connect this headless WordPress writing studio to your Netlify frontend for automatic static builds and passwordless draft previews.', 'cms-502-core' ); ?></p>
+			<h1><?php esc_html_e( 'Jamstack 502 Settings', 'cms-502-core' ); ?></h1>
+			<p><?php esc_html_e( 'Connect this headless WordPress writing studio to your Jamstack frontend for automatic static builds and passwordless draft previews.', 'cms-502-core' ); ?></p>
 
 			<form method="post" action="options.php">
 				<?php settings_fields( 'cms_502_settings_group' ); ?>
@@ -168,7 +186,7 @@ class CMS_502_Netlify_Sync {
 								name="<?php echo esc_attr( self::OPTION_KEY ); ?>[frontend_url]"
 								value="<?php echo esc_attr( (string) $opts['frontend_url'] ); ?>"
 								class="regular-text"
-								placeholder="https://your-502-blog.netlify.app"
+								placeholder="https://olon502.com"
 							/>
 							<p class="description"><?php esc_html_e( 'Used for Draft Preview links, GraphQL CORS, and optional public visitor redirects.', 'cms-502-core' ); ?></p>
 						</td>
@@ -176,18 +194,18 @@ class CMS_502_Netlify_Sync {
 
 					<tr>
 						<th scope="row">
-							<label for="cms502_build_hook"><?php esc_html_e( 'Netlify Build Hook URL', 'cms-502-core' ); ?></label>
+							<label for="cms502_dispatch_url"><?php esc_html_e( 'GitHub Dispatch URL', 'cms-502-core' ); ?></label>
 						</th>
 						<td>
 							<input
 								type="url"
-								id="cms502_build_hook"
-								name="<?php echo esc_attr( self::OPTION_KEY ); ?>[netlify_build_hook]"
-								value="<?php echo esc_attr( (string) $opts['netlify_build_hook'] ); ?>"
+								id="cms502_dispatch_url"
+								name="<?php echo esc_attr( self::OPTION_KEY ); ?>[github_dispatch_url]"
+								value="<?php echo esc_attr( (string) $opts['github_dispatch_url'] ); ?>"
 								class="large-text"
-								placeholder="https://api.netlify.com/build_hooks/..."
+								placeholder="https://api.github.com/repos/OWNER/REPO/dispatches"
 							/>
-							<p class="description"><?php esc_html_e( 'Create one in Netlify: Project configuration -> Continuous deployment -> Build hooks.', 'cms-502-core' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Use the GitHub repository_dispatch API URL for this repository. A local host.docker.internal test URL is also accepted by the BE-03 verifier.', 'cms-502-core' ); ?></p>
 						</td>
 					</tr>
 
@@ -203,12 +221,12 @@ class CMS_502_Netlify_Sync {
 								value="<?php echo esc_attr( (string) $opts['preview_secret'] ); ?>"
 								class="regular-text code"
 							/>
-							<p class="description"><?php esc_html_e( 'Set this exact value as CMS_502_PREVIEW_SECRET in your Netlify environment variables (enables passwordless draft previews via cms502DraftPreview).', 'cms-502-core' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Set this exact value as CMS_502_PREVIEW_SECRET in the frontend build environment (enables passwordless draft previews via cms502DraftPreview).', 'cms-502-core' ); ?></p>
 						</td>
 					</tr>
 
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Automatic Netlify Rebuilds', 'cms-502-core' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Automatic Site Rebuilds', 'cms-502-core' ); ?></th>
 						<td>
 							<label>
 								<input
@@ -217,7 +235,7 @@ class CMS_502_Netlify_Sync {
 									value="1"
 									<?php checked( ! empty( $opts['auto_deploy_on_publish'] ) ); ?>
 								/>
-								<?php esc_html_e( 'Automatically trigger Netlify build at request shutdown when a Post, Poem, Page, or its custom fields change', 'cms-502-core' ); ?>
+								<?php esc_html_e( 'Automatically dispatch a GitHub build at request shutdown when a Post, Poem, Page, or its custom fields change', 'cms-502-core' ); ?>
 							</label>
 						</td>
 					</tr>
@@ -263,7 +281,7 @@ class CMS_502_Netlify_Sync {
 			<h2><?php esc_html_e( 'Manual Deploy & Diagnostics', 'cms-502-core' ); ?></h2>
 			<p>
 				<a class="button button-secondary" href="<?php echo esc_url( $trigger_url ); ?>">
-					<?php esc_html_e( 'Trigger Netlify Build Now', 'cms-502-core' ); ?>
+					<?php esc_html_e( 'Dispatch GitHub Build Now', 'cms-502-core' ); ?>
 				</a>
 			</p>
 			<?php if ( ! empty( $last_deploy['time'] ) ) : ?>
@@ -283,7 +301,7 @@ class CMS_502_Netlify_Sync {
 	}
 
 	/**
-	 * Queue a shutdown Netlify deploy when tracked entities publish, update, or unpublish.
+	 * Queue a shutdown Jamstack deploy when tracked entities publish, update, or unpublish.
 	 *
 	 * @param string  $new_status New post status.
 	 * @param string  $old_status Previous post status.
@@ -307,7 +325,7 @@ class CMS_502_Netlify_Sync {
 	}
 
 	/**
-	 * Queue a shutdown Netlify deploy when `_cms502_*` custom meta changes on a published item
+	 * Queue a shutdown Jamstack deploy when `_cms502_*` custom meta changes on a published item
 	 * (handles Gutenberg's second `meta-box-loader=1` request cleanly).
 	 *
 	 * @param int    $meta_id    Meta row ID.
@@ -332,14 +350,14 @@ class CMS_502_Netlify_Sync {
 	}
 
 	/**
-	 * Queue a shutdown Netlify deploy when a shared Category name/slug/accent changes.
+	 * Queue a shutdown Jamstack deploy when a shared Category name/slug/accent changes.
 	 */
 	public static function handle_category_mutation(): void {
 		self::$deploy_queued_for_shutdown = true;
 	}
 
 	/**
-	 * Dispatch the queued Netlify Build Hook during PHP `shutdown` so headless servers
+	 * Dispatch the queued GitHub build event during PHP `shutdown` so headless servers
 	 * with zero public visitor traffic never get stuck waiting on passive `WP-Cron`.
 	 */
 	public static function dispatch_deploy_on_shutdown(): void {
@@ -348,7 +366,7 @@ class CMS_502_Netlify_Sync {
 		// Flush any previously deferred edit whose cooldown has now expired.
 		if ( ! self::$deploy_queued_for_shutdown && get_transient( self::PENDING_FLAG_KEY ) && ! get_transient( self::COOLDOWN_KEY ) ) {
 			delete_transient( self::PENDING_FLAG_KEY );
-			self::fire_netlify_build_hook( false );
+			self::fire_github_dispatch( false );
 			return;
 		}
 
@@ -356,7 +374,7 @@ class CMS_502_Netlify_Sync {
 			return;
 		}
 
-		if ( empty( $opts['auto_deploy_on_publish'] ) || empty( $opts['netlify_build_hook'] ) ) {
+		if ( empty( $opts['auto_deploy_on_publish'] ) || empty( $opts['github_dispatch_url'] ) ) {
 			return;
 		}
 
@@ -364,7 +382,7 @@ class CMS_502_Netlify_Sync {
 
 		if ( $cooldown > 0 && get_transient( self::COOLDOWN_KEY ) ) {
 			// A deploy already fired moments ago (e.g. Gutenberg Step 1 REST save).
-			// Mark pending + schedule fallback cron in case an edit landed after Netlify cloned.
+			// Mark pending + schedule fallback cron in case an edit landed after the build started.
 			set_transient( self::PENDING_FLAG_KEY, 1, HOUR_IN_SECONDS );
 			if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 				wp_schedule_single_event( time() + $cooldown, self::CRON_HOOK );
@@ -377,26 +395,26 @@ class CMS_502_Netlify_Sync {
 		}
 		delete_transient( self::PENDING_FLAG_KEY );
 
-		self::fire_netlify_build_hook( false );
+		self::fire_github_dispatch( false );
 	}
 
 	/**
-	 * Send POST request to the configured Netlify Build Hook URL.
+	 * Send a GitHub repository_dispatch request or the local verifier request.
 	 *
-	 * @param bool $blocking Whether to wait for Netlify's HTTP response (true for manual button, false on auto-shutdown).
+	 * @param bool $blocking Whether to wait for the remote or local receiver (true for manual button, false on auto-shutdown).
 	 * @return bool True when dispatched or HTTP 2xx received.
 	 */
-	public static function fire_netlify_build_hook( bool $blocking = true ): bool {
+	public static function fire_github_dispatch( bool $blocking = true ): bool {
 		$opts = self::get_settings();
-		$hook = ! empty( $opts['netlify_build_hook'] ) ? (string) $opts['netlify_build_hook'] : '';
+		$dispatch_url = ! empty( $opts['github_dispatch_url'] ) ? (string) $opts['github_dispatch_url'] : '';
 
-		if ( '' === $hook ) {
+		if ( '' === $dispatch_url || ! self::is_allowed_dispatch_url( $dispatch_url ) ) {
 			return false;
 		}
 
 		delete_transient( self::PENDING_FLAG_KEY );
 
-		$is_github_dispatch = (bool) preg_match( '#^https://api\.github\.com/repos/[^/]+/[^/]+/dispatches$#i', $hook );
+		$is_github_dispatch = str_starts_with( $dispatch_url, 'https://api.github.com/repos/' );
 		$headers            = array(
 			'Content-Type' => 'application/json',
 		);
@@ -422,7 +440,7 @@ class CMS_502_Netlify_Sync {
 		}
 
 		$response = wp_remote_post(
-			$hook,
+			$dispatch_url,
 			array(
 				'timeout'  => $blocking ? 10 : 3,
 				'blocking' => $blocking,
@@ -466,7 +484,7 @@ class CMS_502_Netlify_Sync {
 	}
 
 	/**
-	 * Add 1-click "Publish to Netlify" button in the top WordPress Admin Bar.
+	 * Add 1-click "Publish to Jamstack" button in the top WordPress Admin Bar.
 	 *
 	 * @param WP_Admin_Bar $wp_admin_bar Admin bar object.
 	 */
@@ -476,28 +494,28 @@ class CMS_502_Netlify_Sync {
 		}
 
 		$opts = self::get_settings();
-		$href = ! empty( $opts['netlify_build_hook'] )
+		$href = ! empty( $opts['github_dispatch_url'] )
 			? wp_nonce_url( admin_url( 'admin-post.php?action=cms502_trigger_deploy' ), 'cms502_manual_deploy' )
 			: admin_url( 'options-general.php?page=cms-502-jamstack' );
 
-		$label = ! empty( $opts['netlify_build_hook'] )
-			? __( '&#9889; Publish to Netlify', 'cms-502-core' )
-			: __( 'Connect Netlify Hook', 'cms-502-core' );
+		$label = ! empty( $opts['github_dispatch_url'] )
+			? __( '&#9889; Publish Site', 'cms-502-core' )
+			: __( 'Configure GitHub Dispatch', 'cms-502-core' );
 
 		$wp_admin_bar->add_node(
 			array(
-				'id'    => 'cms502-publish-netlify',
+				'id'    => 'cms502-publish-site',
 				'title' => $label,
 				'href'  => $href,
 				'meta'  => array(
-					'title' => __( 'Trigger a fresh static build of your Jamstack site on Netlify', 'cms-502-core' ),
+					'title' => __( 'Dispatch a fresh static site build through GitHub Actions', 'cms-502-core' ),
 				),
 			)
 		);
 	}
 
 	/**
-	 * Handle manual "Publish to Netlify" click from Admin Bar or Settings page.
+	 * Handle manual "Publish Site" click from Admin Bar or Settings page.
 	 */
 	public static function handle_manual_deploy_action(): void {
 		if ( ! current_user_can( 'publish_posts' ) ) {
@@ -507,7 +525,7 @@ class CMS_502_Netlify_Sync {
 
 		wp_clear_scheduled_hook( self::CRON_HOOK );
 		delete_transient( self::COOLDOWN_KEY );
-		$ok = self::fire_netlify_build_hook( true );
+		$ok = self::fire_github_dispatch( true );
 
 		$redirect = wp_get_referer() ?: admin_url( 'options-general.php?page=cms-502-jamstack' );
 		$redirect = add_query_arg( 'cms502_deploy', $ok ? 'triggered' : 'failed', $redirect );
@@ -516,7 +534,7 @@ class CMS_502_Netlify_Sync {
 	}
 
 	/**
-	 * Show admin confirmation banner after manual Netlify build trigger.
+	 * Show admin confirmation banner after manual GitHub dispatch.
 	 */
 	public static function render_deploy_feedback_notice(): void {
 		if ( empty( $_GET['cms502_deploy'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -524,9 +542,9 @@ class CMS_502_Netlify_Sync {
 		}
 		$state = sanitize_key( wp_unslash( $_GET['cms502_deploy'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( 'triggered' === $state ) {
-			echo '<div class="notice notice-success is-dismissible"><p><strong>Jamstack 502:</strong> ' . esc_html__( 'Netlify static build triggered! Your live site will update in ~30 seconds.', 'cms-502-core' ) . '</p></div>';
+			echo '<div class="notice notice-success is-dismissible"><p><strong>Jamstack 502:</strong> ' . esc_html__( 'GitHub build dispatch accepted. Your site will update after the workflow completes.', 'cms-502-core' ) . '</p></div>';
 		} elseif ( 'failed' === $state ) {
-			echo '<div class="notice notice-error is-dismissible"><p><strong>Jamstack 502:</strong> ' . esc_html__( 'Could not trigger Netlify build. Check your Build Hook URL under Settings -> Jamstack 502.', 'cms-502-core' ) . '</p></div>';
+			echo '<div class="notice notice-error is-dismissible"><p><strong>Jamstack 502:</strong> ' . esc_html__( 'Could not dispatch the build. Check the GitHub Dispatch URL and token in Settings -> Jamstack 502.', 'cms-502-core' ) . '</p></div>';
 		}
 	}
 

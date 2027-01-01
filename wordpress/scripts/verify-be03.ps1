@@ -7,7 +7,7 @@
     1. Mode B Docker Compose overlay + Caddyfile validation (`caddy validate`).
     2. Reverse-proxy HTTPS header & `/xmlrpc.php` edge hardening.
     3. `configure-jamstack.ps1` persistence (`cms_502_settings`).
-    4. Live WordPress PHP `shutdown` Build Hook JSON POST, 15s cooldown guard, & manual HTTP 200 trigger.
+    4. Live WordPress PHP `shutdown` dispatch URL JSON POST, 15s cooldown guard, & manual HTTP 200 trigger.
     5. Live Astro SSR `/preview` draft rendering + `Cache-Control: no-store` + `X-Robots-Tag: noindex` + `403` bad-token rejection.
     6. Live `Headless Public Redirect` (`302`) keeping `/graphql` and `/wp-admin/` accessible.
 #>
@@ -158,19 +158,19 @@ srv.listen($hookPort, '0.0.0.0', () => fs.writeFileSync(readyFile, 'ready'));
         if (Test-Path "$hookLogFile.ready") { break }
         Start-Sleep -Milliseconds 200
     }
-    Assert-True (Test-Path "$hookLogFile.ready") "Ephemeral Netlify Build Hook HTTP receiver started on port $hookPort"
+    Assert-True (Test-Path "$hookLogFile.ready") "Ephemeral Jamstack dispatch URL HTTP receiver started on port $hookPort"
 
     Write-Host "`n==> [3/6] Running BE-03 configure-jamstack.ps1 & Verifying Persistence..." -ForegroundColor Cyan
     $hookUrl = "http://host.docker.internal:$hookPort/build_hooks/502-be03-test"
     $frontendTestUrl = "http://127.0.0.1:$astroPort"
-    powershell -NoProfile -ExecutionPolicy Bypass -File $ConfigurePs1 -FrontendUrl $frontendTestUrl -BuildHookUrl $hookUrl -PreviewSecret $PreviewSecret -AutoDeploy 1 -DebounceSeconds 15 -RedirectPublicFrontend 0 | Out-Host
+    powershell -NoProfile -ExecutionPolicy Bypass -File $ConfigurePs1 -FrontendUrl $frontendTestUrl -DispatchUrl $hookUrl -PreviewSecret $PreviewSecret -AutoDeploy 1 -DebounceSeconds 15 -RedirectPublicFrontend 0 | Out-Host
     Assert-True ($LASTEXITCODE -eq 0) "configure-jamstack.ps1 executed cleanly"
 
     $savedRaw = docker compose -f $ComposeBase run --rm --no-deps --entrypoint=wp wp-setup option get cms_502_settings --format=json --path=/var/www/html 2>$null
     $savedJsonLine = (($savedRaw -split "`r?`n") | Where-Object { $_ -match '^\{.*\}$' } | Select-Object -Last 1)
     $savedJson = $savedJsonLine | ConvertFrom-Json -ErrorAction Stop
     Assert-True ($savedJson.frontend_url -eq $frontendTestUrl) "cms_502_settings.frontend_url persisted ($($savedJson.frontend_url))"
-    Assert-True ($savedJson.netlify_build_hook -eq $hookUrl) "cms_502_settings.netlify_build_hook persisted"
+    Assert-True ($savedJson.github_dispatch_url -eq $hookUrl) "cms_502_settings.github_dispatch_url persisted"
     Assert-True ($savedJson.preview_secret -eq $PreviewSecret) "cms_502_settings.preview_secret matches .env secret"
     Assert-True ([int]$savedJson.deploy_debounce_seconds -eq 15) "cms_502_settings.deploy_debounce_seconds set to 15s"
 
@@ -184,7 +184,7 @@ srv.listen($hookPort, '0.0.0.0', () => fs.writeFileSync(readyFile, 'ready'));
     Start-Sleep -Seconds 2
 
     $hookLines = @(if (Test-Path $hookLogFile) { Get-Content -Path $hookLogFile -Encoding UTF8 })
-    Assert-True ($hookLines.Count -eq 1) "PHP shutdown hook fired 1st real Build Hook POST on publish (count=$($hookLines.Count))"
+    Assert-True ($hookLines.Count -eq 1) "PHP shutdown hook fired 1st real dispatch URL POST on publish (count=$($hookLines.Count))"
     $firstHook = $hookLines[0] | ConvertFrom-Json -ErrorAction Stop
     Assert-True ($firstHook.body -match "CMS 502 WordPress Publish") "Webhook payload identifies CMS 502 WordPress Publish trigger"
 
@@ -197,11 +197,11 @@ srv.listen($hookPort, '0.0.0.0', () => fs.writeFileSync(readyFile, 'ready'));
     $hookLinesAfter = @(Get-Content -Path $hookLogFile -Encoding UTF8)
     $pendingRaw = docker compose -f $ComposeBase run --rm --no-deps --entrypoint=wp wp-setup transient get cms_502_deploy_pending_after_cooldown --path=/var/www/html 2>$null
     $pendingFlag = (($pendingRaw -split "`r?`n") | Where-Object { $_ -match '^\d+$' } | Select-Object -Last 1)
-    Assert-True ($hookLinesAfter.Count -eq 1) "15s cooldown guard suppressed duplicate Build Hook POST (count still 1)"
+    Assert-True ($hookLinesAfter.Count -eq 1) "15s cooldown guard suppressed duplicate dispatch URL POST (count still 1)"
     Assert-True ($pendingFlag -eq "1") "Pending deploy transient recorded during cooldown"
 
     # Blocking manual trigger -> records HTTP 200 and sends 2nd request
-    $manualOk = (docker compose -f $ComposeBase run --rm --no-deps --entrypoint=wp wp-setup eval "echo CMS_502_Netlify_Sync::fire_netlify_build_hook(true) ? 'OK' : 'FAIL';" --path=/var/www/html 2>$null | Out-String).Trim()
+    $manualOk = (docker compose -f $ComposeBase run --rm --no-deps --entrypoint=wp wp-setup eval "echo CMS_502_Jamstack_Sync::fire_github_dispatch(true) ? 'OK' : 'FAIL';" --path=/var/www/html 2>$null | Out-String).Trim()
     $statusRaw = docker compose -f $ComposeBase run --rm --no-deps --entrypoint=wp wp-setup option get cms_502_last_deploy_status --format=json --path=/var/www/html 2>$null
     $statusJsonLine = (($statusRaw -split "`r?`n") | Where-Object { $_ -match '^\{.*\}$' } | Select-Object -Last 1)
     $lastStatus = $statusJsonLine | ConvertFrom-Json -ErrorAction Stop
@@ -261,7 +261,7 @@ srv.listen($hookPort, '0.0.0.0', () => fs.writeFileSync(readyFile, 'ready'));
     Assert-True ($redirResp.StatusCode -eq 302 -and $redirResp.Location -eq "$frontendTestUrl/") "Logged-out WP root returns HTTP 302 -> $frontendTestUrl/ (got status=$($redirResp.StatusCode), loc=$($redirResp.Location))"
 
     $adminResp = Get-RawHttpStatus -Url "$Endpoint/wp-admin/"
-    Assert-True ($adminResp.StatusCode -eq 302 -and $adminResp.Location -match "wp-login\.php") "wp-admin remains accessible (redirects to wp-login.php, not Netlify)"
+    Assert-True ($adminResp.StatusCode -eq 302 -and $adminResp.Location -match "wp-login\.php") "wp-admin remains accessible (redirects to wp-login.php, not Jamstack)"
 
     $gqlWhileLocked = Get-RawHttpStatus -Url "$Endpoint/graphql" -Method "POST" -Body '{"query":"{ generalSettings { title } }"}' -ContentType "application/json"
     Assert-True ($gqlWhileLocked.StatusCode -eq 200 -and $gqlWhileLocked.Body -match "generalSettings") "POST /graphql stays HTTP 200 while Headless Public Redirect is enabled"
