@@ -1,5 +1,13 @@
 # Contact Architecture — Direct Email Only (`fotispastrakis@gmail.com`)
 
+## Temporal Status Board (Past / Present / Future)
+
+> **Scope:** `Direct Contact Policy` | **Last Harmonized:** `2027-01-01` | **Master Board:** `docs/PROJECT_ROADMAP.md`
+
+| Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
+| :--- | :--- | :--- |
+| - Contact & newsletter forms, CSRF cookies, Turnstile, `/api/{contact,newsletter,csrf}`, and `send_email` retired (PR #9) | - Direct `mailto:fotispastrakis@gmail.com` via `DirectContactBlock.astro` + progressive clipboard copy button + `/rss.xml` | - None (zero-form, zero-PII posture locked) |
+
 > **Forms Retired (`feat/cloudflare-olon502-migration`):** All web contact forms, newsletter signup forms, CSRF cookies, Cloudflare Turnstile widgets, serverless mail API routes (`/api/contact`, `/api/newsletter`, `/api/csrf`), and the Cloudflare `send_email` (`EMAIL`) binding have been **permanently removed** to guarantee zero server-side form PII collection, zero third-party anti-bot scripts, and a minimal **`ASSETS`-only** Cloudflare Worker.
 
 ## 1. Active Direct Contact Pattern
