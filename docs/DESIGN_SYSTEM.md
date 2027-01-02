@@ -111,7 +111,7 @@ Invisible hit targets (SVG `.dd-hit-node`), full-bleed card links, accordion row
 
 ## 5. Orbital & Surface Grammar
 
-- **Orbital menu:** 5 nodes on a `72°` pentagon (`7.75rem`, `4.85rem` on mobile), centered `Φ` hub with Search and Contact circles beneath it, top-right close orb (`3.4rem`, `2.32rem` on mobile), and a recessed `EL | EN` / `Light | Dark` track whose active option is a raised pill. Nodes, close orb and hub icons use the same `--btn-*` tokens (symmetric circular shadows).
+- **Orbital menu (HARD LOCK — Circular on Desktop & Mobile):** 5 nodes on a `72°` pentagon (`7.75rem` desktop; `min(74vw, 286px)` circle with `4.85rem` nodes at `<= 560px` — never collapsed into a rectangular card or stacked list at any breakpoint), centered `Φ` hub with Search and Contact circles beneath it (`2.85rem` desktop / `2.15rem` mobile), top-right close orb (`3.4rem` desktop / `2.32rem` mobile), and a recessed `EL | EN` / `Light | Dark` track whose active option is a raised pill. Nodes, close orb and hub icons use the same `--btn-*` tokens (symmetric circular shadows).
 - **Brand symbols:** `ORBITAL_SYMBOLS` (`src/data/orbital-symbols.ts`) feed the hero rings, search results and form meter; icons render through `OrbitalSymbolIcon`.
 - **Frosted cards** (`--frosted-*`) back reading surfaces (publications, contact card, Double Diamond viewport). The Double Diamond draws its four segments with `stroke-dashoffset` over dotted hairline guides: active segments at full opacity, completed segments at `40%`.
 - **Craft tiles:** `/other-arts` tiles are `10:16` on desktop and `4:3` on mobile with monochrome SVG backdrops from `public/media/crafts/`.
@@ -142,7 +142,7 @@ Enforced unconditionally by `.agent/rules/interaction-motion-lock.md` (`trigger:
 - **Harmonic polygon divisions around a still central anchor:**
   - **`9°` (40 symbols):** master celestial ring (`OrbitalCanvasBackdrop.astro`) with antipodal resonance (`i` at `1.55×`, opposite twin `(i + 20) % 40` at `1.25×`, non-active dimmed to `0.28`).
   - **`60°` (6 satellites):** query-loop work dials (`#work` in `HomePageView.astro`) orbiting a `31%` core glyph.
-  - **`72°` (5 pentagon nodes):** global orbital navigation overlay (`OrbitalMenuModal.astro`).
+  - **`72°` (5 pentagon nodes):** global orbital navigation overlay (`OrbitalMenuModal.astro`) — **hard-locked circular on both desktop and mobile** (`min(74vw, 286px)`, `4.85rem` nodes, `2.32rem` close orb, `2.15rem` hub icons at `<= 560px`; zero list/card collapse at any breakpoint).
   - **`90°` (4 cardinal arcs):** outer compass markers at `0°`, `90°`, `180°`, `270°`.
   - **`120°` (3 matrix nodes):** Section `03` wheel orbiting the stationary upright portrait (`filter: grayscale(0.7) contrast(1.1)`).
 

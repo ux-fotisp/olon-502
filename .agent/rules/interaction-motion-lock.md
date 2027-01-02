@@ -10,7 +10,7 @@ Every new or modified UI component, SVG composition, animation, transition, or i
 ## 1. Monochrome Astrolabe Spatial Grammar
 - Circles use `fill: none`, `stroke: var(--fg)`, `stroke-linecap: round`, and sub-pixel dotted dasharrays (`0.1 5` on local dials/wheels; `0.1 20.3` and `0.1 27.4` on full-viewport celestial rings). Never use heavy solid strokes for decorative orbits.
 - Divide `360°` into regular harmonic polygons around a **stationary central anchor**: `9°` (40 symbols, antipodal resonance `i` at `1.55×` + twin `(i + 20) % 40` at `1.25×`, non-active dimmed to `0.28`), `60°` (6 satellites), `72°` (5 pentagon menu nodes), `90°` (4 cardinal arcs), `120°` (3 matrix nodes around an upright portrait with `filter: grayscale(0.7) contrast(1.1)`).
-- Never alter the sticky Main Menu (`SiteHeader.astro`, `OrbitalMenuModal.astro`, `BrandOrbitRingIcon.astro`, `MenuHexagramIcon.astro`) unless explicitly unlocked by the human.
+- **HARD LOCK — Circular Main & Orbital Menu (Mobile AND Desktop):** The 5-node `72°` circular pentagon Orbital Menu (`OrbitalMenuModal.astro`) is strictly locked as circular across **both desktop and mobile viewports** (`min(74vw, 286px)` circle, `4.85rem` nodes, `2.32rem` close orb, `2.15rem` hub icons at `<= 560px`). Never collapse `.radial` to a rectangular card or stacked list at any breakpoint (`<= 560px` / `<= 480px`), never hide `.radial-outer-ring`, and never alter `SiteHeader.astro`, `OrbitalMenuModal.astro`, `BrandOrbitRingIcon.astro`, or `MenuHexagramIcon.astro` unless explicitly unlocked in writing by the human.
 
 ## 2. Two-Curve Easing & Proportional Timing
 Use only the two canonical curves from `src/styles/tokens.css` — **zero bounce, zero elastic, zero overshoot**:
