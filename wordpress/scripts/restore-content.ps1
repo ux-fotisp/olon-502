@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Restores a `wp-jamstack-cms-502` backup (`database.sql` + `uploads.tar.gz`) into the running Docker stack.
+  Restores a `olon502` backup (`database.sql` + `uploads.tar.gz`) into the running Docker stack.
 
 .PARAMETER BackupFolder
   Optional path to a specific `backup-YYYYMMDD-HHmmss` folder. Defaults to the latest backup in `wordpress/backups/`.

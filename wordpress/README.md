@@ -1,4 +1,4 @@
-# Headless WordPress Backend — `wp-jamstack-cms-502`
+# Headless WordPress Backend — `olon502`
 
 A calm, zero-bloat Headless WordPress writing studio and `WPGraphQL` API built specifically for **Posts**, **Poems**, an **Origin-Story Home Page** (*what this is & how it started*), and an **About Page**—designed to pair with the **Cloudflare Workers + Static Assets** frontend (`https://olon502.com`) at **near-zero cost ($0–$2/month)**.
 

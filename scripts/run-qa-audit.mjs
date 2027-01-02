@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Comprehensive Automated Content, i18n, Link, Structured Data & Asset Budget QA Auditor
- * Runs against C:\Users\fotis\Projects\wp-jamstack-cms-502 (post `npm run build`).
+ * Runs against C:\Users\fotis\Projects\olon502 (post `npm run build`).
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';

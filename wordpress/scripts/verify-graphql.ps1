@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  End-to-End Live Smoke Test for `wp-jamstack-cms-502` Headless WordPress Backend.
+  End-to-End Live Smoke Test for `olon502` Headless WordPress Backend.
 
 .DESCRIPTION
   1. Lints all custom PHP files inside the running `wordpress` container (`php -l`).

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  1-Command Content & Media Backup for `wp-jamstack-cms-502` (Docker WordPress).
+  1-Command Content & Media Backup for `olon502` (Docker WordPress).
 
 .DESCRIPTION
   Creates a timestamped snapshot under `wordpress/backups/backup-YYYYMMDD-HHmmss/` containing:

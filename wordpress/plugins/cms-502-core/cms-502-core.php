@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       CMS 502 — Headless Blog & Poetry Core
  * Plugin URI:        https://example.com/cms-502
- * Description:       Minimalist headless CMS architecture for wp-jamstack-cms-502. Registers the Poems entity, structured Home (Origin Story) & About fields, WPGraphQL schema extensions, a distraction-free writing studio, and GitHub-dispatched builds with draft previews.
+ * Description:       Minimalist headless CMS architecture for olon502. Registers the Poems entity, structured Home (Origin Story) & About fields, WPGraphQL schema extensions, a distraction-free writing studio, and GitHub-dispatched builds with draft previews.
  * Version:           1.0.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
