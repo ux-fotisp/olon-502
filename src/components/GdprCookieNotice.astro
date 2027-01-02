@@ -113,6 +113,20 @@ const t = translations[locale];
           {t.cookies.catExternalDesc}
         </p>
       </div>
+
+      <div class="gdpr-cat">
+        <div class="gdpr-cat-head">
+          <label for="gdpr-analytics-toggle" class="mono gdpr-cat-title" data-i18n="cookies.catAnalyticsTitle">
+            {t.cookies.catAnalyticsTitle}
+          </label>
+          <label class="gdpr-switch">
+            <input id="gdpr-analytics-toggle" type="checkbox" data-cookie-analytics-input />
+          </label>
+        </div>
+        <p class="gdpr-cat-desc" data-i18n="cookies.catAnalyticsDesc">
+          {t.cookies.catAnalyticsDesc}
+        </p>
+      </div>
     </div>
 
     <p class="gdpr-policy-links">
@@ -139,6 +153,7 @@ const t = translations[locale];
 <script>
   import {
     getCookieConsent,
+    hasAnalyticsConsent,
     hasExternalConsent,
     openCookiePreferences,
     saveCookieConsent,
@@ -150,6 +165,7 @@ const t = translations[locale];
     const bar = document.getElementById('gdpr-cookie-bar');
     const dialog = document.getElementById('gdpr-preferences-dialog') as HTMLDialogElement | null;
     const externalToggle = document.getElementById('gdpr-external-toggle') as HTMLInputElement | null;
+    const analyticsToggle = document.getElementById('gdpr-analytics-toggle') as HTMLInputElement | null;
 
     if (!bar || !dialog) return;
 
@@ -160,12 +176,12 @@ const t = translations[locale];
       bar.dataset.bound = 'true';
 
       bar.querySelector('[data-cookie-necessary]')?.addEventListener('click', () => {
-        saveCookieConsent(false, 'necessary');
+        saveCookieConsent(false, 'necessary', false);
         bar.hidden = true;
       });
 
       bar.querySelector('[data-cookie-accept]')?.addEventListener('click', () => {
-        saveCookieConsent(true, 'all');
+        saveCookieConsent(true, 'all', true);
         bar.hidden = true;
       });
 
@@ -188,26 +204,36 @@ const t = translations[locale];
       if (externalToggle) {
         externalToggle.checked = hasExternalConsent();
       }
+      if (analyticsToggle) {
+        analyticsToggle.checked = hasAnalyticsConsent();
+      }
 
       dialog.querySelector('[data-cookie-modal-close]')?.addEventListener('click', () => {
         dialog.close();
       });
 
       dialog.querySelector('[data-cookie-modal-necessary]')?.addEventListener('click', () => {
-        saveCookieConsent(false, 'necessary');
+        saveCookieConsent(false, 'necessary', false);
         bar.hidden = true;
         dialog.close();
       });
 
       dialog.querySelector('[data-cookie-modal-save]')?.addEventListener('click', () => {
         const allowExternal = Boolean(externalToggle?.checked);
-        saveCookieConsent(allowExternal, allowExternal ? 'custom' : 'necessary');
+        const allowAnalytics = Boolean(analyticsToggle?.checked);
+        const mode =
+          allowExternal && allowAnalytics
+            ? 'all'
+            : !allowExternal && !allowAnalytics
+              ? 'necessary'
+              : 'custom';
+        saveCookieConsent(allowExternal, mode, allowAnalytics);
         bar.hidden = true;
         dialog.close();
       });
 
       dialog.querySelector('[data-cookie-modal-accept]')?.addEventListener('click', () => {
-        saveCookieConsent(true, 'all');
+        saveCookieConsent(true, 'all', true);
         bar.hidden = true;
         dialog.close();
       });

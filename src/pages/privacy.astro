@@ -5,8 +5,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout
   title="Privacy Policy"
   titleEl="Πολιτική Απορρήτου"
-  description="GDPR & Greek Law 4624/2019 Privacy Policy for ΩΛΟΝ 502 (olon502.com) — zero web forms, zero advertising trackers, direct email only."
-  descriptionEl="Πολιτική Απορρήτου ΓΚΠΔ & Ν. 4624/2019 για το ΩΛΟΝ 502 (olon502.com) — χωρίς φόρμες web, χωρίς ιχνηλάτες, μόνο άμεσο email."
+  description="GDPR & Greek Law 4624/2019 Privacy Policy for ΩΛΟΝ 502 (olon502.com) — zero web forms, zero advertising trackers, consent-gated external media and GTM analytics."
+  descriptionEl="Πολιτική Απορρήτου ΓΚΠΔ & Ν. 4624/2019 για το ΩΛΟΝ 502 (olon502.com) — χωρίς φόρμες web, χωρίς διαφημιστικούς ιχνηλάτες, με προαιρετική μέτρηση και πολυμέσα κατόπιν συγκατάθεσης."
   noindex={true}
 >
   <article class="site-container legal-doc">
@@ -15,7 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="editorial-prose legal-prose" data-lang-el>
         <p class="mono legal-eyebrow">ΓΚΠΔ · Ν. 4624/2019 · Ν. 3471/2006</p>
         <h1 class="legal-title">Πολιτική Απορρήτου</h1>
-        <p class="legal-updated"><strong>Τελευταία ενημέρωση:</strong> 31 Δεκεμβρίου 2026</p>
+        <p class="legal-updated"><strong>Τελευταία ενημέρωση:</strong> 2 Ιανουαρίου 2027</p>
 
         <p>
           Η παρούσα Πολιτική Απορρήτου παρέχει πλήρη, διαφανή και κατανοητή ενημέρωση σύμφωνα με τα Άρθρα 12, 13 και 14 του Κανονισμού (ΕΕ) 2016/679 (<strong>ΓΚΠΔ / GDPR</strong>), τον <strong>Ν. 4624/2019</strong> και τον <strong>Ν. 3471/2006</strong> (Οδηγία ePrivacy) σχετικά με τη λειτουργία του ιστοτόπου <strong>ΩΛΟΝ 502</strong> (<a href="https://olon502.com">https://olon502.com</a>).
@@ -31,11 +31,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </ul>
         <p>Δεν υφίσταται υποχρέωση ορισμού DPO βάσει του Άρθρου 37 ΓΚΠΔ.</p>
 
-        <h2>2. Μηδενικές Φόρμες Web &amp; Μηδενική Ιχνηλάτηση</h2>
+        <h2>2. Μηδενικές Φόρμες Web &amp; Μηδενική Ιχνηλάτηση εξ Ορισμού</h2>
         <ul>
           <li><strong>Ο Ιστότοπος δεν διαθέτει φόρμες επικοινωνίας ούτε φόρμες εγγραφής σε newsletter</strong> και δεν συλλέγει ούτε αποθηκεύει προσωπικά δεδομένα χρηστών σε διακομιστή φόρμας.</li>
-          <li><strong>Δεν χρησιμοποιεί διαφημιστικά cookies, εργαλεία analytics τρίτων (όπως Google Analytics) ή κατάρτιση προφίλ.</strong></li>
-          <li><strong>Όλα τα εξωτερικά πολυμέσα (SoundCloud, 500px) παραμένουν ανενεργά εξ ορισμού</strong> και φορτώνονται μόνο κατόπιν δικής σας ρητής συγκατάθεσης.</li>
+          <li><strong>Δεν χρησιμοποιεί διαφημιστικά cookies, retargeting ή κατάρτιση προφίλ.</strong></li>
+          <li><strong>Όλα τα εξωτερικά πολυμέσα (SoundCloud, 500px) και η προαιρετική μέτρηση επισκεψιμότητας (Google Tag Manager — <code>GTM-KTVTPZV6</code>) παραμένουν ανενεργά εξ ορισμού</strong> μέσω Google Consent Mode v2 (<code>denied</code>) και φορτώνονται μόνο κατόπιν δικής σας ρητής προηγούμενης συγκατάθεσης.</li>
         </ul>
 
         <h2>3. Δραστηριότητες Επεξεργασίας &amp; Νομικές Βάσεις</h2>
@@ -68,6 +68,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <td>Αναπαραγωγή ήχου (<code>/other-arts#music</code>) και ζωντανή ανανέωση φωτογραφιών <code>@Sipno</code>.</td>
                 <td><strong>Άρθρο 6(1)(α) ΓΚΠΔ</strong> &amp; <strong>Άρθρο 4(5) Ν. 3471/2006</strong>.</td>
               </tr>
+              <tr>
+                <td><strong>Προαιρετικά Στατιστικά &amp; Μέτρηση (<code>Google Tag Manager — GTM-KTVTPZV6</code>)</strong></td>
+                <td>Προβολές σελίδων, ανωνυμοποιημένα τεχνικά σήματα συσκευής/φυλλομετρητή και διεύθυνση IP που επεξεργάζεται η Google κατά την ενεργοποίηση (όλες οι παράμετροι διαφήμισης παραμένουν <code>denied</code>).</td>
+                <td>Κατανόηση της αναγνωσιμότητας του αρχείου χωρίς διαφημιστική στόχευση ή retargeting.</td>
+                <td><strong>Άρθρο 6(1)(α) ΓΚΠΔ</strong> &amp; <strong>Άρθρο 4(5) Ν. 3471/2006</strong> (ανακλήσιμη ανά πάσα στιγμή, Άρθρο 7(3)).</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -79,6 +85,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <ul>
           <li><strong>Cloudflare, Inc.</strong> (ΗΠΑ) — Φιλοξενία στατικού περιεχομένου και Workers edge runtime (μόνο <code>/preview</code> και <code>/api/photos-500px</code>).</li>
           <li><strong>Google Gmail — Google Ireland Limited / Google LLC</strong> — Μόνο εάν επιλέξετε να στείλετε email απευθείας στο <code>fotispastrakis@gmail.com</code>.</li>
+          <li><strong>Google Ireland Limited / Google LLC</strong> (Google Tag Manager <code>GTM-KTVTPZV6</code>) — Αποκλειστικά κατόπιν ρητής συγκατάθεσης για την κατηγορία Στατιστικά &amp; Μέτρηση (ΕΟΧ / ΗΠΑ υπό το EU–US Data Privacy Framework, Άρθρο 45 ΓΚΠΔ, και SCCs Άρθρου 46(2)(γ) ΓΚΠΔ).</li>
           <li><strong>SoundCloud Global Limited &amp; Co. KG</strong> (Γερμανία / ΕΕ) &amp; <strong>500px Inc.</strong> (Καναδάς / ΗΠΑ) — Αποκλειστικά κατόπιν ρητής συγκατάθεσής σας.</li>
         </ul>
         <p>Τυχόν διαβιβάσεις εκτός ΕΟΧ καλύπτονται από Αποφάσεις Επάρκειας (Άρθρο 45 ΓΚΠΔ, EU–US Data Privacy Framework / PIPEDA) ή Τυποποιημένες Συμβατικές Ρήτρες (Άρθρο 46(2)(γ) ΓΚΠΔ).</p>
@@ -91,7 +98,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="editorial-prose legal-prose" data-lang-en lang="en" data-nosnippet>
         <p class="mono legal-eyebrow">GDPR · Law 4624/2019 · Law 3471/2006</p>
         <h1 class="legal-title">Privacy Policy</h1>
-        <p class="legal-updated"><strong>Last updated:</strong> 31 December 2026</p>
+        <p class="legal-updated"><strong>Last updated:</strong> 2 January 2027</p>
 
         <p>
           This Privacy Policy provides clear information under Articles 12–14 of the <strong>EU GDPR (2016/679)</strong>, <strong>Greek Law 4624/2019</strong>, and <strong>Greek Law 3471/2006</strong> (ePrivacy) for <strong>ΩΛΟΝ 502</strong> (<a href="https://olon502.com">https://olon502.com</a>).
@@ -107,11 +114,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         </ul>
         <p>Appointment of a Data Protection Officer (DPO) is not required under Article 37 GDPR.</p>
 
-        <h2>2. Zero Web Forms &amp; Zero Tracking</h2>
+        <h2>2. Zero Web Forms &amp; Zero Tracking by Default</h2>
         <ul>
           <li><strong>This Website has no contact forms and no newsletter signup forms.</strong> Zero form submissions or visitor PII are collected or processed on our servers.</li>
-          <li><strong>No advertising cookies, third-party analytics (e.g., Google Analytics), or profiling</strong> are used.</li>
-          <li><strong>Optional external embeds (SoundCloud, 500px) remain blocked by default</strong> until you grant explicit prior consent.</li>
+          <li><strong>No advertising cookies, retargeting, or profiling</strong> are used.</li>
+          <li><strong>Optional external embeds (SoundCloud, 500px) and optional analytics (Google Tag Manager — <code>GTM-KTVTPZV6</code>) remain blocked by default</strong> via Google Consent Mode v2 (<code>denied</code>) until you grant explicit prior consent.</li>
         </ul>
 
         <h2>3. Processing Activities &amp; Lawful Bases</h2>
@@ -144,6 +151,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <td>Audio playback (<code>/other-arts#music</code>) and live <code>@Sipno</code> photo archive refresh.</td>
                 <td><strong>Art. 6(1)(a) GDPR</strong> &amp; <strong>Art. 4(5) Law 3471/2006</strong>.</td>
               </tr>
+              <tr>
+                <td><strong>Optional Analytics &amp; Measurement (<code>Google Tag Manager — GTM-KTVTPZV6</code>)</strong></td>
+                <td>Page views, anonymized technical device/browser signals, and IP address processed by Google upon activation (all advertising signals remain <code>denied</code>).</td>
+                <td>Understanding archive readership without advertising targeting or retargeting.</td>
+                <td><strong>Art. 6(1)(a) GDPR</strong> &amp; <strong>Art. 4(5) Law 3471/2006</strong> (revocable anytime, Art. 7(3)).</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -155,6 +168,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         <ul>
           <li><strong>Cloudflare, Inc.</strong> (USA) — Static CDN hosting and minimal Workers edge runtime (<code>/preview</code> and <code>/api/photos-500px</code> only).</li>
           <li><strong>Google Gmail — Google Ireland Limited / Google LLC</strong> — Only when you voluntarily send an email directly to <code>fotispastrakis@gmail.com</code>.</li>
+          <li><strong>Google Ireland Limited / Google LLC</strong> (Google Tag Manager <code>GTM-KTVTPZV6</code>) — Strictly after explicit consent to Analytics &amp; Measurement (EEA / USA under EU–US Data Privacy Framework Art. 45 &amp; SCCs Art. 46(2)(c) GDPR).</li>
           <li><strong>SoundCloud Global Limited &amp; Co. KG</strong> (Germany / EU) &amp; <strong>500px Inc.</strong> (Canada / USA) — Strictly after explicit consent.</li>
         </ul>
         <p>Transfers outside the EEA rely on EU Commission Adequacy Decisions (Article 45 GDPR, EU–US DPF / PIPEDA) or Standard Contractual Clauses (Article 46(2)(c) GDPR).</p>

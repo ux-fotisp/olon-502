@@ -98,7 +98,7 @@ Every button, filter chip and anchor pill shares one **75% neumorphic / 25% glas
 
 ## 6. Direct Contact UX, GDPR Consent & Media Resilience
 All web forms (`ContactDispatchForm`, `NewsletterDispatchForm`), Turnstile, and CSRF cookies have been retired in favor of `src/components/DirectContactBlock.astro` (accessible `mailto:fotispastrakis@gmail.com` link + progressive-enhancement copy button with `aria-live="polite"` + optional `/rss.xml` hint on `/`).
-- **Discreet GDPR Cookie Capsule (`src/components/GdprCookieNotice.astro` + `src/lib/cookie-consent.ts`):** Floating bottom capsule strictly capped `<= 5%` of viewport area (`38px` height) with frosted monochrome glassmorphism, equal-prominence **Necessary** / **Accept** controls, granular `<dialog id="gdpr-preferences-dialog">` preferences (optional SoundCloud & 500px media only), and 1-click footer withdrawal (`SiteFooter.astro`).
+- **Discreet GDPR Cookie Capsule (`src/components/GdprCookieNotice.astro` + `src/lib/cookie-consent.ts` + `src/lib/gtm.ts`):** Floating bottom capsule strictly capped `<= 5%` of viewport area (`38px` height) with frosted monochrome glassmorphism, equal-prominence **Necessary** / **Accept** controls, granular `<dialog id="gdpr-preferences-dialog">` preferences (separate optional toggles for **External Media** SoundCloud/500px and **Analytics & Measurement** `GTM-KTVTPZV6` via Google Consent Mode v2), and 1-click footer withdrawal (`SiteFooter.astro`).
 - **Image Resilience (`B-B3`):** `photography/` swaps repeatedly failing 500px URLs to `plate-fallback.svg` (`CLS = 0`). See [SECURITY_GDPR.md](./SECURITY_GDPR.md) and [CONTACT_FORM_SETUP.md](./CONTACT_FORM_SETUP.md).
 
 ---

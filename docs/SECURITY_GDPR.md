@@ -7,9 +7,9 @@
 | Past (Retired / Completed) | Present (Live / Active Baseline) | Future (Planned / Queued) |
 | :--- | :--- | :--- |
 | - Turnstile (`challenges.cloudflare.com`), CSRF cookies (`__Host-olon_csrf`), contact/newsletter form PII, and `test:triage` retired (PRs #9 & #11) | - Zero web forms / zero form PII; public direct `mailto:fotispastrakis@gmail.com`; `public/_headers` + `src/middleware.ts` (`form-action 'none'`); `workers_dev: false` | - Promote `Content-Security-Policy-Report-Only` to enforcing after live report review |
-| - `olon502.gr` & `netlify.toml` headers replaced by `olon502.com` & `public/_headers` | - 4-layer EU/Greek TDM opt-out stack + consent-gated SoundCloud & 500px embeds | - Optional Cloudflare Free WAF rule on `/api/*` and `/preview` |
+| - `olon502.gr` & `netlify.toml` headers replaced by `olon502.com` & `public/_headers` | - 4-layer EU/Greek TDM opt-out stack + consent-gated SoundCloud, 500px & `GTM-KTVTPZV6` analytics (Consent Mode v2) | - Optional Cloudflare Free WAF rule on `/api/*` and `/preview` |
 
-Covers EU GDPR / ePrivacy consent, external-media gating (SoundCloud, 500px), response headers (shadow CSP), the 4-layer EU/Greek TDM opt-out stack, threat mitigations, environment-variable scoping, and operations.
+Covers EU GDPR / ePrivacy consent, external-media gating (SoundCloud, 500px), consent-gated Google Tag Manager (`GTM-KTVTPZV6`) with Google Consent Mode v2, response headers (shadow CSP), the 4-layer EU/Greek TDM opt-out stack, threat mitigations, environment-variable scoping, and operations.
 
 ---
 
@@ -23,19 +23,20 @@ Implemented in `src/components/GdprCookieNotice.astro` and `src/lib/cookie-conse
 - **Equal prominence:** **Necessary** and **Accept** share identical size, border, and typography; no optional category is pre-selected.
 
 ### 1.2 Second layer — preferences (`<dialog id="gdpr-preferences-dialog">`)
-- *Strictly necessary* is locked on; *External Media* is a single toggle (SoundCloud & 500px) with **Necessary only**, **Save selection**, and **Accept all**.
-- **Withdrawal (Art. 7(3)):** `SiteFooter.astro` exposes `Cookie Settings` (`[data-open-cookie-settings]`) on every page.
+- *Strictly necessary* is locked on; *External Media* (SoundCloud & 500px) and *Analytics & Measurement* (`GTM-KTVTPZV6`) are separate unchecked-by-default toggles with **Necessary only**, **Save selection**, and **Accept all**.
+- **Withdrawal (Art. 7(3)):** `SiteFooter.astro` exposes `Cookie Settings` (`[data-open-cookie-settings]`) on every page. Disabling analytics resets Consent Mode v2 to `denied`, sets `window['ga-disable-GTM-KTVTPZV6'] = true`, and clears first-party `_ga*`, `_gid`, and `_gat*` cookies.
 
 ### 1.3 Storage inventory
 
 | Key / provider | Category | Purpose | Retention | Gate |
 | :--- | :--- | :--- | :--- | :--- |
-| `olon_cookie_consent` (`localStorage` + `SameSite=Lax` cookie) | Necessary | Stores `{ v: 1, mode, necessary: true, external, updatedAt }` | 180 days | Written on explicit choice |
+| `olon_cookie_consent` (`localStorage` + `SameSite=Lax` cookie) | Necessary | Stores `{ v: 2, mode, necessary: true, external, analytics, updatedAt }` (legacy `v: 1` reads with `analytics: false`) | 180 days | Written on explicit choice |
 | `olon-lang`, `cms502-theme` | Necessary (UI preference) | Locale and theme | Persistent (`localStorage`) | Local only |
 | SoundCloud player (`w.soundcloud.com`) | External media | Embedded audio in `/other-arts#music` | Third party | Iframe created only if `hasExternalConsent()` |
 | 500px photography CDN/API (`*.500px.cloud`, `*.500px.org`, `api-neo.500px.com`) | External media | `@Sipno` photographs on `/other-arts`, `/other-arts/photography`, and `/other-arts/photography/[slug]` | Third party | Images & `/api/photos-500px` refresh loaded only if `hasExternalConsent()` (otherwise `plate-fallback.svg`) |
+| Google Tag Manager (`GTM-KTVTPZV6`, `www.googletagmanager.com`) | Analytics & measurement | Optional audience measurement via Consent Mode v2 (`ad_storage`, `ad_user_data`, `ad_personalization` permanently `denied`) | Third party / optional `_ga*` | Script injected only if `hasAnalyticsConsent()`; cleared on withdrawal |
 
-Zero advertising trackers, zero analytics trackers, zero web forms, and zero server-side form PII collection exist on the site. Public correspondence occurs solely if a visitor emails `fotispastrakis@gmail.com` directly from their own mail client.
+Zero advertising/retargeting trackers, zero web forms, and zero server-side form PII collection exist on the site. Optional analytics (`GTM-KTVTPZV6`) and external media stay blocked until explicit prior consent. Public correspondence occurs solely if a visitor emails `fotispastrakis@gmail.com` directly from their own mail client.
 
 ### 1.4 4-Layer EU/Greek TDM Opt-Out Stack
 Expressly reserves rights under **EU DSM Directive 2019/790 Art. 4(3)**, **Greek Law 2121/1993 Art. 21B (added by Art. 9 Law 4996/2022)**, and **EU AI Act Art. 53(1)(c)**:
@@ -51,10 +52,10 @@ Expressly reserves rights under **EU DSM Directive 2019/790 Art. 4(3)**, **Greek
 All routes emit `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`, `TDM-Reservation: 1`, `TDM-Policy: https://olon502.com/terms`, and report-only CSP:
 
 ```
-default-src 'self'; script-src 'self' 'unsafe-inline';
-style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com;
-font-src 'self' data:; connect-src 'self' https://api-neo.500px.com;
-media-src 'self' data: blob:; frame-src https://w.soundcloud.com;
+default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com;
+style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com https://www.googletagmanager.com https://*.google-analytics.com;
+font-src 'self' data:; connect-src 'self' https://api-neo.500px.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com;
+media-src 'self' data: blob:; frame-src https://w.soundcloud.com https://www.googletagmanager.com;
 object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
 ```
 

@@ -191,6 +191,21 @@ const isGeneratedOgPng = rawOgImage.startsWith('/og/') && rawOgImage.endsWith('.
       })();
     </script>
 
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        wait_for_update: 500,
+      });
+      gtag('js', new Date());
+    </script>
+
     <ClientRouter />
   </head>
   <body>
@@ -219,6 +234,7 @@ const isGeneratedOgPng = rawOgImage.startsWith('/og/') && rawOgImage.endsWith('.
 
     <script>
       import { applyLocale, getActiveLocale, LOCALE_STORAGE_KEY } from '../i18n';
+      import { initGtmConsentBridge } from '../lib/gtm';
 
       declare global {
         interface Window {
@@ -263,6 +279,7 @@ const isGeneratedOgPng = rawOgImage.startsWith('/og/') && rawOgImage.endsWith('.
       }
 
       syncLocaleOnNavigation();
+      initGtmConsentBridge();
       document.addEventListener('astro:page-load', syncLocaleOnNavigation);
     </script>
   </body>
