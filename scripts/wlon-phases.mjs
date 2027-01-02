@@ -33,6 +33,8 @@ const stateDir = path.join(repoRoot, '.agent', 'state');
 const CANONICAL_REPO_PATHS = new Set([
   'AGENTS.md',
   '.agent/rules/docs-steward.md',
+  '.agent/rules/interaction-motion-lock.md',
+  '.agent/skills/astrolabe-motion-blueprints/SKILL.md',
   '.agent/skills/wlon-p0-conflict-check/SKILL.md',
   '.agent/skills/wlon-p1-extract-audit/SKILL.md',
   '.agent/skills/wlon-p2-repair-translate/SKILL.md',

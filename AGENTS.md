@@ -31,6 +31,7 @@ Astro, TypeScript, lazy-loaded bilingual JSON search, **Cloudflare Workers + Sta
 
 ## Working rules
 
+- **HARD LOCK — Interaction Design & Circular Motion:** Every UI, SVG, CSS, and JS change must obey `.agent/rules/interaction-motion-lock.md` (`always_on`), detailed in `docs/DESIGN_SYSTEM.md` (Section 7), with reusable patterns in `.agent/skills/astrolabe-motion-blueprints/SKILL.md` (monochrome astrolabe dotted rings, two-curve `--e`/`--ease-calm` easing with zero bounce, differential parallax & upright gimbal counter-rotation, 4-stage entrance order, 75/25 tactile polarity, radial theme wave, agency & `prefers-reduced-motion` guards).
 - Inspect the current code, relevant docs/tests, and `git status` before editing. Preserve unrelated user changes and make focused, reviewable changes.
 - Keep Greek and English interfaces aligned. Preserve source-language literary wording, poem lineation, punctuation, and paragraph breaks unless a human explicitly requests edits.
 - Preserve the privacy-first product contract: no analytics or ad trackers; no web forms or form PII collection; external media stays consent-gated; do not weaken security, consent, or accessibility checks to make a test pass.

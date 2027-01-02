@@ -133,6 +133,52 @@ Invisible hit targets (SVG `.dd-hit-node`), full-bleed card links, accordion row
 
 ---
 
-## 7. Open Items
+## 7. Interaction Design & Circular Motion Guidelines (HARD LOCK)
+
+Enforced unconditionally by `.agent/rules/interaction-motion-lock.md` (`trigger: always_on`), summarized in `AGENTS.md`, and templated in `.agent/skills/astrolabe-motion-blueprints/SKILL.md`.
+
+### 7.1 Spatial Grammar: Monochrome Astrolabe
+- **Dotted compass guides:** `fill: none`, `stroke: var(--fg)`, `stroke-linecap: round`, sub-pixel dasharrays (`0.1 5` on local dials/wheels; `0.1 20.3` and `0.1 27.4` on the `2687×2687` celestial rings). Never replace engraved dotted ticks with heavy solid borders.
+- **Harmonic polygon divisions around a still central anchor:**
+  - **`9°` (40 symbols):** master celestial ring (`OrbitalCanvasBackdrop.astro`) with antipodal resonance (`i` at `1.55×`, opposite twin `(i + 20) % 40` at `1.25×`, non-active dimmed to `0.28`).
+  - **`60°` (6 satellites):** query-loop work dials (`#work` in `HomePageView.astro`) orbiting a `31%` core glyph.
+  - **`72°` (5 pentagon nodes):** global orbital navigation overlay (`OrbitalMenuModal.astro`).
+  - **`90°` (4 cardinal arcs):** outer compass markers at `0°`, `90°`, `180°`, `270°`.
+  - **`120°` (3 matrix nodes):** Section `03` wheel orbiting the stationary upright portrait (`filter: grayscale(0.7) contrast(1.1)`).
+
+### 7.2 Two-Curve Easing & Proportional Timing Hierarchy
+Zero bounce, elastic, or overshoot curves anywhere in the system:
+- **Tactile & rotational (`--e`):** `cubic-bezier(0.4, 0, 0.2, 1)`.
+- **Calm arrival (`--ease-calm`):** `cubic-bezier(0.22, 1, 0.36, 1)`.
+
+| Tier | Duration | Applied To |
+| :--- | :--- | :--- |
+| **Micro-tactile** | `160ms–240ms` | Pill hover lift (`-1px`) and active press (`+1px`) |
+| **Surface & theme polarity** | `350ms–460ms` | Monochrome `--bg` ↔ `--fg` inversion (`450ms`), radial `clipPath` theme wave (`460ms`) |
+| **Glyph & path articulation** | `450ms–800ms` | Medallion `+90°` (`450ms–500ms`), arrow `+45°`, Double Diamond `stroke-dashoffset` (`650ms`), dial core glyph `+45°` (`800ms`) |
+| **Orbital macro-rotation** | `900ms–1200ms` | 3-node portrait wheel step (`900ms`), 6-satellite dial sweep (`-90° → +30°`, `1200ms`) |
+
+### 7.3 Differential Parallax, Upright Gimbal & Shortest-Arc Rules
+- **Counter-rotating concentric layers:** symbol ring `+1.0×` (`1.5°/s` ambient + `0.04°/px` scroll scrub + drag inertia `exp(-dt * 2.2)`), dotted rings `-0.5×`, cardinal arcs `+0.25×` scroll scrub, golden-angle (`137.508°`) outer particles `-0.55°/s`.
+- **Scroll-driven ring bifurcation:** Hermite smoothstep `s(x) = x^2(3 - 2x)` splits Ring A and Ring B into mirrored left/right counter-rotating arcs (`0.15–0.24` opacity) behind reading columns.
+- **Shortest-arc docking & upright gimbal:** discrete wheels take the shortest modular step (`d ∈ {-1, 0, +1}` on 3 nodes, aligning active node to `+90deg`) while each `.node` counter-rotates `-turn - 90deg` over the exact same `0.9s var(--e)` so glyphs always stay upright.
+- **Three-layer dial hover harmonics:** `:hover` / `:focus-within` inverts disc polarity while rotating ring `+60°`, core glyph `+45°` (`0.8s`), and blooming 6 satellites `-90° → +30°` (`1.2s`).
+
+### 7.4 Four-Stage Entrance Choreography ("Geometry Before Content")
+On initial Home arrival (`scrollY <= 120`, guarded by `[data-positioned="true"]`):
+1. **Compass rings (`20ms–200ms`):** inner, mid-hairline, outer circles scale `0.76 → 1`.
+2. **Celestial field (`460ms`):** 36 outer particles + 4 cardinal arcs scale `0.90 → 1`.
+3. **Symbol perimeter (`960ms + i × 14ms`):** 40 symbols stagger in `scale(0.22 → 1)`.
+4. **Brand mark & typography (`1540ms–1980ms`):** `Φ` watermark (with gentle `12s` sine breathing `0.10..0.22`) fades in as header, eyebrow, `h1`, subtitle, and CTAs rise `14px → 0`.
+
+### 7.5 Radial Theme Wave, Agency & Accessibility
+- Theme toggle (`src/lib/theme-transition.ts`) expands `clipPath: circle(0px → maxRadius)` from click `(x, y)` over `460ms`, muting child transitions via `html.is-theme-transitioning`.
+- Ambient loops expose an explicit pause control (`[loop_active ❚❚]` / `[loop_paused ▶]`, `aria-pressed`) and pause `requestAnimationFrame` when `document.hidden` is `true`.
+- Drag regions declare `touch-action: pan-y`. Hover effects mirror on `:focus-visible` / `:focus-within`. Synchronized diagrams support roving `tabindex` + `ArrowLeft`/`ArrowRight`/`Home`/`End`.
+- `prefers-reduced-motion: reduce` collapses animations to `0.01ms`, skips the 4-stage intro, zeros scroll scrubbing, commits theme switches synchronously, and halts rAF.
+
+---
+
+## 8. Open Items
 
 - The Figma menu-bar spec (`104:1451`) defines geometry only (sizes, radii, glyphs). The 75/25 neumorphic material is an implementation decision not yet reflected in Figma; update the file if the design source of truth should include it.

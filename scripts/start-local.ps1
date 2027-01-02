@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  1-Command Smart Local Launcher for Olon 502 (`wp-jamstack-cms-502`).
+  1-Command Smart Local Launcher for Olon 502 (`olon502`).
 
 .DESCRIPTION
   1. Ensures `.env` and `wordpress/.env` exist (copies from `.env.example` if missing).
