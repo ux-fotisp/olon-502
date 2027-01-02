@@ -1,10 +1,11 @@
 export type CookieConsentMode = 'necessary' | 'all' | 'custom';
 
 export interface CookieConsentRecord {
-  v: 1;
+  v: 2;
   mode: CookieConsentMode;
   necessary: true;
   external: boolean;
+  analytics: boolean;
   updatedAt: string;
 }
 
@@ -16,18 +17,21 @@ export function getCookieConsent(): CookieConsentRecord | null {
   try {
     const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<CookieConsentRecord>;
+    const parsed = JSON.parse(raw) as Omit<Partial<CookieConsentRecord>, 'v'> & { v?: number };
     if (
       parsed &&
-      parsed.v === 1 &&
+      (parsed.v === 1 || parsed.v === 2) &&
       typeof parsed.external === 'boolean' &&
       (parsed.mode === 'necessary' || parsed.mode === 'all' || parsed.mode === 'custom')
     ) {
+      // Legacy v1 records have no analytics field; never silently opt existing users into analytics.
+      const analytics = parsed.v === 2 && typeof parsed.analytics === 'boolean' ? parsed.analytics : false;
       return {
-        v: 1,
+        v: 2,
         mode: parsed.mode,
         necessary: true,
         external: parsed.external,
+        analytics,
         updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
       };
     }
@@ -42,15 +46,31 @@ export function hasExternalConsent(): boolean {
   return record?.external === true;
 }
 
+export function hasAnalyticsConsent(): boolean {
+  const record = getCookieConsent();
+  return record?.analytics === true;
+}
+
 export function saveCookieConsent(
   external: boolean,
   mode: CookieConsentMode = external ? 'all' : 'necessary',
+  analytics?: boolean,
 ): CookieConsentRecord {
+  const resolvedAnalytics =
+    typeof analytics === 'boolean'
+      ? analytics
+      : mode === 'all'
+        ? true
+        : mode === 'necessary'
+          ? false
+          : hasAnalyticsConsent();
+
   const record: CookieConsentRecord = {
-    v: 1,
+    v: 2,
     mode,
     necessary: true,
     external,
+    analytics: resolvedAnalytics,
     updatedAt: new Date().toISOString(),
   };
 
@@ -81,6 +101,10 @@ export function openCookiePreferences(): void {
   const toggle = document.getElementById('gdpr-external-toggle') as HTMLInputElement | null;
   if (toggle) {
     toggle.checked = hasExternalConsent();
+  }
+  const analyticsToggle = document.getElementById('gdpr-analytics-toggle') as HTMLInputElement | null;
+  if (analyticsToggle) {
+    analyticsToggle.checked = hasAnalyticsConsent();
   }
   if (!dialog.open) {
     dialog.showModal();

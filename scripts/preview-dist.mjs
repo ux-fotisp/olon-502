@@ -147,7 +147,7 @@ const server = http.createServer(async (req, res) => {
       'TDM-Reservation': '1',
       'TDM-Policy': 'https://olon502.com/terms',
       'Content-Security-Policy-Report-Only':
-        "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com; font-src 'self' data:; connect-src 'self' https://api-neo.500px.com; media-src 'self' data: blob:; frame-src https://w.soundcloud.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'",
+        "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.500px.cloud https://*.500px.org https://500px.com https://www.googletagmanager.com https://*.google-analytics.com; font-src 'self' data:; connect-src 'self' https://api-neo.500px.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; media-src 'self' data: blob:; frame-src https://w.soundcloud.com https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'",
     });
     createReadStream(resolved).pipe(res);
     return;

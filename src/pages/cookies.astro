@@ -15,7 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="editorial-prose legal-prose" data-lang-el>
         <p class="mono legal-eyebrow">ePrivacy · Ν. 3471/2006 · ΓΚΠΔ</p>
         <h1 class="legal-title">Πολιτική Cookies &amp; Αποθήκευσης</h1>
-        <p class="legal-updated"><strong>Τελευταία ενημέρωση:</strong> 26 Δεκεμβρίου 2026</p>
+        <p class="legal-updated"><strong>Τελευταία ενημέρωση:</strong> 2 Ιανουαρίου 2027</p>
 
         <p>
           Η παρούσα Πολιτική εξηγεί με σαφήνεια ποιες τεχνολογίες αποθήκευσης (cookies και <code>localStorage</code>) χρησιμοποιεί ο ιστότοπος <strong>ΩΛΟΝ 502</strong> (<a href="https://olon502.com">https://olon502.com</a>) σύμφωνα με το Άρθρο 4(5) του <strong>Ν. 3471/2006</strong> (Οδηγία ePrivacy 2002/58/ΕΚ) και τον <strong>ΓΚΠΔ (ΕΕ 2016/679)</strong>.
@@ -23,7 +23,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         <h2>1. Μηδενική Ιχνηλάτηση εξ Ορισμού</h2>
         <p>
-          Δεν χρησιμοποιούμε διαφημιστικά cookies, cookies επαναστόχευσης (retargeting), pixels κοινωνικών δικτύων ή εργαλεία στατιστικής ανάλυσης τρίτων (όπως Google Analytics). Κάθε εξωτερική υπηρεσία παραμένει μπλοκαρισμένη έως ότου δώσετε ρητή συγκατάθεση.
+          Δεν χρησιμοποιούμε διαφημιστικά cookies, cookies επαναστόχευσης (retargeting) ή pixels κοινωνικών δικτύων. Όλες οι προαιρετικές υπηρεσίες — τόσο τα εξωτερικά πολυμέσα όσο και η προαιρετική μέτρηση επισκεψιμότητας (<code>Google Tag Manager — GTM-KTVTPZV6</code>) — παραμένουν μπλοκαρισμένες εξ ορισμού (Google Consent Mode v2: <code>denied</code>) έως ότου δώσετε ρητή προηγούμενη συγκατάθεση.
         </p>
 
         <h2>2. Απολύτως Απαραίτητη Αποθήκευση Πρώτου Μέρους</h2>
@@ -42,7 +42,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               <tr>
                 <td><code>olon_cookie_consent</code></td>
                 <td><code>localStorage</code> &amp; cookie <code>SameSite=Lax</code></td>
-                <td>Καταγράφει την επιλογή συγκατάθεσής σας (<code>necessary</code>, <code>all</code>, <code>custom</code>, χρονοσφραγίδα).</td>
+                <td>Καταγράφει την επιλογή συγκατάθεσής σας (<code>v: 2</code>: <code>external</code>, <code>analytics</code>, <code>mode</code>: <code>necessary</code> / <code>all</code> / <code>custom</code>, χρονοσφραγίδα).</td>
                 <td>180 ημέρες</td>
               </tr>
               <tr>
@@ -61,11 +61,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </table>
         </div>
 
-        <h2>3. Προαιρετικές Εξωτερικές Υπηρεσίες (Κατόπιν Συγκατάθεσης)</h2>
-        <p>Ενεργοποιούνται αποκλειστικά αν επιλέξετε «Αποδοχή» ή ενεργοποιήσετε την κατηγορία <strong>02 / Εξωτερικά Πολυμέσα</strong>:</p>
+        <h2>3. Προαιρετικές Υπηρεσίες (Κατόπιν Συγκατάθεσης)</h2>
+        <p>Ενεργοποιούνται αποκλειστικά αν επιλέξετε «Αποδοχή» ή ενεργοποιήσετε τη σχετική κατηγορία στις Ρυθμίσεις Cookies:</p>
+        <h3>02 / Εξωτερικά Πολυμέσα</h3>
         <ul>
           <li><strong>SoundCloud (<code>w.soundcloud.com</code>):</strong> Ενσωματωμένο πρόγραμμα αναπαραγωγής ήχου στη σελίδα <code>/other-arts#music</code>.</li>
           <li><strong>500px (<code>500px.com</code>, <code>*.500px.cloud</code>, <code>api-neo.500px.com</code>):</strong> Προβολή και ζωντανή ανανέωση φωτογραφικού αρχείου <code>@Sipno</code>. Χωρίς συγκατάθεση εμφανίζεται τοπική εναλλακτική πλάκα χωρίς εξωτερικές συνδέσεις.</li>
+        </ul>
+        <h3>03 / Στατιστικά &amp; Μέτρηση</h3>
+        <ul>
+          <li><strong>Google Tag Manager (<code>GTM-KTVTPZV6</code>, <code>www.googletagmanager.com</code>):</strong> Φορτώνεται αποκλειστικά μετά από ρητή συγκατάθεση (με <code>ad_storage</code>, <code>ad_user_data</code> και <code>ad_personalization</code> μόνιμα <code>denied</code>). Εάν ενεργοποιηθούν ετικέτες μέτρησης εντός του container, ενδέχεται να οριστούν cookies πρώτου μέρους όπως <code>_ga</code> / <code>_ga_*</code>. Η ανάκληση μέσω «Ρυθμίσεις Cookies» επαναφέρει το Consent Mode v2 σε <code>denied</code>, ενεργοποιεί τη σημαία απενεργοποίησης και διαγράφει τα τοπικά cookies <code>_ga*</code>, <code>_gid</code> και <code>_gat*</code>.</li>
         </ul>
 
         <h2>4. Τροποποίηση ή Ανάκληση Συγκατάθεσης</h2>
@@ -84,7 +89,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <div class="editorial-prose legal-prose" data-lang-en lang="en" data-nosnippet>
         <p class="mono legal-eyebrow">ePrivacy · Law 3471/2006 · GDPR</p>
         <h1 class="legal-title">Cookie &amp; Storage Policy</h1>
-        <p class="legal-updated"><strong>Last updated:</strong> 26 December 2026</p>
+        <p class="legal-updated"><strong>Last updated:</strong> 2 January 2027</p>
 
         <p>
           This policy explains which storage technologies (cookies and <code>localStorage</code>) are used by <strong>ΩΛΟΝ 502</strong> (<a href="https://olon502.com">https://olon502.com</a>) in compliance with Article 4(5) of <strong>Greek Law 3471/2006</strong> (Directive 2002/58/EC — ePrivacy) and the <strong>EU GDPR (2016/679)</strong>.
@@ -92,7 +97,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
         <h2>1. Zero Tracking by Default</h2>
         <p>
-          We deploy no advertising cookies, retargeting pixels, social-media trackers, or third-party analytics (such as Google Analytics). All external services remain blocked until you give explicit prior consent.
+          We deploy no advertising cookies, retargeting pixels, or social-media trackers. All optional services — both external media embeds and optional audience measurement (<code>Google Tag Manager — GTM-KTVTPZV6</code>) — remain blocked by default (Google Consent Mode v2: <code>denied</code>) until you give explicit prior consent.
         </p>
 
         <h2>2. Strictly Necessary First-Party Storage</h2>
@@ -111,7 +116,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
               <tr>
                 <td><code>olon_cookie_consent</code></td>
                 <td><code>localStorage</code> &amp; <code>SameSite=Lax</code> cookie</td>
-                <td>Stores your consent choice (<code>necessary</code>, <code>all</code>, <code>custom</code>, timestamp).</td>
+                <td>Stores your consent choice (<code>v: 2</code>: <code>external</code>, <code>analytics</code>, <code>mode</code>: <code>necessary</code> / <code>all</code> / <code>custom</code>, timestamp).</td>
                 <td>180 days</td>
               </tr>
               <tr>
@@ -130,11 +135,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
           </table>
         </div>
 
-        <h2>3. Optional External Services (Consent-Gated)</h2>
-        <p>Activated strictly if you click "Accept" or enable category <strong>02 / External Media</strong>:</p>
+        <h2>3. Optional Services (Consent-Gated)</h2>
+        <p>Activated strictly if you click "Accept" or enable the corresponding category in Cookie Settings:</p>
+        <h3>02 / External Media</h3>
         <ul>
           <li><strong>SoundCloud (<code>w.soundcloud.com</code>):</strong> Embedded audio player on <code>/other-arts#music</code>.</li>
           <li><strong>500px (<code>500px.com</code>, <code>*.500px.cloud</code>, <code>api-neo.500px.com</code>):</strong> Display and live refresh of the <code>@Sipno</code> photography archive. Without consent, a local fallback plate renders with zero external requests.</li>
+        </ul>
+        <h3>03 / Analytics &amp; Measurement</h3>
+        <ul>
+          <li><strong>Google Tag Manager (<code>GTM-KTVTPZV6</code>, <code>www.googletagmanager.com</code>):</strong> Loaded strictly after explicit consent (with <code>ad_storage</code>, <code>ad_user_data</code>, and <code>ad_personalization</code> permanently <code>denied</code>). If measurement tags are enabled inside the container, optional first-party cookies such as <code>_ga</code> / <code>_ga_*</code> may be set. Withdrawing consent via "Cookie Settings" resets Consent Mode v2 to <code>denied</code>, sets the disable flag, and clears first-party <code>_ga*</code>, <code>_gid</code>, and <code>_gat*</code> cookies.</li>
         </ul>
 
         <h2>4. Changing or Withdrawing Consent</h2>
